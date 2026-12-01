@@ -2319,6 +2319,7 @@ function openDetail(id) {
   modal.setAttribute("aria-hidden", "false"); document.body.classList.add("tcc-modal-open");
   track.scrollLeft = 0; updateDetailText(); startDetailTimer(); $("#tccDetailClose").focus();
   history.replaceState(null, "", "#k" + k.id);
+  prepararFoto(k.id);
   cargarDetalle().then(() => { if (activeKit === k) pintarDetalle(); });
 }
 function pintarBotonDetalle() {
@@ -2522,7 +2523,16 @@ document.addEventListener("click", async (e) => {
   else if (b.dataset.karritoQ) { kabrir(); kpreguntar("Busco " + b.dataset.karritoQ); }
   else if (b.dataset.share) { const k = byId[b.dataset.share]; if (k) compartir(k); }
 });
+// La foto para la vista previa de WhatsApp se prepara antes (la primera conversión tarda unos segundos
+// y WhatsApp no espera tanto). Después queda guardada y sale al instante para cualquiera.
+const fotosListas = {};
+function prepararFoto(id) {
+  if (!/^https?:/.test(location.origin)) return Promise.resolve();
+  return (fotosListas[id] ||= fetch(`/p/${id}.jpg`).then((r) => r.arrayBuffer()).catch(() => { delete fotosListas[id]; }));
+}
 async function compartir(k) {
+  if (!fotosListas[k.id]) toast("Preparando la foto para compartir…");
+  await Promise.race([prepararFoto(k.id), new Promise((r) => setTimeout(r, 9000))]);
   {
     const url = location.origin + "/p/" + k.id + "?f=1";   // link propio: en WhatsApp se ve la foto, el nombre y el precio
     const texto = `Mirá esto en Tu Centro de Compras: ${k.name} — ${fmt(k.price)}\n${url}`;

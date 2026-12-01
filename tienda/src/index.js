@@ -36,7 +36,19 @@ export default {
       if (r.ok) k = await r.json();
     } catch (e) {}
     if (!k) return m[2] ? env.ASSETS.fetch(new Request(`${url.origin}/logo-compartir.jpg`)) : Response.redirect(`${url.origin}/`, 302);
-    if (m[2]) return fotoJPG(k, url, env);
+    if (m[2]) {
+      // la foto ya convertida queda guardada en la caché de Cloudflare: la segunda vez sale al instante
+      const clave = new Request(`${url.origin}/p/${id}.jpg`);
+      const guardada = await caches.default.match(clave);
+      if (guardada) return guardada;
+      const r = await fotoJPG(k, url, env);
+      if (r.ok && /jpeg/.test(r.headers.get("Content-Type") || "")) {
+        const copia = new Response(r.body, r);
+        await caches.default.put(clave, copia.clone());
+        return copia;
+      }
+      return r;
+    }
     const foto = `${url.origin}/p/${id}.jpg`;   // la foto del producto en JPG (WhatsApp no siempre muestra WebP)
     const titulo = `${k.nombre} — ${gs(k.precio)}`;
     const desc = k.suelto ? `N° ${k.id} · Original, desde Ciudad del Este. Envío a todo el Paraguay.` : `N° ${k.id} · Incluye: ${(k.productos || []).join(", ")}. Envío a todo el Paraguay.`;
