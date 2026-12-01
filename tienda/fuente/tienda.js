@@ -451,11 +451,102 @@ document.addEventListener("click", (e) => { if (e.target.closest("button")) retu
 $("#openCart").onclick = () => openCart(true);
 $("#closeCart").onclick = $("#scrim").onclick = () => openCart(false);
 $("#loadMoreBtn").onclick = () => { visibleLimit += PAGE_SIZE; renderGrid(); };
-$("#q").addEventListener("input", (e) => {
-  query = e.target.value; visibleLimit = PAGE_SIZE; clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => { if (query.trim() && cat !== "todos") { cat = "todos"; renderCats(); } renderGrid(); if (query.trim()) document.getElementById("kits").scrollIntoView({ behavior: "smooth" }); }, 200);
-  if (query.trim().length > 2) cargarDetalle().then(() => renderGrid());
+// ---------- buscador con sugerencias ----------
+const NO_MARCA = new Set("kit set gift perfume perfumes femenino masculino unisex crema facial corporal para con de del la el los las y en mini body splash edp edt eau parfum ml gr kg unidades unidad negro negra blanco blanca azul rojo rosa gris verde dorado plateado plata pro max ultra plus mini smart auricular auriculares inalambrico inalámbrico inalámbricos speaker parlante cable cargador funda reloj serum sérum mascarilla shampoo acondicionador tónico tonico protector solar loción locion desodorante aceite gel cámara camara drone scooter moto monopatín monopatin bicicleta eléctrica eléctrico electrica electrico portátil portatil digital nuevo nueva original combo pack caja de sonido kit sérum hidratante al limpieza solapa maca acción accion led auto contorno voz sound feminino premium electric aaa aa alcalina retroceso nocturna box cuidado streaming inteligente remoto limpiadora articulado beauty black masajeador charge neo go flip tune buds xtreme endurance brand madagascar".split(" "));
+let MARCAS = null;
+function marcas() {
+  if (MARCAS) return MARCAS;
+  // La marca suele ir después del tipo de producto: "Perfume Femenino Lattafa Yara", "Auricular Inalámbrico JBL Tune".
+  // Las palabras que abren muchos nombres (Perfume, Auricular, Crema…) o las siguen seguido (Femenino, Facial…) son el tipo, no la marca.
+  const tok = (n) => n.split(/[\s,()+/]+/).filter(Boolean);
+  const pos0 = {}, pos1 = {};
+  for (const k of KITS) { const t = tok(k.name); pos0[normal(t[0])] = (pos0[normal(t[0])] || 0) + 1; if (t[1]) pos1[normal(t[1])] = (pos1[normal(t[1])] || 0) + 1; }
+  const tipo = (w) => (pos0[normal(w)] || 0) >= 3 || (pos1[normal(w)] || 0) >= 6 || NO_MARCA.has(normal(w));
+  const c = {};
+  for (const k of KITS) {
+    if (!k.suelto) continue;
+    const m = tok(k.name).slice(0, 4).find((w) => !tipo(w) && /^[A-ZÁÉÍÓÚÑ&]/.test(w) && w.length >= 2 && !/\d{2,}/.test(w));
+    if (m) c[m] = (c[m] || 0) + 1;
+  }
+  MARCAS = Object.entries(c).filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).map(([w]) => w);
+  return MARCAS;
+}
+const resaltar = (t, q) => {
+  const ws = normal(q).split(/\s+/).filter(Boolean); if (!ws.length) return esc(t);
+  return esc(t).split(" ").map((w) => ws.some((q) => normal(w).startsWith(q)) ? `<mark>${w}</mark>` : w).join(" ");
+};
+function populares(q) {
+  const qn = normal(q).trim(), ult = qn.split(/\s+/).pop(), base = qn.split(/\s+/).slice(0, -1).join(" ");
+  const c = {};
+  for (const k of KITS) {
+    const ws = normal(k.name).split(/[^a-z0-9ñ+]+/).filter(Boolean);
+    for (let i = 0; i < ws.length; i++) {
+      if (!ws[i].startsWith(ult)) continue;
+      const sig = ws[i + 1];
+      if (!sig || sig.length < 3 || /^\d+$/.test(sig) || ["de", "con", "para", "del"].includes(sig)) continue;
+      const frase = [base, ws[i], sig].filter(Boolean).join(" ");
+      c[frase] = (c[frase] || 0) + 1;
+    }
+  }
+  return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([f]) => f);
+}
+let sugIdx = -1;
+function pintarSugerencias() {
+  const q = $("#q").value.trim(), panel = $("#sugerencias");
+  if (!q) { cerrarSug(); return; }
+  const top = $("#q").getBoundingClientRect().bottom + 8; document.documentElement.style.setProperty("--sug-top", top + "px");
+  const res = listaDe("todos", q);
+  const pops = populares(q);
+  const cats = Object.keys(CATS).filter((c) => c !== "vendidos").map((c) => [c, listaDe(c, q).length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const ult = normal(q).split(/\s+/).pop();
+  const enRes = (m) => res.slice(0, 200).filter((k) => k.name.includes(m)).length;
+  const mrc = [...marcas().filter((m) => normal(m).startsWith(ult)), ...marcas().filter((m) => !normal(m).startsWith(ult) && enRes(m) >= 2).sort((a, b) => enRes(b) - enRes(a))].slice(0, 6);
+  const caja = (tit, n, html) => `<div class="sug-caja"><h4>${tit}<span>${n}</span></h4>${html}</div>`;
+  panel.innerHTML = `
+    ${pops.length || cats.length ? `<div class="sug-cols">
+      ${pops.length ? caja("🔥 Populares", pops.length, `<div class="sug-lista">${pops.map((p) => `<button type="button" data-sug-q="${esc(p)}"><span>${resaltar(p, q)}</span></button>`).join("")}</div>`) : ""}
+      ${cats.length ? caja("📂 Categorías", cats.length, `<div class="sug-lista">${cats.map(([c, n]) => `<button type="button" data-sug-cat="${c}"><span><mark>${esc(q)}</mark> <small>en</small> ${esc(CATS[c][1])} <small>(${n})</small></span></button>`).join("")}</div>`) : ""}
+    </div>` : ""}
+    ${mrc.length ? caja("🏷️ Marcas", "", `<div class="sug-marcas">${mrc.map((m) => `<button type="button" data-sug-q="${esc(m)}">${esc(m)}</button>`).join("")}</div>`) : ""}
+    ${res.length ? caja("📦 Productos", res.length, `<div class="sug-lista">${res.slice(0, 5).map((k) => `<button type="button" data-sug-id="${k.id}">${k.fotos[0] ? `<img src="${esc(k.fotos[0])}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=sug-dib>${CATS[k.cat]?.[0] || "🎁"}</span>'">` : `<span class="sug-dib">${CATS[k.cat]?.[0] || "🎁"}</span>`}<span class="sug-prod"><b>${resaltar(k.name, q)}</b><small>N° ${k.id} · ${fmt(k.price)}</small></span></button>`).join("")}</div>`)
+      : `<p class="sug-vacio">No encontramos “${esc(q)}”. Probá con otra palabra o tocá <b>✦ Modo IA</b> y preguntale a Karrito.</p>`}
+    ${res.length ? `<button type="button" class="sug-todos" data-sug-todos>Ver todos los resultados para “${esc(q)}” →</button>` : ""}`;
+  panel.hidden = false; $("#q").setAttribute("aria-expanded", "true"); sugIdx = -1;
+}
+function cerrarSug() { $("#sugerencias").hidden = true; $("#q").setAttribute("aria-expanded", "false"); }
+function irResultados(c = "todos") {
+  query = $("#q").value; cat = c; visibleLimit = PAGE_SIZE; cerrarSug(); $("#q").blur();
+  renderCats(); renderGrid();
+  const y = document.getElementById("cats").getBoundingClientRect().top + scrollY - 120;
+  scrollTo({ top: y, behavior: sinMovimiento ? "auto" : "smooth" });
+}
+$("#sugerencias").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  e.stopPropagation();
+  if (b.dataset.sugQ) { $("#q").value = b.dataset.sugQ; irResultados(); }
+  else if (b.dataset.sugCat) irResultados(b.dataset.sugCat);
+  else if (b.dataset.sugId) { cerrarSug(); openDetail(b.dataset.sugId); }
+  else if ("sugTodos" in b.dataset) irResultados();
 });
+$("#q").addEventListener("input", (e) => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(pintarSugerencias, 120);
+  if (!e.target.value.trim()) { query = ""; renderGrid(); }
+  if (e.target.value.trim().length > 2) cargarDetalle();
+});
+$("#q").addEventListener("focus", () => { if ($("#q").value.trim()) pintarSugerencias(); });
+$("#q").addEventListener("keydown", (e) => {
+  const bs = [...$("#sugerencias").querySelectorAll("button")];
+  if (e.key === "Enter") { e.preventDefault(); if (sugIdx >= 0 && bs[sugIdx]) bs[sugIdx].click(); else irResultados(); }
+  else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    if ($("#sugerencias").hidden || !bs.length) return; e.preventDefault();
+    sugIdx = (sugIdx + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length;
+    bs.forEach((b, i) => b.classList.toggle("activa", i === sugIdx)); bs[sugIdx].scrollIntoView({ block: "nearest" });
+  } else if (e.key === "Escape") { cerrarSug(); e.stopPropagation(); }
+});
+$("#buscarYa").onclick = () => irResultados();
+$("#modoIA").onclick = () => { const t = $("#q").value.trim(); cerrarSug(); kabrir(); if (t) kpreguntar(t); };
+document.addEventListener("click", (e) => { if (!e.target.closest(".nav-search")) cerrarSug(); });
 $("#q").form?.addEventListener("submit", (e) => e.preventDefault());
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") { if (modal.getAttribute("aria-hidden") === "false") { if (e.key === "ArrowRight") goTo(activeIndex + 1); if (e.key === "ArrowLeft") goTo(activeIndex - 1); } return; }
