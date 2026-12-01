@@ -1689,6 +1689,14 @@ body.tcc-modal-open { overflow: hidden; }
   .main-nav { gap: 6px 14px; } .main-nav a { font-size: 12.5px; }
   .sub-location { display: none; }
 }
+.envio { display: grid; gap: 6px; }
+.envio-cde { margin: 0; padding: 10px 12px; border-radius: 9px; background: #ecfdf3; border: 1px solid #bbf7d0; color: #14532d; font-size: 13px; }
+/* Botones en lugar de listas desplegables */
+.botonera .bt-grupo { margin: 6px 0 4px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.botonera .bt-fila { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+.botonera.larga { max-height: 240px; overflow-y: auto; padding: 2px; border: 1px solid var(--line); border-radius: 10px; }
+.botonera button { min-height: 40px; padding: 6px 8px; border: 1.5px solid var(--line-strong); border-radius: 9px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; line-height: 1.2; }
+.botonera button[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: #fff; }
 /* Compartir: botón siempre visible sobre la foto y en el detalle */
 .share-foto { position: absolute; top: 8px; right: 8px; z-index: 6; display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 10px; border-radius: 999px; border: 0; background: #16a34a; color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
 .share-foto svg { width: 15px; height: 15px; }
@@ -1963,16 +1971,20 @@ body.tcc-modal-open { overflow: hidden; }
         <select id="f-neighborhood" disabled><option value="">Primero elegí tu ciudad</option></select>
         <input id="f-neighborhood-custom" type="text" autocomplete="address-line2" placeholder="Escribí tu barrio o compañía" hidden>
       </label>
+      <div class="envio" id="envioWrap" hidden>
+        <span class="gps-tit">Método de envío</span>
+        <p class="envio-cde" id="envioCde">🚚 <b>Delivery incluido</b> hasta tu casa (Ciudad del Este y hasta 20 km). Pagás al recibir, por transferencia o QR.</p>
+        <label id="carrierWrap" for="f-carrier" hidden>Elegí la transportadora
+          <select id="f-carrier"><option value="">Elegí la transportadora</option><option>AEX</option><option>TSI</option><option>Multienvíos</option><option>La que llegue a mi ciudad</option></select>
+        </label>
+        <p id="avisoZona" class="aviso-zona" hidden></p>
+      </div>
       <div class="gps">
         <span class="gps-tit">Tu ubicación GPS <b>(obligatoria)</b></span>
         <button id="gpsBtn" class="gpsbtn" type="button"><span id="gpsTxt">📍 Usar mi ubicación actual</span></button>
         <p id="gpsMsg" class="hint" aria-live="polite">Cuando el navegador pregunte, tocá “Permitir”. Así el delivery llega directo.</p>
       </div>
       <label for="f-addr">Referencia (opcional)<textarea id="f-addr" placeholder="Casa de rejas verdes, frente a la despensa"></textarea></label>
-      <p id="avisoZona" class="aviso-zona" hidden></p>
-      <label id="carrierWrap" for="f-carrier" hidden>Transportadora
-        <select id="f-carrier"><option>La que llegue a mi ciudad</option><option>AEX</option><option>TSI</option><option>Multienvíos</option></select>
-      </label>
       <label for="f-pay">Forma de pago<select id="f-pay"></select></label>
       <p id="err" class="err" hidden></p>
     </form>

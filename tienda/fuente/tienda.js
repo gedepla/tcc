@@ -6,7 +6,33 @@ const MOTOR = "https://motor-kits.gedepla.workers.dev";
 const CATALOGO = MOTOR + "/kits.csv";        // solo lo que está a la venta hoy, con precio con ganancia
 const DETALLE = MOTOR + "/detalle.json";     // descripción completa de cada producto
 const RESPALDO = __RESPALDO__;               // copia por si el motor no responde
-const ZONAS = __ZONAS__;                     // ciudades y barrios
+const ZONAS = __ZONAS__;                     // Todo con botones (sin listas desplegables): cada <select> queda oculto y se maneja con botones.
+function botonera(sel) {
+  const caja = document.createElement("div");
+  caja.className = "botonera" + (sel.id === "f-neighborhood" ? " larga" : "");
+  sel.hidden = true; sel.after(caja);
+  const pintar = () => {
+    const partes = [];
+    for (const n of sel.children) {
+      if (n.tagName === "OPTGROUP") partes.push(`<p class="bt-grupo">${esc(n.label)}</p><div class="bt-fila">${[...n.children].map(boton).join("")}</div>`);
+      else if (n.value) partes.push(`<div class="bt-fila">${boton(n)}</div>`);
+    }
+    caja.innerHTML = partes.join("").replace(/<\/div><div class="bt-fila">/g, "");
+    caja.hidden = sel.disabled || !partes.length || sel.hidden && sel.dataset.oculta === "1";
+  };
+  const boton = (o) => o.value ? `<button type="button" data-val="${esc(o.value)}" aria-pressed="${o.value === sel.value}">${esc(o.textContent)}</button>` : "";
+  caja.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-val]"); if (!b) return;
+    sel.value = b.dataset.val;
+    sel.dispatchEvent(new Event("change", { bubbles: true })); sel.dispatchEvent(new Event("input", { bubbles: true }));
+    caja.querySelectorAll("[data-val]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.val === sel.value));
+  });
+  new MutationObserver(pintar).observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled"] });
+  sel.addEventListener("change", () => caja.querySelectorAll("[data-val]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.val === sel.value)));
+  sel._caja = caja; pintar();
+}
+
+// ciudades y barrios
 const CENTRO = { lat: -25.5097, lng: -54.6111 }, RADIO_KM = 20;   // delivery incluido hasta 20 km del centro de CDE
 const PAGE_SIZE = 24;
 
@@ -251,15 +277,18 @@ function lineas() { return Object.keys(cart).filter((id) => byId[id] && cart[id]
 const subtotal = () => lineas().reduce((s, id) => s + byId[id].price * cart[id], 0);
 function aplicarZona() {
   const l = lejos();
+  const hayZona = !!$("#f-zone").value;
+  $("#envioWrap").hidden = !hayZona && km == null;
+  $("#envioCde").hidden = l;
   $("#carrierWrap").hidden = !l;
   const pay = $("#f-pay"), antes = pay.value;
   const ops = l ? ["Transferencia"] : ["Efectivo al recibir", "Transferencia", "QR"];
   pay.innerHTML = `<option value="">Elegí cómo pagás</option>` + ops.map((o) => `<option>${o}</option>`).join("");
   if (ops.includes(antes)) pay.value = antes; else if (l) pay.value = "Transferencia";
-  $("#avisoZona").hidden = !$("#f-zone").value && km == null;
+  $("#avisoZona").hidden = !l;
   $("#avisoZona").innerHTML = l
     ? `📦 <b>Envío al interior${km != null && km > RADIO_KM ? ` (estás a ${Math.round(km)} km de CDE)` : ""}.</b><br>1) Pagás tus productos por <b>transferencia</b> antes del envío.<br>2) El <b>envío</b> lo pagás al recibir.`
-    : `🚚 <b>Delivery incluido</b> en Ciudad del Este y hasta ${RADIO_KM} km. Pagás al recibir o por transferencia/QR.`;
+    : "";
   renderCart(); if (activeKit) $("#tccDetailPrice").innerHTML = `${fmt(activeKit.price)}<small>${envioTexto()}</small>`;
   document.querySelectorAll(".tcc-shipping-hint").forEach((e) => { e.textContent = envioTexto(); });
 }
@@ -268,8 +297,8 @@ function message() {
   return [
     "¡Hola! Quiero hacer este pedido:",
     ...lineas().map((id) => `🎁 #${id} ${byId[id].name} x${cart[id]} = ${fmt(byId[id].price * cart[id])}`),
-    ...(l ? [`💰 Total productos: ${fmt(subtotal())}`, "🏦 Pago de productos: TRANSFERENCIA antes del envío", "🚚 Envío: se abona AL RECIBIR", `🚛 Transportadora: ${$("#f-carrier").value}`]
-          : [`💰 Total: ${fmt(subtotal())} (envío incluido)`]),
+    ...(l ? [`💰 Total productos: ${fmt(subtotal())}`, "🏦 Pago de productos: TRANSFERENCIA antes del envío", `🚚 Envío por transportadora: ${$("#f-carrier").value} (se abona AL RECIBIR)`]
+          : [`💰 Total: ${fmt(subtotal())} (envío incluido)`, "🚚 Envío: delivery TCC incluido (CDE y hasta 20 km)"]),
     `👤 Nombre: ${$("#f-name").value.trim()}`,
     `🏙️ Ciudad: ${ciudad()}`,
     `🏘️ Barrio: ${barrio()}`,
@@ -283,6 +312,7 @@ function falta() {
   if (!$("#f-name").value.trim()) return "Escribí tu nombre.";
   if (!ciudad()) return "Elegí tu ciudad.";
   if (!barrio()) return "Elegí tu barrio (o escribilo en “Otro barrio”).";
+  if (lejos() && !$("#f-carrier").value) return "Elegí la transportadora para el envío.";
   if (!gps) return "Falta tu ubicación: tocá “Usar mi ubicación actual”. Sin ubicación no se puede completar el pedido.";
   if (!$("#f-pay").value) return "Elegí cómo vas a pagar.";
   return "";
@@ -308,14 +338,41 @@ function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = fals
 function openCart(o) { $("#cart").hidden = !o; $("#scrim").hidden = !o; document.body.classList.toggle("tcc-modal-open", o); if (o) { aplicarZona(); $("#closeCart").focus(); } }
 function mostrarError(t) { $("#err").textContent = "⚠️ " + t; $("#err").hidden = false; $("#err").scrollIntoView({ behavior: "smooth", block: "center" }); }
 
+// Todo con botones (sin listas desplegables): cada <select> queda oculto y se maneja con botones.
+function botonera(sel) {
+  const caja = document.createElement("div");
+  caja.className = "botonera" + (sel.id === "f-neighborhood" ? " larga" : "");
+  sel.hidden = true; sel.after(caja);
+  const pintar = () => {
+    const partes = [];
+    for (const n of sel.children) {
+      if (n.tagName === "OPTGROUP") partes.push(`<p class="bt-grupo">${esc(n.label)}</p><div class="bt-fila">${[...n.children].map(boton).join("")}</div>`);
+      else if (n.value) partes.push(`<div class="bt-fila">${boton(n)}</div>`);
+    }
+    caja.innerHTML = partes.join("").replace(/<\/div><div class="bt-fila">/g, "");
+    caja.hidden = sel.disabled || !partes.length || sel.hidden && sel.dataset.oculta === "1";
+  };
+  const boton = (o) => o.value ? `<button type="button" data-val="${esc(o.value)}" aria-pressed="${o.value === sel.value}">${esc(o.textContent)}</button>` : "";
+  caja.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-val]"); if (!b) return;
+    sel.value = b.dataset.val;
+    sel.dispatchEvent(new Event("change", { bubbles: true })); sel.dispatchEvent(new Event("input", { bubbles: true }));
+    caja.querySelectorAll("[data-val]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.val === sel.value));
+  });
+  new MutationObserver(pintar).observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled"] });
+  sel.addEventListener("change", () => caja.querySelectorAll("[data-val]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.val === sel.value)));
+  sel._caja = caja; pintar();
+}
+
 // ciudades y barrios
 $("#f-zone").innerHTML = `<option value="">Elegí tu ciudad</option>
   <optgroup label="Delivery incluido (CDE y hasta 20 km)">${ZONAS.cerca.map((c) => `<option>${c}</option>`).join("")}</optgroup>
   <optgroup label="Resto del país (envío al recibir)">${ZONAS.pais.map((c) => `<option>${c}</option>`).join("")}<option>Otra ciudad</option></optgroup>`;
+["#f-zone", "#f-neighborhood", "#f-carrier", "#f-pay"].forEach((s) => botonera($(s)));
 $("#f-zone").addEventListener("change", () => {
   const z = $("#f-zone").value, otra = z === "Otra ciudad", bs = ZONAS.barrios[z];
   $("#f-zone-custom").hidden = !otra;
-  $("#f-neighborhood").hidden = otra; $("#f-neighborhood").disabled = !bs;
+  $("#f-neighborhood").disabled = !bs || otra; $("#f-neighborhood")._caja.hidden = !bs || otra;
   $("#f-neighborhood").innerHTML = bs ? `<option value="">Elegí tu barrio</option>${bs.map((b) => `<option>${esc(b)}</option>`).join("")}<option value="__otro__">Otro barrio (escribir)</option>` : `<option value="">Primero elegí tu ciudad</option>`;
   $("#f-neighborhood-custom").hidden = !otra;
   $("#err").hidden = true; aplicarZona();
