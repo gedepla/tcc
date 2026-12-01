@@ -102,6 +102,14 @@ export default {
       const j = await env.CATALOGO.get("detalle.json");
       return new Response(j || '{"kits":{},"productos":{}}', { headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" } });
     }
+    // Un solo producto o kit (para el link de "Compartir" con foto y precio)
+    if (url.pathname === "/item") {
+      const id = url.searchParams.get("id");
+      const k = JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]").find((x) => String(x.id) === id);
+      if (!k) return Response.json(null, { status: 404, headers: CORS });
+      const { costo, ganancia, motivos, ...publico } = k;
+      return Response.json(publico, { headers: { ...CORS, "Cache-Control": "public, max-age=300" } });
+    }
     if (url.pathname === "/kits.json") {
       const j = await env.CATALOGO.get("catalogo.json");
       return new Response(j || "[]", { headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" } });

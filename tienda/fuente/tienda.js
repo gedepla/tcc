@@ -439,10 +439,10 @@ document.addEventListener("click", async (e) => {
 });
 async function compartir(k) {
   {
-    const url = location.origin + location.pathname + "#k" + k.id;
-    const texto = `Mirá esto en Tu Centro de Compras: ${k.name} (N° ${k.id}) — ${fmt(k.price)}\n${url}`;
+    const url = location.origin + "/p/" + k.id;   // link propio: en WhatsApp se ve la foto, el nombre y el precio
+    const texto = `Mirá esto en Tu Centro de Compras: ${k.name} — ${fmt(k.price)}\n${url}`;
     try {
-      if (navigator.share) { await navigator.share({ title: k.name, text: texto, url }); }
+      if (navigator.share) { await navigator.share({ title: k.name, text: `Mirá esto en Tu Centro de Compras: ${k.name} — ${fmt(k.price)}`, url }); }
       else { await navigator.clipboard.writeText(texto); toast("Link copiado para compartir"); }
     } catch (err) { if (err?.name !== "AbortError") open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank", "noopener"); }
   }

@@ -20,8 +20,9 @@ export const CONFIG = {
   costoPublicidad: 0,     // publicidad promedio por venta
 
   // Frenos automáticos
-  // Productos sueltos: se venden solos si cuestan desde este monto (por el costo del envío).
-  minimoSuelto: 120000,
+  // Productos sueltos: se venden solos si cuestan desde este monto. En 0 se vende todo suelto:
+  // el precio ya incluye el delivery y la ganancia mínima, así que ninguno deja pérdida.
+  minimoSuelto: 0,
 
   precioMaximo: 0,        // 0 = sin tope. Si ponés un monto (ej. 300000), los kits más caros se ocultan
   alertaSubida: 0.2,      // si un producto sube más de 20 % de un día a otro, el kit se oculta ese día

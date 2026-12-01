@@ -9,7 +9,18 @@
 const k = (id, categoria, nombre, items, extra = {}) => ({ id, categoria, nombre, items, destacado: false, etiqueta: "", fotos: [], ...extra });
 const MV = { destacado: true, etiqueta: "Más vendido" };
 
-export const KITS = [
+// Kits dados de baja porque no eran coherentes: sus productos se venden sueltos.
+// (El número no se reutiliza para que los links viejos no apunten a otra cosa.)
+export const BAJA = new Set([
+  28,                 // Superalimento: era un solo producto (espirulina)
+  52, 57, 59,         // máquina de cortar / recortador + desodorante
+  56,                 // mochila + desodorante + crema
+  211, 212, 213,      // whisky + desodorante
+  236,                // humidificador + funda de almohadón
+  252,                // patitos de baño + tijera de uñas
+]);
+
+const TODOS_LOS_KITS = [
 
   // ---------- Vitaminas y suplementos ----------
   k(1, "longevidad", "Kit Longevidad NAD+ y Resveratrol", [["nadres", 1]], MV),
@@ -308,3 +319,5 @@ export const KITS = [
   k(274, "fitness", "Kit Bolso de Gym", [["shaker", 1], ["mochila", 1]]),
   k(275, "fitness", "Kit Corredor", [["vhaylouneo", 1], ["vjblrace", 1]]),
 ];
+
+export const KITS = TODOS_LOS_KITS.filter((k) => !BAJA.has(k.id));

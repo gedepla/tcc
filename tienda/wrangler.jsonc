@@ -1,6 +1,10 @@
 {
-  // Tienda "Tu Centro de Compras": página estática en Cloudflare Workers.
+  // Tienda "Tu Centro de Compras": páginas estáticas en Cloudflare Workers.
+  // /p/123 lo atiende src/index.js (link para compartir cada producto con foto y precio).
   "name": "tucentrodecompras",
+  "main": "src/index.js",
   "compatibility_date": "2026-06-01",
-  "assets": { "directory": "./publico" }
+  "assets": { "directory": "./publico", "binding": "ASSETS", "run_worker_first": ["/p/*"] },
+  // El motor se consulta por "service binding" (entre workers de la misma cuenta no se puede por internet)
+  "services": [{ "binding": "MOTOR", "service": "motor-kits" }]
 }
