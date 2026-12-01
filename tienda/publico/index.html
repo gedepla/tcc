@@ -2524,7 +2524,7 @@ document.addEventListener("click", async (e) => {
 });
 async function compartir(k) {
   {
-    const url = location.origin + "/p/" + k.id;   // link propio: en WhatsApp se ve la foto, el nombre y el precio
+    const url = location.origin + "/p/" + k.id + "?f=1";   // link propio: en WhatsApp se ve la foto, el nombre y el precio
     const texto = `Mirá esto en Tu Centro de Compras: ${k.name} — ${fmt(k.price)}\n${url}`;
     try {
       if (navigator.share) { await navigator.share({ title: k.name, text: `Mirá esto en Tu Centro de Compras: ${k.name} — ${fmt(k.price)}`, url }); }
