@@ -447,7 +447,7 @@ function prepararFoto(id) {
 }
 async function compartir(k) {
   if (!fotosListas[k.id]) toast("Preparando la foto para compartir…");
-  await Promise.race([prepararFoto(k.id), new Promise((r) => setTimeout(r, 9000))]);
+  await Promise.race([prepararFoto(k.id), new Promise((r) => setTimeout(r, 4000))]);
   {
     const url = location.origin + "/p/" + k.id + "?f=1";   // link propio: en WhatsApp se ve la foto, el nombre y el precio
     const texto = `Mirá esto en Tu Centro de Compras: ${k.name} — ${fmt(k.price)}\n${url}`;
@@ -457,6 +457,8 @@ async function compartir(k) {
     } catch (err) { if (err?.name !== "AbortError") open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank", "noopener"); }
   }
 }
+// al apoyar el dedo o el mouse sobre "Compartir" ya se empieza a preparar la foto
+document.addEventListener("pointerdown", (e) => { const b = e.target.closest("[data-share]"); if (b) prepararFoto(b.dataset.share); }, { passive: true });
 document.addEventListener("click", (e) => { if (e.target.closest("button")) return; const img = e.target.closest(".card .slide"); if (img) openDetail(img.closest(".card").dataset.id); });
 $("#openCart").onclick = () => openCart(true);
 $("#closeCart").onclick = $("#scrim").onclick = () => openCart(false);
