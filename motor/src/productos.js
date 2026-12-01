@@ -6,6 +6,7 @@
 //                   tienda que publique precio con el estándar schema.org)
 //  fuente "manual": precio fijo que cargás vos (mayoristas, Mercado 4, etc.)
 //  "muestra" es el nombre que ve el cliente en la tienda.
+//  "fotoComo": si la foto de la tienda trae el precio impreso, se usan las fotos limpias de esos productos.
 
 import { MEGA_CATALOGO } from "./mega.js";
 
@@ -15,7 +16,7 @@ const VISAO = "https://www.visaovip.com/es/prod/";
 
 export const PRODUCTOS = {
   // ---------- SEIVA: suplementos ----------
-  nadres: { fuente: "seiva", id: 51, muestra: "NAD+ 120 cápsulas + resveratrol 120 cápsulas" },
+  nadres: { fuente: "seiva", id: 51, muestra: "NAD+ 120 cápsulas + resveratrol 120 cápsulas", fotoComo: ["nadage", "resv"] },
   nadage: { fuente: "seiva", id: 122, muestra: "NAD-Age 120 cápsulas" },
   nadresv: { fuente: "seiva", id: 37, muestra: "NAD + resveratrol 120 cápsulas" },
   resv: { fuente: "seiva", id: 132, muestra: "Resveratrol 120 cápsulas" },
@@ -36,7 +37,7 @@ export const PRODUCTOS = {
   glicinato: { fuente: "seiva", id: 137, muestra: "Glicinato de magnesio 120 cápsulas" },
   treonato: { fuente: "seiva", id: 135, muestra: "L-treonato de magnesio 120 cápsulas" },
   magcit: { fuente: "seiva", id: 184, muestra: "Citrato de magnesio 120 cápsulas" },
-  magbistreo: { fuente: "seiva", id: 21, muestra: "Bisglicinato + treonato de magnesio (2 frascos)" },
+  magbistreo: { fuente: "seiva", id: 21, muestra: "Bisglicinato + treonato de magnesio (2 frascos)", fotoComo: ["treonato", "glicinato"] },
   magpot: { fuente: "seiva", id: 26, muestra: "Citrato de magnesio + potasio (2 frascos)" },
   omega3: { desc: "Suplemento de Omega 3 en cápsulas blandas, frasco de 120 cápsulas. Aporta los ácidos grasos EPA y DHA, que acompañan la salud del corazón y del cerebro. Tomar según la indicación del envase o de tu profesional de salud.", fuente: "seiva", id: 111, muestra: "Omega 3 120 cápsulas" },
   omega369: { fuente: "seiva", id: 147, muestra: "Omega 3-6-9 120 cápsulas" },

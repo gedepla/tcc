@@ -200,8 +200,12 @@ export function calcularKits(lecturas, anteriores = {}, imagenes = {}) {
         motivos.push(`${nombre}: subió de ${antes} a ${l.precio}`);
       }
       costo += l.precio * cant;
-      const foto = arreglarFoto(l.imagen || imagenes[clave]);   // si hoy no vino foto, se usa la última conocida
-      if (foto && !fotos.includes(foto)) fotos.push(foto);
+      // si la foto de la tienda trae el precio impreso, se usan las de los frascos por separado
+      const deFoto = PRODUCTOS[clave]?.fotoComo || [clave];
+      for (const fc of deFoto) {
+        const foto = arreglarFoto((fc === clave ? l.imagen : lecturas[fc]?.imagen) || imagenes[fc]);   // si hoy no vino foto, se usa la última conocida
+        if (foto && !fotos.includes(foto)) fotos.push(foto);
+      }
     }
     const precio = motivos.some((m) => /no se pudo|no está|no definido|falta|no existe|no publica|respondió|tardó|todavía|subrequests/.test(m)) ? null : precioDeVenta(costo, kit.categoria);
     if (kit.suelto && costo < (CONFIG.minimoSuelto || 0) && !PRODUCTOS[kit.items[0][0]]?.sinMinimo) motivos.push(`suelto: cuesta menos de ${CONFIG.minimoSuelto}`);
