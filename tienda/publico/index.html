@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TCC · Tu Centro de Compras | Envíos a todo el Paraguay</title>
-<meta name="description" content="Kits y productos originales desde Ciudad del Este para todo el Paraguay, con precios y stock actualizados. Pedí fácil por WhatsApp.">
+<meta name="description" content="Kits y productos originales para todo el Paraguay, con precios y stock actualizados. Pedí fácil por WhatsApp.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
@@ -1808,7 +1808,7 @@ body.tcc-modal-open { overflow: hidden; }
   <div class="wrap topbar-inner">
     <div class="topbar-items">
       <span><i class="topbar-dot" aria-hidden="true"></i> Envíos a los <strong>17 departamentos</strong> del Paraguay</span>
-      <span>✓ Productos <strong>100% originales</strong> desde Ciudad del Este</span>
+      <span>✓ Productos <strong>100% originales</strong></span>
     </div>
     <div class="topbar-items">
       <span>Pagás: <strong>efectivo, transferencia o QR en CDE</strong> · transferencia en el interior</span>
@@ -1870,7 +1870,7 @@ body.tcc-modal-open { overflow: hidden; }
     <div class="hero-copy">
       <span class="hero-badge"><i></i> Tienda online · Ciudad del Este, Paraguay</span>
       <h1>Lo mejor de Ciudad del Este, <em>directo a tu casa.</em></h1>
-      <p>Kits armados con productos originales a precio conveniente. Precios actualizados con las tiendas de CDE: si algo se agota, lo sacamos de la tienda. Sumás tus productos y coordinamos el envío por WhatsApp.</p>
+      <p>Kits armados con productos originales a precio conveniente. Sumás tus productos y coordinamos el envío por WhatsApp.</p>
       <div class="hero-actions">
         <a class="btn-hero-primary" href="#kits">Ver kits y productos</a>
         <a class="btn-hero-wa" href="https://wa.me/595992500100" target="_blank" rel="noopener">
@@ -1883,7 +1883,7 @@ body.tcc-modal-open { overflow: hidden; }
     <div class="hero-trust-card" aria-label="Garantías de compra">
       <div class="hero-trust-row">
         <span class="hero-trust-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
-        <div><strong>Productos 100% originales</strong><small>Seleccionados y verificados en Ciudad del Este antes de despachar.</small></div>
+        <div><strong>Productos 100% originales</strong><small>Seleccionados y verificados antes de despachar.</small></div>
       </div>
       <div class="hero-trust-row">
         <span class="hero-trust-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>
@@ -1922,7 +1922,7 @@ body.tcc-modal-open { overflow: hidden; }
     <div class="catalog-header">
       <div>
         <h2>Explorá nuestros kits</h2>
-        <span>Precios del momento, con stock confirmado en las tiendas de CDE</span>
+        <span>Precios del momento y stock confirmado</span>
       </div>
     </div>
 
@@ -1982,7 +1982,7 @@ body.tcc-modal-open { overflow: hidden; }
       <b>TCC</b>
       <small>Tu Centro de Compras · Paraguay</small>
     </div>
-    <p class="footer-legal">Los suplementos no reemplazan una alimentación variada; si tenés alguna condición de salud, consultá a tu médico. Precios en guaraníes (Gs), sujetos a disponibilidad en las tiendas de Ciudad del Este.</p>
+    <p class="footer-legal">Los suplementos no reemplazan una alimentación variada; si tenés alguna condición de salud, consultá a tu médico. Precios en guaraníes (Gs), sujetos a disponibilidad.</p>
   </div>
 </footer>
 
@@ -2293,7 +2293,7 @@ function productosDe(k) {
 function pintarDetalle() {
   if (!activeKit) return;
   const k = activeKit, ps = productosDe(k);
-  $("#tccDetailIncludes").innerHTML = ps.map((p) => `<li><b>${esc(p.n)}</b>${p.d ? `<p>${esc(p.d)}</p>` : `<p class="cargando">${detalle ? "Producto original, comprado en tiendas de Ciudad del Este y entregado sellado." : "Cargando descripción…"}</p>`}</li>`).join("");
+  $("#tccDetailIncludes").innerHTML = ps.map((p) => `<li><b>${esc(p.n)}</b>${p.d ? `<p>${esc(p.d)}</p>` : `<p class="cargando">${detalle ? "Producto original, entregado sellado." : "Cargando descripción…"}</p>`}</li>`).join("");
 }
 function updateDetailText() {
   const count = track.querySelectorAll(".slide").length;
