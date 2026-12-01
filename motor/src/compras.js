@@ -23,7 +23,7 @@ export const tiendaTexto = (prov) => prov + (TIENDAS[prov] ? " (" + TIENDAS[prov
 
 export function proveedorDe(clave) {
   const p = PRODUCTOS[clave] || {};
-  if (p.fuente === "seiva") return { proveedor: "Seiva", ref: `Código ${p.id} · ${NOMBRES_SEIVA[p.id] || p.muestra}`, link: "https://seiva.com.py" };
+  if (p.fuente === "seiva") return { proveedor: "Seiva", ref: `Código ${p.id} · ${NOMBRES_SEIVA[p.id] || p.muestra}`, link: `https://seiva.com.py/producto/${p.id}` };
   if (p.fuente === "web") {
     const host = new URL(p.url).hostname;
     const proveedor = /mega/.test(host) ? "Mega Eletrônicos" : /nissei/.test(host) ? "Nissei" : /visaovip/.test(host) ? "Visão VIP" : host.replace(/^www\./, "");
@@ -87,10 +87,10 @@ export function paginaCompras(clave, texto, lecturas, catalogo) {
 
   const kitsHtml = pedido.map((p) => `<li><b>#${p.kit.id}</b> ${esc(p.kit.nombre)} × ${p.cant}</li>`).join("");
   const gruposHtml = grupos.map((g, gi) => {
-    const textoCopiar = [`Pedido para ${tiendaTexto(g.proveedor)}:`, ...g.items.map((i) => `- ${i.cant} x ${i.producto}${i.ref ? " (" + i.ref + ")" : ""}`)].join("\n");
+    const textoCopiar = [`Pedido para ${tiendaTexto(g.proveedor)}:`, ...g.items.map((i) => `- ${i.cant} x ${i.producto}${i.ref ? " (" + i.ref + ")" : ""}${i.link ? "\n  " + i.link : ""}`)].join("\n");
     const filas = g.items.map((i) => `<tr${i.stock === false ? ' class="off"' : ""}>
       <td class="n">${i.cant}</td>
-      <td><b>${esc(i.producto)}</b><br><small>${esc(i.ref)}</small>${i.link && !/^https:\/\/seiva\.com\.py$/.test(i.link) ? `<br><a href="${esc(i.link)}" target="_blank" rel="noopener">Ver en la tienda ↗</a>` : ""}${i.stock === false ? '<br><b class="alerta">⚠️ Sin stock en la última lectura</b>' : ""}</td>
+      <td><b>${esc(i.producto)}</b><br><small>${esc(i.ref)}</small>${i.link ? `<br><a href="${esc(i.link)}" target="_blank" rel="noopener">Ver en la tienda ↗</a>` : ""}${i.stock === false ? '<br><b class="alerta">⚠️ Sin stock en la última lectura</b>' : ""}</td>
       <td class="d">${gs(i.costo)}<br><small>${esc(i.kits.join(" "))}</small></td></tr>`).join("");
     return `<section><h2>🏪 ${esc(g.proveedor)} <span>${gs(g.total)}</span></h2>
       <p class="tienda">Tienda: <b>${esc(tiendaTexto(g.proveedor))}</b></p>
