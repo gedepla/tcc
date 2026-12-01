@@ -141,7 +141,7 @@ function renderGrid() {
           <div class="dots">${sl.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}
       </div>
       <div class="body">
-        ${k.badge && k.badge !== "Producto" ? `<span class="sticker">${esc(k.badge)}</span>` : `<span class="sticker">${k.suelto ? "Producto" : "Kit de " + k.items.length + " productos"}</span>`}
+        ${k.badge && k.badge !== "Producto" ? `<span class="sticker">${esc(k.badge)}</span>` : `<span class="sticker">${k.suelto ? "Producto" : (k.items.length > 1 ? "Kit de " + k.items.length + " productos" : "Kit")}</span>`}
         <h3>${esc(k.name)}</h3>
         <p class="kit-description">${k.suelto ? esc(CATS[k.cat]?.[1] || "Producto original") + " · original, entregado sellado." : "Incluye: " + esc(k.items.join(", ")) + "."}</p>
         <button class="tcc-details-trigger" type="button" data-tcc-detail="${k.id}">${k.suelto ? "Ver descripción" : "Ver qué incluye y descripción"} <span aria-hidden="true">›</span></button>
@@ -225,7 +225,7 @@ function openDetail(id) {
   activeKit = k; activeIndex = 0;
   track.innerHTML = slides(k).join("");
   $("#tccDetailTitle").textContent = k.name;
-  $("#tccDetailKicker").textContent = `N° ${k.id} · ${k.suelto ? "Producto" : "Kit de " + k.items.length + " productos"} · ${CATS[k.cat]?.[1] || ""}`;
+  $("#tccDetailKicker").textContent = `N° ${k.id} · ${k.suelto ? "Producto" : (k.items.length > 1 ? "Kit de " + k.items.length + " productos" : "Kit")} · ${CATS[k.cat]?.[1] || ""}`;
   $("#tccDetailPrice").innerHTML = `${fmt(k.price)}<small>${envioTexto()}</small>`;
   $("#tccDetailIncTitle").textContent = k.suelto ? "Descripción" : "Este kit contiene";
   const many = track.querySelectorAll(".slide").length > 1;
