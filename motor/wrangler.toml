@@ -10,9 +10,9 @@ workers_dev = true
 binding = "CATALOGO"
 id = "b8cd18ddab964487a8f8f594889d263b"
 
-# Corre cada 10 minutos: lee 40 tiendas por vez, así los 308 productos se actualizan cada hora.
+# Corre cada 6 minutos: lee 40 tiendas por vez, así los ~1.350 productos se actualizan en ~3,5 horas (menos de 6).
 [triggers]
-crons = ["*/10 * * * *"]
+crons = ["*/6 * * * *"]
 
 # IA de Cloudflare: respaldo de Karrito cuando no hay clave de Claude (ANTHROPIC_API_KEY).
 [ai]

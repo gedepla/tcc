@@ -13,7 +13,8 @@ const MODELO_CF = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const WHATSAPP = "0992 500 100";
 
 const CATEGORIAS = {
-  longevidad: "Salud y vitaminas", fitness: "Fitness y gym (proteínas, suplementos, accesorios)", gym: "Hombre",
+  longevidad: "Salud y vitaminas", audio: "Audio (auriculares, parlantes)", tv: "TV y streaming", auto: "Auto",
+  movilidad: "Scooters, motos y bicis eléctricas", fitness: "Fitness y gym (proteínas, suplementos, accesorios)", gym: "Hombre",
   piel: "Belleza y cuidado de la piel", cabello: "Cabello", perfumes: "Perfumes", tecno: "Tecnología",
   hogar: "Hogar y tereré", mascotas: "Mascotas", bebe: "Bebé", regalos: "Regalos",
 };
@@ -133,7 +134,7 @@ async function conClaude(env, catalogo, mensajes) {
     body: JSON.stringify({
       model: env.MODELO_KARRITO || MODELO_CLAUDE,
       max_tokens: 400,
-      system: [{ type: "text", text: instrucciones(catalogo, false), cache_control: { type: "ephemeral" } }],
+      system: [{ type: "text", text: instrucciones(catalogoRelacionado(catalogo, mensajes, 60), false) }],
       messages: mensajes,
     }),
   });

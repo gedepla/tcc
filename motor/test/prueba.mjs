@@ -42,7 +42,13 @@ const vv = leerSchemaOrg('<meta property="og:availability" content="instock"/><m
 assert.deepEqual(vv, { precio: 71874, stock: true, imagen: "https://cdn.visaovip.com/a.jpg" });
 assert.equal(leerSchemaOrg('<meta property="og:availability" content="outofstock"/><meta property="product:sale_price:amount" content="5000"/>').stock, false);
 for (const k of KITS) for (const [c] of k.items) assert.ok(PRODUCTOS[c], `kit ${k.id}: producto ${c} no existe`);
+for (const [c, p] of Object.entries(PRODUCTOS)) if (!costo[c] && p.semilla) costo[c] = p.semilla;
 for (const c of Object.keys(PRODUCTOS)) assert.ok(costo[c], `sin costo de referencia: ${c}`);
+// Ganancia mínima: lo que queda limpio es al menos 20 % del precio, para cualquier costo
+for (let c = 5000; c < 20000000; c = Math.round(c * 1.37)) {
+  const p = precioDeVenta(c, "tecno"), limpio = p - c - CONFIG.costoDelivery;
+  assert.ok(limpio >= 0.2 * p, `costo ${c}: precio ${p} deja ${limpio}`);
+}
 
 // 2. Lectura en tandas: nunca más de 45 consultas por corrida y en pocas corridas se lee todo
 const env = { CATALOGO: kv() };
@@ -51,9 +57,10 @@ for (;;) {
   let n = 0; const f = crearFetch();
   const r = await actualizar(env, (u, o) => { n++; return f(u, o); });
   corridas++; max = Math.max(max, n);
-  const pend = JSON.parse(env.CATALOGO.m.get("catalogo.json")).filter((k) => k.motivos.some((m) => /todavía/.test(m))).length;
-  if (!pend) { console.log(`Todo leído en ${corridas} corridas · máximo ${max} consultas por corrida · visibles ${r.kitsActivos} de ${TODOS.length} (kits + sueltos)`); break; }
-  assert.ok(corridas < 12, "demasiadas corridas para leer todo");
+  const leidas = Object.keys(JSON.parse(env.CATALOGO.m.get("estado")).lecturas || {}).length;
+  const pend = Object.values(PRODUCTOS).filter((p) => p.fuente === "web").length - (leidas - Object.values(PRODUCTOS).filter((p) => p.fuente === "seiva").length);
+  if (pend <= 0) { console.log(`Todo leído en ${corridas} corridas · máximo ${max} consultas por corrida · visibles ${r.kitsActivos} de ${TODOS.length} (kits + sueltos)`); break; }
+  assert.ok(corridas * 6 / 60 < 6, `una vuelta completa tarda más de 6 horas (${corridas} corridas)`);
 }
 assert.ok(max <= 45, `consultas por corrida: ${max}`);
 const todo = JSON.parse(env.CATALOGO.m.get("catalogo.json"));
@@ -63,11 +70,14 @@ assert.equal(kits.filter((k) => k.activo).length, N, "con todo en stock se ven t
 const sueltos = todo.filter((k) => k.suelto);
 assert.ok(sueltos.every((s) => s.activo === (s.costo >= CONFIG.minimoSuelto)), "sueltos según costo mínimo");
 console.log(`Sueltos a la venta: ${sueltos.filter((s) => s.activo).length} de ${sueltos.length}`);
+const malos = todo.filter((k) => k.activo && k.ganancia < 0.2 * k.precio);
+assert.equal(malos.length, 0, "ganancia menor al 20 %: " + malos.slice(0, 3).map((k) => k.id).join(","));
+console.log(`Ganancia limpia mínima: ${Math.min(...todo.filter((k) => k.activo).map((k) => Math.round(100 * k.ganancia / k.precio)))} % del precio.`);
 assert.ok(!CONFIG.precioMaximo || kits.every((k) => k.precio <= CONFIG.precioMaximo));
 
 // 3. Un producto sin stock oculta solo sus kits
 const unoWeb = "kshamp";
-for (let i = 0; i < 8; i++) await actualizar(env, crearFetch({ sinStock: [unoWeb] }));
+for (let i = 0; i < 40; i++) await actualizar(env, crearFetch({ sinStock: [unoWeb] }));
 const k3 = JSON.parse(env.CATALOGO.m.get("catalogo.json")).filter((k) => !k.suelto);
 const afectados = KITS.filter((k) => k.items.some(([c]) => c === unoWeb)).map((k) => k.id);
 assert.ok(afectados.every((id) => !k3.find((k) => k.id === id).activo), "kits con el producto sin stock quedan ocultos");

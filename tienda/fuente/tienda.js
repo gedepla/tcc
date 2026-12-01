@@ -1,0 +1,457 @@
+// ============================================================
+//  TIENDA TCC · conectada al motor (precios y stock en vivo)
+// ============================================================
+const WHATSAPP = "595992500100";
+const MOTOR = "https://motor-kits.gedepla.workers.dev";
+const CATALOGO = MOTOR + "/kits.csv";        // solo lo que está a la venta hoy, con precio con ganancia
+const DETALLE = MOTOR + "/detalle.json";     // descripción completa de cada producto
+const RESPALDO = __RESPALDO__;               // copia por si el motor no responde
+const ZONAS = __ZONAS__;                     // ciudades y barrios
+const CENTRO = { lat: -25.5097, lng: -54.6111 }, RADIO_KM = 20;   // delivery incluido hasta 20 km del centro de CDE
+const PAGE_SIZE = 24;
+
+const CATS = {
+  vendidos: ["⭐", "Más vendidos"], longevidad: ["💊", "Salud"], fitness: ["🏋️", "Fitness"], gym: ["💪", "Hombre"],
+  piel: ["🧴", "Skincare y belleza"], cabello: ["💇", "Cabello"], perfumes: ["🌸", "Perfumes"], audio: ["🎧", "Audio"],
+  tv: ["📺", "TV y streaming"], tecno: ["📱", "Tecnología"], auto: ["🚗", "Auto"], movilidad: ["🛴", "Movilidad eléctrica"],
+  hogar: ["🧉", "Hogar y tereré"], mascotas: ["🐶", "Mascotas"], bebe: ["🍼", "Bebé"], regalos: ["🎁", "Regalos"],
+};
+const FOTOS_POR_MOTOR = ["seiva.com.py"];
+const fotoUrl = (f) => FOTOS_POR_MOTOR.some((b) => f.includes(b)) ? MOTOR + "/foto?u=" + encodeURIComponent(f) : f;
+
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const fmt = (n) => Number(n).toLocaleString("es-PY") + " Gs";
+const normal = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+let KITS = [], byId = {}, detalle = null;
+let cat = "todos", query = "", visibleLimit = PAGE_SIZE, searchTimer = null, cart = {};
+let gps = null, km = null;
+try { cart = JSON.parse(localStorage.getItem("tcc-pedido") || "{}") || {}; } catch (e) { cart = {}; }
+const save = () => { try { localStorage.setItem("tcc-pedido", JSON.stringify(cart)); } catch (e) {} };
+
+// ---------- catálogo ----------
+function parseCSV(txt) {
+  const clean = txt.replace(/^﻿/, ""), rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i];
+    if (q) { if (ch === '"' && clean[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && clean[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter((r) => r.some((c) => c.trim()));
+}
+function kitsDeCSV(txt) {
+  const [head, ...rows] = parseCSV(txt); if (!head) return [];
+  const h = head.map((x) => x.trim()), col = (r, n) => (r[h.indexOf(n)] || "").trim();
+  return rows.map((r) => ({
+    id: col(r, "id"), cat: col(r, "categoria"), name: col(r, "nombre"), price: Number(col(r, "precio")) || 0,
+    items: col(r, "productos").split(/\s*\|\s*/).filter(Boolean), badge: col(r, "etiqueta"),
+    fotos: ["foto1", "foto2", "foto3", "foto4"].map((n) => col(r, n)).filter((f) => /^https?:/.test(f)).map(fotoUrl),
+    destacado: /^s[ií]/i.test(col(r, "destacado")), suelto: col(r, "tipo") === "producto", activo: /^s[ií]/i.test(col(r, "activo")),
+  })).filter((k) => k.activo && k.price > 0 && k.id && k.name)
+    .sort((a, b) => (a.suelto - b.suelto) || (b.destacado - a.destacado) || (a.price - b.price));
+}
+function setKits(list) {
+  if (!list.length) return;
+  KITS = list.map((k) => ({ ...k, _s: normal(k.id + " " + k.name + " " + k.items.join(" ") + " " + (CATS[k.cat]?.[1] || "")) }));
+  byId = Object.fromEntries(KITS.map((k) => [String(k.id), k]));
+  Object.keys(cart).forEach((id) => { if (!byId[id]) delete cart[id]; });
+  if (cat !== "todos" && !listaDe(cat, "").length) cat = "todos";
+  renderCats(); renderGrid(); renderCart(); abrirDesdeLink();
+}
+function cargarDetalle() {
+  if (detalle) return Promise.resolve(detalle);
+  return fetch(DETALLE).then((r) => r.json()).then((d) => (detalle = d)).catch(() => null);
+}
+
+// ---------- categorías, búsqueda y grilla ----------
+function listaDe(c, q) {
+  let l = c === "todos" ? KITS : c === "vendidos" ? KITS.filter((k) => k.destacado) : KITS.filter((k) => k.cat === c);
+  q = normal(q).trim(); if (!q) return l;
+  const num = q.replace(/^#|^(kit|n°|nro\.?|numero)\s*/, "");
+  if (/^\d+$/.test(num)) return l.filter((k) => k.id === num).concat(l.filter((k) => k.id !== num && k.id.startsWith(num)));
+  const pal = q.split(/\s+/).filter((w) => w.length > 1).map((w) => w.length > 4 ? w.replace(/(es|s)$/, "") : w);
+  const desc = (k) => detalle?.kits?.[k.id] ? normal(detalle.kits[k.id].map(([c]) => detalle.productos?.[c]?.d || "").join(" ")) : "";
+  return l.map((k) => {
+    let p = 0;
+    for (const w of pal) { if (normal(k.name).includes(w)) p += 3; else if (k._s.includes(w)) p += 2; else if (desc(k).includes(w)) p += 1; else return [0, k]; }
+    return [p, k];
+  }).filter(([p]) => p > 0).sort((a, b) => b[0] - a[0]).map(([, k]) => k);
+}
+function renderCats() {
+  const usadas = Object.keys(CATS).filter((c) => listaDe(c, "").length);
+  $("#cats").innerHTML = [["todos", ["▦", "Todos"]], ...usadas.map((c) => [c, CATS[c]])].map(([k, [ic, n]]) =>
+    `<button class="cat" type="button" data-cat="${k}" aria-pressed="${k === cat}"><span class="ic" aria-hidden="true">${ic}</span><span>${n} <small>${listaDe(k, "").length}</small></span></button>`).join("");
+}
+function dibujo(k) {
+  const [ic] = CATS[k.cat] || ["🎁"];
+  return `<div class="slide"><div class="dibujo" role="img" aria-label="${esc(k.name)}">${ic}</div></div>`;
+}
+function slides(k) {
+  return k.fotos.length ? k.fotos.map((f) => `<div class="slide"><img src="${esc(f)}" alt="${esc(k.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="fotoFalla(this)"></div>`) : [dibujo(k)];
+}
+function fotoFalla(img) {
+  const slide = img.parentElement, track = slide.parentElement;
+  if (track.querySelectorAll("img").length > 1) { slide.remove(); return; }
+  const k = byId[track.closest("[data-id]")?.dataset.id] || { cat: "regalos", name: "" };
+  slide.outerHTML = dibujo(k);
+}
+function envioTexto() { return lejos() ? "+ envío al recibir" : "Envío incluido en CDE y 20 km"; }
+function renderGrid() {
+  const list = listaDe(cat, query), page = list.slice(0, visibleLimit);
+  $("#grid").innerHTML = page.map((k) => {
+    const sl = slides(k), n = sl.length, en = cart[k.id] || 0;
+    return `
+    <article class="card" data-id="${k.id}">
+      <div class="car">
+        <div class="track" data-n="${n}">${sl.join("")}</div>
+        <span class="tcc-num">N° ${k.id}</span>
+        ${n > 1 ? `<span class="count">1/${n}</span>
+          <button class="arr prev" type="button" data-go="-1" aria-label="Foto anterior">‹</button>
+          <button class="arr next" type="button" data-go="1" aria-label="Foto siguiente">›</button>
+          <div class="dots">${sl.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}
+      </div>
+      <div class="body">
+        ${k.badge && k.badge !== "Producto" ? `<span class="sticker">${esc(k.badge)}</span>` : `<span class="sticker">${k.suelto ? "Producto" : "Kit de " + k.items.length + " productos"}</span>`}
+        <h3>${esc(k.name)}</h3>
+        <p class="kit-description">${k.suelto ? esc(CATS[k.cat]?.[1] || "Producto original") + " · original, entregado sellado." : "Incluye: " + esc(k.items.join(", ")) + "."}</p>
+        <button class="tcc-details-trigger" type="button" data-tcc-detail="${k.id}">${k.suelto ? "Ver descripción" : "Ver qué incluye y descripción"} <span aria-hidden="true">›</span></button>
+        <div class="buy">
+          <div class="tcc-price-stack">
+            <span class="price">${fmt(k.price)}</span>
+            <span class="tcc-shipping-hint">${envioTexto()}</span>
+          </div>
+          <div class="buy-actions">
+            <button class="add" type="button" data-add="${k.id}">${en ? `✓ En tu pedido (${en})` : "Agregar"}</button>
+            <button class="share-kit" type="button" data-share="${k.id}" aria-label="Compartir ${esc(k.name)}">Compartir</button>
+          </div>
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+  $("#empty").hidden = list.length > 0;
+  if (!list.length && query.trim()) $("#empty").innerHTML = `No encontramos “${esc(query.trim())}”. <button type="button" class="link-karrito" data-karrito-q="${esc(query.trim())}">Preguntale a Karrito</button> o probá con otra palabra.`;
+  const more = $("#loadMoreWrap");
+  more.hidden = !list.length;
+  $("#catalogCount").textContent = `Mostrando ${page.length} de ${list.length}`;
+  $("#loadMoreBtn").hidden = list.length <= page.length;
+  $("#loadMoreBtn").textContent = `Ver más (faltan ${list.length - page.length})`;
+  document.querySelectorAll("#grid .track").forEach((tr) => {
+    if (+tr.dataset.n < 2) return;
+    tr.addEventListener("scroll", () => {
+      const i = Math.round(tr.scrollLeft / Math.max(tr.clientWidth, 1)), car = tr.parentElement;
+      car.querySelectorAll(".dots i").forEach((d, j) => d.classList.toggle("on", j === i));
+      const c = car.querySelector(".count"); if (c) c.textContent = `${i + 1}/${tr.dataset.n}`;
+    }, { passive: true });
+  });
+  arrancarCarruseles();
+}
+// Las fotos de cada tarjeta pasan solas (si la persona no está tocando esa tarjeta)
+const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function arrancarCarruseles() {
+  clearInterval(arrancarCarruseles.t); if (sinMovimiento) return;
+  arrancarCarruseles.t = setInterval(() => {
+    if (document.hidden || $("#tccDetailModal").getAttribute("aria-hidden") === "false") return;
+    document.querySelectorAll("#grid .card").forEach((card) => {
+      const tr = card.querySelector(".track"), n = +tr.dataset.n;
+      if (n < 2 || card.matches(":hover") || card.contains(document.activeElement)) return;
+      const r = card.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+      const i = Math.round(tr.scrollLeft / Math.max(tr.clientWidth, 1));
+      tr.scrollTo({ left: ((i + 1) % n) * tr.clientWidth, behavior: "smooth" });
+    });
+  }, 3600);
+}
+
+// ---------- detalle del kit: fotos en slideshow + descripción de cada producto ----------
+let activeKit = null, activeIndex = 0, detailTimer = null;
+const track = $("#tccDetailTrack"), modal = $("#tccDetailModal");
+function productosDe(k) {
+  const items = detalle?.kits?.[k.id];
+  if (!items) return k.items.map((n) => ({ n, d: "" }));
+  return items.map(([c, cant]) => ({ n: (cant > 1 ? cant + " x " : "") + (detalle.productos?.[c]?.n || c), d: detalle.productos?.[c]?.d || "" }));
+}
+function pintarDetalle() {
+  if (!activeKit) return;
+  const k = activeKit, ps = productosDe(k);
+  $("#tccDetailIncludes").innerHTML = ps.map((p) => `<li><b>${esc(p.n)}</b>${p.d ? `<p>${esc(p.d)}</p>` : `<p class="cargando">${detalle ? "Producto original, comprado en tiendas de Ciudad del Este y entregado sellado." : "Cargando descripción…"}</p>`}</li>`).join("");
+}
+function updateDetailText() {
+  const count = track.querySelectorAll(".slide").length;
+  $("#tccDetailCounter").textContent = count > 1 ? `${activeIndex + 1} / ${count}` : "";
+  $("#tccDetailDots").innerHTML = count > 1 ? Array.from({ length: count }, (_, i) => `<button type="button" data-detail-dot="${i}" aria-label="Ver foto ${i + 1}" aria-current="${i === activeIndex}"></button>`).join("") : "";
+}
+function goTo(i) {
+  const n = track.querySelectorAll(".slide").length; if (!n) return;
+  activeIndex = (i + n) % n;
+  track.scrollTo({ left: activeIndex * track.clientWidth, behavior: sinMovimiento ? "auto" : "smooth" });
+  updateDetailText();
+}
+function startDetailTimer() {
+  clearInterval(detailTimer);
+  if (sinMovimiento || track.querySelectorAll(".slide").length < 2) return;
+  detailTimer = setInterval(() => { if (!document.hidden) goTo(activeIndex + 1); }, 3000);
+}
+function openDetail(id) {
+  const k = byId[String(id)]; if (!k) return;
+  activeKit = k; activeIndex = 0;
+  track.innerHTML = slides(k).join("");
+  $("#tccDetailTitle").textContent = k.name;
+  $("#tccDetailKicker").textContent = `N° ${k.id} · ${k.suelto ? "Producto" : "Kit de " + k.items.length + " productos"} · ${CATS[k.cat]?.[1] || ""}`;
+  $("#tccDetailPrice").innerHTML = `${fmt(k.price)}<small>${envioTexto()}</small>`;
+  $("#tccDetailIncTitle").textContent = k.suelto ? "Descripción" : "Este kit contiene";
+  const many = track.querySelectorAll(".slide").length > 1;
+  $("#tccDetailPrev").hidden = !many; $("#tccDetailNext").hidden = !many;
+  pintarDetalle(); pintarBotonDetalle();
+  modal.setAttribute("aria-hidden", "false"); document.body.classList.add("tcc-modal-open");
+  track.scrollLeft = 0; updateDetailText(); startDetailTimer(); $("#tccDetailClose").focus();
+  history.replaceState(null, "", "#k" + k.id);
+  cargarDetalle().then(() => { if (activeKit === k) pintarDetalle(); });
+}
+function pintarBotonDetalle() {
+  const n = activeKit ? cart[activeKit.id] || 0 : 0;
+  $("#tccDetailAdd").textContent = n ? `✓ En tu pedido (${n}) · Agregar otro` : "Agregar al pedido";
+}
+function closeDetail() {
+  modal.setAttribute("aria-hidden", "true"); document.body.classList.remove("tcc-modal-open");
+  clearInterval(detailTimer); activeKit = null;
+  if (location.hash.startsWith("#k")) history.replaceState(null, "", location.pathname);
+}
+function abrirDesdeLink() { const m = location.hash.match(/^#k(\d+)$/); if (m && byId[m[1]] && !activeKit) openDetail(m[1]); }
+modal.addEventListener("click", (e) => {
+  if (e.target.closest("[data-tcc-close]")) closeDetail();
+  const dot = e.target.closest("[data-detail-dot]"); if (dot) { goTo(+dot.dataset.detailDot); startDetailTimer(); }
+});
+$("#tccDetailPrev").onclick = () => { goTo(activeIndex - 1); startDetailTimer(); };
+$("#tccDetailNext").onclick = () => { goTo(activeIndex + 1); startDetailTimer(); };
+["pointerdown", "touchstart", "wheel"].forEach((ev) => track.addEventListener(ev, () => { clearInterval(detailTimer); clearTimeout(track.t); track.t = setTimeout(startDetailTimer, 6000); }, { passive: true }));
+track.addEventListener("scroll", () => { const i = Math.round(track.scrollLeft / Math.max(track.clientWidth, 1)); if (i !== activeIndex) { activeIndex = i; updateDetailText(); } }, { passive: true });
+$("#tccDetailAdd").onclick = () => { if (activeKit) agregar(activeKit.id); pintarBotonDetalle(); };
+$("#tccDetailVer").onclick = () => { closeDetail(); openCart(true); };
+
+// ---------- pedido ----------
+function agregar(id) {
+  cart[id] = (cart[id] || 0) + 1; save(); renderCart(); toast("✅ Agregado a tu pedido");
+  document.querySelectorAll(`[data-add="${id}"]`).forEach((b) => { b.textContent = `✓ En tu pedido (${cart[id]})`; });
+  const cb = $("#openCart"); cb.classList.remove("bump"); void cb.offsetWidth; cb.classList.add("bump");
+}
+const ciudad = () => $("#f-zone").value === "Otra ciudad" ? $("#f-zone-custom").value.trim() : $("#f-zone").value;
+const barrio = () => ($("#f-neighborhood").value === "__otro__" || $("#f-zone").value === "Otra ciudad") ? $("#f-neighborhood-custom").value.trim() : $("#f-neighborhood").value;
+const cerca = () => ZONAS.cerca.includes($("#f-zone").value);
+function lejos() { const z = $("#f-zone").value; return (z && !ZONAS.cerca.includes(z)) || (km != null && km > RADIO_KM); }
+function kmDesdeCDE(lat, lng) {
+  const r = Math.PI / 180, dLat = (lat - CENTRO.lat) * r, dLng = (lng - CENTRO.lng) * r;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(CENTRO.lat * r) * Math.cos(lat * r) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(a));
+}
+function lineas() { return Object.keys(cart).filter((id) => byId[id] && cart[id] > 0); }
+const subtotal = () => lineas().reduce((s, id) => s + byId[id].price * cart[id], 0);
+function aplicarZona() {
+  const l = lejos();
+  $("#carrierWrap").hidden = !l;
+  const pay = $("#f-pay"), antes = pay.value;
+  const ops = l ? ["Transferencia"] : ["Efectivo al recibir", "Transferencia", "QR"];
+  pay.innerHTML = `<option value="">Elegí cómo pagás</option>` + ops.map((o) => `<option>${o}</option>`).join("");
+  if (ops.includes(antes)) pay.value = antes; else if (l) pay.value = "Transferencia";
+  $("#avisoZona").hidden = !$("#f-zone").value && km == null;
+  $("#avisoZona").innerHTML = l
+    ? `📦 <b>Envío al interior${km != null && km > RADIO_KM ? ` (estás a ${Math.round(km)} km de CDE)` : ""}.</b><br>1) Pagás tus productos por <b>transferencia</b> antes del envío.<br>2) El <b>envío</b> lo pagás al recibir.`
+    : `🚚 <b>Delivery incluido</b> en Ciudad del Este y hasta ${RADIO_KM} km. Pagás al recibir o por transferencia/QR.`;
+  renderCart(); if (activeKit) $("#tccDetailPrice").innerHTML = `${fmt(activeKit.price)}<small>${envioTexto()}</small>`;
+  document.querySelectorAll(".tcc-shipping-hint").forEach((e) => { e.textContent = envioTexto(); });
+}
+function message() {
+  const l = lejos();
+  return [
+    "¡Hola! Quiero hacer este pedido:",
+    ...lineas().map((id) => `🎁 #${id} ${byId[id].name} x${cart[id]} = ${fmt(byId[id].price * cart[id])}`),
+    ...(l ? [`💰 Total productos: ${fmt(subtotal())}`, "🏦 Pago de productos: TRANSFERENCIA antes del envío", "🚚 Envío: se abona AL RECIBIR", `🚛 Transportadora: ${$("#f-carrier").value}`]
+          : [`💰 Total: ${fmt(subtotal())} (envío incluido)`]),
+    `👤 Nombre: ${$("#f-name").value.trim()}`,
+    `🏙️ Ciudad: ${ciudad()}`,
+    `🏘️ Barrio: ${barrio()}`,
+    $("#f-addr").value.trim() && `🏠 Referencia: ${$("#f-addr").value.trim()}`,
+    `📍 Ubicación: ${gps ? `https://maps.google.com/?q=${gps.lat},${gps.lng}` : "-"}${km != null ? ` (a ${Math.round(km)} km del centro de CDE)` : ""}`,
+    `💳 Pago: ${l ? "transferencia de los productos + envío al recibir" : $("#f-pay").value}`,
+  ].filter(Boolean).join("\n");
+}
+function falta() {
+  if (!lineas().length) return "Tu pedido está vacío: agregá al menos un kit.";
+  if (!$("#f-name").value.trim()) return "Escribí tu nombre.";
+  if (!ciudad()) return "Elegí tu ciudad.";
+  if (!barrio()) return "Elegí tu barrio (o escribilo en “Otro barrio”).";
+  if (!gps) return "Falta tu ubicación: tocá “Usar mi ubicación actual”. Sin ubicación no se puede completar el pedido.";
+  if (!$("#f-pay").value) return "Elegí cómo vas a pagar.";
+  return "";
+}
+function renderCart() {
+  const ids = lineas(), n = ids.reduce((s, id) => s + cart[id], 0);
+  $("#count").textContent = n;
+  $("#lines").innerHTML = ids.length ? ids.map((id) => {
+    const k = byId[id];
+    const th = k.fotos[0] ? `<img src="${esc(k.fotos[0])}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${CATS[k.cat]?.[0] || "🎁"}'))">` : (CATS[k.cat]?.[0] || "🎁");
+    return `<div class="line"><div class="th">${th}</div><strong>N° ${k.id} · ${esc(k.name)}</strong><span class="lp">${fmt(k.price * cart[id])}</span>
+      <div class="qty"><button type="button" data-dec="${id}" aria-label="Quitar uno">−</button><output>${cart[id]}</output><button type="button" data-inc="${id}" aria-label="Agregar uno">+</button></div>
+      <button class="rm" type="button" data-rm="${id}">Quitar</button></div>`;
+  }).join("") : `<p class="emptycart">Todavía no agregaste nada. ¡Elegí tus favoritos!</p>`;
+  $("#sum").innerHTML = ids.length ? `<div><span>Productos</span><span>${fmt(subtotal())}</span></div>
+    <div><span>Envío</span><span>${lejos() ? "Lo pagás al recibir" : "Incluido"}</span></div>
+    <div class="tot"><span>Total${lejos() ? " productos" : ""}</span><span>${fmt(subtotal())}</span></div>` : "";
+  $("#sum").hidden = !ids.length;
+  $("#send").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(message());
+  $("#send").setAttribute("aria-disabled", falta() ? "true" : "false");
+}
+function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 1800); }
+function openCart(o) { $("#cart").hidden = !o; $("#scrim").hidden = !o; document.body.classList.toggle("tcc-modal-open", o); if (o) { aplicarZona(); $("#closeCart").focus(); } }
+function mostrarError(t) { $("#err").textContent = "⚠️ " + t; $("#err").hidden = false; $("#err").scrollIntoView({ behavior: "smooth", block: "center" }); }
+
+// ciudades y barrios
+$("#f-zone").innerHTML = `<option value="">Elegí tu ciudad</option>
+  <optgroup label="Delivery incluido (CDE y hasta 20 km)">${ZONAS.cerca.map((c) => `<option>${c}</option>`).join("")}</optgroup>
+  <optgroup label="Resto del país (envío al recibir)">${ZONAS.pais.map((c) => `<option>${c}</option>`).join("")}<option>Otra ciudad</option></optgroup>`;
+$("#f-zone").addEventListener("change", () => {
+  const z = $("#f-zone").value, otra = z === "Otra ciudad", bs = ZONAS.barrios[z];
+  $("#f-zone-custom").hidden = !otra;
+  $("#f-neighborhood").hidden = otra; $("#f-neighborhood").disabled = !bs;
+  $("#f-neighborhood").innerHTML = bs ? `<option value="">Elegí tu barrio</option>${bs.map((b) => `<option>${esc(b)}</option>`).join("")}<option value="__otro__">Otro barrio (escribir)</option>` : `<option value="">Primero elegí tu ciudad</option>`;
+  $("#f-neighborhood-custom").hidden = !otra;
+  $("#err").hidden = true; aplicarZona();
+});
+$("#f-neighborhood").addEventListener("change", () => { $("#f-neighborhood-custom").hidden = $("#f-neighborhood").value !== "__otro__"; if (!$("#f-neighborhood-custom").hidden) $("#f-neighborhood-custom").focus(); renderCart(); });
+["#f-name", "#f-addr", "#f-zone-custom", "#f-neighborhood-custom", "#f-pay", "#f-carrier"].forEach((s) => $(s).addEventListener("input", () => { $("#err").hidden = true; renderCart(); }));
+$("#gpsBtn").onclick = () => {
+  const msg = $("#gpsMsg");
+  if (!navigator.geolocation) { msg.textContent = "Tu navegador no deja mandar la ubicación. Escribinos por WhatsApp y mandala por ahí."; return; }
+  $("#gpsTxt").textContent = "Buscando tu ubicación…";
+  navigator.geolocation.getCurrentPosition((p) => {
+    gps = { lat: p.coords.latitude.toFixed(6), lng: p.coords.longitude.toFixed(6) };
+    km = kmDesdeCDE(p.coords.latitude, p.coords.longitude);
+    $("#gpsBtn").classList.add("ok"); $("#gpsTxt").textContent = "✅ Ubicación lista";
+    msg.innerHTML = `Estás a ${Math.round(km)} km del centro de CDE. <a href="https://maps.google.com/?q=${gps.lat},${gps.lng}" target="_blank" rel="noopener">Ver en el mapa</a>`;
+    $("#err").hidden = true; aplicarZona();
+  }, (err) => {
+    $("#gpsTxt").textContent = "📍 Usar mi ubicación actual";
+    msg.textContent = err.code === 1 ? "No diste permiso. Tocá el candado de arriba, activá “Ubicación” y probá de nuevo." : "No pudimos obtener tu ubicación. Activá el GPS y probá de nuevo.";
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+};
+$("#send").addEventListener("click", (e) => {
+  const f = falta(); if (f) { e.preventDefault(); mostrarError(f); return; }
+  cart = {}; save(); setTimeout(() => { renderCart(); renderGrid(); }, 500);
+  toast("¡Aguyje! Abrimos WhatsApp con tu pedido");
+});
+$("#copy").onclick = () => {
+  const txt = message(), ok = () => toast("Mensaje copiado");
+  const viejo = () => { const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); ok(); } catch (e) {} ta.remove(); };
+  navigator.clipboard?.writeText(txt).then(ok, viejo) ?? viejo();
+};
+// pedido sin WhatsApp (por ejemplo en la PC): se guarda en el motor y llega al correo
+$("#porCorreo").onclick = () => { $("#cajaCorreo").hidden = false; $("#celular").focus(); };
+["#celular", "#correo"].forEach((s) => $(s).addEventListener("input", () => { $("#errorCorreo").hidden = true; }));
+$("#enviarCorreo").onclick = async () => {
+  const f = falta(); if (f) { mostrarError(f); return; }
+  const celular = $("#celular").value.trim(), correo = $("#correo").value.trim();
+  const err = (t) => { $("#errorCorreo").textContent = "⚠️ " + t; $("#errorCorreo").hidden = false; };
+  if (celular.replace(/\D/g, "").length < 6) { err("Escribí tu celular para que te confirmemos el pedido."); $("#celular").focus(); return; }
+  if (correo && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) { err("Revisá tu correo, parece incompleto."); return; }
+  const b = $("#enviarCorreo"); b.disabled = true; b.textContent = "Enviando tu pedido…";
+  let numero = null;
+  try { const r = await fetch(MOTOR + "/pedido", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texto: message(), celular, correo }) }).then((r) => r.json()); if (r.ok) numero = r.numero; } catch (e) {}
+  b.disabled = false; b.textContent = "Enviar pedido desde acá";
+  if (!numero) { err("No se pudo enviar. Revisá tu internet o escribinos al 0992 500 100."); return; }
+  cart = {}; save(); renderCart(); renderGrid();
+  $("#cajaCorreo").innerHTML = `<div class="listo-correo"><b>¡Aguyje! Recibimos tu pedido N° ${numero}.</b><p>Te llamamos o escribimos al ${esc(celular)} para confirmarlo. No pagás nada hasta que te confirmemos.</p></div>`;
+  toast("✅ Pedido enviado");
+};
+
+// ---------- clics generales ----------
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button,a"); if (!b) return;
+  if (b.dataset.cat) { cat = b.dataset.cat; visibleLimit = PAGE_SIZE; renderCats(); renderGrid(); }
+  else if (b.dataset.go) { const tr = b.parentElement.querySelector(".track"); tr.scrollBy({ left: tr.clientWidth * +b.dataset.go }); }
+  else if (b.dataset.add) agregar(b.dataset.add);
+  else if (b.dataset.tccDetail) openDetail(b.dataset.tccDetail);
+  else if (b.dataset.inc) { cart[b.dataset.inc]++; save(); renderCart(); }
+  else if (b.dataset.dec) { cart[b.dataset.dec]--; if (cart[b.dataset.dec] <= 0) delete cart[b.dataset.dec]; save(); renderCart(); renderGrid(); }
+  else if (b.dataset.rm) { delete cart[b.dataset.rm]; save(); renderCart(); renderGrid(); }
+  else if (b.dataset.abrirKarrito !== undefined) { e.preventDefault(); kabrir(); }
+  else if (b.dataset.karritoQ) { kabrir(); kpreguntar("Busco " + b.dataset.karritoQ); }
+  else if (b.dataset.share) {
+    const k = byId[b.dataset.share]; if (!k) return;
+    const url = location.origin + location.pathname + "#k" + k.id;
+    const texto = `Mirá esto en Tu Centro de Compras: ${k.name} (N° ${k.id}) — ${fmt(k.price)}\n${url}`;
+    try {
+      if (navigator.share) { await navigator.share({ title: k.name, text: texto, url }); }
+      else { await navigator.clipboard.writeText(texto); toast("Link copiado para compartir"); }
+    } catch (err) { if (err?.name !== "AbortError") open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank", "noopener"); }
+  }
+});
+document.addEventListener("click", (e) => { const img = e.target.closest(".card .slide"); if (img) openDetail(img.closest(".card").dataset.id); });
+$("#openCart").onclick = () => openCart(true);
+$("#closeCart").onclick = $("#scrim").onclick = () => openCart(false);
+$("#loadMoreBtn").onclick = () => { visibleLimit += PAGE_SIZE; renderGrid(); };
+$("#q").addEventListener("input", (e) => {
+  query = e.target.value; visibleLimit = PAGE_SIZE; clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { if (query.trim() && cat !== "todos") { cat = "todos"; renderCats(); } renderGrid(); if (query.trim()) document.getElementById("kits").scrollIntoView({ behavior: "smooth" }); }, 200);
+  if (query.trim().length > 2) cargarDetalle().then(() => renderGrid());
+});
+$("#q").form?.addEventListener("submit", (e) => e.preventDefault());
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") { if (modal.getAttribute("aria-hidden") === "false") { if (e.key === "ArrowRight") goTo(activeIndex + 1); if (e.key === "ArrowLeft") goTo(activeIndex - 1); } return; }
+  if (!$("#kchat").hidden) kcerrar(); else if (modal.getAttribute("aria-hidden") === "false") closeDetail(); else openCart(false);
+});
+addEventListener("hashchange", abrirDesdeLink);
+
+// ---------- Karrito: la mascota que ayuda a elegir ----------
+const KARRITO_SVG = '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 36h76l-9 40a8 8 0 0 1-8 6H44a8 8 0 0 1-8-6z" fill="#2563eb"/><path d="M14 26h12l6 10" fill="none" stroke="#0f2544" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="56" cy="56" r="9" fill="#fff"/><circle cx="82" cy="56" r="9" fill="#fff"/><circle cx="58" cy="57" r="4.5" fill="#0f2544"/><circle cx="84" cy="57" r="4.5" fill="#0f2544"/><path d="M60 69q9 8 18 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="95" r="9" fill="#0f2544"/><circle cx="50" cy="95" r="3.5" fill="#ffd814"/><circle cx="86" cy="95" r="9" fill="#0f2544"/><circle cx="86" cy="95" r="3.5" fill="#ffd814"/><g transform="rotate(18 100 24)"><path d="M92 10h16a3 3 0 0 1 3 3v13l-11 8-11-8V13a3 3 0 0 1 3-3z" fill="#dc2626"/><circle cx="100" cy="16" r="2.2" fill="#fff"/></g></svg>';
+const K_CHIPS = ["🎁 Busco un regalo", "🌸 Un perfume", "🧴 Algo de skincare", "🎧 Auriculares", "🚚 ¿Envían a mi ciudad?", "💳 ¿Cómo pago?"];
+const K_HOLA = "¡Mba'éichapa! Soy Karrito 🛒 Contame para quién es o qué buscás y te ayudo a elegir.";
+let kconv = [];
+try { kconv = JSON.parse(sessionStorage.getItem("karrito") || "[]"); } catch (e) {}
+const kguardar = () => { try { sessionStorage.setItem("karrito", JSON.stringify(kconv.slice(-20))); } catch (e) {} };
+document.querySelectorAll(".kico").forEach((e) => { e.innerHTML = KARRITO_SVG; });
+$("#kchips").innerHTML = K_CHIPS.map((c) => `<button type="button">${c}</button>`).join("");
+$("#kchips").querySelectorAll("button").forEach((b) => (b.onclick = () => kpreguntar(b.textContent.replace(/^\S+\s/, ""))));
+function ktarjeta(id) {
+  const k = byId[String(id)]; if (!k) return "";
+  const foto = k.fotos[0] ? `<img src="${esc(k.fotos[0])}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : `<span class="kdib">${CATS[k.cat]?.[0] || "🎁"}</span>`;
+  return `<div class="kkit">${foto}<div><b>${esc(k.name)}</b><span class="kp">${fmt(k.price)}</span>
+    <span class="kacc"><button type="button" data-tcc-detail="${k.id}">Ver descripción</button><button type="button" class="kadd" data-add="${k.id}">${cart[k.id] ? `✓ En tu pedido (${cart[k.id]})` : "Agregar"}</button></span></div></div>`;
+}
+function kpintar() {
+  const m = [{ rol: "karrito", texto: K_HOLA }, ...kconv];
+  $("#kmsgs").innerHTML = m.map((x) => `<div class="kmsg ${x.rol === "cliente" ? "yo" : ""}">${esc(x.texto)}</div>${(x.kits || []).map(ktarjeta).join("")}`).join("");
+  $("#kchips").hidden = kconv.length > 0;
+  $("#kmsgs").scrollTop = $("#kmsgs").scrollHeight;
+}
+function kabrir() { $(".k-globo")?.remove(); kpintar(); $("#kchat").hidden = false; if (matchMedia("(min-width: 700px)").matches) $("#ktexto").focus(); }
+function kcerrar() { $("#kchat").hidden = true; $("#karritoBtn").focus(); }
+async function kpreguntar(texto) {
+  texto = texto.trim(); if (!texto) return;
+  if ($("#kchat").hidden) kabrir();
+  kconv.push({ rol: "cliente", texto }); kguardar(); kpintar();
+  $("#kmsgs").insertAdjacentHTML("beforeend", '<div class="kescribe" aria-label="Karrito está escribiendo"><i></i><i></i><i></i></div>');
+  $("#kmsgs").scrollTop = $("#kmsgs").scrollHeight;
+  let r;
+  try {
+    r = await fetch(MOTOR + "/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mensajes: kconv.map(({ rol, texto }) => ({ rol, texto })), ciudad: ciudad() }) }).then((x) => x.json());
+  } catch (e) { r = { texto: "Uy, se cortó la conexión. Probá de nuevo o escribinos al WhatsApp 0992 500 100." }; }
+  kconv.push({ rol: "karrito", texto: r.texto || "No te entendí bien, ¿me lo decís de otra forma?", kits: (r.kits || []).filter((id) => byId[String(id)]) });
+  kguardar(); kpintar();
+}
+$("#karritoBtn").onclick = () => ($("#kchat").hidden ? kabrir() : kcerrar());
+$("#kcerrar").onclick = kcerrar;
+$("#kform").onsubmit = (e) => { e.preventDefault(); const t = $("#ktexto").value; $("#ktexto").value = ""; kpreguntar(t); };
+setTimeout(() => {
+  let visto = false; try { visto = sessionStorage.getItem("kglobo"); sessionStorage.setItem("kglobo", "1"); } catch (e) {}
+  if (visto || !$("#kchat").hidden) return;
+  $("#karritoBtn").insertAdjacentHTML("beforeend", '<span class="k-globo">¿Te ayudo a elegir?</span>');
+  setTimeout(() => $(".k-globo")?.remove(), 7000);
+}, 5000);
+
+// ---------- arranque: primero la copia de respaldo, después los precios del momento ----------
+setKits(kitsDeCSV(RESPALDO));
+aplicarZona();
+fetch(CATALOGO, { cache: "no-store" }).then((r) => (r.ok ? r.text() : Promise.reject())).then((t) => setKits(kitsDeCSV(t))).catch(() => {});
+setTimeout(cargarDetalle, 5000);

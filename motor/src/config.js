@@ -10,6 +10,10 @@ export const CONFIG = {
   // Si una categoría no está acá, usa la de por defecto.
   margenPorCategoria: {},
 
+  // Ganancia mínima garantizada: lo que queda limpio (precio − costo − delivery − caja − publicidad)
+  // nunca es menos que este porcentaje del precio que paga el cliente (0.2 = 20 %).
+  gananciaMinima: 0.2,
+
   // Montos fijos que se suman al precio de cada kit (en guaraníes).
   costoDelivery: 30000,   // delivery incluido en el precio
   costoCaja: 0,           // caja, cinta, tarjeta (poné un monto si querés cobrarla aparte)
@@ -26,6 +30,8 @@ export const CONFIG = {
   terminacion: 9000,
 
   // Páginas de tiendas que se leen por corrida (el plan gratis de Cloudflare permite ~50 consultas).
+  // Con la corrida cada 6 minutos, los ~1.350 productos se vuelven a leer en unas 3,5 horas
+  // (siempre menos de 6 horas, como pediste).
   lecturasPorCorrida: 40,
 
   // Fotos: si un kit no tiene fotos propias, usa las fotos de los productos de cada tienda.

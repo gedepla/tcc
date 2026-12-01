@@ -174,7 +174,9 @@ const fijos = () => (CONFIG.costoDelivery || 0) + (CONFIG.costoCaja || 0) + (CON
 
 export function precioDeVenta(costo, categoria) {
   const m = CONFIG.margenPorCategoria[categoria] ?? CONFIG.margenPorDefecto;
-  return redondear(costo * (1 + m) + fijos());
+  // Piso: la ganancia limpia tiene que ser al menos CONFIG.gananciaMinima del precio final.
+  const piso = (costo + fijos()) / (1 - (CONFIG.gananciaMinima || 0));
+  return redondear(Math.max(costo * (1 + m) + fijos(), piso));
 }
 
 function nombreItem(clave, cant) {
@@ -269,6 +271,7 @@ export async function actualizar(env, fetchFn = fetch) {
   for (const c of claves) {
     if (nuevas[c]) lecturas[c] = nuevas[c];
     else if (cache[c]) lecturas[c] = cache[c];
+    else if (PRODUCTOS[c]?.semilla) lecturas[c] = { precio: PRODUCTOS[c].semilla, stock: true, imagen: PRODUCTOS[c].foto || null, aviso: "precio de la planilla, todavía no se leyó la página" };
     else lecturas[c] = { error: "todavía no se leyó (entra en la próxima corrida)" };
   }
 
@@ -286,8 +289,10 @@ export async function actualizar(env, fetchFn = fetch) {
   for (const [c, l] of Object.entries(nuevas)) if (l.precio && !l.error) lecturasGuardadas[c] = { precio: l.precio, stock: l.stock, imagen: l.imagen || null, ts: ahora };
   const precios = { ...anteriores };
   const imagenes = { ...(estado.imagenes || {}) };
-  const descripciones = { ...(estado.descripciones || {}) };
-  for (const [c, l] of Object.entries(nuevas)) if (l.descripcion) descripciones[c] = l.descripcion;
+  // Las descripciones van en su propia llave y solo se leen/escriben cuando cambian (ahorra tiempo de CPU).
+  const firmas = { ...(estado.firmas || {}) };
+  const firma = (t) => t.length + ":" + t.slice(0, 40);
+  const cambiadas = Object.entries(nuevas).filter(([c, l]) => l.descripcion && firmas[c] !== firma(l.descripcion));
   for (const [c, l] of Object.entries(nuevas)) {
     if (l.precio && !l.aviso && !l.error) precios[c] = l.precio;
     if (l.imagen) imagenes[c] = l.imagen;
@@ -301,13 +306,21 @@ export async function actualizar(env, fetchFn = fetch) {
     kitsOcultos: kits.filter((k) => !k.activo).length,
     alertas,
     avisos: Object.entries(lecturas).filter(([, l]) => l.aviso).map(([c, l]) => ({ producto: PRODUCTOS[c]?.muestra || c, aviso: l.aviso })),
-    productos: Object.fromEntries(Object.entries(lecturas).map(([c, l]) => [c, { nombre: PRODUCTOS[c]?.muestra, ...l }])),
+    // solo los productos con algún problema (así el reporte es liviano)
+    productos: Object.fromEntries(Object.entries(lecturas).filter(([, l]) => l.error || l.stock === false).map(([c, l]) => [c, { nombre: PRODUCTOS[c]?.muestra, ...l }])),
   };
 
-  await env.CATALOGO.put("catalogo.csv", aCSV(kits));
+  // Para no pasar el límite gratis de escrituras (1.000 por día), el CSV se arma al pedirlo
+  // y las descripciones se guardan solo cuando cambian.
   await env.CATALOGO.put("catalogo.json", JSON.stringify(kits));
   await env.CATALOGO.put("reporte", JSON.stringify(reporte));
-  await env.CATALOGO.put("estado", JSON.stringify({ precios, imagenes, descripciones, lecturas: lecturasGuardadas }));
-  await env.CATALOGO.put("detalle.json", JSON.stringify(detalleTienda(descripciones)));
+  if (cambiadas.length || !estado.firmas) {
+    const descripciones = { ...(estado.descripciones || {}), ...JSON.parse((await env.CATALOGO.get("descripciones")) || "{}") };
+    for (const [c, l] of cambiadas) { descripciones[c] = l.descripcion; firmas[c] = firma(l.descripcion); }
+    for (const [c, d] of Object.entries(descripciones)) firmas[c] = firma(d);
+    await env.CATALOGO.put("descripciones", JSON.stringify(descripciones));
+    await env.CATALOGO.put("detalle.json", JSON.stringify(detalleTienda(descripciones)));
+  }
+  await env.CATALOGO.put("estado", JSON.stringify({ precios, imagenes, firmas, lecturas: lecturasGuardadas }));
   return reporte;
 }

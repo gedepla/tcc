@@ -7,6 +7,8 @@
 //  fuente "manual": precio fijo que cargás vos (mayoristas, Mercado 4, etc.)
 //  "muestra" es el nombre que ve el cliente en la tienda.
 
+import { MEGA_CATALOGO } from "./mega.js";
+
 const MEGA = "https://www.megaeletronicos.com/producto/";
 const NISSEI = "https://nissei.com/py/";
 const VISAO = "https://www.visaovip.com/es/prod/";
@@ -371,3 +373,10 @@ export const PRODUCTOS = {
   shaker: { fuente: "web", url: MEGA + "1532876/kit", muestra: "Shaker Stanley Activate 591 ml", cat: "fitness" },
   termogym: { fuente: "web", url: MEGA + "1457056/kit", muestra: "Botella térmica Hydrate Forge 1,25 L", cat: "fitness" },
 };
+
+// ---------- MEGA ELETRÔNICOS: catálogo completo (mega.js), se venden como productos sueltos ----------
+// "semilla" es el costo de la planilla: se usa solo hasta que el motor lea la página por primera vez.
+for (const [codigo, nombre, cat, costo, foto] of MEGA_CATALOGO) {
+  const clave = "m" + codigo;
+  if (!PRODUCTOS[clave]) PRODUCTOS[clave] = { fuente: "web", url: MEGA + codigo + "/p", muestra: nombre, cat, semilla: costo, foto };
+}

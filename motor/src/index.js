@@ -12,7 +12,7 @@
 //  POST /pedido      → pedido enviado desde la web (sin WhatsApp)
 //  GET /pedidos?clave=TU_CLAVE → pedidos que llegaron por la web
 //  POST /chat        → Karrito, la mascota que responde a los clientes
-import { actualizar } from "./motor.js";
+import { actualizar, aCSV } from "./motor.js";
 import { paginaCompras, proveedorDe } from "./compras.js";
 import { PRODUCTOS } from "./productos.js";
 import { TODOS as KITS } from "./sueltos.js";
@@ -95,8 +95,8 @@ export default {
       return Response.json(r, { headers: { ...cors, "Cache-Control": "no-store" } });
     }
     if (url.pathname === "/kits.csv") {
-      const csv = await env.CATALOGO.get("catalogo.csv");
-      return new Response(csv || "", { headers: { ...CORS, "Content-Type": "text/csv; charset=utf-8" } });
+      const csv = aCSV(JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]"));
+      return new Response(csv, { headers: { ...CORS, "Content-Type": "text/csv; charset=utf-8" } });
     }
     if (url.pathname === "/detalle.json") {
       const j = await env.CATALOGO.get("detalle.json");
