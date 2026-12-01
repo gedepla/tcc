@@ -209,7 +209,7 @@ async function arrancar() {
   sets.forEach((k) => agregar($("#historias"), individual(k, 1080, 1920), `historia-${k.id}`, `${k.nombre}<br>${k.cant}`));
   const desde = Math.min(...sets.map((k) => k.precio));
   $("#copy").textContent = `🎁 ¡Sets de perfume para regalar en esta Navidad!
-4 y 5 perfumes en un solo set: Lattafa y Volaré, originales desde Ciudad del Este. Desde ${gs(desde)}.
+4 y 5 perfumes originales Lattafa y Volaré en un solo set. Desde ${gs(desde)}.
 
 ${sets.map((k) => `✨ ${k.nombre} (${k.cant}) — ${gs(k.precio)}`).join("\n")}
 
