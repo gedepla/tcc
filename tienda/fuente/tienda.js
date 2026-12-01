@@ -80,13 +80,19 @@ function kitsDeCSV(txt) {
   })).filter((k) => k.activo && k.price > 0 && k.id && k.name)
     .sort((a, b) => (a.suelto - b.suelto) || (b.destacado - a.destacado) || (a.price - b.price));
 }
-function setKits(list) {
+let datosEnVivo = false;
+function setKits(list, enVivo = false) {
   if (!list.length) return;
+  datosEnVivo = datosEnVivo || enVivo;
   KITS = list.map((k) => ({ ...k, _s: normal(k.id + " " + k.name + " " + k.items.join(" ") + " " + (CATS[k.cat]?.[1] || "")) }));
   byId = Object.fromEntries(KITS.map((k) => [String(k.id), k]));
   Object.keys(cart).forEach((id) => { if (!byId[id]) delete cart[id]; });
   if (cat !== "todos" && !listaDe(cat, "").length) cat = "todos";
-  renderCats(); renderGrid(); renderCart(); abrirDesdeLink();
+  renderCats(); renderGrid(); renderCart();
+  if (!enVivo) return;
+  // con los precios y fotos del momento: se actualiza el detalle abierto o se abre el del link
+  if (activeKit) { const id = activeKit.id; if (byId[id]) { activeKit = null; openDetail(id); } else { closeDetail(); toast("Ese producto se agotó y ya no está a la venta"); } }
+  else abrirDesdeLink();
 }
 function cargarDetalle() {
   if (detalle) return Promise.resolve(detalle);
@@ -246,7 +252,11 @@ function closeDetail() {
   clearInterval(detailTimer); activeKit = null;
   if (location.hash.startsWith("#k")) history.replaceState(null, "", location.pathname);
 }
-function abrirDesdeLink() { const m = location.hash.match(/^#k(\d+)$/); if (m && byId[m[1]] && !activeKit) openDetail(m[1]); }
+function abrirDesdeLink() {
+  const m = location.hash.match(/^#k(\d+)$/); if (!m || activeKit) return;
+  if (byId[m[1]]) openDetail(m[1]);
+  else { history.replaceState(null, "", location.pathname); toast("Ese producto se agotó por ahora. Mirá otros parecidos o preguntale a Karrito."); }
+}
 modal.addEventListener("click", (e) => {
   if (e.target.closest("[data-tcc-close]")) closeDetail();
   const dot = e.target.closest("[data-detail-dot]"); if (dot) { goTo(+dot.dataset.detailDot); startDetailTimer(); }
@@ -564,7 +574,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") { if (modal.getAttribute("aria-hidden") === "false") { if (e.key === "ArrowRight") goTo(activeIndex + 1); if (e.key === "ArrowLeft") goTo(activeIndex - 1); } return; }
   if (!$("#kchat").hidden) kcerrar(); else if (modal.getAttribute("aria-hidden") === "false") closeDetail(); else openCart(false);
 });
-addEventListener("hashchange", abrirDesdeLink);
+addEventListener("hashchange", () => { if (datosEnVivo) abrirDesdeLink(); });
 
 // ---------- Karrito: la mascota que ayuda a elegir ----------
 const KARRITO_SVG = '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 36h76l-9 40a8 8 0 0 1-8 6H44a8 8 0 0 1-8-6z" fill="#2563eb"/><path d="M14 26h12l6 10" fill="none" stroke="#0f2544" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="56" cy="56" r="9" fill="#fff"/><circle cx="82" cy="56" r="9" fill="#fff"/><circle cx="58" cy="57" r="4.5" fill="#0f2544"/><circle cx="84" cy="57" r="4.5" fill="#0f2544"/><path d="M60 69q9 8 18 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="95" r="9" fill="#0f2544"/><circle cx="50" cy="95" r="3.5" fill="#ffd814"/><circle cx="86" cy="95" r="9" fill="#0f2544"/><circle cx="86" cy="95" r="3.5" fill="#ffd814"/><g transform="rotate(18 100 24)"><path d="M92 10h16a3 3 0 0 1 3 3v13l-11 8-11-8V13a3 3 0 0 1 3-3z" fill="#dc2626"/><circle cx="100" cy="16" r="2.2" fill="#fff"/></g></svg>';
@@ -616,5 +626,5 @@ setTimeout(() => {
 // ---------- arranque: primero la copia de respaldo, después los precios del momento ----------
 setKits(kitsDeCSV(RESPALDO));
 aplicarZona();
-fetch(CATALOGO, { cache: "no-store" }).then((r) => (r.ok ? r.text() : Promise.reject())).then((t) => setKits(kitsDeCSV(t))).catch(() => {});
+fetch(CATALOGO, { cache: "no-store" }).then((r) => (r.ok ? r.text() : Promise.reject())).then((t) => setKits(kitsDeCSV(t), true)).catch(() => abrirDesdeLink());
 setTimeout(cargarDetalle, 5000);
