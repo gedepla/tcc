@@ -109,6 +109,7 @@ function renderGrid() {
       <div class="car">
         <div class="track" data-n="${n}">${sl.join("")}</div>
         <span class="tcc-num">N° ${k.id}</span>
+        <button class="share-foto" type="button" data-share="${k.id}" aria-label="Compartir ${esc(k.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir</button>
         ${n > 1 ? `<span class="count">1/${n}</span>
           <button class="arr prev" type="button" data-go="-1" aria-label="Foto anterior">‹</button>
           <button class="arr next" type="button" data-go="1" aria-label="Foto siguiente">›</button>
@@ -229,6 +230,7 @@ $("#tccDetailNext").onclick = () => { goTo(activeIndex + 1); startDetailTimer();
 ["pointerdown", "touchstart", "wheel"].forEach((ev) => track.addEventListener(ev, () => { clearInterval(detailTimer); clearTimeout(track.t); track.t = setTimeout(startDetailTimer, 6000); }, { passive: true }));
 track.addEventListener("scroll", () => { const i = Math.round(track.scrollLeft / Math.max(track.clientWidth, 1)); if (i !== activeIndex) { activeIndex = i; updateDetailText(); } }, { passive: true });
 $("#tccDetailAdd").onclick = () => { if (activeKit) agregar(activeKit.id); pintarBotonDetalle(); };
+$("#tccDetailShare").onclick = () => { if (activeKit) compartir(activeKit); };
 $("#tccDetailVer").onclick = () => { closeDetail(); openCart(true); };
 
 // ---------- pedido ----------
@@ -377,8 +379,10 @@ document.addEventListener("click", async (e) => {
   else if (b.dataset.rm) { delete cart[b.dataset.rm]; save(); renderCart(); renderGrid(); }
   else if (b.dataset.abrirKarrito !== undefined) { e.preventDefault(); kabrir(); }
   else if (b.dataset.karritoQ) { kabrir(); kpreguntar("Busco " + b.dataset.karritoQ); }
-  else if (b.dataset.share) {
-    const k = byId[b.dataset.share]; if (!k) return;
+  else if (b.dataset.share) { const k = byId[b.dataset.share]; if (k) compartir(k); }
+});
+async function compartir(k) {
+  {
     const url = location.origin + location.pathname + "#k" + k.id;
     const texto = `Mirá esto en Tu Centro de Compras: ${k.name} (N° ${k.id}) — ${fmt(k.price)}\n${url}`;
     try {
@@ -386,8 +390,8 @@ document.addEventListener("click", async (e) => {
       else { await navigator.clipboard.writeText(texto); toast("Link copiado para compartir"); }
     } catch (err) { if (err?.name !== "AbortError") open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank", "noopener"); }
   }
-});
-document.addEventListener("click", (e) => { const img = e.target.closest(".card .slide"); if (img) openDetail(img.closest(".card").dataset.id); });
+}
+document.addEventListener("click", (e) => { if (e.target.closest("button")) return; const img = e.target.closest(".card .slide"); if (img) openDetail(img.closest(".card").dataset.id); });
 $("#openCart").onclick = () => openCart(true);
 $("#closeCart").onclick = $("#scrim").onclick = () => openCart(false);
 $("#loadMoreBtn").onclick = () => { visibleLimit += PAGE_SIZE; renderGrid(); };

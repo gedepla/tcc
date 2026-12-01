@@ -1672,6 +1672,28 @@ body.tcc-modal-open { overflow: hidden; }
 .tcc-detail-track .slide img { width: 100%; height: 100%; object-fit: contain; }
 @media (max-width: 640px) { .tcc-detail-gallery { aspect-ratio: 1 / 1; height: auto; max-height: none; width: min(100%, 42vh); margin-inline: auto; } }
 .tcc-detail-counter:empty, .tcc-detail-dots:empty { display: none; }
+/* Categorías: siempre se ven todas (sin quedar cortadas a la derecha) */
+.cats { flex-wrap: wrap; overflow: visible; padding: 4px 0 16px; gap: 8px; }
+.cat { padding: 7px 13px 7px 8px; font-size: 13px; }
+@media (max-width: 640px) {
+  .cats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .cat { padding: 6px 6px; gap: 5px; font-size: 11.5px; line-height: 1.15; border-radius: 10px; min-width: 0; }
+  .cat .ic { width: 24px; height: 24px; font-size: 13px; }
+  .cat span:last-child { min-width: 0; overflow-wrap: anywhere; }
+  .cat small { display: block; margin: 0; }
+}
+/* Menú de arriba: entra completo en cualquier pantalla */
+.header-sub-inner { flex-wrap: wrap; overflow: visible; row-gap: 4px; }
+.main-nav { flex-wrap: wrap; row-gap: 4px; }
+@media (max-width: 640px) {
+  .main-nav { gap: 6px 14px; } .main-nav a { font-size: 12.5px; }
+  .sub-location { display: none; }
+}
+/* Compartir: botón siempre visible sobre la foto y en el detalle */
+.share-foto { position: absolute; top: 8px; right: 8px; z-index: 6; display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 10px; border-radius: 999px; border: 0; background: #16a34a; color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.share-foto svg { width: 15px; height: 15px; }
+.card .count { right: auto; left: 10px; }
+.tcc-detail-bottom button.compartir-det { background: #16a34a; color: #fff; }
 /* ===== Ajustes TCC: catálogo en vivo, detalle, pedido y Karrito ===== */
 .cat small { font-weight: 600; opacity: .6; margin-left: 2px; }
 .cat .ic { font-size: 16px; }
@@ -2006,7 +2028,7 @@ body.tcc-modal-open { overflow: hidden; }
         <div class="tcc-detail-includes"><b id="tccDetailIncTitle">Este kit contiene</b><ul id="tccDetailIncludes"></ul></div>
         <div class="tcc-detail-bottom">
           <strong id="tccDetailPrice"></strong>
-          <span class="tcc-detail-btns"><button id="tccDetailAdd" type="button">Agregar al pedido</button><button id="tccDetailVer" type="button" class="ver-pedido">Ver mi pedido</button></span>
+          <span class="tcc-detail-btns"><button id="tccDetailAdd" type="button">Agregar al pedido</button><button id="tccDetailVer" type="button" class="ver-pedido">Ver mi pedido</button><button id="tccDetailShare" type="button" class="compartir-det">Compartir</button></span>
         </div>
       </div>
     </div>
@@ -2126,6 +2148,7 @@ function renderGrid() {
       <div class="car">
         <div class="track" data-n="${n}">${sl.join("")}</div>
         <span class="tcc-num">N° ${k.id}</span>
+        <button class="share-foto" type="button" data-share="${k.id}" aria-label="Compartir ${esc(k.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir</button>
         ${n > 1 ? `<span class="count">1/${n}</span>
           <button class="arr prev" type="button" data-go="-1" aria-label="Foto anterior">‹</button>
           <button class="arr next" type="button" data-go="1" aria-label="Foto siguiente">›</button>
@@ -2246,6 +2269,7 @@ $("#tccDetailNext").onclick = () => { goTo(activeIndex + 1); startDetailTimer();
 ["pointerdown", "touchstart", "wheel"].forEach((ev) => track.addEventListener(ev, () => { clearInterval(detailTimer); clearTimeout(track.t); track.t = setTimeout(startDetailTimer, 6000); }, { passive: true }));
 track.addEventListener("scroll", () => { const i = Math.round(track.scrollLeft / Math.max(track.clientWidth, 1)); if (i !== activeIndex) { activeIndex = i; updateDetailText(); } }, { passive: true });
 $("#tccDetailAdd").onclick = () => { if (activeKit) agregar(activeKit.id); pintarBotonDetalle(); };
+$("#tccDetailShare").onclick = () => { if (activeKit) compartir(activeKit); };
 $("#tccDetailVer").onclick = () => { closeDetail(); openCart(true); };
 
 // ---------- pedido ----------
@@ -2394,8 +2418,10 @@ document.addEventListener("click", async (e) => {
   else if (b.dataset.rm) { delete cart[b.dataset.rm]; save(); renderCart(); renderGrid(); }
   else if (b.dataset.abrirKarrito !== undefined) { e.preventDefault(); kabrir(); }
   else if (b.dataset.karritoQ) { kabrir(); kpreguntar("Busco " + b.dataset.karritoQ); }
-  else if (b.dataset.share) {
-    const k = byId[b.dataset.share]; if (!k) return;
+  else if (b.dataset.share) { const k = byId[b.dataset.share]; if (k) compartir(k); }
+});
+async function compartir(k) {
+  {
     const url = location.origin + location.pathname + "#k" + k.id;
     const texto = `Mirá esto en Tu Centro de Compras: ${k.name} (N° ${k.id}) — ${fmt(k.price)}\n${url}`;
     try {
@@ -2403,8 +2429,8 @@ document.addEventListener("click", async (e) => {
       else { await navigator.clipboard.writeText(texto); toast("Link copiado para compartir"); }
     } catch (err) { if (err?.name !== "AbortError") open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank", "noopener"); }
   }
-});
-document.addEventListener("click", (e) => { const img = e.target.closest(".card .slide"); if (img) openDetail(img.closest(".card").dataset.id); });
+}
+document.addEventListener("click", (e) => { if (e.target.closest("button")) return; const img = e.target.closest(".card .slide"); if (img) openDetail(img.closest(".card").dataset.id); });
 $("#openCart").onclick = () => openCart(true);
 $("#closeCart").onclick = $("#scrim").onclick = () => openCart(false);
 $("#loadMoreBtn").onclick = () => { visibleLimit += PAGE_SIZE; renderGrid(); };
