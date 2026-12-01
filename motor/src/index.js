@@ -87,6 +87,19 @@ export default {
       if (!env.CLAVE || url.searchParams.get("clave") !== env.CLAVE) return new Response("Clave incorrecta", { status: 401 });
       return new Response(await paginaPedidos(env, env.CLAVE, url.origin), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
     }
+    if (url.pathname === "/promo-img") {
+      const n = (url.searchParams.get("n") || "").replace(/[^a-z0-9-]/gi, "");
+      const cors = { "Access-Control-Allow-Origin": "*" };
+      if (req.method === "OPTIONS") return new Response(null, { headers: { ...cors, "Access-Control-Allow-Methods": "GET,POST", "Access-Control-Allow-Headers": "Content-Type" } });
+      if (req.method === "POST") {
+        if (!env.CLAVE || url.searchParams.get("clave") !== env.CLAVE) return new Response("Clave incorrecta", { status: 401, headers: cors });
+        await env.CATALOGO.put("promo:" + n, await req.arrayBuffer(), { expirationTtl: 60 * 60 * 24 * 30 });
+        return new Response("ok", { headers: cors });
+      }
+      const img = await env.CATALOGO.get("promo:" + n, "arrayBuffer");
+      if (!img) return new Response("No existe", { status: 404, headers: cors });
+      return new Response(img, { headers: { ...cors, "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=3600" } });
+    }
     if (url.pathname === "/chat") {
       const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
       if (req.method === "OPTIONS") return new Response(null, { headers: cors });
