@@ -35,6 +35,7 @@ assert.equal(leerSchemaOrg(html(94144)).precio, 94144);
 const N = KITS.length;
 assert.equal(N, 275);
 import { TODOS, SUELTOS } from "../src/sueltos.js";
+const KITS_TODOS = TODOS;
 assert.equal(new Set(TODOS.map((k) => k.id)).size, TODOS.length, "ids únicos (kits y sueltos)");
 assert.equal(SUELTOS.length, Object.keys(PRODUCTOS).length);
 // Visão VIP: precio con IVA en product:sale_price y stock en og:availability
@@ -68,7 +69,7 @@ const kits = todo.filter((k) => !k.suelto);
 assert.equal(kits.filter((k) => k.activo).length, N, "con todo en stock se ven todos los kits");
 // sueltos: solo los que cuestan desde el mínimo
 const sueltos = todo.filter((k) => k.suelto);
-assert.ok(sueltos.every((s) => s.activo === (s.costo >= CONFIG.minimoSuelto)), "sueltos según costo mínimo");
+assert.ok(sueltos.every((s) => s.activo === (s.costo >= CONFIG.minimoSuelto || !!PRODUCTOS[KITS_TODOS.find((k) => k.id === s.id).items[0][0]].sinMinimo)), "sueltos según costo mínimo (Mega: todos)");
 console.log(`Sueltos a la venta: ${sueltos.filter((s) => s.activo).length} de ${sueltos.length}`);
 const malos = todo.filter((k) => k.activo && k.ganancia < 0.2 * k.precio);
 assert.equal(malos.length, 0, "ganancia menor al 20 %: " + malos.slice(0, 3).map((k) => k.id).join(","));

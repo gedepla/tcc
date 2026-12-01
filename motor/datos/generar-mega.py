@@ -28,12 +28,19 @@ for r in rows:
     if not m: continue
     cod = m.group(1)
     costo = round(int(r['precio']) / 1.2)
-    if costo < 120000 or cod in ya or cod in vistos: continue
+    if cod in ya or cod in vistos: continue
     vistos.add(cod)
     filas.append([cod, r['nombre'].strip(), categoria(r['nombre']), costo, r['foto1']])
 print(len(filas), collections.Counter(f[2] for f in filas).most_common())
 for c in ('mascotas','bebe','fitness','hogar','cabello'):
     print(c, [f[1][:45] for f in filas if f[2]==c][:6])
+# Los productos que ya estaban quedan en el mismo orden (su N° en la tienda no cambia); los nuevos van al final.
+import os
+previo = []
+if os.path.exists('/home/claude/tcc/motor/src/mega.js'):
+    previo = re.findall(r'^  \["(\d+)"', open('/home/claude/tcc/motor/src/mega.js').read(), re.M)
+orden = {c: i for i, c in enumerate(previo)}
+filas.sort(key=lambda f: orden.get(f[0], len(previo)))
 js = ['// ============================================================',
       '//  CATÁLOGO DE MEGA ELETRÔNICOS (importado de planilla-kits.csv)',
       '// ============================================================',

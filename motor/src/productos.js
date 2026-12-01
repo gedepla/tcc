@@ -378,5 +378,5 @@ export const PRODUCTOS = {
 // "semilla" es el costo de la planilla: se usa solo hasta que el motor lea la página por primera vez.
 for (const [codigo, nombre, cat, costo, foto] of MEGA_CATALOGO) {
   const clave = "m" + codigo;
-  if (!PRODUCTOS[clave]) PRODUCTOS[clave] = { fuente: "web", url: MEGA + codigo + "/p", muestra: nombre, cat, semilla: costo, foto };
+  if (!PRODUCTOS[clave]) PRODUCTOS[clave] = { fuente: "web", url: MEGA + codigo + "/p", muestra: nombre, cat, semilla: costo, foto, sinMinimo: true };
 }

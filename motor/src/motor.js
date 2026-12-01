@@ -204,7 +204,7 @@ export function calcularKits(lecturas, anteriores = {}, imagenes = {}) {
       if (foto && !fotos.includes(foto)) fotos.push(foto);
     }
     const precio = motivos.some((m) => /no se pudo|no está|no definido|falta|no existe|no publica|respondió|tardó|todavía|subrequests/.test(m)) ? null : precioDeVenta(costo, kit.categoria);
-    if (kit.suelto && costo < (CONFIG.minimoSuelto || 0)) motivos.push(`suelto: cuesta menos de ${CONFIG.minimoSuelto}`);
+    if (kit.suelto && costo < (CONFIG.minimoSuelto || 0) && !PRODUCTOS[kit.items[0][0]]?.sinMinimo) motivos.push(`suelto: cuesta menos de ${CONFIG.minimoSuelto}`);
     if (precio && CONFIG.precioMaximo && precio > CONFIG.precioMaximo) motivos.push(`precio ${precio} supera el máximo de ${CONFIG.precioMaximo}`);
     const activo = motivos.length === 0;
     if (!activo && !(kit.suelto && motivos.every((m) => m.startsWith("suelto:")))) alertas.push({ kit: kit.id, nombre: kit.nombre, motivos });
