@@ -41,6 +41,12 @@ if os.path.exists('/home/claude/tcc/motor/src/mega.js'):
     previo = re.findall(r'^  \["(\d+)"', open('/home/claude/tcc/motor/src/mega.js').read(), re.M)
 orden = {c: i for i, c in enumerate(previo)}
 filas.sort(key=lambda f: orden.get(f[0], len(previo)))
+# Los que se agregaron a mano (no vienen en la planilla) se conservan
+if previo:
+    viejos = {json.loads(l.strip().rstrip(','))[0]: json.loads(l.strip().rstrip(',')) for l in open('/home/claude/tcc/motor/src/mega.js') if l.startswith('  [')}
+    tengo = {f[0] for f in filas}
+    filas += [viejos[c] for c in previo if c not in tengo]
+    filas.sort(key=lambda f: orden.get(f[0], len(previo)))
 js = ['// ============================================================',
       '//  CATÁLOGO DE MEGA ELETRÔNICOS (importado de planilla-kits.csv)',
       '// ============================================================',

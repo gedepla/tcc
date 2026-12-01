@@ -1497,4 +1497,10 @@ export const MEGA_CATALOGO = [
   ["1451610", "Perfume Unisex Lattafa Emeer EDP 100 ml", "perfumes", 200000, "https://resource.megaeletronicos.com/uploads/Product/new/1/4/5/1/6/1/145161/1734971395_1734971395.webp"],
   ["1563702", "Perfume Femenino Burberry My Burberry Black Parfum 90 ml", "perfumes", 523333, "https://resource.megaeletronicos.com/uploads/Product/new/1/5/6/3/7/0/156370/1770131789_1770131789.webp"],
   ["1625394", "Body Splash Femenino Armaf I AM Lyna 250ml", "perfumes", 61667, "https://resource.megaeletronicos.com/uploads/Product/new/1/6/2/5/3/9/162539/1778610418_1778610418.webp"],
+  ["1490770", "Kit Perfume Femenino Lattafa Yara Collection EDP 25 ml - 4 Unidades", "perfumes", 290304, "https://www.megaeletronicos.com/uploads/Product/new/1/4/9/0/7/7/149077/1755886673_1755886673.webp"],
+  ["1699241", "Kit Perfume Unisex Volaré Discovery Set EDP 25ml - 4 Unidades", "perfumes", 152775, "https://www.megaeletronicos.com/uploads/Product/new/1/6/9/9/2/4/169924/1795187042_1795187042.webp"],
+  ["1699227", "Kit Perfume Unisex Volaré Kenzie Discovery Set EDP 25ml - 4 Unidades", "perfumes", 129906, "https://www.megaeletronicos.com/uploads/Product/new/1/6/9/9/2/2/169922/1795187061_1795187061.webp"],
+  ["1648720", "Kit Perfume Unisex Lattafa Pride Gift Set Box 01 EDP 20ml - 5 Unidades", "perfumes", 191016, "https://www.megaeletronicos.com/uploads/Product/new/1/6/4/8/7/2/164872/1790694723_1790694723.webp"],
+  ["1662863", "Kit Perfume Unisex Lattafa Pride Gift Set Box 02 EDP 20ml - 5 Unidades", "perfumes", 137529, "https://www.megaeletronicos.com/uploads/Product/new/1/6/6/2/8/6/166286/1787321580_1787321580.webp"],
+  ["1648737", "Kit Perfume Unisex Lattafa Pride Gift Set Box 03 EDP 20ml - 5 Unidades", "perfumes", 191016, "https://www.megaeletronicos.com/uploads/Product/new/1/6/4/8/7/3/164873/1796131353_1796131353.webp"],
 ];
