@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Carruseles por línea · TCC</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
+<style>
+body{margin:0;font-family:"Bricolage Grotesque",system-ui,sans-serif;background:#eef2f8;color:#0f2544}
+header{background:#0f2544;color:#fff;padding:16px max(16px,4vw)}header h1{margin:0;font-size:22px}
+main{padding:16px max(16px,4vw) 60px;max-width:1300px;margin:auto}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}nav a{padding:8px 14px;border-radius:999px;background:#fff;border:2px solid #0f2544;color:#0f2544;text-decoration:none;font-weight:800}nav a.on{background:#ffd814}
+.grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+figure{margin:0;background:#fff;border-radius:14px;padding:10px;border:1px solid #d9e0ec}figure canvas{width:100%;height:auto;border-radius:8px}
+figcaption{font-size:13px;font-weight:600;margin-top:6px}
+.aviso{background:#fff7d6;border:1px solid #f5d76e;border-radius:12px;padding:10px 14px;font-size:14px}
+</style></head><body>
+<header><h1>Carruseles por línea</h1></header>
+<main><nav id="nav"></nav><p class="aviso" id="estado">Cargando…</p><div class="grilla" id="grilla"></div></main>
+<script>
+const MOTOR="https://motor-kits.gedepla.workers.dev", TIENDA=location.origin, WHATS="0992 500 100";
+const LINEAS={
+ belleza:{titulo:"Belleza", badge:"BELLEZA", ids:[67,68,70,74,104,110,115,118,125]},
+ tecno:{titulo:"Tecnología y accesorios", badge:"TECNOLOGÍA", ids:[176,181,184,185,179,193,194,197,264]},
+ salud:{titulo:"Salud y bienestar", badge:"SALUD", ids:[1,5,8,12,13,15,6,34,36]},
+};
+const C = { tinta: "#0f2544", tinta2: "#173a6b", amarillo: "#ffd814", rojo: "#e3262d", verde: "#16a34a", blanco: "#ffffff", gris: "#cbd5e1" };
+const F = (peso, px) => `${peso} ${px}px "Bricolage Grotesque", system-ui, sans-serif`;
+const gs = (n) => Number(n).toLocaleString("es-PY") + " Gs";
+const $ = (s) => document.querySelector(s);
+let sets = [];
+
+function cargarImagen(src) {
+  return new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+}
+function redondeado(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function lineas(ctx, texto, max) {
+  const out = []; let l = "";
+  for (const p of texto.split(" ")) { const t = l ? l + " " + p : p; if (ctx.measureText(t).width > max && l) { out.push(l); l = p; } else l = t; }
+  if (l) out.push(l); return out;
+}
+function texto(ctx, t, x, y, { peso = 800, px = 40, color = C.blanco, max = 9999, alto = 1.1, alinear = "left", maxLineas = 3 } = {}) {
+  ctx.font = F(peso, px); ctx.fillStyle = color; ctx.textAlign = alinear; ctx.textBaseline = "top";
+  const ls = lineas(ctx, t, max).slice(0, maxLineas);
+  ls.forEach((l, i) => ctx.fillText(l, x, y + i * px * alto));
+  return ls.length * px * alto;
+}
+function etiquetaPrecio(ctx, precio, x, y, px, alinear = "left") {
+  ctx.font = F(800, px); const w = ctx.measureText(gs(precio)).width + px * 1.1, h = px * 1.45, hueco = h * 0.5;
+  const x0 = alinear === "center" ? x - w / 2 : x;
+  ctx.save(); ctx.translate(x0 + w / 2, y + h / 2); ctx.rotate(-0.04); ctx.translate(-(x0 + w / 2), -(y + h / 2));
+  ctx.beginPath(); ctx.moveTo(x0 + hueco, y); ctx.lineTo(x0 + w, y); ctx.lineTo(x0 + w, y + h); ctx.lineTo(x0 + hueco, y + h); ctx.lineTo(x0, y + h / 2); ctx.closePath();
+  ctx.fillStyle = C.amarillo; ctx.fill();
+  ctx.beginPath(); ctx.arc(x0 + hueco * 0.75, y + h / 2, px * 0.13, 0, 7); ctx.fillStyle = C.tinta; ctx.fill();
+  ctx.fillStyle = C.tinta; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(gs(precio), x0 + hueco * 1.25, y + h / 2 + px * 0.04);
+  ctx.restore(); return { w, h };
+}
+function fondo(ctx, W, H) {
+  ctx.fillStyle = C.tinta; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalAlpha = 0.18; ctx.fillStyle = C.tinta2;
+  for (let i = -H; i < W; i += 140) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + 70, 0); ctx.lineTo(i + 70 + H * 0.6, H); ctx.lineTo(i + H * 0.6, H); ctx.fill(); }
+  ctx.restore();
+}
+function marca(ctx, x, y, s) {   // bolsita + TCC
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.strokeStyle = "#60a5fa"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(32, 22, 13, Math.PI, 0); ctx.stroke();
+  ctx.fillStyle = "#2563eb"; ctx.beginPath(); ctx.moveTo(10, 23); ctx.lineTo(54, 23); ctx.lineTo(58, 58); ctx.lineTo(6, 58); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(17, 31); ctx.lineTo(25, 31); ctx.lineTo(29, 48); ctx.lineTo(46, 48); ctx.lineTo(51, 35); ctx.lineTo(27, 35); ctx.stroke();
+  ctx.fillStyle = C.rojo; ctx.beginPath(); ctx.moveTo(46, 7); ctx.lineTo(59, 11); ctx.lineTo(55, 25); ctx.lineTo(42, 21); ctx.closePath(); ctx.fill();
+  ctx.font = F(800, 40); ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.fillText("T", 72, 34);
+  const wT = ctx.measureText("T").width; ctx.fillStyle = C.amarillo; ctx.fillText("C", 72 + wT, 34); ctx.fillStyle = "#fff"; ctx.fillText("C", 72 + wT + ctx.measureText("C").width, 34);
+  ctx.font = F(600, 15); ctx.fillStyle = C.gris; ctx.fillText("Tu Centro de Compras", 72, 62);
+  ctx.restore();
+}
+function pie(ctx, W, H, s) {
+  const h = 120 * s, y = H - h;
+  ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fillRect(0, y, W, h);
+  ctx.font = F(800, 30 * s); const t = `Pedí por WhatsApp ${WHATS}`, tw = ctx.measureText(t).width;
+  const pw = tw + 70 * s, ph = 58 * s, px = W / 2 - pw / 2, py = y + 14 * s;
+  redondeado(ctx, px, py, pw, ph, ph / 2); ctx.fillStyle = C.verde; ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t, W / 2, py + ph / 2 + 1);
+  texto(ctx, "Envío incluido en CDE y 20 km · Enviamos a todo el Paraguay", W / 2, py + ph + 10 * s, { peso: 600, px: 21 * s, color: C.gris, alinear: "center", max: W - 40 });
+}
+function mejorGrilla(n, W, H, aspecto) {
+  let mejor = null;
+  for (let cols = 1; cols <= n; cols++) {
+    const filas = Math.ceil(n / cols), gap = 18;
+    const tw = Math.min((W - gap * (cols - 1)) / cols, ((H - gap * (filas - 1)) / filas) * aspecto);
+    if (!mejor || tw > mejor.tw) mejor = { cols, filas, tw, th: tw / aspecto, gap };
+  }
+  return mejor;
+}
+function tarjeta(ctx, k, x, y, w, h) {
+  redondeado(ctx, x, y, w, h, w * 0.08); ctx.fillStyle = "#fff"; ctx.fill();
+  const pad = w * 0.06, fotoH = h * 0.58;
+  if (k.img) { const lado = Math.min(w - pad * 2, fotoH - pad); ctx.drawImage(k.img, x + (w - lado) / 2, y + pad, lado, lado); }
+  const px = Math.max(13, w * 0.085);
+  texto(ctx, k.nombre, x + pad, y + fotoH + pad * 0.3, { px, color: C.tinta, max: w - pad * 2, maxLineas: 2, alto: 1.05 });
+  texto(ctx, k.cant, x + pad, y + fotoH + pad * 0.3 + px * 2.2, { peso: 600, px: px * 0.78, color: "#55617a", max: w - pad * 2, maxLineas: 1 });
+  etiquetaPrecio(ctx, k.precio, x + pad * 0.6, y + h - px * 1.45 - pad * 0.8, px * 0.95);
+}
+function coleccion(W, H) {
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const ctx = cv.getContext("2d");
+  const s = Math.min(W, H) / 1080, horiz = W > H * 1.3;
+  fondo(ctx, W, H); marca(ctx, 36 * s, 30 * s, 1.15 * s);
+  const desde = Math.min(...sets.map((k) => k.precio));
+  let y = 130 * s;
+  if (horiz) {
+    texto(ctx, "Sets de perfume para regalar 🎁", 36 * s, y, { px: 52 * s, max: W * 0.95, maxLineas: 1 });
+    texto(ctx, `4 y 5 perfumes en un solo set · desde ${gs(desde)}`, 36 * s, y + 62 * s, { peso: 600, px: 28 * s, color: C.amarillo, max: W });
+    y += 112 * s;
+  } else {
+    y += 10 * s;
+    y += texto(ctx, "Sets de perfume", 40 * s, y, { px: 88 * s, max: W - 80 * s, maxLineas: 1 });
+    y += texto(ctx, "para regalar 🎁", 40 * s, y, { px: 88 * s, color: C.amarillo, max: W - 80 * s, maxLineas: 1 });
+    y += 6 * s + texto(ctx, `4 y 5 perfumes en un solo set · Lattafa y Volaré · desde ${gs(desde)}`, 40 * s, y + 6 * s, { peso: 600, px: 30 * s, color: C.gris, max: W - 80 * s, maxLineas: 2 });
+    y += 26 * s;
+  }
+  const area = { x: 36 * s, y, w: W - 72 * s, h: H - y - 140 * s };
+  const g = mejorGrilla(sets.length, area.w, area.h, 0.72);
+  sets.forEach((k, i) => {
+    const fila = Math.floor(i / g.cols), enFila = fila === g.filas - 1 ? sets.length - fila * g.cols : g.cols;
+    const anchoFila = enFila * g.tw + (enFila - 1) * g.gap, x0 = area.x + (area.w - anchoFila) / 2;
+    tarjeta(ctx, k, x0 + (i % g.cols) * (g.tw + g.gap), area.y + fila * (g.th + g.gap) + (area.h - (g.filas * g.th + (g.filas - 1) * g.gap)) / 2, g.tw, g.th);
+  });
+  pie(ctx, W, H, horiz ? 0.75 * s * 1.3 : s);
+  return cv;
+}
+function individual(k, W, H, i) {
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const ctx = cv.getContext("2d");
+  const s = W / 1080, alto = H > W * 1.4;
+  fondo(ctx, W, H); marca(ctx, 36 * s, 30 * s, 1.15 * s);
+  ctx.font = F(800, 26 * s); const badge = k.genero.toUpperCase(), bw = ctx.measureText(badge).width + 40 * s;
+  redondeado(ctx, W - bw - 36 * s, 40 * s, bw, 50 * s, 25 * s); ctx.fillStyle = C.rojo; ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(badge, W - bw / 2 - 36 * s, 66 * s);
+  const lado = alto ? 860 * s : 560 * s, fx = (W - lado) / 2, fy = alto ? 200 * s : 128 * s;
+  redondeado(ctx, fx, fy, lado, lado, 40 * s); ctx.fillStyle = "#fff"; ctx.fill();
+  if (k.img) ctx.drawImage(k.img, fx + 20 * s, fy + 20 * s, lado - 40 * s, lado - 40 * s);
+  let y = fy + lado + (alto ? 50 : 26) * s;
+  y += texto(ctx, k.nombre, W / 2, y, { px: (alto ? 74 : 56) * s, max: W - 100 * s, alinear: "center", maxLineas: 2 });
+  y += 4 * s + texto(ctx, k.cant + " · en un solo set", W / 2, y + 4 * s, { peso: 600, px: (alto ? 38 : 30) * s, color: C.amarillo, max: W - 80 * s, alinear: "center", maxLineas: 1 });
+  etiquetaPrecio(ctx, k.precio, W / 2, y + (alto ? 36 : 18) * s, (alto ? 70 : 50) * s, "center");
+  if (alto) texto(ctx, `N° ${k.id} en tucentrodecompras`, W / 2, H - 230 * s, { peso: 600, px: 28 * s, color: C.gris, alinear: "center" });
+  pie(ctx, W, H, s);
+  if (i != null) texto(ctx, `${i + 2}/${sets.length + 1}`, W - 40 * s, H - 160 * s, { peso: 600, px: 22 * s, color: C.gris, alinear: "right" });
+  return cv;
+}
+
+function foto(u){ return "https://wsrv.nl/?url="+encodeURIComponent(u.replace(/^https?:\/\//,""))+"&w=500&h=500&fit=contain&cbg=white&output=jpg&q=85"; }
+function cargar(src){return new Promise(ok=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src;});}
+function collage(ctx,imgs,x,y,lado){
+  imgs=imgs.filter(Boolean).slice(0,4); const n=imgs.length; if(!n) return;
+  const g=n===1?1:2, rows=n<=2?1:2, cw=lado/g, ch=n<=2?lado:lado/2, oy=n<=2&&n>1?lado/4:0;
+  imgs.forEach((im,i)=>{ const cx=x+(i%g)*cw, cy=y+oy+Math.floor(i/g)*ch; const s=Math.min(cw,ch)*0.94; const sc=Math.min(s/im.width,s/im.height); const w=im.width*sc,h=im.height*sc; ctx.drawImage(im,cx+(cw-w)/2,cy+(ch-h)/2,w,h); });
+  if(n===3){} }
+function corto(n){ return n.replace(/^Kit\s+/i,"Kit ").slice(0,40); }
+function pieza(k,linea,i,total){
+  const W=1080,H=1080,cv=document.createElement("canvas");cv.width=W;cv.height=H;const ctx=cv.getContext("2d"),s=1;
+  fondo(ctx,W,H); marca(ctx,36,30,1.15);
+  ctx.font=F(800,26); const badge=linea.badge, bw=ctx.measureText(badge).width+40;
+  redondeado(ctx,W-bw-36,40,bw,50,25); ctx.fillStyle=C.rojo; ctx.fill(); ctx.fillStyle="#fff"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(badge,W-bw/2-36,66);
+  const lado=560,fx=(W-lado)/2,fy=128; redondeado(ctx,fx,fy,lado,lado,40); ctx.fillStyle="#fff"; ctx.fill();
+  collage(ctx,k.imgs,fx+24,fy+24,lado-48);
+  let y=fy+lado+26;
+  y+=texto(ctx,k.nombre,W/2,y,{px:56,max:W-100,alinear:"center",maxLineas:1});
+  y+=4+texto(ctx,k.sub,W/2,y+4,{peso:600,px:30,color:C.amarillo,max:W-80,alinear:"center",maxLineas:1});
+  etiquetaPrecio(ctx,k.precio,W/2,y+18,50,"center");
+  pie(ctx,W,H,s);
+  texto(ctx,(i+1)+"/"+total,W-40,H-160,{peso:600,px:22,color:C.gris,alinear:"right"});
+  return cv;
+}
+async function arrancar(){
+  const l=new URLSearchParams(location.search).get("l")||"belleza", linea=LINEAS[l];
+  document.getElementById("nav").innerHTML=Object.entries(LINEAS).map(([k,v])=>`<a href="?l=${k}" class="${k===l?"on":""}">${v.titulo}</a>`).join("");
+  await document.fonts.load(F(800,40)); await document.fonts.load(F(600,20));
+  const datos=await Promise.all(linea.ids.map(async id=>{ const it=await fetch(MOTOR+"/item?id="+id).then(r=>r.ok?r.json():null).catch(()=>null); if(!it) return null;
+    const imgs=await Promise.all((it.fotos||[]).slice(0,4).map(u=>cargar(foto(u))));
+    const n=(it.productos||[]).length; return {id, nombre:corto(it.nombre), sub:it.suelto?"Producto original":(n+" productos en un solo kit"), precio:it.precio, activo:it.activo, imgs};}));
+  const ok=datos.filter(k=>k&&k.activo&&k.precio), fuera=datos.filter(k=>!(k&&k.activo&&k.precio));
+  document.getElementById("estado").textContent=ok.length+" kits a la venta"+(fuera.length?" · sin stock: "+fuera.map(k=>k?k.nombre:"?").join(", "):"");
+  window.__piezas=ok.map((k,i)=>({k,cv:pieza(k,linea,i,ok.length)}));
+  const g=document.getElementById("grilla"); window.__piezas.forEach(({k,cv})=>{const f=document.createElement("figure");f.append(cv);const c=document.createElement("figcaption");c.textContent=k.nombre+" · "+gs(k.precio);f.append(c);g.append(f);});
+  window.__listo=true;
+}
+arrancar();
+</script></body></html>
