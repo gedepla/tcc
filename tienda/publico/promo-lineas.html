@@ -144,7 +144,7 @@ function individual(k, W, H, i) {
   return cv;
 }
 
-function foto(u){ return "https://wsrv.nl/?url="+encodeURIComponent(u.replace(/^https?:\/\//,""))+"&w=500&h=500&fit=contain&cbg=white&output=jpg&q=85"; }
+function foto(u){ return "https://wsrv.nl/?url="+encodeURIComponent(u)+"&w=500&h=500&fit=contain&cbg=white&output=jpg&q=85"; }
 function cargar(src){return new Promise(ok=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src;});}
 function collage(ctx,imgs,x,y,lado){
   imgs=imgs.filter(Boolean).slice(0,4); const n=imgs.length; if(!n) return;
