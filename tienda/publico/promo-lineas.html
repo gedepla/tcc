@@ -13,7 +13,7 @@ figcaption{font-size:13px;font-weight:600;margin-top:6px}
 .aviso{background:#fff7d6;border:1px solid #f5d76e;border-radius:12px;padding:10px 14px;font-size:14px}
 </style></head><body>
 <header><h1>Carruseles por línea</h1></header>
-<main><nav id="nav"></nav><p class="aviso" id="estado">Cargando…</p><div class="grilla" id="grilla"></div></main>
+<main><nav id="nav"></nav><p class="aviso" id="estado">Cargando…</p><p><button id="bajar" style="font:inherit;font-weight:800;border:0;border-radius:999px;padding:11px 18px;background:#ffd814;color:#0f2544;cursor:pointer">⬇️ Descargar las 10 imágenes</button></p><div class="grilla" id="grilla"></div></main>
 <script>
 const MOTOR="https://motor-kits.gedepla.workers.dev", TIENDA=location.origin, WHATS="0992 500 100";
 const LINEAS={
@@ -189,5 +189,6 @@ async function arrancar(){
   const g=document.getElementById("grilla"); window.__piezas.forEach(({k,cv})=>{const f=document.createElement("figure");f.append(cv);const c=document.createElement("figcaption");c.textContent=k.precio?k.nombre+" · "+gs(k.precio):k.nombre;f.append(c);g.append(f);});
   window.__listo=true;
 }
+document.getElementById("bajar").onclick=async()=>{ const l=new URLSearchParams(location.search).get("l")||"belleza"; for(const [i,{cv}] of (window.__piezas||[]).entries()){ await new Promise(r=>cv.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="tcc-"+l+"-"+String(i+1).padStart(2,"0")+".jpg";a.click();setTimeout(r,450);},"image/jpeg",0.92)); } };
 arrancar();
 </script></body></html>
