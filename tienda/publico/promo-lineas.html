@@ -148,9 +148,13 @@ function foto(u){ return "https://wsrv.nl/?url="+encodeURIComponent(u)+"&w=500&h
 function cargar(src){return new Promise(ok=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src;});}
 function collage(ctx,imgs,x,y,lado){
   imgs=imgs.filter(Boolean).slice(0,4); const n=imgs.length; if(!n) return;
-  const g=n===1?1:2, rows=n<=2?1:2, cw=lado/g, ch=n<=2?lado:lado/2, oy=n<=2&&n>1?lado/4:0;
-  imgs.forEach((im,i)=>{ const cx=x+(i%g)*cw, cy=y+oy+Math.floor(i/g)*ch; const s=Math.min(cw,ch)*0.94; const sc=Math.min(s/im.width,s/im.height); const w=im.width*sc,h=im.height*sc; ctx.drawImage(im,cx+(cw-w)/2,cy+(ch-h)/2,w,h); });
-  if(n===3){} }
+  const celdas=[];
+  if(n===1) celdas.push([x,y,lado,lado]);
+  else if(n===2) celdas.push([x,y,lado/2,lado],[x+lado/2,y,lado/2,lado]);
+  else if(n===3) celdas.push([x,y,lado/2,lado/2],[x+lado/2,y,lado/2,lado/2],[x+lado/4,y+lado/2,lado/2,lado/2]);
+  else for(let i=0;i<4;i++) celdas.push([x+(i%2)*lado/2,y+Math.floor(i/2)*lado/2,lado/2,lado/2]);
+  imgs.forEach((im,i)=>{ const [cx,cy,cw,ch]=celdas[i]; const sc=Math.min(cw*0.96/im.width,ch*0.96/im.height); const w=im.width*sc,h=im.height*sc; ctx.drawImage(im,cx+(cw-w)/2,cy+(ch-h)/2,w,h); });
+}
 function corto(n){ return n.replace(/^Kit\s+/i,"Kit ").slice(0,40); }
 function pieza(k,linea,i,total){
   const W=1080,H=1080,cv=document.createElement("canvas");cv.width=W;cv.height=H;const ctx=cv.getContext("2d");
