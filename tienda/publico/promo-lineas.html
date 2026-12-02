@@ -158,8 +158,11 @@ function collage(ctx,imgs,x,y,lado){
 function corto(n){ return n.replace(/^Kit\s+/i,"Kit ").slice(0,40); }
 function pieza(k,linea,i,total){
   const W=1080,H=1080,cv=document.createElement("canvas");cv.width=W;cv.height=H;const ctx=cv.getContext("2d");
-  ctx.fillStyle="#fff"; ctx.fillRect(0,0,W,H);
-  collage(ctx,k.imgs,105,25,870);
+  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,"#dbe7f7"); g.addColorStop(1,"#f3f7fc"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=C.tinta; ctx.fillRect(0,0,W,130); marca(ctx,36,24,1.2);
+  ctx.font=F(800,26); const bw=ctx.measureText(linea.badge).width+40; redondeado(ctx,W-bw-36,40,bw,50,25); ctx.fillStyle=C.amarillo; ctx.fill(); ctx.fillStyle=C.tinta; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(linea.badge,W-bw/2-36,66);
+  ctx.save(); ctx.shadowColor="rgba(15,37,68,.18)"; ctx.shadowBlur=30; ctx.shadowOffsetY=10; redondeado(ctx,70,165,W-140,730,36); ctx.fillStyle="#fff"; ctx.fill(); ctx.restore();
+  collage(ctx,k.imgs,(W-690)/2,185,690);
   ctx.fillStyle=C.tinta; ctx.fillRect(0,H-150,W,150);
   etiquetaPrecio(ctx,k.precio,W/2,H-150+(150-100)/2,70,"center");
   return cv;
