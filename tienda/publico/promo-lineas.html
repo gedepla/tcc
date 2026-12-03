@@ -174,7 +174,7 @@ function individual(k, W, H, i) {
   return cv;
 }
 
-function foto(u){ return "https://wsrv.nl/?url="+encodeURIComponent(u)+"&w=500&h=500&fit=contain&cbg=white&output=jpg&q=85"; }
+function foto(u){ return "https://wsrv.nl/?url="+encodeURIComponent(u)+"&w=900&h=900&fit=contain&cbg=white&output=jpg&q=85"; }
 function cargar(src){return new Promise(ok=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src;});}
 function collage(ctx,imgs,x,y,lado){
   imgs=imgs.filter(Boolean).slice(0,4); const n=imgs.length; if(!n) return;
@@ -200,9 +200,7 @@ function pieza(k,linea,i,total){
   // fotos
   const py=300, ph=540;
   ctx.save(); ctx.shadowColor="rgba(15,37,68,.15)"; ctx.shadowBlur=24; ctx.shadowOffsetY=8; redondeado(ctx,90,py,W-180,ph,32); ctx.fillStyle="#fff"; ctx.fill(); ctx.restore();
-  { const n=k.imgs.filter(Boolean).length;
-    if(n===2){ const ims=k.imgs.filter(Boolean), cw=430, ch=510, x0=(W-2*cw)/2; ims.forEach((im,j)=>{ const sc=Math.min(cw*0.94/im.width,ch*0.94/im.height), w=im.width*sc, h=im.height*sc; ctx.drawImage(im,x0+j*cw+(cw-w)/2,py+15+(ch-h)/2,w,h); }); }
-    else collage(ctx,k.imgs,(W-510)/2,py+15,510); }
+  { const im=k.imgs.filter(Boolean)[0]; if(im){ const bw=W-180-60, bh=ph-40, sc=Math.min(bw/im.width,bh/im.height), w=im.width*sc, h=im.height*sc; ctx.drawImage(im,(W-w)/2,py+20+(bh-h)/2,w,h); } }
   // incluye
   ctx.font=F(800,30); const et="Incluye: "; const ew=ctx.measureText(et).width;
   ctx.font=F(600,30); const ls=lineas(ctx,incluye,W-140-ew).slice(0,2);
@@ -229,7 +227,7 @@ async function arrancar(){
   document.getElementById("nav").innerHTML=Object.entries(LINEAS).map(([k,v])=>`<a href="?l=${k}" class="${k===l?"on":""}">${v.titulo}</a>`).join("");
   await document.fonts.load(F(800,40)); await document.fonts.load(F(600,20));
   const datos=await Promise.all(linea.ids.map(async id=>{ const it=await fetch(MOTOR+"/item?id="+id).then(r=>r.ok?r.json():null).catch(()=>null); if(!it) return null;
-    const imgs=await Promise.all((it.fotos||[]).slice(0,4).map(u=>cargar(foto(u))));
+    const imgs=await Promise.all((it.fotos||[]).slice(0,1).map(u=>cargar(foto(u))));
     const n=(it.productos||[]).length; return {id, nombre:corto(it.nombre), sub:it.suelto?"Producto original":(n+" productos en un solo kit"), precio:it.precio, activo:it.activo, imgs};}));
   const ok=datos.filter(k=>k&&k.activo&&k.precio).slice(0,9), fuera=datos.filter(k=>!(k&&k.activo&&k.precio));
   document.getElementById("estado").textContent=ok.length+" kits a la venta"+(fuera.length?" · sin stock: "+fuera.map(k=>k?k.nombre:"?").join(", "):"");
