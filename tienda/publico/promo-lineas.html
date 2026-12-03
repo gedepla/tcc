@@ -18,9 +18,9 @@ figcaption{font-size:13px;font-weight:600;margin-top:6px}
 const MOTOR="https://motor-kits.gedepla.workers.dev", TIENDA=location.origin, WHATS="0992 500 100";
 const LINEAS={
  belleza:{titulo:"Belleza", badge:"BELLEZA", ids:[1059,1063,1440,1446,1084,67,115,118,104, 125,1475,1115,1122,76,1066,1068,83,111,70,74,110]},
- tecno:{titulo:"Tecnología y accesorios", badge:"TECNOLOGÍA", ids:[1931,2018,1231,1320,1973,2005,1985,176,1936, 1209,197,264,184,181,179]},
+ tecno:{titulo:"Tecnología y accesorios", badge:"TECNOLOGÍA", max:300000, ids:[1931,1998,1231,1973,2005,176,1319,197,1935, 1932,1325,179,184,181,1201,2144,1209]},
  salud:{titulo:"Salud y bienestar", badge:"SALUD", ids:[1035,1006,1019,1031,1024,12,13,1,8, 1012,1028,5,34,36,1340,15,6]},
- perfumes:{titulo:"Perfumes", badge:"PERFUMES", ids:[1159,1158,1173,1174,1156,2786,2839,2831,2798, 2834,2842,2844,1162,2795,2760]},
+ perfumes:{titulo:"Perfumes", badge:"PERFUMES", ids:[1159,1158,2409,1156,2403,2834,2839,2831,2410, 2786,1179,1173,1174,2798,2842]},
 };
 const C = { tinta: "#0f2544", tinta2: "#173a6b", amarillo: "#ffd814", rojo: "#e3262d", verde: "#16a34a", blanco: "#ffffff", gris: "#cbd5e1" };
 const F = (peso, px) => `${peso} ${px}px "Bricolage Grotesque", system-ui, sans-serif`;
@@ -28,6 +28,17 @@ const gs = (n) => Number(n).toLocaleString("es-PY") + " Gs";
 const $ = (s) => document.querySelector(s);
 let sets = [];
 const INFO={
+ 1998:["Música sin cables, con el sonido de JBL", "Auriculares bluetooth JBL Tune 125BT", "Auriculares bluetooth JBL"],
+ 1319:["Mirá la hora, tus pasos y tus mensajes", "Reloj inteligente Haylou Solar Neo", "Reloj inteligente Haylou"],
+ 1935:["Encontrá tus llaves o tu mochila con tu celular Samsung", "Localizador Samsung Galaxy SmartTag2", "Localizador Samsung"],
+ 1932:["Escuchá música y atendé llamadas sin cables", "Auriculares Redmi Buds 8 Active con estuche de carga", "Auriculares Xiaomi Buds 8"],
+ 1325:["Cargá tu celular fuera de casa", "Power bank Xiaomi Ultra Slim 5.000 mAh", "Cargador portátil fino Xiaomi"],
+ 1201:["Cargá tu celular más rápido", "Cargador 20 W + cable", "Cargador rápido 20 W"],
+ 2144:["Música fuerte para tus juntadas", "Parlante bluetooth QCY SP7 40 W", "Parlante bluetooth QCY 40 W"],
+ 2409:["Perfume de hombre de los más pedidos", "Perfume original Armaf Club de Nuit Urban 105 ml", "Perfume Club de Nuit de hombre"],
+ 2403:["El aroma de Yara para todo el día", "Body splash Lattafa Yara 250 ml", "Body splash Yara"],
+ 2410:["Para regalar: perfume, desodorante y aromatizante", "Asad 100 ml + desodorante 200 ml + aromatizante", "Set de regalo Asad"],
+ 1179:["El aroma de Club de Nuit para todo el día", "Body mist Armaf Club de Nuit Woman 250 ml", "Body mist Club de Nuit"],
  // productos sueltos: [para qué sirve, qué incluye, título corto]
  1035:["Más fuerza y mejor rendimiento en el gym", "Creatina monohidratada pura, 300 g", "Creatina para el gym"],
  1006:["Para piel, uñas y articulaciones", "Colágeno hidrolizado, 120 cápsulas", "Colágeno en cápsulas"],
@@ -293,7 +304,7 @@ async function arrancar(){
   const datos=await Promise.all(linea.ids.map(async id=>{ const it=await fetch(MOTOR+"/item?id="+id).then(r=>r.ok?r.json():null).catch(()=>null); if(!it) return null;
     const imgs=await Promise.all((it.fotos||[]).slice(0,3).map(async u=>(await cargar(foto(u)))||(await cargar("https://wsrv.nl/?url="+encodeURIComponent(u)+"&w=900&h=900&fit=inside&bg=white&output=jpg&q=85"))));
     const n=(it.productos||[]).length; return {id, nombre:(INFO[id]&&INFO[id][2])||corto(it.nombre), sub:it.suelto?"Producto original":(n+" productos en un solo kit"), precio:it.precio, activo:it.activo, imgs};}));
-  const bien=k=>k&&k.activo&&k.precio>39000&&k.imgs.some(Boolean); const ok=datos.filter(bien).slice(0,9), fuera=datos.filter(k=>!bien(k));
+  const bien=k=>k&&k.activo&&k.precio>39000&&(!linea.max||k.precio<linea.max)&&k.imgs.some(Boolean); const ok=datos.filter(bien).slice(0,9), fuera=datos.filter(k=>!bien(k));
   document.getElementById("estado").textContent=ok.length+" kits a la venta"+(fuera.length?" · sin stock: "+fuera.map(k=>k?k.nombre:"?").join(", "):"");
   window.__piezas=ok.map((k,i)=>({k,cv:pieza(k,linea,i,ok.length)})); window.__piezas.push({k:{nombre:"Tu Centro de Compras",precio:0},cv:piezaLogo()});
   const g=document.getElementById("grilla"); window.__piezas.forEach(({k,cv})=>{const f=document.createElement("figure");f.append(cv);const c=document.createElement("figcaption");c.textContent=k.precio?k.nombre+" · "+gs(k.precio):k.nombre;f.append(c);g.append(f);});
