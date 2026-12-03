@@ -87,7 +87,10 @@ export function leerSchemaOrg(html) {
   for (const p of candidatos) {
     const oferta = [].concat(p.offers || [])[0];
     if (!oferta) continue;
-    const precio = Math.round(parseFloat(String(oferta.price ?? oferta.lowPrice ?? "").replace(/[^\d.]/g, "")));
+    let precio = parseFloat(String(oferta.price ?? oferta.lowPrice ?? "").replace(/[^\d.]/g, ""));
+    const moneda = String(oferta.priceCurrency || p.priceCurrency || "").toUpperCase();
+    if (moneda === "USD") precio = precio * (CONFIG.cotizacionUSD || 0);
+    precio = Math.round(precio);
     if (!precio) continue;
     const disp = String(oferta.availability || "");
     const stock = disp ? /InStock|LimitedAvailability|PreOrder/i.test(disp) : true;
@@ -195,7 +198,8 @@ export function calcularKits(lecturas, anteriores = {}, imagenes = {}) {
       const nombre = PRODUCTOS[clave]?.muestra || clave;
       if (l.error && !l.precio) { motivos.push(`${nombre}: ${l.error}`); continue; }
       if (l.stock === false) motivos.push(`${nombre}: sin stock`);
-      const antes = anteriores[clave];
+      if (l.precio && l.precio < (CONFIG.precioMinimoProducto || 0)) motivos.push(`${nombre}: precio sospechoso (${l.precio}), se oculta el kit`);
+      const antes = anteriores[clave] >= (CONFIG.precioMinimoProducto || 0) ? anteriores[clave] : null;
       if (antes && l.precio > antes * (1 + CONFIG.alertaSubida)) {
         motivos.push(`${nombre}: subió de ${antes} a ${l.precio}`);
       }
@@ -207,7 +211,7 @@ export function calcularKits(lecturas, anteriores = {}, imagenes = {}) {
         if (foto && !fotos.includes(foto)) fotos.push(foto);
       }
     }
-    const precio = motivos.some((m) => /no se pudo|no está|no definido|falta|no existe|no publica|respondió|tardó|todavía|subrequests/.test(m)) ? null : precioDeVenta(costo, kit.categoria);
+    const precio = motivos.some((m) => /no se pudo|no está|no definido|falta|no existe|no publica|respondió|tardó|todavía|subrequests|sospechoso/.test(m)) ? null : precioDeVenta(costo, kit.categoria);
     if (kit.suelto && costo < (CONFIG.minimoSuelto || 0) && !PRODUCTOS[kit.items[0][0]]?.sinMinimo) motivos.push(`suelto: cuesta menos de ${CONFIG.minimoSuelto}`);
     if (precio && CONFIG.precioMaximo && precio > CONFIG.precioMaximo) motivos.push(`precio ${precio} supera el máximo de ${CONFIG.precioMaximo}`);
     const activo = motivos.length === 0;
@@ -298,7 +302,7 @@ export async function actualizar(env, fetchFn = fetch) {
   const firma = (t) => t.length + ":" + t.slice(0, 40);
   const cambiadas = Object.entries(nuevas).filter(([c, l]) => l.descripcion && firmas[c] !== firma(l.descripcion));
   for (const [c, l] of Object.entries(nuevas)) {
-    if (l.precio && !l.aviso && !l.error) precios[c] = l.precio;
+    if (l.precio && !l.aviso && !l.error && l.precio >= (CONFIG.precioMinimoProducto || 0)) precios[c] = l.precio;
     if (l.imagen) imagenes[c] = l.imagen;
   }
 

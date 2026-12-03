@@ -27,6 +27,12 @@ export const CONFIG = {
   precioMaximo: 0,        // 0 = sin tope. Si ponés un monto (ej. 300000), los kits más caros se ocultan
   alertaSubida: 0.2,      // si un producto sube más de 20 % de un día a otro, el kit se oculta ese día
 
+  // Tiendas que publican en dólares (ej. Mega desde dic. 2026): se pasa a guaraníes con esta cotización.
+  // Va un poco por encima del dólar real para no vender nunca por debajo del costo.
+  cotizacionUSD: 6500,
+  // Si un producto se lee por debajo de este monto, el precio es sospechoso: el kit se oculta.
+  precioMinimoProducto: 5000,
+
   // Redondeo: los precios terminan en 9.000 (139.000, 149.000…)
   terminacion: 9000,
 
