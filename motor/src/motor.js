@@ -270,7 +270,9 @@ export async function actualizar(env, fetchFn = fetch) {
 
   // El plan gratis de Cloudflare permite ~50 consultas por corrida: se leen las páginas
   // más viejas primero, en tandas, y el resto se toma de la última lectura guardada.
-  const web = claves.filter((c) => PRODUCTOS[c]?.fuente === "web").sort((a, b) => (cache[a]?.ts || 0) - (cache[b]?.ts || 0));
+  // Las que quedaron con precio sospechoso (ej. leídas en dólares) se vuelven a leer primero.
+  const dudosa = (c) => cache[c]?.precio && cache[c].precio < (CONFIG.precioMinimoProducto || 0) ? 0 : 1;
+  const web = claves.filter((c) => PRODUCTOS[c]?.fuente === "web").sort((a, b) => dudosa(a) - dudosa(b) || (cache[a]?.ts || 0) - (cache[b]?.ts || 0));
   const tanda = new Set(web.slice(0, CONFIG.lecturasPorCorrida || 40));
   const aLeer = claves.filter((c) => PRODUCTOS[c]?.fuente !== "web" || tanda.has(c));
   const nuevas = await leerProductos(fetchFn, aLeer);
