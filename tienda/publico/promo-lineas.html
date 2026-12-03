@@ -187,7 +187,7 @@ function individual(k, W, H, i) {
   return cv;
 }
 
-function foto(u){ return "https://wsrv.nl/?url="+encodeURIComponent(u)+"&w=900&h=900&fit=contain&cbg=white&output=jpg&q=85"; }
+function foto(u){ return "https://wsrv.nl/?url="+encodeURIComponent(u)+"&trim=12&w=900&h=900&fit=inside&bg=white&output=jpg&q=85"; }
 function cargar(src){return new Promise(ok=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src;});}
 function collage(ctx,imgs,x,y,lado){
   imgs=imgs.filter(Boolean).slice(0,4); const n=imgs.length; if(!n) return;
@@ -213,7 +213,13 @@ function pieza(k,linea,i,total){
   // fotos
   const py=300, ph=540;
   ctx.save(); ctx.shadowColor="rgba(15,37,68,.15)"; ctx.shadowBlur=24; ctx.shadowOffsetY=8; redondeado(ctx,90,py,W-180,ph,32); ctx.fillStyle="#fff"; ctx.fill(); ctx.restore();
-  { const im=k.imgs.filter(Boolean)[0]; if(im){ const bw=W-180-60, bh=ph-40, sc=Math.min(bw/im.width,bh/im.height), w=im.width*sc, h=im.height*sc; ctx.drawImage(im,(W-w)/2,py+20+(bh-h)/2,w,h); } }
+  { const ims=k.imgs.filter(Boolean).slice(0,3), n=ims.length;
+    if(n){ const aw=W-180-50, ah=ph-50, gap=18;
+      // todos los productos del kit en una sola fila, a la misma altura, como una foto de grupo
+      let h=ah, ws=ims.map(im=>im.width*h/im.height), tot=ws.reduce((x,y)=>x+y,0)+gap*(n-1);
+      if(tot>aw){ const f=(aw-gap*(n-1))/(tot-gap*(n-1)); h*=f; ws=ws.map(w=>w*f); tot=aw; }
+      let x=(W-tot)/2; const y=py+25+(ah-h)/2;
+      ims.forEach((im,j)=>{ ctx.drawImage(im,x,y,ws[j],h); x+=ws[j]+gap; }); } }
   // incluye
   ctx.font=F(800,30); const et="Incluye: "; const ew=ctx.measureText(et).width;
   ctx.font=F(600,30); const ls=lineas(ctx,incluye,W-140-ew).slice(0,2);
@@ -240,7 +246,7 @@ async function arrancar(){
   document.getElementById("nav").innerHTML=Object.entries(LINEAS).map(([k,v])=>`<a href="?l=${k}" class="${k===l?"on":""}">${v.titulo}</a>`).join("");
   await document.fonts.load(F(800,40)); await document.fonts.load(F(600,20));
   const datos=await Promise.all(linea.ids.map(async id=>{ const it=await fetch(MOTOR+"/item?id="+id).then(r=>r.ok?r.json():null).catch(()=>null); if(!it) return null;
-    const imgs=await Promise.all((it.fotos||[]).slice(0,1).map(u=>cargar(foto(u))));
+    const imgs=await Promise.all((it.fotos||[]).slice(0,3).map(u=>cargar(foto(u))));
     const n=(it.productos||[]).length; return {id, nombre:corto(it.nombre), sub:it.suelto?"Producto original":(n+" productos en un solo kit"), precio:it.precio, activo:it.activo, imgs};}));
   const bien=k=>k&&k.activo&&k.precio>39000; const ok=datos.filter(bien).slice(0,9), fuera=datos.filter(k=>!bien(k));
   document.getElementById("estado").textContent=ok.length+" kits a la venta"+(fuera.length?" · sin stock: "+fuera.map(k=>k?k.nombre:"?").join(", "):"");
