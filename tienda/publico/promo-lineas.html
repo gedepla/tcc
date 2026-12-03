@@ -200,7 +200,9 @@ function pieza(k,linea,i,total){
   // fotos
   const py=300, ph=540;
   ctx.save(); ctx.shadowColor="rgba(15,37,68,.15)"; ctx.shadowBlur=24; ctx.shadowOffsetY=8; redondeado(ctx,90,py,W-180,ph,32); ctx.fillStyle="#fff"; ctx.fill(); ctx.restore();
-  collage(ctx,k.imgs,(W-510)/2,py+15,510);
+  { const n=k.imgs.filter(Boolean).length;
+    if(n===2){ const ims=k.imgs.filter(Boolean), cw=430, ch=510, x0=(W-2*cw)/2; ims.forEach((im,j)=>{ const sc=Math.min(cw*0.94/im.width,ch*0.94/im.height), w=im.width*sc, h=im.height*sc; ctx.drawImage(im,x0+j*cw+(cw-w)/2,py+15+(ch-h)/2,w,h); }); }
+    else collage(ctx,k.imgs,(W-510)/2,py+15,510); }
   // incluye
   ctx.font=F(800,30); const et="Incluye: "; const ew=ctx.measureText(et).width;
   ctx.font=F(600,30); const ls=lineas(ctx,incluye,W-140-ew).slice(0,2);
