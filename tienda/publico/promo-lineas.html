@@ -27,6 +27,36 @@ const F = (peso, px) => `${peso} ${px}px "Bricolage Grotesque", system-ui, sans-
 const gs = (n) => Number(n).toLocaleString("es-PY") + " Gs";
 const $ = (s) => document.querySelector(s);
 let sets = [];
+const INFO={
+ 67:["Piel luminosa e hidratada","Esencia COSRX Snail Mucin + 2 mascarillas Numbuzin"],
+ 68:["Para granitos y poros","Limpiador COSRX con ácido salicílico + parches para granitos"],
+ 70:["Limpieza suave e hidratación diaria","Limpiador + tónico Round Lab Dokdo"],
+ 74:["Para ojeras y bolsitas","Crema de ojos Mary&May + 3 mascarillas Medicube"],
+ 104:["Calma la piel irritada o roja","Pads SKIN1004 Centella + 2 mascarillas Numbuzin"],
+ 110:["Piel pareja y con brillo natural","Esencia COSRX Galactomyces + 2 mascarillas Medicube"],
+ 115:["Pelo suave, sin frizz y con brillo","Shampoo + aceite + leave-in Karseell Maca"],
+ 118:["Rizos definidos todo el día","Máscara + leave-in + gel Silicon Mix rizos"],
+ 125:["Cuidado para el pelo que se cae","Shampoo Moev anticaída + cepillo masajeador"],
+ 176:["Cargá tu celular en minutos","Cargador rápido 30 W doble + 2 cables USB-C"],
+ 181:["Música y llamadas sin cables","Auriculares inalámbricos Mibro 5 + cable USB-C"],
+ 184:["Auriculares que bloquean el ruido","Auriculares G-TiDE con cancelación de ruido + cable"],
+ 185:["Auriculares inalámbricos + cargador","Auriculares QCY Buds + cargador 20 W"],
+ 179:["Batería extra para todo el día","Power bank Xiaomi 10.000 mAh + cable USB-C"],
+ 193:["Para grabar videos y hacer vivos","Luz LED RGB + micrófono con soporte"],
+ 194:["Buena luz para fotos y videos","Luz LED 3 tonos + luz LED RGB"],
+ 197:["Música y luces para tu fiesta","Parlante bluetooth MOX 10 W + luz LED RGB"],
+ 264:["Wi-Fi en todos los ambientes","Router Huawei doble banda + repetidor Xiaomi"],
+ 1:["Energía y bienestar con los años","NAD+ 120 cápsulas + resveratrol 120 cápsulas"],
+ 5:["Piel, pelo y uñas desde adentro","Colágeno hidrolizado + vitamina C y zinc"],
+ 8:["Para reforzar las defensas","Vitamina C y zinc + vitamina D3 + K2"],
+ 12:["Para dormir mejor y relajarte","Glicinato de magnesio + L-teanina"],
+ 13:["Menos estrés, más calma","Ashwagandha + 7 magnesios"],
+ 15:["Músculos, descanso y memoria","Bisglicinato + treonato de magnesio (2 frascos)"],
+ 6:["Para rodillas y articulaciones","Colágeno tipo II + glucosamina"],
+ 34:["Huesos y articulaciones fuertes","Colágeno tipo II + vitamina D3 + K2"],
+ 36:["Energía y vitalidad después de los 40","Coenzima Q10 + zinc"],
+};
+
 
 function cargarImagen(src) {
   return new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
@@ -158,13 +188,29 @@ function collage(ctx,imgs,x,y,lado){
 function corto(n){ return n.replace(/^Kit\s+/i,"Kit ").slice(0,40); }
 function pieza(k,linea,i,total){
   const W=1080,H=1080,cv=document.createElement("canvas");cv.width=W;cv.height=H;const ctx=cv.getContext("2d");
-  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,"#dbe7f7"); g.addColorStop(1,"#f3f7fc"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-  ctx.fillStyle=C.tinta; ctx.fillRect(0,0,W,130); marca(ctx,36,24,1.2);
-  ctx.font=F(800,26); const bw=ctx.measureText(linea.badge).width+40; redondeado(ctx,W-bw-36,40,bw,50,25); ctx.fillStyle=C.amarillo; ctx.fill(); ctx.fillStyle=C.tinta; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(linea.badge,W-bw/2-36,66);
-  ctx.save(); ctx.shadowColor="rgba(15,37,68,.18)"; ctx.shadowBlur=30; ctx.shadowOffsetY=10; redondeado(ctx,70,165,W-140,730,36); ctx.fillStyle="#fff"; ctx.fill(); ctx.restore();
-  collage(ctx,k.imgs,(W-690)/2,185,690);
+  const [para,incluye]=INFO[k.id]||["",k.sub||""];
+  ctx.fillStyle="#eef3fa"; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=C.tinta; ctx.fillRect(0,0,W,120); marca(ctx,36,20,1.2);
+  ctx.font=F(800,26); const bw=ctx.measureText(linea.badge).width+40; redondeado(ctx,W-bw-36,35,bw,50,25); ctx.fillStyle=C.amarillo; ctx.fill(); ctx.fillStyle=C.tinta; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(linea.badge,W-bw/2-36,61);
+  // nombre del kit
+  let px=72; ctx.font=F(800,px); while(ctx.measureText(k.nombre).width>W-100&&px>48){px-=4;ctx.font=F(800,px);}
+  texto(ctx,k.nombre,W/2,150,{px,color:C.tinta,alinear:"center",max:W-100,maxLineas:1});
+  // para qué sirve
+  texto(ctx,para,W/2,150+px+14,{peso:600,px:40,color:"#1d5fbf",alinear:"center",max:W-100,maxLineas:1});
+  // fotos
+  const py=300, ph=540;
+  ctx.save(); ctx.shadowColor="rgba(15,37,68,.15)"; ctx.shadowBlur=24; ctx.shadowOffsetY=8; redondeado(ctx,90,py,W-180,ph,32); ctx.fillStyle="#fff"; ctx.fill(); ctx.restore();
+  collage(ctx,k.imgs,(W-510)/2,py+15,510);
+  // incluye
+  ctx.font=F(800,30); const et="Incluye: "; const ew=ctx.measureText(et).width;
+  ctx.font=F(600,30); const ls=lineas(ctx,incluye,W-140-ew).slice(0,2);
+  const y0=py+ph+22;
+  ls.forEach((l,j)=>{ const wl=(j===0?ew:0)+ctx.measureText(l).width; const x=(W-wl)/2; if(j===0){ctx.font=F(800,30);ctx.fillStyle=C.tinta;ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText(et,x,y0);} ctx.font=F(600,30);ctx.fillStyle="#334155";ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText(l,x+(j===0?ew:0),y0+j*38); });
+  // precio
   ctx.fillStyle=C.tinta; ctx.fillRect(0,H-150,W,150);
-  etiquetaPrecio(ctx,k.precio,W/2,H-150+(150-100)/2,70,"center");
+  etiquetaPrecio(ctx,k.precio,W/2-215,H-150+(150-87)/2,60,"center");
+  texto(ctx,"Pedí por WhatsApp",W/2+250,H-118,{peso:600,px:30,color:"#fff",alinear:"center"});
+  texto(ctx,WHATS,W/2+250,H-78,{px:40,color:C.amarillo,alinear:"center"});
   return cv;
 }
 function piezaLogo(){
