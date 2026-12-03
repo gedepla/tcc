@@ -289,9 +289,9 @@ async function arrancar(){
   document.getElementById("nav").innerHTML=Object.entries(LINEAS).map(([k,v])=>`<a href="?l=${k}" class="${k===l?"on":""}">${v.titulo}</a>`).join("");
   await document.fonts.load(F(800,40)); await document.fonts.load(F(600,20));
   const datos=await Promise.all(linea.ids.map(async id=>{ const it=await fetch(MOTOR+"/item?id="+id).then(r=>r.ok?r.json():null).catch(()=>null); if(!it) return null;
-    const imgs=await Promise.all((it.fotos||[]).slice(0,3).map(u=>cargar(foto(u))));
+    const imgs=await Promise.all((it.fotos||[]).slice(0,3).map(async u=>(await cargar(foto(u)))||(await cargar("https://wsrv.nl/?url="+encodeURIComponent(u)+"&w=900&h=900&fit=inside&bg=white&output=jpg&q=85")))));
     const n=(it.productos||[]).length; return {id, nombre:(INFO[id]&&INFO[id][2])||corto(it.nombre), sub:it.suelto?"Producto original":(n+" productos en un solo kit"), precio:it.precio, activo:it.activo, imgs};}));
-  const bien=k=>k&&k.activo&&k.precio>39000; const ok=datos.filter(bien).slice(0,9), fuera=datos.filter(k=>!bien(k));
+  const bien=k=>k&&k.activo&&k.precio>39000&&k.imgs.some(Boolean); const ok=datos.filter(bien).slice(0,9), fuera=datos.filter(k=>!bien(k));
   document.getElementById("estado").textContent=ok.length+" kits a la venta"+(fuera.length?" · sin stock: "+fuera.map(k=>k?k.nombre:"?").join(", "):"");
   window.__piezas=ok.map((k,i)=>({k,cv:pieza(k,linea,i,ok.length)})); window.__piezas.push({k:{nombre:"Tu Centro de Compras",precio:0},cv:piezaLogo()});
   const g=document.getElementById("grilla"); window.__piezas.forEach(({k,cv})=>{const f=document.createElement("figure");f.append(cv);const c=document.createElement("figcaption");c.textContent=k.precio?k.nombre+" · "+gs(k.precio):k.nombre;f.append(c);g.append(f);});
