@@ -247,13 +247,16 @@ function pieza(k,linea,i,total){
   ctx.fillStyle="#eef3fa"; ctx.fillRect(0,0,W,H);
   ctx.fillStyle=C.tinta; ctx.fillRect(0,0,W,120); marca(ctx,36,20,1.2);
   ctx.font=F(800,26); const bw=ctx.measureText(linea.badge).width+40; redondeado(ctx,W-bw-36,35,bw,50,25); ctx.fillStyle=C.amarillo; ctx.fill(); ctx.fillStyle=C.tinta; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(linea.badge,W-bw/2-36,61);
-  // nombre del kit
-  let px=72; ctx.font=F(800,px); while(ctx.measureText(k.nombre).width>W-100&&px>48){px-=4;ctx.font=F(800,px);}
-  texto(ctx,k.nombre,W/2,150,{px,color:C.tinta,alinear:"center",max:W-100,maxLineas:1});
-  // para qué sirve
-  texto(ctx,para,W/2,150+px+14,{peso:600,px:40,color:"#1d5fbf",alinear:"center",max:W-100,maxLineas:1});
-  // fotos
-  const py=300, ph=540;
+  // lo que soluciona: titular grande (la gente compra por el resultado)
+  let tp=62; ctx.font=F(800,tp); while(lineas(ctx,para,W-100).length>2&&tp>44){tp-=4;ctx.font=F(800,tp);}
+  const nl=Math.min(2,lineas(ctx,para,W-100).length), y1=150;
+  texto(ctx,para,W/2,y1,{px:tp,color:C.tinta,alinear:"center",max:W-100,maxLineas:2,alto:1.08});
+  // qué es: nombre del producto en una etiqueta azul
+  ctx.font=F(800,34); let nn=k.nombre; while(ctx.measureText(nn).width>W-200&&nn.length>10) nn=nn.slice(0,-2);
+  const nw=ctx.measureText(nn).width+56, ny=y1+tp*1.08*nl+18;
+  redondeado(ctx,(W-nw)/2,ny,nw,54,27); ctx.fillStyle="#1d5fbf"; ctx.fill();
+  ctx.fillStyle="#fff"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(nn,W/2,ny+28);
+  const py=ny+72, ph=Math.max(380,H-150-py-70);
   ctx.save(); ctx.shadowColor="rgba(15,37,68,.15)"; ctx.shadowBlur=24; ctx.shadowOffsetY=8; redondeado(ctx,90,py,W-180,ph,32); ctx.fillStyle="#fff"; ctx.fill(); ctx.restore();
   { const ims=k.imgs.filter(Boolean).slice(0,3), n=ims.length;
     if(n){ const aw=W-180-50, ah=ph-50, gap=18;
