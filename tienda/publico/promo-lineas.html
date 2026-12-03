@@ -17,7 +17,7 @@ figcaption{font-size:13px;font-weight:600;margin-top:6px}
 <script>
 const MOTOR="https://motor-kits.gedepla.workers.dev", TIENDA=location.origin, WHATS="0992 500 100";
 const LINEAS={
- belleza:{titulo:"Belleza", badge:"BELLEZA", ids:[67,68,70,74,104,110,115,118,125]},
+ belleza:{titulo:"Belleza", badge:"BELLEZA", ids:[67,68,70,74,104,110,115,118,125,76,102,91,111,83,80,79,131,130,66,112,109,138]},
  tecno:{titulo:"Tecnología y accesorios", badge:"TECNOLOGÍA", ids:[176,181,184,185,179,193,194,197,264]},
  salud:{titulo:"Salud y bienestar", badge:"SALUD", ids:[1,5,8,12,13,15,6,34,36]},
  perfumes:{titulo:"Perfumes", badge:"PERFUMES", ids:[2839,2412,2840,2831,2841,2805,2842,2751,2843,2844]},
@@ -28,6 +28,19 @@ const gs = (n) => Number(n).toLocaleString("es-PY") + " Gs";
 const $ = (s) => document.querySelector(s);
 let sets = [];
 const INFO={
+ 76:["Piel firme con colágeno","Sérum Medicube triple colágeno + 2 mascarillas Medicube"],
+ 102:["Piel luminosa y tono parejo","Sérum + mascarilla Anua Peach niacinamida"],
+ 91:["Hidratación profunda para tu piel","Sérum COSRX ácido hialurónico + 2 mascarillas Numbuzin"],
+ 111:["Cabello nutrido y con brillo","Shampoo + acondicionador + máscara Karseell"],
+ 83:["6 mascarillas para toda la semana","2 Medicube colágeno + 2 Medicube PDRN + 2 Numbuzin"],
+ 80:["Poros más cerrados y piel suave","Tónico Medicube Zero Pore + 2 mascarillas Medicube"],
+ 79:["Para manchas y tono desparejo","Sérum Medicube glutatión + 2 mascarillas Anua Peach"],
+ 131:["Pelo lacio y con brillo","Planchita Mondial + aceite Karseell Maca"],
+ 130:["Secado rápido sin frizz","Secador MegaStar 1000 W + aceite Karseell Maca"],
+ 66:["Tu primera rutina coreana","Gel COSRX + tónico Anua + crema SKIN1004 Centella"],
+ 112:["Repara el pelo dañado","Máscara Karseell colágeno + aceite Karseell Maca"],
+ 109:["Piel, pelo y uñas desde adentro","Colágeno tipo II + vitamina C liposomal"],
+ 138:["Pelo y uñas más fuertes","Silicio orgánico + complejo B"],
  67:["Piel luminosa e hidratada","Esencia COSRX Snail Mucin + 2 mascarillas Numbuzin"],
  68:["Para granitos y poros","Limpiador COSRX salicílico + parches para granitos"],
  70:["Limpieza suave e hidratación diaria","Limpiador + tónico Round Lab Dokdo"],
@@ -229,7 +242,7 @@ async function arrancar(){
   const datos=await Promise.all(linea.ids.map(async id=>{ const it=await fetch(MOTOR+"/item?id="+id).then(r=>r.ok?r.json():null).catch(()=>null); if(!it) return null;
     const imgs=await Promise.all((it.fotos||[]).slice(0,1).map(u=>cargar(foto(u))));
     const n=(it.productos||[]).length; return {id, nombre:corto(it.nombre), sub:it.suelto?"Producto original":(n+" productos en un solo kit"), precio:it.precio, activo:it.activo, imgs};}));
-  const ok=datos.filter(k=>k&&k.activo&&k.precio).slice(0,9), fuera=datos.filter(k=>!(k&&k.activo&&k.precio));
+  const bien=k=>k&&k.activo&&k.precio>39000; const ok=datos.filter(bien).slice(0,9), fuera=datos.filter(k=>!bien(k));
   document.getElementById("estado").textContent=ok.length+" kits a la venta"+(fuera.length?" · sin stock: "+fuera.map(k=>k?k.nombre:"?").join(", "):"");
   window.__piezas=ok.map((k,i)=>({k,cv:pieza(k,linea,i,ok.length)})); window.__piezas.push({k:{nombre:"Tu Centro de Compras",precio:0},cv:piezaLogo()});
   const g=document.getElementById("grilla"); window.__piezas.forEach(({k,cv})=>{const f=document.createElement("figure");f.append(cv);const c=document.createElement("figcaption");c.textContent=k.precio?k.nombre+" · "+gs(k.precio):k.nombre;f.append(c);g.append(f);});

@@ -2162,7 +2162,7 @@ function kitsDeCSV(txt) {
     items: col(r, "productos").split(/\s*\|\s*/).filter(Boolean), badge: col(r, "etiqueta"),
     fotos: ["foto1", "foto2", "foto3", "foto4"].map((n) => col(r, n)).filter((f) => /^https?:/.test(f)).map(fotoUrl),
     destacado: /^s[ií]/i.test(col(r, "destacado")), suelto: col(r, "tipo") === "producto", activo: /^s[ií]/i.test(col(r, "activo")),
-  })).filter((k) => k.activo && k.price > 0 && k.id && k.name)
+  })).filter((k) => k.activo && k.price > 39000 && k.id && k.name)   // 39.000 = costo casi cero: precio mal leído, nunca se muestra
     .sort((a, b) => (a.suelto - b.suelto) || (b.destacado - a.destacado) || (a.price - b.price));
 }
 let datosEnVivo = false;
