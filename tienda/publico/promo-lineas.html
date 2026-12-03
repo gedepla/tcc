@@ -277,7 +277,7 @@ function pieza(k,linea,i,total){
   const nw=ctx.measureText(nn).width+56, ny=y1+tp*1.08*nl+18;
   redondeado(ctx,(W-nw)/2,ny,nw,54,27); ctx.fillStyle="#1d5fbf"; ctx.fill();
   ctx.fillStyle="#fff"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(nn,W/2,ny+28);
-  const py=ny+72, ph=Math.max(380,H-150-py-70);
+  const py=ny+72, ph=Math.max(380,H-150-py-94);
   ctx.save(); ctx.shadowColor="rgba(15,37,68,.15)"; ctx.shadowBlur=24; ctx.shadowOffsetY=8; redondeado(ctx,90,py,W-180,ph,32); ctx.fillStyle="#fff"; ctx.fill(); ctx.restore();
   { const ims=k.imgs.filter(Boolean).slice(0,3), n=ims.length;
     if(n){ const aw=W-180-50, ah=ph-50, gap=18;
@@ -287,15 +287,15 @@ function pieza(k,linea,i,total){
       let x=(W-tot)/2; const y=py+25+(ah-h)/2;
       ims.forEach((im,j)=>{ ctx.drawImage(im,x,y,ws[j],h); x+=ws[j]+gap; }); } }
   // incluye
-  ctx.font=F(800,30); const et="Incluye: "; const ew=ctx.measureText(et).width;
-  ctx.font=F(600,30); const ls=lineas(ctx,incluye,W-140-ew).slice(0,2);
-  const y0=py+ph+22;
-  ls.forEach((l,j)=>{ const wl=(j===0?ew:0)+ctx.measureText(l).width; const x=(W-wl)/2; if(j===0){ctx.font=F(800,30);ctx.fillStyle=C.tinta;ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText(et,x,y0);} ctx.font=F(600,30);ctx.fillStyle="#334155";ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText(l,x+(j===0?ew:0),y0+j*38); });
+  ctx.font=F(800,34); const et="Incluye: "; const ew=ctx.measureText(et).width;
+  ctx.font=F(600,34); const ls=lineas(ctx,incluye,W-120-ew).slice(0,2);
+  const y0=py+ph+16;
+  ls.forEach((l,j)=>{ const wl=(j===0?ew:0)+ctx.measureText(l).width; const x=(W-wl)/2; if(j===0){ctx.font=F(800,34);ctx.fillStyle=C.tinta;ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText(et,x,y0);} ctx.font=F(600,34);ctx.fillStyle="#334155";ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText(l,x+(j===0?ew:0),y0+j*40); });
   // precio
   ctx.fillStyle=C.tinta; ctx.fillRect(0,H-150,W,150);
   etiquetaPrecio(ctx,k.precio,W/2-215,H-150+(150-87)/2,60,"center");
-  texto(ctx,"Pedí por WhatsApp",W/2+250,H-118,{peso:600,px:30,color:"#fff",alinear:"center"});
-  texto(ctx,WHATS,W/2+250,H-78,{px:40,color:C.amarillo,alinear:"center"});
+  texto(ctx,"Pedí por WhatsApp",W/2+250,H-124,{peso:600,px:34,color:"#fff",alinear:"center"});
+  texto(ctx,WHATS,W/2+250,H-82,{px:48,color:C.amarillo,alinear:"center"});
   return cv;
 }
 function piezaPortada(linea,ok){
