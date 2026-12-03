@@ -17,10 +17,10 @@ figcaption{font-size:13px;font-weight:600;margin-top:6px}
 <script>
 const MOTOR="https://motor-kits.gedepla.workers.dev", TIENDA=location.origin, WHATS="0992 500 100";
 const LINEAS={
- belleza:{titulo:"Belleza", badge:"BELLEZA", ids:[67,68,70,74,104,110,115,118,125,76,102,91,111,83,80,79,131,130,66,112,109,138]},
- tecno:{titulo:"Tecnología y accesorios", badge:"TECNOLOGÍA", ids:[176,181,184,185,179,193,194,197,264]},
- salud:{titulo:"Salud y bienestar", badge:"SALUD", ids:[1,5,8,12,13,15,6,34,36]},
- perfumes:{titulo:"Perfumes", badge:"PERFUMES", ids:[2839,2412,2840,2831,2841,2805,2842,2751,2843,2844]},
+ belleza:{titulo:"Belleza", badge:"BELLEZA", ids:[1059,1063,1440,1446,1084,67,115,118,104, 125,1475,1115,1122,76,1066,1068,83,111,70,74,110]},
+ tecno:{titulo:"Tecnología y accesorios", badge:"TECNOLOGÍA", ids:[1931,2018,1231,1320,1973,2005,1985,176,1936, 1209,197,264,184,181,179]},
+ salud:{titulo:"Salud y bienestar", badge:"SALUD", ids:[1035,1006,1019,1031,1024,12,13,1,8, 1012,1028,5,34,36,1340,15,6]},
+ perfumes:{titulo:"Perfumes", badge:"PERFUMES", ids:[1159,1158,1173,1174,1156,2786,2839,2831,2798, 2834,2842,2844,1162,2795,2760]},
 };
 const C = { tinta: "#0f2544", tinta2: "#173a6b", amarillo: "#ffd814", rojo: "#e3262d", verde: "#16a34a", blanco: "#ffffff", gris: "#cbd5e1" };
 const F = (peso, px) => `${peso} ${px}px "Bricolage Grotesque", system-ui, sans-serif`;
@@ -28,6 +28,49 @@ const gs = (n) => Number(n).toLocaleString("es-PY") + " Gs";
 const $ = (s) => document.querySelector(s);
 let sets = [];
 const INFO={
+ // productos sueltos: [para qué sirve, qué incluye, título corto]
+ 1035:["Más fuerza y rendimiento en el gym","Creatina monohidratada pura, 300 g","Creatina monohidratada"],
+ 1006:["Piel, articulaciones y uñas","Colágeno hidrolizado, 120 cápsulas","Colágeno hidrolizado"],
+ 1019:["Para descansar mejor y relajar los músculos","Glicinato de magnesio, 120 cápsulas","Magnesio glicinato"],
+ 1031:["Energía y vitalidad natural","Shilajit, 120 cápsulas","Shilajit"],
+ 1024:["Corazón y cerebro en forma","Omega 3, 120 cápsulas","Omega 3"],
+ 1012:["Huesos fuertes y buenas defensas","Vitamina D3 + K2, 60 cápsulas","Vitamina D3 + K2"],
+ 1028:["Menos estrés, más calma","Ashwagandha, 120 cápsulas","Ashwagandha"],
+ 1340:["Para ganar músculo","Proteína whey Integralmedica 900 g","Proteína Whey 900 g"],
+ 1059:["La esencia coreana más vendida: hidrata y repara","Esencia COSRX Advanced Snail 96 Mucin 100 ml","COSRX Snail Mucin 96"],
+ 1063:["Calma la piel y controla la grasa","Tónico Anua Heartleaf 77, 40 ml","Tónico Anua Heartleaf 77"],
+ 1440:["Protección diaria sin dejar la piel blanca","Protector solar Anua SPF 50+ PA++++","Protector solar Anua SPF 50+"],
+ 1446:["Limpian poros y calman la piel en un paso","70 almohadillas tónicas Anua Heartleaf 77","Pads Anua Heartleaf"],
+ 1084:["Para líneas finas y textura de la piel","Sérum Medicube retinol 30 ml","Sérum Medicube Retinol"],
+ 1475:["Calma la piel sensible o irritada","Sérum Purito Wonder Releaf Centella 60 ml","Sérum Purito Centella"],
+ 1115:["Pelo suave y con brillo desde el lavado","Shampoo Karseell Maca 500 ml","Shampoo Karseell Maca"],
+ 1122:["Peinado fácil y sin frizz","Leave-in Karseell en crema 200 ml","Leave-in Karseell"],
+ 1066:["Piel luminosa y tono parejo","Sérum Anua Peach niacinamida 30 ml","Sérum Anua Peach"],
+ 1068:["Calma e hidrata la piel","Crema SKIN1004 Centella 30 ml","Crema SKIN1004 Centella"],
+ 1931:["Auriculares inalámbricos con buen sonido y batería","Auriculares Redmi Buds 6 Play con estuche de carga","Xiaomi Redmi Buds 6 Play"],
+ 2018:["Sonido JBL que entra en el bolsillo","Parlante bluetooth JBL Go 5, resistente al agua","Parlante JBL Go 5"],
+ 1231:["Batería extra para todo el día","Power bank Xiaomi 10.000 mAh","Power bank Xiaomi 10.000 mAh"],
+ 1320:["Pasos, sueño y notificaciones en tu muñeca","Reloj inteligente Xiaomi Redmi Watch 5 Active","Xiaomi Redmi Watch 5 Active"],
+ 1973:["Mirá tu casa o negocio desde el celular","Cámara Wi-Fi Full HD que gira 360°","Cámara Xiaomi C201"],
+ 2005:["Música portátil a buen precio","Parlante bluetooth Xiaomi Sound Pocket 5 W","Parlante Xiaomi Sound Pocket"],
+ 1985:["Vincha cómoda con sonido JBL Pure Bass","Auriculares inalámbricos JBL Tune 530BT","Auriculares JBL Tune 530BT"],
+ 1936:["Alexa: música, alarmas y casa inteligente","Parlante inteligente Echo Dot 5.ª generación","Amazon Echo Dot 5"],
+ 1209:["Inalámbricos y económicos","Auriculares QCY Buds con estuche de carga","Auriculares QCY Buds"],
+ 1159:["Femenino dulce y cremoso, el más pedido","Perfume original Lattafa Yara EDP 100 ml","Lattafa Yara 100 ml"],
+ 1158:["Masculino intenso y especiado","Perfume original Lattafa Asad EDP 100 ml","Lattafa Asad 100 ml"],
+ 1173:["Dulce de pistacho y chocolate","Perfume original Maison Alhambra 100 ml","Pistacho Chocolate 100 ml"],
+ 1174:["Dulce y achocolatado, unisex","Perfume original Armaf Dubai Chocolat 100 ml","Armaf Dubai Chocolat"],
+ 1156:["Perfume femenino para regalar","Perfume original Lattafa Ameerat Al Arab 100 ml","Lattafa Ameerat Al Arab"],
+ 2786:["Set de regalo femenino","Perfume 100 ml + desodorante 200 ml + perfume capilar 50 ml","Set Ameerat Al Arab"],
+ 2839:["4 perfumes Yara para regalar","4 perfumes Lattafa Yara de 25 ml","Set Lattafa Yara Collection"],
+ 2831:["4 perfumes Asad para regalar","4 perfumes Lattafa Asad de 25 ml","Set Lattafa Asad Collection"],
+ 2798:["Masculino de la famosa línea Hawas","Perfume original Rasasi Hawas Black EDP 100 ml","Rasasi Hawas Black"],
+ 2834:["Set de regalo unisex","Khamrah Qahwa 100 ml + perfume 12 ml + perfume capilar 50 ml","Set Lattafa Khamrah Qahwa"],
+ 2842:["5 perfumes Lattafa para regalar","5 perfumes Lattafa de 20 ml","Set Lattafa Pride Box 01"],
+ 2844:["5 perfumes Lattafa para regalar","5 perfumes Lattafa de 20 ml","Set Lattafa Pride Box 03"],
+ 1162:["Perfume árabe para regalar","Perfume original Lattafa Jouri 100 ml","Lattafa Jouri 100 ml"],
+ 2795:["Dulce de malvavisco, unisex","Perfume original Armaf Odyssey Marshmallow 100 ml","Armaf Odyssey Marshmallow"],
+ 2760:["Perfume femenino para regalar","Perfume original Lattafa Mayar Natural Intense 100 ml","Lattafa Mayar Natural Intense"],
  76:["Piel firme con colágeno","Sérum Medicube triple colágeno + 2 mascarillas Medicube"],
  102:["Piel luminosa y tono parejo","Sérum + mascarilla Anua Peach niacinamida"],
  91:["Hidratación profunda para tu piel","Sérum COSRX ácido hialurónico + 2 mascarillas Numbuzin"],
@@ -247,7 +290,7 @@ async function arrancar(){
   await document.fonts.load(F(800,40)); await document.fonts.load(F(600,20));
   const datos=await Promise.all(linea.ids.map(async id=>{ const it=await fetch(MOTOR+"/item?id="+id).then(r=>r.ok?r.json():null).catch(()=>null); if(!it) return null;
     const imgs=await Promise.all((it.fotos||[]).slice(0,3).map(u=>cargar(foto(u))));
-    const n=(it.productos||[]).length; return {id, nombre:corto(it.nombre), sub:it.suelto?"Producto original":(n+" productos en un solo kit"), precio:it.precio, activo:it.activo, imgs};}));
+    const n=(it.productos||[]).length; return {id, nombre:(INFO[id]&&INFO[id][2])||corto(it.nombre), sub:it.suelto?"Producto original":(n+" productos en un solo kit"), precio:it.precio, activo:it.activo, imgs};}));
   const bien=k=>k&&k.activo&&k.precio>39000; const ok=datos.filter(bien).slice(0,9), fuera=datos.filter(k=>!bien(k));
   document.getElementById("estado").textContent=ok.length+" kits a la venta"+(fuera.length?" · sin stock: "+fuera.map(k=>k?k.nombre:"?").join(", "):"");
   window.__piezas=ok.map((k,i)=>({k,cv:pieza(k,linea,i,ok.length)})); window.__piezas.push({k:{nombre:"Tu Centro de Compras",precio:0},cv:piezaLogo()});
