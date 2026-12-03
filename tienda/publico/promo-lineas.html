@@ -16,11 +16,12 @@ figcaption{font-size:13px;font-weight:600;margin-top:6px}
 <main><nav id="nav"></nav><p class="aviso" id="estado">Cargando…</p><p><button id="bajar" style="font:inherit;font-weight:800;border:0;border-radius:999px;padding:11px 18px;background:#ffd814;color:#0f2544;cursor:pointer">⬇️ Descargar las 10 imágenes</button></p><div class="grilla" id="grilla"></div></main>
 <script>
 const MOTOR="https://motor-kits.gedepla.workers.dev", TIENDA=location.origin, WHATS="0992 500 100";
+const AVISO_SALUD="Los suplementos alimentarios no reemplazan una alimentación variada. Consultá con un profesional de la salud antes de utilizarlos.";
 const LINEAS={
- belleza:{titulo:"Belleza", badge:"BELLEZA", ids:[1059,1063,1440,1446,1084,67,115,118,104, 125,1475,1115,1122,76,1066,1068,83,111,70,74,110]},
- tecno:{titulo:"Tecnología y accesorios", badge:"TECNOLOGÍA", max:300000, ids:[1931,1998,1231,1973,2005,176,1319,197,1935, 1932,1325,179,184,181,1201,2144,1209]},
- salud:{titulo:"Salud y bienestar", badge:"SALUD", ids:[1035,1006,1019,1031,1024,12,13,1,8, 1012,1028,5,34,36,1340,15,6]},
- perfumes:{titulo:"Perfumes", badge:"PERFUMES", ids:[1159,1158,2545,2409,2839,2831,2842,2770,2840, 2562,2451,1156,2403,2834,2410,2841,2844,2801,2786]},
+ perfumes:{titulo:"Perfumes", badge:"PERFUMES", ids:[1156,1158,2409,1159,2770,2842,2831,2839, 2840,2786,2834,2410,2403]},
+ tecno:{titulo:"Tecnología", badge:"TECNOLOGÍA", max:300000, ids:[176,1931,2005,1319,1935,1231,1973,1998, 1932,1325,179,184,181,1201,2144,1209]},
+ belleza:{titulo:"Belleza", badge:"BELLEZA", ids:[115,81,84,125,104,118,67,1063, 1059,1440,1446,1084,1475,1115,1122,76,1066,1068,83,111,70,74,110]},
+ salud:{titulo:"Salud y bienestar", badge:"SALUD", aviso:true, ids:[1019,1006,1031,1024,1035,8,1,13, 12,1012,5,34,36,1340,15,6]},
 };
 const C = { tinta: "#0f2544", tinta2: "#173a6b", amarillo: "#ffd814", rojo: "#e3262d", verde: "#16a34a", blanco: "#ffffff", gris: "#cbd5e1" };
 const F = (peso, px) => `${peso} ${px}px "Bricolage Grotesque", system-ui, sans-serif`;
@@ -28,35 +29,37 @@ const gs = (n) => Number(n).toLocaleString("es-PY") + " Gs";
 const $ = (s) => document.querySelector(s);
 let sets = [];
 const INFO={
+ 84:["Limpieza y mascarillas para la cara en casa", "Mascarilla Dexe negra + dorada + gel COSRX", "Kit Spa Facial"],
+ 81:["Cuidado suave para piel sensible", "Crema + sérum Dr. Althea 345 Relief 15 ml", "Kit Piel Sensible"],
  2545:["Aroma dulce de mandarina, de los más pedidos de hombre", "Perfume original Armaf Odyssey Mandarin Sky Elixir 100 ml", "Perfume Mandarin Sky de hombre"],
  2562:["Aroma dulce de mandarina, de los más pedidos de hombre", "Perfume original Armaf Odyssey Mandarin Sky Vintage 100 ml", "Perfume Mandarin Sky de hombre"],
  2451:["Aroma dulce de mandarina, de los más pedidos de hombre", "Perfume original Armaf Odyssey Mandarin Sky 100 ml", "Perfume Mandarin Sky de hombre"],
  2770:["Para regalar: 3 perfumes dulces en una caja", "Dubai Chocolat + Toffee Coffee + Black Forest, 30 ml c/u", "Set de 3 perfumes dulces"],
  2801:["Para regalar: 3 perfumes frutales y dulces", "Marshmallow + Go Mango + Ba Ha Mas, 30 ml c/u", "Set de 3 perfumes frutales"],
- 2840:["Para regalar: 4 perfumes en una caja", "4 perfumes Volaré de 25 ml", "Set de 4 perfumes Volaré"],
+ 2840:["Para regalar: 4 perfumes en una caja", "4 perfumes Volaré de 25 ml", "Set Volaré"],
  2841:["Para regalar: 4 perfumes en una caja", "4 perfumes Volaré Kenzie de 25 ml", "Set de 4 perfumes Kenzie"],
- 1998:["Música sin cables, con el sonido de JBL", "Auriculares bluetooth JBL Tune 125BT", "Auriculares bluetooth JBL"],
+ 1998:["Música sin cables, con el sonido de JBL", "Auriculares bluetooth JBL Tune 125BT", "Auriculares JBL"],
  1319:["Mirá la hora, tus pasos y tus mensajes", "Reloj inteligente Haylou Solar Neo", "Reloj inteligente Haylou"],
  1935:["Encontrá tus llaves o tu mochila con tu celular Samsung", "Localizador Samsung Galaxy SmartTag2", "Localizador Samsung"],
  1932:["Escuchá música y atendé llamadas sin cables", "Auriculares Redmi Buds 8 Active con estuche de carga", "Auriculares Xiaomi Buds 8"],
  1325:["Cargá tu celular fuera de casa", "Power bank Xiaomi Ultra Slim 5.000 mAh", "Cargador portátil fino Xiaomi"],
  1201:["Cargá tu celular más rápido", "Cargador 20 W + cable", "Cargador rápido 20 W"],
  2144:["Música fuerte para tus juntadas", "Parlante bluetooth QCY SP7 40 W", "Parlante bluetooth QCY 40 W"],
- 2409:["Perfume de hombre de los más pedidos", "Perfume original Armaf Club de Nuit Urban 105 ml", "Perfume Club de Nuit de hombre"],
+ 2409:["Perfume de hombre para todos los días", "Perfume original Armaf Club de Nuit Urban 105 ml", "Perfume Club de Nuit"],
  2403:["El aroma de Yara para todo el día", "Body splash Lattafa Yara 250 ml", "Body splash Yara"],
  2410:["Para regalar: perfume, desodorante y aromatizante", "Asad 100 ml + desodorante 200 ml + aromatizante", "Set de regalo Asad"],
  1179:["El aroma de Club de Nuit para todo el día", "Body mist Armaf Club de Nuit Woman 250 ml", "Body mist Club de Nuit"],
  // productos sueltos: [para qué sirve, qué incluye, título corto]
- 1035:["Más fuerza y mejor rendimiento en el gym", "Creatina monohidratada pura, 300 g", "Creatina para el gym"],
- 1006:["Para piel, uñas y articulaciones", "Colágeno hidrolizado, 120 cápsulas", "Colágeno en cápsulas"],
- 1019:["Relaja los músculos y ayuda a dormir", "Glicinato de magnesio, 120 cápsulas", "Magnesio para descansar"],
- 1031:["Más energía y vitalidad", "Shilajit, 120 cápsulas", "Shilajit: energía natural"],
- 1024:["Cuida el corazón y la memoria", "Omega 3, 120 cápsulas", "Omega 3 en cápsulas"],
- 1012:["Huesos fuertes y buenas defensas", "Vitamina D3 + K2, 60 cápsulas", "Vitamina D3 + K2"],
+ 1035:["Ideal para personas activas que entrenan", "Creatina monohidratada pura, 300 g", "Creatina"],
+ 1006:["Complemento para tu rutina de cuidado", "Colágeno hidrolizado, 120 cápsulas", "Colágeno hidrolizado"],
+ 1019:["Suplemento de magnesio para tu rutina diaria", "Glicinato de magnesio, 120 cápsulas", "Magnesio glicinato"],
+ 1031:["Suplemento natural para personas activas", "Shilajit, 120 cápsulas", "Shilajit"],
+ 1024:["Complemento para tu bienestar diario", "Omega 3, 120 cápsulas", "Omega 3"],
+ 1012:["Vitaminas para incorporar a tu rutina", "Vitamina D3 + K2, 60 cápsulas", "Vitamina D3 + K2"],
  1028:["Menos estrés, más calma", "Ashwagandha, 120 cápsulas", "Ashwagandha contra el estrés"],
- 1340:["Para ganar músculo", "Proteína whey Integralmedica 900 g", "Proteína para el gym"],
+ 1340:["Ideal para personas activas que entrenan", "Proteína whey Integralmedica 900 g", "Proteína whey"],
  1059:["Hidrata y repara la piel", "Esencia COSRX Advanced Snail 96 Mucin 100 ml", "Baba de caracol coreana"],
- 1063:["Quita el brillo y calma la piel", "Tónico Anua Heartleaf 77, 40 ml", "Tónico para piel grasa"],
+ 1063:["Quita el brillo y calma la piel", "Tónico Anua Heartleaf 77, 40 ml", "Tónico Anua"],
  1440:["Factor 50+, no deja la piel blanca", "Protector solar Anua SPF 50+ PA++++", "Protector solar para la cara"],
  1446:["Limpian los poros y calman la piel en un paso", "70 almohadillas tónicas Anua Heartleaf 77", "Discos limpiadores de cara"],
  1084:["Suaviza líneas finas y deja la piel más lisa", "Sérum Medicube retinol 30 ml", "Sérum antiarrugas"],
@@ -65,23 +68,23 @@ const INFO={
  1122:["Peinado fácil y sin frizz", "Leave-in Karseell en crema 200 ml", "Crema para peinar"],
  1066:["Piel luminosa y tono parejo", "Sérum Anua Peach niacinamida 30 ml", "Sérum para manchas"],
  1068:["Calma e hidrata la piel", "Crema SKIN1004 Centella 30 ml", "Crema calmante para la cara"],
- 1931:["Escuchá música y atendé llamadas sin cables", "Auriculares Redmi Buds 6 Play con estuche de carga", "Auriculares inalámbricos Xiaomi"],
+ 1931:["Escuchá música y atendé llamadas sin cables", "Auriculares Redmi Buds 6 Play con estuche de carga", "Auriculares Xiaomi"],
  2018:["Música fuerte donde vayas, aguanta el agua", "Parlante bluetooth JBL Go 5, resistente al agua", "Parlante bluetooth JBL"],
- 1231:["Cargá tu celular fuera de casa", "Power bank Xiaomi 10.000 mAh", "Cargador portátil Xiaomi"],
+ 1231:["Cargá tu celular fuera de casa", "Power bank Xiaomi 10.000 mAh", "Power bank Xiaomi"],
  1320:["Cuenta pasos, mide el sueño y te avisa los mensajes", "Reloj inteligente Xiaomi Redmi Watch 5 Active", "Reloj inteligente Xiaomi"],
- 1973:["Mirá tu casa desde el celular, de día y de noche", "Cámara Wi-Fi Full HD que gira 360°", "Cámara de seguridad Wi-Fi"],
- 2005:["Música donde vayas, entra en la cartera", "Parlante bluetooth Xiaomi Sound Pocket 5 W", "Parlante bluetooth Xiaomi"],
+ 1973:["Mirá tu casa desde el celular, de día y de noche", "Cámara Wi-Fi Xiaomi C201 Full HD que gira 360°", "Cámara Wi-Fi"],
+ 2005:["Música donde vayas, entra en la cartera", "Parlante bluetooth Xiaomi Sound Pocket 5 W", "Parlante Xiaomi"],
  1985:["Escuchá música cómodo y sin cables", "Auriculares inalámbricos JBL Tune 530BT", "Auriculares de vincha JBL"],
  1936:["Pedile música, alarmas o el clima con la voz", "Parlante inteligente Echo Dot 5.ª generación", "Alexa: parlante inteligente"],
  1209:["Música y llamadas sin cables, a buen precio", "Auriculares QCY Buds con estuche de carga", "Auriculares inalámbricos QCY"],
- 1159:["Aroma dulce y suave, el más pedido de mujer", "Perfume original Lattafa Yara EDP 100 ml", "Perfume Yara de mujer"],
- 1158:["Aroma intenso y especiado para hombre", "Perfume original Lattafa Asad EDP 100 ml", "Perfume Asad de hombre"],
+ 1159:["Perfume de mujer, dulce y suave", "Perfume original Lattafa Yara EDP 100 ml", "Perfume Yara"],
+ 1158:["Perfume de hombre, intenso", "Perfume original Lattafa Asad EDP 100 ml", "Perfume Asad"],
  1173:["Aroma dulce de pistacho y chocolate", "Perfume original Maison Alhambra 100 ml", "Perfume dulce de pistacho"],
  1174:["Aroma dulce a chocolate, para él o ella", "Perfume original Armaf Dubai Chocolat 100 ml", "Perfume dulce de chocolate"],
- 1156:["Perfume de mujer, ideal para regalar", "Perfume original Lattafa Ameerat Al Arab 100 ml", "Perfume Ameerat de mujer"],
+ 1156:["Perfume de mujer, ideal para regalar", "Perfume original Lattafa Ameerat Al Arab 100 ml", "Perfume Ameerat Al Arab"],
  2786:["Para regalar: perfume, desodorante y perfume para el pelo", "Perfume 100 ml + desodorante + perfume capilar", "Set de regalo para mujer"],
- 2839:["Para regalar: 4 perfumes en una caja", "4 perfumes Lattafa Yara de 25 ml", "Set de 4 perfumes Yara"],
- 2831:["Para regalar: 4 perfumes en una caja", "4 perfumes Lattafa Asad de 25 ml", "Set de 4 perfumes Asad"],
+ 2839:["Para regalar: 4 perfumes en una caja", "4 perfumes Lattafa Yara de 25 ml", "Set Yara"],
+ 2831:["Para regalar: 4 perfumes en una caja", "4 perfumes Lattafa Asad de 25 ml", "Set Asad"],
  2798:["Perfume de hombre, ideal para regalar", "Perfume original Rasasi Hawas Black EDP 100 ml", "Perfume Hawas de hombre"],
  2834:["Set de regalo unisex", "Khamrah Qahwa 100 ml + perfume 12 ml + perfume capilar 50 ml", "Set de regalo Khamrah"],
  2842:["Para regalar: 5 perfumes en una caja", "5 perfumes Lattafa de 20 ml", "Set de 5 perfumes árabes"],
@@ -102,16 +105,16 @@ const INFO={
  112:["Repara el pelo dañado", "Máscara Karseell colágeno + aceite Karseell Maca"],
  109:["Piel, pelo y uñas desde adentro", "Colágeno tipo II + vitamina C liposomal"],
  138:["Pelo y uñas más fuertes", "Silicio orgánico + complejo B"],
- 67:["Piel luminosa e hidratada", "Esencia COSRX Snail Mucin + 2 mascarillas Numbuzin", "Kit piel brillante"],
+ 67:["Piel luminosa e hidratada", "Esencia COSRX Snail Mucin + 2 mascarillas Numbuzin", "Kit Glow Coreano"],
  68:["Para granitos y poros", "Limpiador COSRX salicílico + parches para granitos"],
  70:["Limpieza suave e hidratación diaria", "Limpiador + tónico Round Lab Dokdo", "Kit limpieza de cara"],
  74:["Para ojeras y bolsitas", "Crema de ojos Mary&May + 3 mascarillas Medicube", "Kit para ojeras"],
- 104:["Para piel irritada o roja", "Pads SKIN1004 Centella + 2 mascarillas Numbuzin", "Kit piel calmada"],
+ 104:["Calma la piel irritada o roja", "Pads SKIN1004 Centella + 2 mascarillas Numbuzin", "Kit Pads Coreanos"],
  110:["Piel pareja y con brillo natural", "Esencia COSRX Galactomyces + 2 mascarillas Medicube", "Kit piel pareja"],
- 115:["Pelo suave y con brillo, sin frizz", "Shampoo + aceite + leave-in Karseell Maca", "Kit pelo sin frizz"],
- 118:["Rulos definidos todo el día", "Máscara + leave-in + gel Silicon Mix rizos", "Kit para rulos"],
- 125:["Ayuda a que se caiga menos el pelo", "Shampoo Moev anticaída + cepillo masajeador", "Kit contra la caída del pelo"],
- 176:["Cargá tu celular mucho más rápido", "Cargador rápido 30 W doble + 2 cables USB-C", "Cargador rápido + 2 cables"],
+ 115:["Pelo suave y con brillo, sin frizz", "Shampoo + aceite + leave-in Karseell Maca", "Kit Sin Frizz"],
+ 118:["Rizos definidos todo el día", "Máscara + leave-in + gel Silicon Mix rizos", "Kit Rizos Definidos"],
+ 125:["Cuidado para el pelo que se cae", "Shampoo Moev anticaída + cepillo masajeador", "Kit Anticaída Natural"],
+ 176:["Cargá tu celular más rápido", "Cargador rápido 30 W doble + 2 cables USB-C", "Cargador rápido + 2 cables"],
  181:["Música y llamadas sin cables", "Auriculares inalámbricos Mibro 5 + cable USB-C", "Auriculares inalámbricos + cable"],
  184:["Auriculares que bloquean el ruido", "Auriculares G-TiDE con cancelación de ruido + cable", "Auriculares que bloquean ruido"],
  185:["Auriculares inalámbricos + cargador", "Auriculares QCY Buds + cargador 20 W"],
@@ -120,15 +123,15 @@ const INFO={
  194:["Buena luz para fotos y videos", "Luz LED 3 tonos + luz LED RGB"],
  197:["Música y luces para tu fiesta", "Parlante bluetooth MOX 10 W + luz LED RGB", "Parlante + luces para fiesta"],
  264:["Wi-Fi en todos los ambientes", "Router Huawei doble banda + repetidor Xiaomi", "Wi-Fi para toda la casa"],
- 1:["Más energía con el paso de los años", "NAD+ 120 cápsulas + resveratrol 120 cápsulas", "Kit energía con los años"],
- 5:["Piel, pelo y uñas desde adentro", "Colágeno hidrolizado + vitamina C y zinc", "Kit colágeno + vitamina C"],
- 8:["Para reforzar las defensas", "Vitamina C y zinc + vitamina D3 + K2", "Kit para las defensas"],
- 12:["Para descansar y relajarte", "Glicinato de magnesio + L-teanina", "Kit para dormir mejor"],
- 13:["Menos estrés, más calma", "Ashwagandha + 7 magnesios", "Kit contra el estrés"],
- 15:["Músculos, descanso y memoria", "Bisglicinato + treonato de magnesio (2 frascos)", "Kit magnesio completo"],
- 6:["Para rodillas y articulaciones", "Colágeno tipo II + glucosamina", "Kit para las articulaciones"],
- 34:["Huesos y articulaciones fuertes", "Colágeno tipo II + vitamina D3 + K2", "Kit para mujer de 40+"],
- 36:["Energía y vitalidad después de los 40", "Coenzima Q10 + zinc", "Kit para hombre de 40+"],};
+ 1:["Complemento para tu bienestar diario", "NAD+ 120 cápsulas + resveratrol 120 cápsulas", "NAD+ y resveratrol"],
+ 5:["Complemento para tu rutina de cuidado", "Colágeno hidrolizado + vitamina C y zinc", "Colágeno + vitamina C"],
+ 8:["Vitaminas para incorporar a tu rutina", "Vitamina C y zinc + vitamina D3 + K2", "Vitaminas C, zinc y D3"],
+ 12:["Fórmula con magnesio para tu rutina nocturna", "Glicinato de magnesio + L-teanina", "Magnesio + L-teanina"],
+ 13:["Fórmula con magnesio para tu rutina", "Ashwagandha + 7 magnesios", "Ashwagandha + magnesio"],
+ 15:["Suplemento de magnesio para tu rutina diaria", "Bisglicinato + treonato de magnesio (2 frascos)", "Magnesio completo"],
+ 6:["Complemento para personas activas", "Colágeno tipo II + glucosamina", "Colágeno II + glucosamina"],
+ 34:["Complemento para mujeres de 40+", "Colágeno tipo II + vitamina D3 + K2", "Kit Mujer 40+"],
+ 36:["Complemento para hombres de 40+", "Coenzima Q10 + zinc", "Kit Hombre 40+"],};
 
 
 function cargarImagen(src) {
@@ -295,13 +298,34 @@ function pieza(k,linea,i,total){
   texto(ctx,WHATS,W/2+250,H-78,{px:40,color:C.amarillo,alinear:"center"});
   return cv;
 }
-function piezaLogo(){
+function piezaPortada(linea,ok){
   const W=1080,H=1080,cv=document.createElement("canvas");cv.width=W;cv.height=H;const ctx=cv.getContext("2d");
-  fondo(ctx,W,H);
-  marca(ctx,126,280,3.6);
-  texto(ctx,"Pedí por WhatsApp",W/2,690,{px:64,alinear:"center",max:W-80});
-  texto(ctx,WHATS,W/2,770,{px:80,color:C.amarillo,alinear:"center",max:W-80});
-  texto(ctx,"Envíos a todo el Paraguay",W/2,900,{peso:600,px:40,color:C.gris,alinear:"center",max:W-80});
+  fondo(ctx,W,H); marca(ctx,40,36,1.3);
+  ctx.font=F(800,30); const bw=ctx.measureText(linea.badge).width+44; redondeado(ctx,W-bw-40,50,bw,56,28); ctx.fillStyle=C.amarillo; ctx.fill(); ctx.fillStyle=C.tinta; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(linea.badge,W-bw/2-40,79);
+  const desde=Math.min(...ok.map(k=>k.precio));
+  texto(ctx,"Encontrá lo que necesitás",W/2,190,{px:72,alinear:"center",max:W-80,maxLineas:1});
+  texto(ctx,"desde",W/2,285,{peso:600,px:44,color:C.gris,alinear:"center"});
+  etiquetaPrecio(ctx,desde,W/2,345,96,"center");
+  // 4 productos de muestra (los más accesibles)
+  const muestra=ok.slice(0,4), lado=200, gap=26, x0=(W-(lado*4+gap*3))/2, y=540;
+  muestra.forEach((k,i)=>{ const x=x0+i*(lado+gap); redondeado(ctx,x,y,lado,lado,24); ctx.fillStyle="#fff"; ctx.fill(); const im=k.imgs.filter(Boolean)[0]; if(im){ const sc=Math.min((lado-24)/im.width,(lado-24)/im.height), w=im.width*sc, h=im.height*sc; ctx.drawImage(im,x+(lado-w)/2,y+(lado-h)/2,w,h);} });
+  // llamada a la acción
+  ctx.font=F(800,48); const t="Deslizá y elegí el tuyo  →", tw=ctx.measureText(t).width+80, ty=800;
+  redondeado(ctx,(W-tw)/2,ty,tw,96,48); ctx.fillStyle=C.amarillo; ctx.fill(); ctx.fillStyle=C.tinta; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(t,W/2,ty+50);
+  if(linea.aviso) texto(ctx,AVISO_SALUD,W/2,945,{peso:600,px:24,color:C.gris,alinear:"center",max:W-120,maxLineas:2,alto:1.25});
+  else texto(ctx,"Envíos a todo Paraguay · WhatsApp "+WHATS,W/2,955,{peso:600,px:32,color:C.gris,alinear:"center",max:W-80,maxLineas:1});
+  return cv;
+}
+function piezaCierre(linea){
+  const W=1080,H=1080,cv=document.createElement("canvas");cv.width=W;cv.height=H;const ctx=cv.getContext("2d");
+  fondo(ctx,W,H); marca(ctx,330,70,2.4);
+  texto(ctx,"¿Cuál querés?",W/2,330,{px:104,alinear:"center",max:W-80,maxLineas:1});
+  texto(ctx,"Pedí por WhatsApp",W/2,480,{px:58,alinear:"center",max:W-80});
+  texto(ctx,WHATS,W/2,560,{px:104,color:C.amarillo,alinear:"center",max:W-80});
+  texto(ctx,"Envíos a todo Paraguay",W/2,710,{peso:600,px:46,color:"#fff",alinear:"center",max:W-80});
+  ctx.font=F(800,44); const t="Tocá «Enviar mensaje»", tw=ctx.measureText(t).width+80, ty=800;
+  redondeado(ctx,(W-tw)/2,ty,tw,92,46); ctx.fillStyle="#25d366"; ctx.fill(); ctx.fillStyle="#fff"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(t,W/2,ty+48);
+  if(linea.aviso) texto(ctx,AVISO_SALUD,W/2,945,{peso:600,px:24,color:C.gris,alinear:"center",max:W-120,maxLineas:2,alto:1.25});
   return cv;
 }
 async function arrancar(){
@@ -311,9 +335,9 @@ async function arrancar(){
   const datos=await Promise.all(linea.ids.map(async id=>{ const it=await fetch(MOTOR+"/item?id="+id).then(r=>r.ok?r.json():null).catch(()=>null); if(!it) return null;
     const imgs=await Promise.all((it.fotos||[]).slice(0,3).map(async u=>(await cargar(foto(u)))||(await cargar("https://wsrv.nl/?url="+encodeURIComponent(u)+"&w=900&h=900&fit=inside&bg=white&output=jpg&q=85"))));
     const n=(it.productos||[]).length; return {id, nombre:(INFO[id]&&INFO[id][2])||corto(it.nombre), sub:it.suelto?"Producto original":(n+" productos en un solo kit"), precio:it.precio, activo:it.activo, imgs};}));
-  const bien=k=>k&&k.activo&&k.precio>39000&&(!linea.max||k.precio<linea.max)&&k.imgs.some(Boolean); const ok=datos.filter(bien).slice(0,9), fuera=datos.filter(k=>!bien(k));
-  document.getElementById("estado").textContent=ok.length+" kits a la venta"+(fuera.length?" · sin stock: "+fuera.map(k=>k?k.nombre:"?").join(", "):"");
-  window.__piezas=ok.map((k,i)=>({k,cv:pieza(k,linea,i,ok.length)})); window.__piezas.push({k:{nombre:"Tu Centro de Compras",precio:0},cv:piezaLogo()});
+  const bien=k=>k&&k.activo&&k.precio>39000&&(!linea.max||k.precio<linea.max)&&k.imgs.some(Boolean); const ok=datos.filter(bien).slice(0,8).sort((a,b)=>a.precio-b.precio), fuera=datos.filter(k=>!bien(k));
+  document.getElementById("estado").textContent=ok.length+" productos (+ portada y cierre)"+(fuera.length?" · sin stock: "+fuera.map(k=>k?k.nombre:"?").join(", "):"");
+  window.__piezas=[{k:{nombre:"Portada: desde "+gs(Math.min(...ok.map(k=>k.precio))),precio:0},cv:piezaPortada(linea,ok)}, ...ok.map((k,i)=>({k,cv:pieza(k,linea,i,ok.length)})), {k:{nombre:"Cierre: ¿Cuál querés? Pedí por WhatsApp",precio:0},cv:piezaCierre(linea)}];
   const g=document.getElementById("grilla"); window.__piezas.forEach(({k,cv})=>{const f=document.createElement("figure");f.append(cv);const c=document.createElement("figcaption");c.textContent=k.precio?k.nombre+" · "+gs(k.precio):k.nombre;f.append(c);g.append(f);});
   window.__listo=true;
 }
