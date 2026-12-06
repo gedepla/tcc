@@ -48,7 +48,7 @@ export const CONFIG = {
   // Páginas de tiendas que se leen por corrida (el plan gratis de Cloudflare permite ~50 consultas).
   // Con la corrida cada 6 minutos, los ~1.350 productos se vuelven a leer en unas 3,5 horas
   // (siempre menos de 6 horas, como pediste).
-  lecturasPorCorrida: 40,
+  lecturasPorCorrida: 35,
 
   // Fotos: si un kit no tiene fotos propias, usa las fotos de los productos de cada tienda.
   fotosDeProveedores: true,

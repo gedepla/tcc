@@ -93,7 +93,7 @@ export function leerSchemaOrg(html) {
     precio = Math.round(precio);
     if (!precio) continue;
     const disp = String(oferta.availability || "");
-    const stock = disp ? /InStock|LimitedAvailability|PreOrder/i.test(disp) : true;
+    const stock = disp ? /InStock|InStoreOnly|OnlineOnly|LimitedAvailability|PreOrder|BackOrder/i.test(disp) : true;
     const imagen = [].concat(p.image || [])[0];
     leidos.push({ precio, stock, imagen: typeof imagen === "object" ? imagen.url : imagen || null });
   }
@@ -279,6 +279,9 @@ export async function actualizar(env, fetchFn = fetch) {
   // El plan gratis de Cloudflare permite ~50 consultas por corrida: se leen las páginas
   // más viejas primero, en tandas, y el resto se toma de la última lectura guardada.
   // Las que quedaron con precio sospechoso (ej. leídas en dólares) se vuelven a leer primero.
+  // Lecturas viejas "sin stock" (antes de que Mega pasara a "InStoreOnly") no son confiables:
+  // se toman como disponibles y se vuelven a leer primero.
+  for (const c of Object.keys(cache)) if (cache[c].stock === false && !cache[c].v) cache[c] = { ...cache[c], stock: true, ts: 0 };
   const dudosa = (c) => cache[c]?.precio && cache[c].precio < (CONFIG.precioMinimoProducto || 0) ? 0 : 1;
   const web = claves.filter((c) => PRODUCTOS[c]?.fuente === "web").sort((a, b) => dudosa(a) - dudosa(b) || (cache[a]?.ts || 0) - (cache[b]?.ts || 0));
   const tanda = new Set(web.slice(0, CONFIG.lecturasPorCorrida || 40));
@@ -304,7 +307,7 @@ export async function actualizar(env, fetchFn = fetch) {
   const { kits, alertas } = calcularKits(lecturas, anteriores, estado.imagenes || {});
 
   const lecturasGuardadas = { ...cache };
-  for (const [c, l] of Object.entries(nuevas)) if (l.precio && !l.error) lecturasGuardadas[c] = { precio: l.precio, stock: l.stock, imagen: l.imagen || null, ts: ahora };
+  for (const [c, l] of Object.entries(nuevas)) if (l.precio && !l.error) lecturasGuardadas[c] = { precio: l.precio, stock: l.stock, imagen: l.imagen || null, ts: ahora, v: 2 };
   const precios = { ...anteriores };
   const imagenes = { ...(estado.imagenes || {}) };
   // Las descripciones van en su propia llave y solo se leen/escriben cuando cambian (ahorra tiempo de CPU).
