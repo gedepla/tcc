@@ -160,7 +160,8 @@ export default {
       const catalogo = JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]");
       const lecturas = estado.lecturas || {};
       if (url.pathname === "/compras") {
-        return new Response(paginaCompras(env.CLAVE, url.searchParams.get("pedido") || "", lecturas, catalogo), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+        const adultos = (JSON.parse((await env.CATALOGO.get("adultos.json")) || "{}").items) || [];
+        return new Response(paginaCompras(env.CLAVE, url.searchParams.get("pedido") || "", lecturas, catalogo, adultos), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
       }
       const productos = Object.keys(PRODUCTOS).map((c) => ({ clave: c, producto: PRODUCTOS[c].muestra, ...proveedorDe(c), costo: lecturas[c]?.precio ?? null, stock: lecturas[c]?.stock ?? null, imagen: lecturas[c]?.imagen || estado.imagenes?.[c] || null }));
       const kits = catalogo.map((k) => ({ id: k.id, categoria: k.categoria, nombre: k.nombre, precio: k.precio, costo: k.costo, ganancia: k.ganancia, activo: k.activo, motivos: k.motivos, items: KITS.find((x) => x.id === k.id)?.items || [] }));

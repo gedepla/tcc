@@ -40,7 +40,7 @@ export function leerPedido(texto) {
   const porNombre = [...KITS].sort((a, b) => b.nombre.length - a.nombre.length);
   const res = [];
   for (const linea of String(texto || "").split(/\n/)) {
-    const cod = linea.match(/#(\d{1,4})\b/);
+    const cod = linea.match(/(?:#|N°\s*)(\d{1,5})\b/i);
     const lin = linea.toLowerCase();
     const porCod = cod ? KITS.find((k) => k.id === Number(cod[1])) : null;
     const porNom = porNombre.find((k) => lin.includes(k.nombre.toLowerCase()));
@@ -78,14 +78,24 @@ export function listaDeCompras(pedido, lecturas = {}) {
   return grupos.sort((a, b) => b.total - a.total);
 }
 
-export function paginaCompras(clave, texto, lecturas, catalogo) {
+export function paginaCompras(clave, texto, lecturas, catalogo, adultos = []) {
   const pedido = leerPedido(texto);
+  // Sección +18: códigos "N° A1234" = producto 1234 de Angeles Sex Shop
+  const porA = Object.fromEntries((adultos || []).map((k) => [k.id, k]));
+  const deA = [];
+  for (const linea of String(texto || "").split(/\n/)) {
+    const m = linea.match(/N°\s*A(\d+)/i); if (!m) continue;
+    const c = linea.match(/\bx\s*(\d{1,3})\b/i);
+    deA.push({ id: "A" + m[1], cant: c ? Number(c[1]) : 1, k: porA["A" + m[1]] || {} });
+  }
   const grupos = pedido.length ? listaDeCompras(pedido, lecturas) : [];
   const precioKit = Object.fromEntries((catalogo || []).map((k) => [k.id, k.precio]));
-  const cobro = pedido.reduce((s, p) => s + (precioKit[p.kit.id] || 0) * p.cant, 0);
+  if (deA.length) grupos.push({ proveedor: "Angeles Sex Shop", total: deA.reduce((s, a) => s + (a.k.costo || 0) * a.cant, 0),
+    items: deA.map((a) => ({ cant: a.cant, producto: a.k.nombre || a.id, ref: "Código " + a.id.slice(1), link: "https://angelescdesexshop.com.py/?p=" + a.id.slice(1), costo: a.k.costo ?? null, kits: [a.id] })) });
+  const cobro = pedido.reduce((s, p) => s + (precioKit[p.kit.id] || 0) * p.cant, 0) + deA.reduce((s, a) => s + (a.k.precio || 0) * a.cant, 0);
   const costo = grupos.reduce((s, g) => s + g.total, 0);
 
-  const kitsHtml = pedido.map((p) => `<li><b>#${p.kit.id}</b> ${esc(p.kit.nombre)} × ${p.cant}</li>`).join("");
+  const kitsHtml = pedido.map((p) => `<li><b>N° ${p.kit.id}</b> ${esc(p.kit.nombre)} × ${p.cant}</li>`).join("") + deA.map((a) => `<li><b>N° ${a.id}</b> ${esc(a.k.nombre || "")} × ${a.cant}</li>`).join("");
   const gruposHtml = grupos.map((g, gi) => {
     const textoCopiar = [`Pedido para ${tiendaTexto(g.proveedor)}:`, ...g.items.map((i) => `- ${i.cant} x ${i.producto}${i.ref ? " (" + i.ref + ")" : ""}${i.link ? "\n  " + i.link : ""}`)].join("\n");
     const filas = g.items.map((i) => `<tr${i.stock === false ? ' class="off"' : ""}>
@@ -115,10 +125,10 @@ a{color:#2563eb}.tienda{margin:-4px 0 8px;color:#475569}ul{padding-left:1.2em}.v
 <form method="get"><input type="hidden" name="clave" value="${esc(clave)}">
 <textarea id="pedido" name="pedido" placeholder="Pegá acá el pedido completo como llegó por WhatsApp">${esc(texto || "")}</textarea>
 <button>Ver qué comprar</button></form>
-${texto && !pedido.length ? '<p class="vacio">No encontré kits en ese texto. Fijate que esté el código (#46) o el nombre del kit.</p>' : ""}
-${pedido.length ? `<section><h2>Pedido</h2><ul>${kitsHtml}</ul>
-<div class="res"><div>Cobrás<b>${gs(cobro)}</b></div><div>Comprás<b>${gs(costo)}</b></div><div>Te queda<b>${gs(cobro - costo)}</b></div></div>
-<small>“Te queda” incluye el delivery que ya está sumado en el precio. Costos según la última lectura de cada tienda.</small></section>${gruposHtml}` : ""}
+${texto && !pedido.length && !deA.length ? '<p class="vacio">No encontré productos en ese texto. Fijate que esté el número (N° 1234) o el nombre.</p>' : ""}
+${pedido.length || deA.length ? `<section><h2>Pedido</h2><ul>${kitsHtml}</ul>
+<div class="res"><div>Cobrás (con IVA)<b>${gs(cobro)}</b></div><div>Comprás<b>${gs(costo)}</b></div><div>Te queda sin IVA<b>${gs(Math.round(cobro / 1.1) - costo)}</b></div></div>
+<small>El envío va aparte. Costos según la última lectura de cada tienda.</small></section>${gruposHtml}` : ""}
 <script>function copiar(i){const t=document.getElementById('t'+i);const ok=()=>{event.target.textContent='✅ Copiado'};navigator.clipboard?navigator.clipboard.writeText(t.value).then(ok,()=>{t.select();document.execCommand('copy');ok()}):(t.select(),document.execCommand('copy'),ok())}</script>
 </body></html>`;
 }

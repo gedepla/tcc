@@ -491,6 +491,11 @@ for (const [codigo, nombre, costo] of GAMER) {
 // Sección "Gamer y notebooks": todo lo gamer y todas las notebooks van juntos.
 const GAMER_RE = /gamer|gaming|notebook|playstation|ps5|xbox|nintendo|joy-con|dualsense|meta quest|realidad virtual|^juego para|^consola|^control (inal|con cable|para celular)/i;
 for (const p of Object.values(PRODUCTOS)) if (GAMER_RE.test(p.muestra || "") && p.cat !== "bebidas") p.cat = "gamer";
+// Consolas y notebooks tienen su propia sección; el resto (controles, VR, juegos, mouse, auriculares) queda en "Gamer".
+for (const p of Object.values(PRODUCTOS)) {
+  if (/^consola/i.test(p.muestra || "")) p.cat = "consolas";
+  else if (/^notebook/i.test(p.muestra || "")) p.cat = "notebooks";
+}
 
 // Fotos de las notebooks (Visão no siempre las publica en og:image)
 const FOTOS_NB = {
