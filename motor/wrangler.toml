@@ -12,7 +12,7 @@ id = "b8cd18ddab964487a8f8f594889d263b"
 
 # Corre cada 6 minutos: lee 40 tiendas por vez, así los ~1.350 productos se actualizan en ~3,5 horas (menos de 6).
 [triggers]
-crons = ["*/6 * * * *"]
+crons = ["*/6 * * * *", "3 * * * *"]
 
 # IA de Cloudflare: respaldo de Karrito cuando no hay clave de Claude (ANTHROPIC_API_KEY).
 [ai]

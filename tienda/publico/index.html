@@ -2024,7 +2024,8 @@ body.tcc-modal-open { overflow: hidden; }
       <b>TCC</b>
       <small>Tu Centro de Compras · Paraguay</small>
     </div>
-    <p class="footer-legal">Los suplementos no reemplazan una alimentación variada; si tenés alguna condición de salud, consultá a tu médico. Precios en guaraníes (Gs), sujetos a disponibilidad.</p>
+    <p class="footer-legal">Los suplementos no reemplazan una alimentación variada; si tenés alguna condición de salud, consultá a tu médico. Precios en guaraníes (Gs), sujetos a disponibilidad. Bebidas alcohólicas: venta solo a mayores de edad.</p>
+    <p class="footer-legal"><a href="/adultos" style="color:inherit">Sección +18 (solo mayores de 18 años)</a></p>
   </div>
 </footer>
 
@@ -2170,7 +2171,7 @@ const CATS = {
   vendidos: ["⭐", "Más vendidos"], longevidad: ["💊", "Salud"], fitness: ["🏋️", "Fitness"], gym: ["💪", "Hombre"],
   piel: ["🧴", "Skincare y belleza"], cabello: ["💇", "Cabello"], perfumes: ["🌸", "Perfumes"], audio: ["🎧", "Audio"],
   tv: ["📺", "TV y streaming"], tecno: ["📱", "Tecnología"], auto: ["🚗", "Auto"], movilidad: ["🛴", "Movilidad eléctrica"],
-  hogar: ["🧉", "Hogar y tereré"], mascotas: ["🐶", "Mascotas"], bebe: ["🍼", "Bebé"], regalos: ["🎁", "Regalos"],
+  hogar: ["🧉", "Hogar y tereré"], mascotas: ["🐶", "Mascotas"], bebe: ["🍼", "Bebé"], regalos: ["🎁", "Regalos"], bebidas: ["🥃", "Bebidas (+18)"],
 };
 // Tres vitrinas bien separadas: productos sueltos, kits armados y kits de regalo
 const MODOS = {
@@ -2187,7 +2188,7 @@ const COMBINA = {
   perfumes: ["perfumes", "piel", "regalos"], piel: ["piel", "cabello", "perfumes"], cabello: ["cabello", "piel"],
   longevidad: ["longevidad", "fitness", "gym"], fitness: ["fitness", "gym", "longevidad"], gym: ["gym", "fitness", "longevidad"],
   tecno: ["tecno", "audio", "tv"], audio: ["audio", "tecno"], tv: ["tv", "tecno", "audio"], auto: ["auto", "tecno"],
-  movilidad: ["movilidad", "tecno"], hogar: ["hogar", "regalos"], mascotas: ["mascotas"], bebe: ["bebe", "piel"], regalos: ["regalos", "perfumes"],
+  movilidad: ["movilidad", "tecno"], hogar: ["hogar", "regalos"], mascotas: ["mascotas"], bebe: ["bebe", "piel"], regalos: ["regalos", "perfumes"], bebidas: ["bebidas", "regalos"],
 };
 const FOTOS_POR_MOTOR = ["seiva.com.py"];
 const fotoUrl = (f) => FOTOS_POR_MOTOR.some((b) => f.includes(b)) ? MOTOR + "/foto?u=" + encodeURIComponent(f) : f;
@@ -2264,7 +2265,7 @@ function listaDe(c, q, m = modo) {
   }).filter(([p]) => p > 0).sort((a, b) => b[0] - a[0]).map(([, k]) => k);
 }
 // En "Productos · Todos" se intercalan las categorías que más se venden (no arranca con pilas)
-const ORDEN_CATS = ["perfumes", "piel", "longevidad", "cabello", "tecno", "audio", "fitness", "gym", "hogar", "regalos", "tv", "mascotas", "bebe", "auto", "movilidad"];
+const ORDEN_CATS = ["perfumes", "piel", "longevidad", "cabello", "tecno", "audio", "fitness", "gym", "hogar", "regalos", "bebidas", "tv", "mascotas", "bebe", "auto", "movilidad"];
 let mezcla = { de: null, res: [] };
 const fuera = (k) => k.price < 79000 || k.price > 350000;   // primero lo de precio "de vitrina"
 function mezclar(l) {
@@ -2304,7 +2305,7 @@ function tipoSticker(k) {
 // "Pedir ya": va directo a WhatsApp con ese producto, sin pasar por el carrito
 function waUno(k) {
   const t = [`¡Hola! Quiero pedir ${k.suelto ? "este producto" : "este kit"}:`, `🛍️ N° ${k.id} · ${k.name} — ${fmt(k.price)}`,
-    /^https?:/.test(location.origin) ? `🔗 ${location.origin}/p/${k.id}` : "", "¿Me confirmás el envío a mi zona?"].filter(Boolean).join("\n");
+    /^https?:/.test(location.origin) ? `🔗 ${location.origin}/p/${k.id}` : "", k.cat === "bebidas" ? "🔞 Soy mayor de edad" : "", "¿Me confirmás el envío a mi zona?"].filter(Boolean).join("\n");
   return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(t);
 }
 // Recomendaciones "Combiná con": productos sueltos que van bien con lo elegido
@@ -2519,7 +2520,8 @@ function message() {
   return [
     "¡Hola! Quiero hacer este pedido:",
     ...lineas().map((id) => `${byId[id].suelto ? "🛍️" : "🎁"} N° ${id} ${byId[id].name} x${cart[id]} = ${fmt(byId[id].price * cart[id])}`),
-    ...(l ? [`💰 Total productos: ${fmt(subtotal())}`, "🏦 Pago de productos: transferencia antes del envío", "🚚 Envío por transportadora (se abona al recibir)"]
+    lineas().some((id) => byId[id].cat === "bebidas") && "🔞 Incluye bebidas alcohólicas: confirmo que soy mayor de edad",
+    ...(l ? [`💰 Total productos: ${fmt(subtotal())} (con IVA)`, "🏦 Pago de productos: transferencia antes del envío", "🚚 Envío por transportadora (se abona al recibir)"]
       : [`💰 Total productos: ${fmt(subtotal())} (con IVA)`, "🚚 Envío: confirmame el costo a mi zona"]),
     ciudad() && `🏙️ Ciudad: ${ciudad()}`,
     barrio() && `🏘️ Barrio: ${barrio()}`,

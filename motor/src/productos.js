@@ -400,3 +400,9 @@ const NOTEBOOKS = [
 for (const [clave, ruta, nombre, costo] of NOTEBOOKS) {
   if (!PRODUCTOS[clave]) PRODUCTOS[clave] = { fuente: "web", url: VISAO + "notebook/" + ruta + "/", muestra: nombre + " · teclado en español", cat: "tecno", semilla: costo, sinMinimo: true };
 }
+
+// ---------- BEBIDAS: Mega Eletrônicos (se agregan al final para no cambiar los códigos) ----------
+if (!PRODUCTOS.m1400267) PRODUCTOS.m1400267 = { fuente: "web", url: MEGA + "1400267/p", muestra: "Gin Tanqueray London Dry 750 ml", cat: "bebidas", semilla: 112500, sinMinimo: true };
+// Whiskies, vodkas, licores y espumantes sueltos van a su propia sección "Bebidas" (+18).
+const BEBIDA_RE = /^(whisky|vodka|licor|gin|ginebra|espumante|champagne|vino|tequila|ron|cerveza)\b/i;
+for (const p of Object.values(PRODUCTOS)) if (BEBIDA_RE.test(p.muestra || "")) p.cat = "bebidas";

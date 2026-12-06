@@ -18,6 +18,7 @@ import { PRODUCTOS } from "./productos.js";
 import { TODOS as KITS } from "./sueltos.js";
 import { filasPlanilla, paginaPlanilla, planillaCSV } from "./planilla.js";
 import { responderChat } from "./chat.js";
+import { actualizarAdultos } from "./adultos.js";
 import { guardarPedido, paginaPedidos, avisarPorCorreo } from "./pedidos.js";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=300" };
@@ -111,6 +112,14 @@ export default {
       const csv = aCSV(JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]"));
       return new Response(csv, { headers: { ...CORS, "Content-Type": "text/csv; charset=utf-8" } });
     }
+    // Sección +18 (página aparte): productos de Angeles Sex Shop, sin costo para el público
+    if (url.pathname === "/adultos.json") {
+      let j = await env.CATALOGO.get("adultos.json");
+      if (!j) { await actualizarAdultos(env); j = await env.CATALOGO.get("adultos.json"); }
+      const d = JSON.parse(j || '{"items":[]}');
+      d.items = (d.items || []).map(({ costo, ...k }) => k);
+      return Response.json(d, { headers: { ...CORS } });
+    }
     if (url.pathname === "/detalle.json") {
       const j = await env.CATALOGO.get("detalle.json");
       return new Response(j || '{"kits":{},"productos":{}}', { headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" } });
@@ -166,6 +175,7 @@ export default {
   },
 
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(actualizar(env));
+    // "3 * * * *": una vez por hora se actualiza la sección +18; el resto de las corridas, la tienda.
+    ctx.waitUntil(event.cron === "3 * * * *" ? actualizarAdultos(env) : actualizar(env));
   },
 };
