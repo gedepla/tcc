@@ -1800,6 +1800,46 @@ body.tcc-modal-open { overflow: hidden; }
 .kform button { width: 46px; height: 46px; border: 0; border-radius: 50%; background: var(--blue); color: #fff; font-size: 18px; cursor: pointer; }
 @media (max-width: 640px) { .fab span { display: none; } .fab { padding: 12px; } .karrito-btn { height: 48px; } .site-footer { padding-bottom: 96px; } }
 @media (prefers-reduced-motion: reduce) { .kescribe i { animation: none; } }
+
+/* ---- Productos / Kits / Regalos bien separados ---- */
+.modos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 10px; }
+.modo { display: grid; gap: 3px; text-align: left; padding: 12px 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; box-shadow: var(--shadow-sm); min-width: 0; }
+.modo b { font-size: 16px; font-weight: 800; line-height: 1.2; }
+.modo b i { font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted); }
+.modo small { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.modo:hover { border-color: var(--line-strong); }
+.modo[aria-selected="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.modo[aria-selected="true"] small, .modo[aria-selected="true"] b i { color: #cbd5e1; }
+.armar-aviso { margin: 0 0 12px; padding: 9px 12px; border-radius: 10px; background: var(--yellow-soft); border: 1px solid #fde68a; color: #713f12; font-size: 13px; }
+.stickers { display: flex; flex-wrap: wrap; gap: 4px; }
+.sticker.es-kit { background: var(--navy); border-color: var(--navy); color: var(--yellow); }
+.sticker.es-prod { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+.tcc-detail-kicker .sticker { margin-right: 6px; vertical-align: middle; }
+.buy-actions { grid-template-columns: 1fr auto !important; }
+.pedir { grid-column: 1 / -1; height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 9px; background: var(--wa); color: #fff; font-size: 13.5px; font-weight: 800; text-decoration: none; }
+.pedir:hover { background: var(--wa-hover); }
+.pedir svg { width: 17px; height: 17px; }
+.share-kit { width: 40px; padding: 0 !important; }
+.share-kit svg { width: 17px; height: 17px; }
+.tcc-detail-btns .pedir { padding: 0 14px; }
+.combina { margin: 12px 0 4px; padding: 10px; border: 1.5px dashed #93c5fd; border-radius: 12px; background: #f8fbff; display: grid; gap: 8px; }
+.cb-tit { font-size: 13.5px; color: var(--ink); }
+.cb-lista { display: grid; gap: 6px; }
+.cb-item { display: grid; grid-template-columns: 44px 1fr 38px; gap: 8px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 5px; }
+.cb-item img, .cb-dib { width: 44px; height: 44px; object-fit: contain; border-radius: 8px; display: grid; place-items: center; font-size: 22px; background: var(--surface-soft); }
+.cb-nom { border: 0; background: none; text-align: left; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--ink); cursor: pointer; padding: 0; min-width: 0; display: grid; line-height: 1.25; }
+.cb-nom small { font-weight: 800; color: var(--ink-2); margin-top: 2px; }
+.cb-add { width: 38px; height: 38px; border: 0; border-radius: 9px; background: var(--yellow); color: var(--ink); font-size: 18px; font-weight: 800; cursor: pointer; }
+.cb-ia { border: 1.5px solid #bae6fd; background: #e0f2fe; color: #0369a1; border-radius: 999px; padding: 9px 12px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.ubic-tit { margin: 4px 0 0; font-size: 14px; font-weight: 800; color: var(--ink); }
+.ubic-tit small { font-weight: 600; color: var(--muted); }
+@media (max-width: 640px) {
+  .modos { gap: 6px; }
+  .modo { padding: 9px 8px; border-radius: 12px; }
+  .modo b { font-size: 13px; }
+  .modo small { font-size: 10.5px; }
+  .pedir { height: 38px; font-size: 12.5px; }
+}
 </style>
 </head>
 <body>
@@ -1872,7 +1912,7 @@ body.tcc-modal-open { overflow: hidden; }
       <h1>Lo mejor de Ciudad del Este, <em>directo a tu casa.</em></h1>
       <p>Kits armados con productos originales a precio conveniente. Sumás tus productos y coordinamos el envío por WhatsApp.</p>
       <div class="hero-actions">
-        <a class="btn-hero-primary" href="#kits">Ver kits y productos</a>
+        <a class="btn-hero-primary" href="#kits">Ver productos y kits</a>
         <a class="btn-hero-wa" href="https://wa.me/595992500100" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.3-1.3A10 10 0 1 0 12 2zm5.1 13.9c-.2.6-1.2 1.2-1.7 1.2-.4.1-1 .1-1.6-.1-.4-.1-.8-.3-1.4-.5-2.5-1.1-4.1-3.6-4.2-3.8-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.1.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.7-.1 1.3z"/></svg>
           Consultá al 0992 500 100
@@ -1906,7 +1946,7 @@ body.tcc-modal-open { overflow: hidden; }
       </div>
       <div class="step-item">
         <span class="step-num step-two">2</span>
-        <div><b>Agregalo a tu pedido</b><small>Completá ciudad, barrio y tu ubicación GPS.</small></div>
+        <div><b>Agregalo a tu pedido</b><small>Sin formularios: solo tu ubicación, si querés.</small></div>
       </div>
       <div class="step-item">
         <span class="step-num step-three">3</span>
@@ -1921,10 +1961,12 @@ body.tcc-modal-open { overflow: hidden; }
   <div class="wrap">
     <div class="catalog-header">
       <div>
-        <h2>Explorá nuestros kits</h2>
+        <h2>¿Qué querés ver?</h2>
         <span>Precios del momento y stock confirmado</span>
       </div>
     </div>
+    <div class="modos" id="modos" role="tablist" aria-label="Productos o kits"></div>
+    <p class="armar-aviso">✨ <b>Armá tu propio kit:</b> elegí los productos que quieras y te recomendamos con qué combinarlos.</p>
 
     <nav class="cats" id="cats" aria-label="Categorías"></nav>
 
@@ -1995,13 +2037,15 @@ body.tcc-modal-open { overflow: hidden; }
   <div class="dbody">
     <div id="lines" class="lines"></div>
     <div id="sum" class="sum"></div>
+    <div id="combina" hidden></div>
     <form id="form" novalidate>
-      <label for="f-name">Nombre y apellido<input id="f-name" type="text" autocomplete="name" placeholder="Juan Pérez"></label>
-      <label for="f-zone">Ciudad
+      <label for="f-name" hidden>Nombre<input id="f-name" type="text" autocomplete="name"></label>
+      <p class="ubic-tit">Sin formularios: tocá <b>Pedir ya</b> y cerramos todo por WhatsApp.</p>
+      <label for="f-zone" hidden>Ciudad
         <select id="f-zone"></select>
         <input id="f-zone-custom" type="text" autocomplete="address-level2" placeholder="Escribí tu ciudad" hidden>
       </label>
-      <label for="f-neighborhood">Barrio, compañía o km
+      <label for="f-neighborhood" hidden>Barrio, compañía o km
         <select id="f-neighborhood" disabled><option value="">Primero elegí tu ciudad</option></select>
         <input id="f-neighborhood-custom" type="text" autocomplete="address-line2" placeholder="Escribí tu barrio o compañía" hidden>
       </label>
@@ -2014,17 +2058,17 @@ body.tcc-modal-open { overflow: hidden; }
         <p id="avisoZona" class="aviso-zona" hidden></p>
       </div>
       <div class="gps">
-        <span class="gps-tit">Tu ubicación GPS <b>(obligatoria)</b></span>
+        <span class="gps-tit">¿Querés pasarnos tu ubicación? <small>(opcional)</small></span>
         <button id="gpsBtn" class="gpsbtn" type="button"><span id="gpsTxt">📍 Usar mi ubicación actual</span></button>
-        <p id="gpsMsg" class="hint" aria-live="polite">Cuando el navegador pregunte, tocá “Permitir”. Así el delivery llega directo.</p>
+        <p id="gpsMsg" class="hint" aria-live="polite">Si no, te la pedimos por WhatsApp.</p>
       </div>
-      <label for="f-addr">Referencia (opcional)<textarea id="f-addr" placeholder="Casa de rejas verdes, frente a la despensa"></textarea></label>
-      <label for="f-pay">Forma de pago<select id="f-pay"></select></label>
+      <label for="f-addr" hidden>Referencia<textarea id="f-addr"></textarea></label>
+      <label for="f-pay" hidden>Forma de pago<select id="f-pay"></select></label>
       <p id="err" class="err" hidden></p>
     </form>
   </div>
   <div class="dfoot">
-    <a id="send" class="send" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido por WhatsApp</a>
+    <a id="send" class="send" href="#" target="_blank" rel="noopener" aria-disabled="true">Pedir ya por WhatsApp</a>
     <button id="porCorreo" class="copy por-correo" type="button">📧 ¿No tenés WhatsApp acá? Envialo desde la página</button>
     <div id="cajaCorreo" class="caja-correo" hidden>
       <label for="celular">Tu celular, para confirmarte el pedido<input id="celular" type="tel" inputmode="tel" autocomplete="tel" placeholder="0981 123 456"></label>
@@ -2072,9 +2116,10 @@ body.tcc-modal-open { overflow: hidden; }
       <div class="tcc-detail-copy">
         <span class="tcc-detail-kicker" id="tccDetailKicker"></span>
         <div class="tcc-detail-includes"><b id="tccDetailIncTitle">Este kit contiene</b><ul id="tccDetailIncludes"></ul></div>
+        <div id="tccDetailCombina"></div>
         <div class="tcc-detail-bottom">
           <strong id="tccDetailPrice"></strong>
-          <span class="tcc-detail-btns"><button id="tccDetailAdd" type="button">Agregar al pedido</button><button id="tccDetailVer" type="button" class="ver-pedido">Ver mi pedido</button><button id="tccDetailShare" type="button" class="compartir-det">Compartir</button></span>
+          <span class="tcc-detail-btns"><a id="tccDetailPedir" class="pedir" href="#" target="_blank" rel="noopener">Pedir ya por WhatsApp</a><button id="tccDetailAdd" type="button">Agregar al pedido</button><button id="tccDetailVer" type="button" class="ver-pedido">Ver mi pedido</button><button id="tccDetailShare" type="button" class="compartir-det">Compartir</button></span>
         </div>
       </div>
     </div>
@@ -2127,6 +2172,23 @@ const CATS = {
   tv: ["📺", "TV y streaming"], tecno: ["📱", "Tecnología"], auto: ["🚗", "Auto"], movilidad: ["🛴", "Movilidad eléctrica"],
   hogar: ["🧉", "Hogar y tereré"], mascotas: ["🐶", "Mascotas"], bebe: ["🍼", "Bebé"], regalos: ["🎁", "Regalos"],
 };
+// Tres vitrinas bien separadas: productos sueltos, kits armados y kits de regalo
+const MODOS = {
+  sueltos: ["🛍️", "Productos", "Elegí de a uno y armá tu kit"],
+  kits: ["📦", "Kits armados", "Combos que se usan juntos"],
+  regalos: ["🎁", "Kits de regalo", "Listos para regalar"],
+};
+const REGALO_RE = /regalo|para (él|el|ella)|pareja|novios|amiga|madre|padre|navidad|niñ[oa]|princesa|infantil|brindis|whisky|espumante/i;
+const SET_RE = /^set\b|set de regalo|estuche|gift|caja de regalo/i;
+const esRegalo = (k) => k.suelto ? SET_RE.test(k.name) : (k.cat === "regalos" || k.cat === "perfumes" || REGALO_RE.test(k.name));
+const enModo = (k, m) => m === "sueltos" ? k.suelto : m === "regalos" ? esRegalo(k) : !k.suelto && !esRegalo(k);
+// Con qué categorías combina cada una (para recomendar y armar kits)
+const COMBINA = {
+  perfumes: ["perfumes", "piel", "regalos"], piel: ["piel", "cabello", "perfumes"], cabello: ["cabello", "piel"],
+  longevidad: ["longevidad", "fitness", "gym"], fitness: ["fitness", "gym", "longevidad"], gym: ["gym", "fitness", "longevidad"],
+  tecno: ["tecno", "audio", "tv"], audio: ["audio", "tecno"], tv: ["tv", "tecno", "audio"], auto: ["auto", "tecno"],
+  movilidad: ["movilidad", "tecno"], hogar: ["hogar", "regalos"], mascotas: ["mascotas"], bebe: ["bebe", "piel"], regalos: ["regalos", "perfumes"],
+};
 const FOTOS_POR_MOTOR = ["seiva.com.py"];
 const fotoUrl = (f) => FOTOS_POR_MOTOR.some((b) => f.includes(b)) ? MOTOR + "/foto?u=" + encodeURIComponent(f) : f;
 
@@ -2136,6 +2198,7 @@ const fmt = (n) => Number(n).toLocaleString("es-PY") + " Gs";
 const normal = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 let KITS = [], byId = {}, detalle = null;
 let cat = "todos", query = "", visibleLimit = PAGE_SIZE, searchTimer = null, cart = {};
+let modo = "sueltos";
 let gps = null, km = null;
 try { cart = JSON.parse(localStorage.getItem("tcc-pedido") || "{}") || {}; } catch (e) { cart = {}; }
 const save = () => { try { localStorage.setItem("tcc-pedido", JSON.stringify(cart)); } catch (e) {} };
@@ -2185,9 +2248,11 @@ function cargarDetalle() {
 }
 
 // ---------- categorías, búsqueda y grilla ----------
-function listaDe(c, q) {
-  let l = c === "todos" ? KITS : c === "vendidos" ? KITS.filter((k) => k.destacado) : KITS.filter((k) => k.cat === c);
-  q = normal(q).trim(); if (!q) return l;
+function listaDe(c, q, m = modo) {
+  q = normal(q).trim();
+  const base = q ? KITS : KITS.filter((k) => enModo(k, m));   // al buscar se busca en todo (productos y kits)
+  let l = c === "todos" ? base : c === "vendidos" ? base.filter((k) => k.destacado) : base.filter((k) => k.cat === c);
+  if (!q) return c === "todos" && m === "sueltos" ? mezclar(l) : l;
   const num = q.replace(/^#|^(kit|n°|nro\.?|numero)\s*/, "");
   if (/^\d+$/.test(num)) return l.filter((k) => k.id === num).concat(l.filter((k) => k.id !== num && k.id.startsWith(num)));
   const pal = q.split(/\s+/).filter((w) => w.length > 1).map((w) => w.length > 4 ? w.replace(/(es|s)$/, "") : w);
@@ -2198,7 +2263,22 @@ function listaDe(c, q) {
     return [p, k];
   }).filter(([p]) => p > 0).sort((a, b) => b[0] - a[0]).map(([, k]) => k);
 }
+// En "Productos · Todos" se intercalan las categorías que más se venden (no arranca con pilas)
+const ORDEN_CATS = ["perfumes", "piel", "longevidad", "cabello", "tecno", "audio", "fitness", "gym", "hogar", "regalos", "tv", "mascotas", "bebe", "auto", "movilidad"];
+let mezcla = { de: null, res: [] };
+const fuera = (k) => k.price < 79000 || k.price > 350000;   // primero lo de precio "de vitrina"
+function mezclar(l) {
+  if (mezcla.de === l.length + ":" + KITS.length) return mezcla.res;
+  const grupos = {}; for (const k of l) (grupos[k.cat] ||= []).push(k);
+  for (const g of Object.values(grupos)) g.sort((a, b) => (b.destacado - a.destacado) || ((b.fotos.length > 0) - (a.fotos.length > 0)) || (fuera(a) - fuera(b)) || (a.price - b.price));
+  const orden = [...ORDEN_CATS.filter((c) => grupos[c]), ...Object.keys(grupos).filter((c) => !ORDEN_CATS.includes(c))];
+  const res = []; let quedan = true;
+  for (let i = 0; quedan; i++) { quedan = false; for (const c of orden) { if (grupos[c][i]) { res.push(grupos[c][i]); quedan = true; } } }
+  mezcla = { de: l.length + ":" + KITS.length, res }; return res;
+}
 function renderCats() {
+  $("#modos").innerHTML = Object.entries(MODOS).map(([m, [ic, n, d]]) =>
+    `<button class="modo" type="button" role="tab" data-modo="${m}" aria-selected="${m === modo && !query.trim()}"><b><span aria-hidden="true">${ic}</span> ${n} <i>${KITS.filter((k) => enModo(k, m)).length}</i></b><small>${d}</small></button>`).join("");
   const usadas = Object.keys(CATS).filter((c) => listaDe(c, "").length);
   $("#cats").innerHTML = [["todos", ["▦", "Todos"]], ...usadas.map((c) => [c, CATS[c]])].map(([k, [ic, n]]) =>
     `<button class="cat" type="button" data-cat="${k}" aria-pressed="${k === cat}"><span class="ic" aria-hidden="true">${ic}</span><span>${n} <small>${listaDe(k, "").length}</small></span></button>`).join("");
@@ -2216,6 +2296,45 @@ function fotoFalla(img) {
   const k = byId[track.closest("[data-id]")?.dataset.id] || { cat: "regalos", name: "" };
   slide.outerHTML = dibujo(k);
 }
+const WA_ICO = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.3-1.3A10 10 0 1 0 12 2zm5.1 13.9c-.2.6-1.2 1.2-1.7 1.2-.4.1-1 .1-1.6-.1-.4-.1-.8-.3-1.4-.5-2.5-1.1-4.1-3.6-4.2-3.8-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.1.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.7-.1 1.3z"/></svg>';
+const SHARE_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
+function tipoSticker(k) {
+  return k.suelto ? `<span class="sticker es-prod">Producto</span>` : `<span class="sticker es-kit">${esRegalo(k) ? "🎁 Kit de regalo" : "📦 Kit"}${k.items.length > 1 ? " · " + k.items.length + " productos" : ""}</span>`;
+}
+// "Pedir ya": va directo a WhatsApp con ese producto, sin pasar por el carrito
+function waUno(k) {
+  const t = [`¡Hola! Quiero pedir ${k.suelto ? "este producto" : "este kit"}:`, `🛍️ N° ${k.id} · ${k.name} — ${fmt(k.price)}`,
+    /^https?:/.test(location.origin) ? `🔗 ${location.origin}/p/${k.id}` : "", "¿Me confirmás el envío a mi zona?"].filter(Boolean).join("\n");
+  return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(t);
+}
+// Recomendaciones "Combiná con": productos sueltos que van bien con lo elegido
+function combinaCon(ids, n = 4) {
+  ids = ids.map(String);
+  const base = ids.map((id) => byId[id]).filter(Boolean); if (!base.length) return [];
+  const cats = new Set(base.flatMap((k) => COMBINA[k.cat] || [k.cat]));
+  const palabras = (k) => normal(k.name).split(/[^a-z0-9ñ]+/).filter((w) => w.length > 3 && !NO_MARCA.has(w) && !/^\d+$/.test(w));
+  const pal = new Set(base.flatMap(palabras));
+  const prom = base.reduce((s, k) => s + k.price, 0) / base.length;
+  const tipo = (k) => normal(k.name).split(/\s+/)[0];   // "pila", "perfume", "auriculares"…: no recomendar más de lo mismo
+  const mismos = new Set(base.map(tipo));
+  return KITS.filter((k) => k.suelto && !ids.includes(String(k.id)) && cats.has(k.cat) && !mismos.has(tipo(k)))
+    .map((k) => {
+      let p = palabras(k).some((w) => pal.has(w)) ? 3 : 0;          // misma marca o línea (ej. Yara perfume + Yara body splash)
+      p += base.some((b) => b.cat === k.cat) ? 1 : 1.5;              // complemento de otra categoría suma un poco más
+      p -= Math.min(Math.abs(k.price - prom) / Math.max(prom, 1), 1.5); // precio parecido
+      if (k.destacado) p += 0.5;
+      return [p, k];
+    }).sort((a, b) => b[0] - a[0]).slice(0, n).map(([, k]) => k);
+}
+function filaCombina(k) {
+  const th = k.fotos[0] ? `<img src="${esc(k.fotos[0])}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=cb-dib>${CATS[k.cat]?.[0] || "🎁"}</span>'">` : `<span class="cb-dib">${CATS[k.cat]?.[0] || "🎁"}</span>`;
+  return `<div class="cb-item">${th}<button type="button" class="cb-nom" data-tcc-detail="${k.id}">${esc(k.name)}<small>${fmt(k.price)}</small></button><button type="button" class="cb-add" data-add="${k.id}" aria-label="Agregar ${esc(k.name)}">${cart[k.id] ? "✓" : "+"}</button></div>`;
+}
+function bloqueCombina(ids, titulo) {
+  const recs = combinaCon(ids); if (!recs.length) return "";
+  return `<div class="combina"><b class="cb-tit">✨ ${titulo}</b><div class="cb-lista">${recs.map(filaCombina).join("")}</div>
+    <button type="button" class="cb-ia" data-ia-kit>🤖 Que Karrito me arme el kit con IA</button></div>`;
+}
 function envioTexto() { return "IVA incluido · envío por transportadora aparte"; }
 function renderGrid() {
   const list = listaDe(cat, query), page = list.slice(0, visibleLimit);
@@ -2232,7 +2351,7 @@ function renderGrid() {
           <div class="dots">${sl.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}
       </div>
       <div class="body">
-        ${k.badge && k.badge !== "Producto" ? `<span class="sticker">${esc(k.badge)}</span>` : `<span class="sticker">${k.suelto ? "Producto" : (k.items.length > 1 ? "Kit de " + k.items.length + " productos" : "Kit")}</span>`}
+        <span class="stickers">${tipoSticker(k)}${k.badge && k.badge !== "Producto" ? `<span class="sticker">${esc(k.badge)}</span>` : ""}</span>
         <h3>${esc(k.name)}</h3>
         <p class="kit-description">${k.suelto ? esc(CATS[k.cat]?.[1] || "Producto original") + " · original, entregado sellado." : "Incluye: " + esc(k.items.join(", ")) + "."}</p>
         <button class="tcc-details-trigger" type="button" data-tcc-detail="${k.id}">${k.suelto ? "Ver descripción" : "Ver qué incluye y descripción"} <span aria-hidden="true">›</span></button>
@@ -2242,8 +2361,9 @@ function renderGrid() {
             <span class="tcc-shipping-hint">${envioTexto()}</span>
           </div>
           <div class="buy-actions">
-            <button class="add" type="button" data-add="${k.id}">${en ? `✓ En tu pedido (${en})` : "Agregar"}</button>
-            <button class="share-kit" type="button" data-share="${k.id}" aria-label="Compartir ${esc(k.name)}">Compartir</button>
+            <a class="pedir" href="${waUno(k)}" target="_blank" rel="noopener">${WA_ICO} Pedir ya</a>
+            <button class="add" type="button" data-add="${k.id}">${en ? `✓ En tu pedido (${en})` : (k.suelto ? "+ Armar mi kit" : "+ Agregar")}</button>
+            <button class="share-kit" type="button" data-share="${k.id}" aria-label="Compartir ${esc(k.name)}">${SHARE_ICO}</button>
           </div>
         </div>
       </div>
@@ -2316,7 +2436,9 @@ function openDetail(id) {
   activeKit = k; activeIndex = 0;
   track.innerHTML = slides(k).join("");
   $("#tccDetailTitle").textContent = k.name;
-  $("#tccDetailKicker").textContent = `N° ${k.id} · ${k.suelto ? "Producto" : (k.items.length > 1 ? "Kit de " + k.items.length + " productos" : "Kit")} · ${CATS[k.cat]?.[1] || ""}`;
+  $("#tccDetailKicker").innerHTML = `${tipoSticker(k)} N° ${k.id} · ${esc(CATS[k.cat]?.[1] || "")}`;
+  $("#tccDetailPedir").href = waUno(k);
+  $("#tccDetailCombina").innerHTML = bloqueCombina([k.id], k.suelto ? "Combiná con esto y armá tu kit" : "También combina con");
   $("#tccDetailPrice").innerHTML = `${fmt(k.price)}<small>${envioTexto()}</small>`;
   $("#tccDetailIncTitle").textContent = k.suelto ? "Descripción" : "Este kit contiene";
   const many = track.querySelectorAll(".slide").length > 1;
@@ -2330,7 +2452,8 @@ function openDetail(id) {
 }
 function pintarBotonDetalle() {
   const n = activeKit ? cart[activeKit.id] || 0 : 0;
-  $("#tccDetailAdd").textContent = n ? `✓ En tu pedido (${n}) · Agregar otro` : "Agregar al pedido";
+  $("#tccDetailAdd").textContent = n ? `✓ En tu pedido (${n}) · Agregar otro` : (activeKit?.suelto ? "+ Armar mi kit" : "+ Agregar al pedido");
+  if (activeKit) $("#tccDetailCombina").querySelectorAll("[data-add]").forEach((b) => { b.textContent = cart[b.dataset.add] ? "✓" : "+"; });
 }
 function closeDetail() {
   modal.setAttribute("aria-hidden", "true"); document.body.classList.remove("tcc-modal-open");
@@ -2357,13 +2480,14 @@ $("#tccDetailVer").onclick = () => { closeDetail(); openCart(true); };
 // ---------- pedido ----------
 function agregar(id) {
   cart[id] = (cart[id] || 0) + 1; save(); renderCart(); toast("✅ Agregado a tu pedido");
-  document.querySelectorAll(`[data-add="${id}"]`).forEach((b) => { b.textContent = `✓ En tu pedido (${cart[id]})`; });
+  document.querySelectorAll(`[data-add="${id}"]`).forEach((b) => { b.textContent = b.classList.contains("cb-add") ? "✓" : `✓ En tu pedido (${cart[id]})`; });
+  if (activeKit) pintarBotonDetalle();
   const cb = $("#openCart"); cb.classList.remove("bump"); void cb.offsetWidth; cb.classList.add("bump");
 }
 const ciudad = () => $("#f-zone").value === "Otra ciudad" ? $("#f-zone-custom").value.trim() : $("#f-zone").value;
 const barrio = () => ($("#f-neighborhood").value === "__otro__" || $("#f-zone").value === "Otra ciudad") ? $("#f-neighborhood-custom").value.trim() : $("#f-neighborhood").value;
 const cerca = () => ZONAS.cerca.includes($("#f-zone").value);
-function lejos() { return true; }   // todo por transportadora, pago por transferencia
+function lejos() { return true; }   // por ahora todo va por transportadora y se paga por transferencia
 function kmDesdeCDE(lat, lng) {
   const r = Math.PI / 180, dLat = (lat - CENTRO.lat) * r, dLng = (lng - CENTRO.lng) * r;
   const a = Math.sin(dLat / 2) ** 2 + Math.cos(CENTRO.lat * r) * Math.cos(lat * r) * Math.sin(dLng / 2) ** 2;
@@ -2376,41 +2500,35 @@ function aplicarZona() {
   const hayZona = !!$("#f-zone").value;
   $("#envioWrap").hidden = !hayZona && km == null;
   $("#envioCde").hidden = l;
-  $("#carrierWrap").hidden = !l;
+  $("#carrierWrap").hidden = true;   // la transportadora se coordina por WhatsApp
   const pay = $("#f-pay"), antes = pay.value;
   const ops = l ? ["Transferencia"] : ["Efectivo al recibir", "Transferencia", "QR"];
   pay.innerHTML = `<option value="">Elegí cómo pagás</option>` + ops.map((o) => `<option>${o}</option>`).join("");
   if (ops.includes(antes)) pay.value = antes; else if (l) pay.value = "Transferencia";
   $("#avisoZona").hidden = !l;
   $("#avisoZona").innerHTML = l
-    ? `📦 <b>Envío por transportadora.</b><br>1) Pagás tus productos por <b>transferencia</b> antes del envío.<br>2) El <b>envío</b> lo pagás al recibir.`
+    ? `📦 <b>Envío por transportadora.</b><br>1) Pagás tus productos por <b>transferencia</b> antes del envío.<br>2) El <b>envío</b> lo pagás al recibir. La transportadora la elegimos juntos por WhatsApp.`
     : "";
   renderCart(); if (activeKit) $("#tccDetailPrice").innerHTML = `${fmt(activeKit.price)}<small>${envioTexto()}</small>`;
   document.querySelectorAll(".tcc-shipping-hint").forEach((e) => { e.textContent = envioTexto(); });
 }
+// ¿Ya sabemos dónde está? (ciudad elegida o GPS). Si no, el envío se confirma por WhatsApp.
+const zonaConocida = () => !!$("#f-zone").value || km != null;
 function message() {
-  const l = lejos();
+  const l = lejos(), z = zonaConocida();
   return [
     "¡Hola! Quiero hacer este pedido:",
-    ...lineas().map((id) => `🎁 #${id} ${byId[id].name} x${cart[id]} = ${fmt(byId[id].price * cart[id])}`),
-    ...(l ? [`💰 Total productos: ${fmt(subtotal())}`, "🏦 Pago de productos: TRANSFERENCIA antes del envío", `🚚 Envío por transportadora: ${$("#f-carrier").value} (se abona AL RECIBIR)`]
-          : [`💰 Total productos: ${fmt(subtotal())} (con IVA)`, "🚚 Envío: confirmame el costo a mi zona"]),
-    `👤 Nombre: ${$("#f-name").value.trim()}`,
-    `🏙️ Ciudad: ${ciudad()}`,
-    `🏘️ Barrio: ${barrio()}`,
-    $("#f-addr").value.trim() && `🏠 Referencia: ${$("#f-addr").value.trim()}`,
-    `📍 Ubicación: ${gps ? `https://maps.google.com/?q=${gps.lat},${gps.lng}` : "-"}${km != null ? ` (a ${Math.round(km)} km del centro de CDE)` : ""}`,
-    `💳 Pago: ${l ? "transferencia de los productos + envío al recibir" : $("#f-pay").value}`,
+    ...lineas().map((id) => `${byId[id].suelto ? "🛍️" : "🎁"} N° ${id} ${byId[id].name} x${cart[id]} = ${fmt(byId[id].price * cart[id])}`),
+    ...(l ? [`💰 Total productos: ${fmt(subtotal())}`, "🏦 Pago de productos: transferencia antes del envío", "🚚 Envío por transportadora (se abona al recibir)"]
+      : [`💰 Total productos: ${fmt(subtotal())} (con IVA)`, "🚚 Envío: confirmame el costo a mi zona"]),
+    ciudad() && `🏙️ Ciudad: ${ciudad()}`,
+    barrio() && `🏘️ Barrio: ${barrio()}`,
+    gps && `📍 Ubicación: https://maps.google.com/?q=${gps.lat},${gps.lng}${km != null ? ` (a ${Math.round(km)} km del centro de CDE)` : ""}`,
   ].filter(Boolean).join("\n");
 }
+// Lo único obligatorio es tener algo en el pedido: ubicación, ciudad y barrio son opcionales.
 function falta() {
-  if (!lineas().length) return "Tu pedido está vacío: agregá al menos un kit.";
-  if (!$("#f-name").value.trim()) return "Escribí tu nombre.";
-  if (!ciudad()) return "Elegí tu ciudad.";
-  if (!barrio()) return "Elegí tu barrio (o escribilo en “Otro barrio”).";
-  if (lejos() && !$("#f-carrier").value) return "Elegí la transportadora para el envío.";
-  if (!gps) return "Falta tu ubicación: tocá “Usar mi ubicación actual”. Sin ubicación no se puede completar el pedido.";
-  if (!$("#f-pay").value) return "Elegí cómo vas a pagar.";
+  if (!lineas().length) return "Tu pedido está vacío: agregá al menos un producto.";
   return "";
 }
 function renderCart() {
@@ -2423,10 +2541,13 @@ function renderCart() {
       <div class="qty"><button type="button" data-dec="${id}" aria-label="Quitar uno">−</button><output>${cart[id]}</output><button type="button" data-inc="${id}" aria-label="Agregar uno">+</button></div>
       <button class="rm" type="button" data-rm="${id}">Quitar</button></div>`;
   }).join("") : `<p class="emptycart">Todavía no agregaste nada. ¡Elegí tus favoritos!</p>`;
+  const envio = lejos() ? "Lo pagás al recibir" : "Te lo confirmamos por WhatsApp";
   $("#sum").innerHTML = ids.length ? `<div><span>Productos</span><span>${fmt(subtotal())}</span></div>
-    <div><span>Envío</span><span>${lejos() ? "Lo pagás al recibir" : "Te lo confirmamos por WhatsApp"}</span></div>
-    <div class="tot"><span>Total${lejos() ? " productos" : ""}</span><span>${fmt(subtotal())}</span></div>` : "";
+    <div><span>Envío</span><span>${envio}</span></div>
+    <div class="tot"><span>Total productos (con IVA)</span><span>${fmt(subtotal())}</span></div>` : "";
   $("#sum").hidden = !ids.length;
+  $("#combina").innerHTML = ids.length ? bloqueCombina(ids, ids.length > 1 ? "Completá tu kit: combina con lo que elegiste" : "Armá tu kit: combina con lo que elegiste") : "";
+  $("#combina").hidden = !ids.length;
   $("#send").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(message());
   $("#send").setAttribute("aria-disabled", falta() ? "true" : "false");
 }
@@ -2522,10 +2643,21 @@ $("#enviarCorreo").onclick = async () => {
 // ---------- clics generales ----------
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("button,a"); if (!b) return;
-  if (b.dataset.cat) { cat = b.dataset.cat; visibleLimit = PAGE_SIZE; renderCats(); renderGrid(); }
+  if (b.dataset.modo) {
+    modo = b.dataset.modo; cat = "todos"; visibleLimit = PAGE_SIZE;
+    if (query.trim()) { query = ""; $("#q").value = ""; }
+    renderCats(); renderGrid();
+  }
+  else if ("iaKit" in b.dataset) {
+    const elegidos = activeKit && !lineas().includes(String(activeKit.id)) ? [String(activeKit.id), ...lineas()] : lineas();
+    const nombres = elegidos.map((id) => byId[id]?.name).filter(Boolean).join(", ");
+    if (activeKit) closeDetail(); openCart(false);
+    kpreguntar(`Quiero armar un kit con: ${nombres}. ¿Qué productos me recomendás agregar que combinen bien?`);
+  }
+  else if (b.dataset.cat) { cat = b.dataset.cat; visibleLimit = PAGE_SIZE; renderCats(); renderGrid(); }
   else if (b.dataset.go) { const tr = b.parentElement.querySelector(".track"); tr.scrollBy({ left: tr.clientWidth * +b.dataset.go }); }
   else if (b.dataset.add) agregar(b.dataset.add);
-  else if (b.dataset.tccDetail) openDetail(b.dataset.tccDetail);
+  else if (b.dataset.tccDetail) { if (!$("#cart").hidden) openCart(false); openDetail(b.dataset.tccDetail); }
   else if (b.dataset.inc) { cart[b.dataset.inc]++; save(); renderCart(); }
   else if (b.dataset.dec) { cart[b.dataset.dec]--; if (cart[b.dataset.dec] <= 0) delete cart[b.dataset.dec]; save(); renderCart(); renderGrid(); }
   else if (b.dataset.rm) { delete cart[b.dataset.rm]; save(); renderCart(); renderGrid(); }
@@ -2638,7 +2770,7 @@ $("#sugerencias").addEventListener("click", (e) => {
 $("#q").addEventListener("input", (e) => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(pintarSugerencias, 120);
-  if (!e.target.value.trim()) { query = ""; renderGrid(); }
+  if (!e.target.value.trim()) { query = ""; renderCats(); renderGrid(); }
   if (e.target.value.trim().length > 2) cargarDetalle();
 });
 $("#q").addEventListener("focus", () => { if ($("#q").value.trim()) pintarSugerencias(); });
