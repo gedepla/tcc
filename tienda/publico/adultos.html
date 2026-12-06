@@ -170,7 +170,7 @@ $("#q").oninput = () => { mostrar = POR_PAGINA; render(); };
 $("#mas").onclick = () => { mostrar += POR_PAGINA; render(); };
 
 fetch(MOTOR + "/adultos.json").then((r) => r.ok ? r.json() : Promise.reject())
-  .then((d) => { todos = (d.items || []).filter((k) => k.precio > 0).sort((a, b) => a.precio - b.precio); renderChips(); render(); })
+  .then((d) => { todos = (d.items || []).filter((k) => k.precio > 0 && k.foto).sort((a, b) => a.precio - b.precio); renderChips(); render(); })
   .catch(() => { $("#info").textContent = "No pudimos cargar los productos. Recargá la página o escribinos al 0992 500 100."; });
 </script>
 </body>

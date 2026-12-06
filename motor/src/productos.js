@@ -406,3 +406,103 @@ if (!PRODUCTOS.m1400267) PRODUCTOS.m1400267 = { fuente: "web", url: MEGA + "1400
 // Whiskies, vodkas, licores y espumantes sueltos van a su propia sección "Bebidas" (+18).
 const BEBIDA_RE = /^(whisky|vodka|licor|gin|ginebra|espumante|champagne|vino|tequila|ron|cerveza)\b/i;
 for (const p of Object.values(PRODUCTOS)) if (BEBIDA_RE.test(p.muestra || "")) p.cat = "bebidas";
+
+// ---------- GAMER: consolas, controles, lentes VR, juegos y mouse gamer de Mega (al final para no cambiar los códigos) ----------
+const GAMER = [
+  ["1498783", "Lentes de realidad virtual Meta Quest 3S 128GB con Wi-Fi - Blanco", 2268500],
+  ["1149494", "Control inalámbrico Microsoft Carbon Black 1914 para PC/Xbox/Smartphone - Negro", 291850],
+  ["1619430", "Control inalámbrico Sony DualSense CFI-ZCT2W para PlayStation 5 - Blanco/Negro", 390000],
+  ["1607239", "Control inalámbrico Sony DualSense CFI-ZCT2W para PlayStation 5 - Negro", 390000],
+  ["1686517", "Control inalámbrico GameSir G7 Pro Dragon's Dogma 2 Limited Edition para PC/Xbox/Smartphone + Game Pass Ultimate + base de carga", 487500],
+  ["1602142", "Consola portátil Nintendo Switch OLED JP de 7.0\" con 64GB - Blanco/Negro", 2138500],
+  ["1643138", "Control inalámbrico Sony DualSense CFI-ZCT2W para PlayStation 5 - Gray Camouflage", 396500],
+  ["1516029", "Consola portátil Nintendo Switch OLED HEG-001 (HKG) de 7.0\" con 64GB - Rojo/Negro/Azul", 2138500],
+  ["1362008", "Lentes de realidad virtual Meta Quest 3 512GB con Wi-Fi - Blanco", 4030000],
+  ["1668162", "Consola portátil Nintendo Switch 2 BEE-001 de 7.9\" con 256GB - Rojo/Azul", 3503500],
+  ["1573671", "Control inalámbrico Gamesir G7 Pro Zenless Zone Zero PC/Xbox/Smartphone + Game Pass Ultimate + base de carga", 617500],
+  ["1149517", "Control inalámbrico Microsoft Robot White 1914 para PC/Xbox/Smartphone - Blanco", 291850],
+  ["1626353", "Control inalámbrico Gamesir G7 Pro 8K Nioh 3 Edition PC + base de carga", 552500],
+  ["1693300", "Consola portátil Nintendo Switch 2 The Legend Of Zelda 40th Anniversary Edition BEE-001 de 7.9\"", 4420000],
+  ["1579079", "Control inalámbrico Sony DualSense CFI-ZCT2W para PlayStation 5 - Rojo/Negro", 396500],
+  ["1652413", "Control inalámbrico GameSir G7 Pro para PC/Xbox/Smartphone - Naranja/Marrón + Game Pass Ultimate + base de carga", 487500],
+  ["1638424", "Consola portátil Nintendo Switch OLED HEG-001 de 7.0\" con 64GB - Blanco/Negro", 2138500],
+  ["1441475", "Control con cable GameSir T7 USB para PC/Xbox - Blanco/Gris + Game Pass Ultimate", 195000],
+  ["1585131", "Control con cable GameSir G7 SE USB para PC/Xbox - Negro + Game Pass Ultimate", 266500],
+  ["1652451", "Control con cable GameSir Tegenaria T3 Lite USB para PC/Switch/Smartphone - Verde/Naranja", 84500],
+  ["1652420", "Control inalámbrico GameSir G7 Pro para PC/Xbox/Smartphone - Violeta + Game Pass Ultimate + base de carga", 487500],
+  ["1516012", "Consola portátil Nintendo Switch OLED HEG-001 (HKG) de 7.0\" con 64GB - Blanco/Negro", 2138500],
+  ["1413779", "Control con cable GameSir G7 SE USB para PC/Xbox - Naranja + Game Pass Ultimate", 214500],
+  ["1441451", "Control con cable GameSir T7 USB para PC/Xbox - Rojo + Game Pass Ultimate", 195000],
+  ["1652468", "Control inalámbrico Gamesir G7 Pro 8K Aimlabs Edition PC + base de carga", 552500],
+  ["1641899", "Consola portátil Nintendo Switch OLED Mario Red Edition JP de 7.0\" con 64GB", 2600000],
+  ["1643145", "Control inalámbrico Sony DualSense CFI-ZCT2W para PlayStation 5 - Starlight Blue", 396500],
+  ["1573749", "Control para celular GameSir X5s Zenless Zone Zero con Bluetooth - Blanco", 214500],
+  ["1413892", "Control con cable GameSir Kaleid K1 USB para PC/Xbox - Negro + Game Pass Ultimate", 221000],
+  ["1441468", "Control con cable GameSir T7 USB para PC/Xbox - Azul + Game Pass Ultimate", 195000],
+  ["1668148", "Control inalámbrico Sony DualSense CFI-ZCT2W para PlayStation 5 - Chroma Indigo", 403000],
+  ["1649338", "Consola Sony PlayStation 5 Pro Digital Edition 2TB CFI-7119 8K - Blanco/Negro", 7962500],
+  ["1573732", "Control para celular Gamesir X5S Zenless Zone Zero con Bluetooth - Negro + funda", 214500],
+  ["1673814", "Juego para Nintendo Switch 2 EA SPORTS FC27", 377000],
+  ["1673807", "Juego para PlayStation 4 EA SPORTS FC27", 377000],
+  ["1701463", "Consola portátil Nintendo Switch 2 BEE-001 de 7.9\" con 256GB - Negro", 4160000],
+  ["1636857", "Lentes de realidad virtual Meta Quest 3S 256GB con Wi-Fi - Blanco", 3087500],
+  ["1413885", "Control con cable GameSir Kaleid K1 Flux USB para PC/Xbox - Negro/Dorado + Game Pass Ultimate", 221000],
+  ["1413847", "Control inalámbrico GameSir G8+ Galileo para Switch/Smartphone - Negro", 305500],
+  ["1456011", "Consola Xbox Series X All Digital de 1TB Microsoft 1882 bivolt - Blanco", 5785000],
+  ["1647242", "Control con cable GameSir T7 Pro Retro Green USB para PC/Xbox - Verde transparente + Game Pass Ultimate", 292500],
+  ["1413816", "Control con cable GameSir G7 SE USB para PC/Xbox - Azul + Game Pass Ultimate", 214500],
+  ["1659528", "Consola portátil Nintendo Switch 2 BEE-001 de 7.9\" con 256GB - Negro", 4062500],
+  ["1585124", "Control con cable GameSir T7 USB para PC/Xbox - Negro + Game Pass Ultimate", 208000],
+  ["1564334", "Consola Sony PlayStation 5 Slim 1TB CFI-2115 8K - Blanco/Negro", 6175000],
+  ["1136661", "Consola Xbox Series S All Digital de 512GB Microsoft 1883 bivolt - Blanco", 3367000],
+  ["1566666", "Consola Sony PlayStation 5 Slim Digital Edition 825GB CFI-2115 8K - Blanco/Negro", 5980000],
+  ["1601619", "Control inalámbrico Sony DualSense CFI-ZCT2W para PlayStation 5 - Galactic Purple", 396500],
+  ["1701487", "Control inalámbrico Nintendo Joy-Con par L/R para Nintendo Switch - Neon Green/Neon Pink", 448500],
+  ["1441604", "Control con cable GameSir G7 HE USB para PC/Xbox - Blanco/Gris + Game Pass Ultimate", 208000],
+  ["1613612", "Control inalámbrico Sony DualSense CFI-ZCT2W para PlayStation 5 - Remix Green", 422500],
+  ["1701470", "Control inalámbrico Nintendo Joy-Con par L/R para Nintendo Switch - Blue/Neon Yellow", 448500],
+  ["1652437", "Control para celular GameSir G8+ Galileo MFI USB-C - Blanco/Gris", 390000],
+  ["1613605", "Control inalámbrico Sony DualSense CFI-ZCT2W para PlayStation 5 - Techno Red", 422500],
+  ["1695649", "Control inalámbrico Sony DualSense CFI-ZCT2W para PlayStation 5 - Chroma Teal", 403000],
+  ["1673791", "Juego para PlayStation 5 EA SPORTS FC27", 383500],
+  ["1561562", "Soporte con base de carga Krab KBD5PRO para PlayStation 5 - Blanco", 110500],
+  ["1613599", "Control inalámbrico Sony DualSense CFI-ZCT2W para PlayStation 5 - Rhythm Blue", 422500],
+  ["1662160", "Juego para Nintendo Switch Mario & Luigi: Brothership", 273000],
+  ["1136654", "Consola Xbox Series X de 1TB Microsoft 1882 bivolt - Negro", 6142500],
+  ["1328165", "Juego para Nintendo Switch New Super Mario Bros. U Deluxe", 289250],
+  ["1398182", "Control con cable Logitech F310 940-000110 USB para PC - Azul/Negro", 149500],
+  ["1435832", "Lentes de realidad virtual Meta Quest 3S 256GB + juego Batman Arkham Shadow", 3152500],
+  ["1481785", "Consola Sony PlayStation 5 Pro Digital Edition 2TB CFI-7019 8K - Blanco/Negro (caja con detalles)", 7865000],
+  ["1342574", "Juego para Nintendo Switch Luigi's Mansion 3", 289250],
+  ["1413922", "Control inalámbrico GameSir Nova Lite T4N para PC/Switch/Smartphone - Amarillo + funda", 130000],
+  ["1448825", "Consola portátil Nintendo Switch Lite HDH-001 JP de 5.5\" con 32GB - Coral", 1332500],
+  ["1504347", "Base de carga para Nintendo Switch 2 HORI Dual USB PlayStand NSX-002U - Negro", 230750],
+  ["1701494", "Control inalámbrico Nintendo Joy-Con 2 par L/R para Nintendo Switch 2 - Light Blue/Light Red", 507000],
+  ["1398342", "Mouse gamer Logitech G203 USB hasta 8.000 DPI con Backlight RGB - Negro", 107250],
+  ["1457544", "Mouse gamer Logitech G203 USB hasta 8.000 DPI con Backlight RGB - Azul", 107250],
+  ["1278484", "Mouse gamer KRAB Chimera KBGMR50 USB hasta 12.000 DPI con Backlight RGB - Negro", 61750],
+  ["1398328", "Mouse gamer Logitech G203 USB hasta 8.000 DPI con Backlight RGB - Violeta", 107250],
+  ["1541991", "Mouse gamer Logitech G502 X USB - Blanco/Gris", 386750],
+];
+for (const [codigo, nombre, costo] of GAMER) {
+  const clave = "m" + codigo;
+  if (!PRODUCTOS[clave]) PRODUCTOS[clave] = { fuente: "web", url: MEGA + codigo + "/p", muestra: nombre, cat: "gamer", semilla: costo, sinMinimo: true };
+}
+// Sección "Gamer y notebooks": todo lo gamer y todas las notebooks van juntos.
+const GAMER_RE = /gamer|gaming|notebook|playstation|ps5|xbox|nintendo|joy-con|dualsense|meta quest|realidad virtual|^juego para|^consola|^control (inal|con cable|para celular)/i;
+for (const p of Object.values(PRODUCTOS)) if (GAMER_RE.test(p.muestra || "") && p.cat !== "bebidas") p.cat = "gamer";
+
+// Fotos de las notebooks (Visão no siempre las publica en og:image)
+const FOTOS_NB = {
+"vnb62568": "notebook-asus-vivobook-x1504ma-e8462w-intel-core-5-320-pantalla-touch-full-hd-156-8gb-de-ram-512gb-ssd-win11home-quiet-azul-espanol/62568/753425.jpg",
+"vnb62452": "notebook-asus-vivobook-x1504ma-e8461w-intel-core-7-350-pantalla-full-hd-156-16gb-de-ram-512gb-ssd-win11home-quiet-azul-espanol/62452/752722.jpg",
+"vnb61297": "notebook-gamer-asus-tuf-a15-fa506ncg-hn857w-amd-ryzen-7-8845hs-pantalla-full-hd-156-8gb-de-ram-512gb-ssd-win11home-geforce-rtx3050-4gb-graphite-negro-espanol/61297/748393.jpg",
+"vnb62336": "notebook-hp-250rt-g9-intel-n150-pantalla-hd-156-8gb-de-ram-256gb-ssd-win11home-gris-oscuro-espanol/62336/752352.png",
+"vnb62334": "notebook-acer-aspire-lite-al15-43p-r5qx-amd-ryzen-5-5625u-pantalla-full-hd-156-16gb-de-ram-512gb-ssd-win11home-light-plata-espanol/62334/752345.png",
+"vnb61306": "notebook-gamer-asus-v16-v3607vh-rp011w-intel-core-5-210h-pantalla-wuxga-160-16gb-de-ram-512gb-ssd-win11home-geforce-rtx5050-8gb-matte-negro-espanol/61306/748597.jpg",
+"vnb61296": "notebook-gamer-asus-tuf-a15-fa506ncg-hn329w-amd-ryzen-7-8845hs-pantalla-full-hd-156-16gb-de-ram-512gb-ssd-win11home-geforce-rtx3050-4gb-graphite-negro-espanol/61296/748386.jpg",
+"vnb59576": "notebook-asus-vivobook-x1504va-bq4178w-intel-core-5-120u-pantalla-full-hd-156-8gb-de-ram-512gb-ssd-win11home-quiet-azul-espanol/59576/740839.jpg",
+"vnb56997": "notebook-hp-250rt-g9-intel-n150-pantalla-hd-156-8gb-de-ram-256gb-ssd-freedos-gris-oscuro-espanol/56997/750400.jpg",
+"vnb55873": "notebook-asus-e510ka-bq1203w-intel-celeron-n4500-pantalla-full-hd-156-4gb-de-ram-128gb-emmc-star-negro-espanol/55873/725546.jpg"
+};
+for (const [c, f] of Object.entries(FOTOS_NB)) if (PRODUCTOS[c]) PRODUCTOS[c].foto = "https://cdn.visaovip.com/img/prod/" + f;

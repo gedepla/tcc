@@ -99,7 +99,8 @@ export function leerSchemaOrg(html) {
   }
   // Si hay variantes, se toma la primera con stock (o la primera, si ninguna tiene).
   // Foto de respaldo: la que la página comparte en redes (og:image).
-  const og = (html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i) || [])[1] || null;
+  let og = (html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i) || [])[1] || null;
+  if (og && /\/fallback\//.test(og)) og = null;   // "sin foto" genérica de Visão
   for (const l of leidos) if (!l.imagen) l.imagen = og;
   if (leidos.length) return leidos.find((l) => l.stock) || leidos[0];
   // Respaldo: meta product:price:amount
@@ -214,7 +215,7 @@ export function calcularKits(lecturas, anteriores = {}, imagenes = {}) {
       // si la foto de la tienda trae el precio impreso, se usan las de los frascos por separado
       const deFoto = PRODUCTOS[clave]?.fotoComo || [clave];
       for (const fc of deFoto) {
-        const foto = arreglarFoto((fc === clave ? l.imagen : lecturas[fc]?.imagen) || imagenes[fc]);   // si hoy no vino foto, se usa la última conocida
+        const foto = arreglarFoto((fc === clave ? l.imagen : lecturas[fc]?.imagen) || imagenes[fc] || PRODUCTOS[fc]?.foto);   // si hoy no vino foto, se usa la última conocida
         if (foto && !fotos.includes(foto)) fotos.push(foto);
       }
     }
