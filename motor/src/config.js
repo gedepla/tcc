@@ -3,8 +3,8 @@
 // ============================================================
 
 export const CONFIG = {
-  // Ganancia sobre el costo de los productos (0.3 = 30 %).
-  margenPorDefecto: 0.3,
+  // Ganancia sobre el costo de los productos (0.2 = 20 %).
+  margenPorDefecto: 0.2,
 
   // Ganancia distinta por categoría, si algún día la querés (ej. perfumes: 0.5).
   // Si una categoría no está acá, usa la de por defecto.
@@ -12,7 +12,8 @@ export const CONFIG = {
 
   // Ganancia mínima garantizada: lo que queda limpio (precio − costo − delivery − caja − publicidad)
   // nunca es menos que este porcentaje del precio que paga el cliente (0.2 = 20 %).
-  gananciaMinima: 0.2,
+  // En 0.1 solo protege a los productos muy baratos; el resto queda con el 20 % de arriba.
+  gananciaMinima: 0.1,
 
   // Montos fijos que se suman al precio de cada kit (en guaraníes).
   costoDelivery: 30000,   // delivery incluido en el precio
@@ -23,6 +24,11 @@ export const CONFIG = {
   // Productos sueltos: se venden solos si cuestan desde este monto. En 0 se vende todo suelto:
   // el precio ya incluye el delivery y la ganancia mínima, así que ninguno deja pérdida.
   minimoSuelto: 0,
+
+  // Solo cosas que entran en un paquete chico (hasta el tamaño de una notebook):
+  // estas categorías y productos grandes o pesados no se ofrecen por ahora.
+  categoriasOcultas: ["movilidad"],
+  productosGrandes: "monopat|scooter|patinete|bicicleta|moto el[eé]ctrica|e-moto|smart ?tv|televisor|soundbar|barra de sonido|caja de sonido jbl partybox|lavarropa|microondas|aire acondicionado|colch[oó]n|freezer|cinta de correr",
 
   precioMaximo: 0,        // 0 = sin tope. Si ponés un monto (ej. 300000), los kits más caros se ocultan
   alertaSubida: 0.2,      // si un producto sube más de 20 % de un día a otro, el kit se oculta ese día

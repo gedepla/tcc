@@ -381,3 +381,22 @@ for (const [codigo, nombre, cat, costo, foto] of MEGA_CATALOGO) {
   const clave = "m" + codigo;
   if (!PRODUCTOS[clave]) PRODUCTOS[clave] = { fuente: "web", url: MEGA + codigo + "/p", muestra: nombre, cat, semilla: costo, foto, sinMinimo: true };
 }
+
+// ---------- VISÃO VIP: notebooks con teclado en español (se agregan al final para no cambiar los códigos) ----------
+// Solo los que en Visão dicen "Español" en el teclado; los de teclado inglés o portugués no se ofrecen.
+const NOTEBOOKS = [
+  ["vnb62856", "notebook-gamer-asus-v16-v3607vh-rp020-intel-core-5-210h-pantalla-wuxga-16-0-16gb-de-ram-512gb-ssd-geforce-rtx5050-8gb-matte-negro-espanol/62856", "Notebook gamer ASUS V16 · Intel Core 5 210H · 16\" · 16 GB RAM · 512 GB SSD · RTX 5050 8 GB", 7448760],
+  ["vnb62568", "notebook-asus-vivobook-x1504ma-e8462w-intel-core-5-320-pantalla-touch-full-hd-15-6-8gb-de-ram-512gb-ssd-win11home-quiet-azul-espanol/62568", "Notebook ASUS Vivobook 15 táctil · Intel Core 5 320 · 15,6\" · 8 GB RAM · 512 GB SSD · Windows 11", 4363260],
+  ["vnb62452", "notebook-asus-vivobook-x1504ma-e8461w-intel-core-7-350-pantalla-full-hd-15-6-16gb-de-ram-512gb-ssd-win11home-quiet-azul-espanol/62452", "Notebook ASUS Vivobook 15 · Intel Core 7 350 · 15,6\" · 16 GB RAM · 512 GB SSD · Windows 11", 5902380],
+  ["vnb61297", "notebook-gamer-asus-tuf-a15-fa506ncg-hn857w-amd-ryzen-7-8845hs-pantalla-full-hd-15-6-8gb-de-ram-512gb-ssd-win11home-geforce-rtx3050-4gb-graphite-negro-espanol/61297", "Notebook gamer ASUS TUF A15 · Ryzen 7 8845HS · 15,6\" · 8 GB RAM · 512 GB SSD · RTX 3050 4 GB · Windows 11", 6025800],
+  ["vnb62336", "notebook-hp-250rt-g9-intel-n150-pantalla-hd-15-6-8gb-de-ram-256gb-ssd-win11home-gris-oscuro-espanol/62336", "Notebook HP 250 G9 · Intel N150 · 15,6\" · 8 GB RAM · 256 GB SSD · Windows 11", 2468400],
+  ["vnb62334", "notebook-acer-aspire-lite-al15-43p-r5qx-amd-ryzen-5-5625u-pantalla-full-hd-15-6-16gb-de-ram-512gb-ssd-win11home-light-plata-espanol/62334", "Notebook Acer Aspire Lite 15 · Ryzen 5 5625U · 15,6\" · 16 GB RAM · 512 GB SSD · Windows 11", 4174500],
+  ["vnb61306", "notebook-gamer-asus-v16-v3607vh-rp011w-intel-core-5-210h-pantalla-wuxga-16-0-16gb-de-ram-512gb-ssd-win11home-geforce-rtx5050-8gb-matte-negro-espanol/61306", "Notebook gamer ASUS V16 · Intel Core 5 210H · 16\" · 16 GB RAM · 512 GB SSD · RTX 5050 8 GB · Windows 11", 7586700],
+  ["vnb61296", "notebook-gamer-asus-tuf-a15-fa506ncg-hn329w-amd-ryzen-7-8845hs-pantalla-full-hd-15-6-16gb-de-ram-512gb-ssd-win11home-geforce-rtx3050-4gb-graphite-negro-espanol/61296", "Notebook gamer ASUS TUF A15 · Ryzen 7 8845HS · 15,6\" · 16 GB RAM · 512 GB SSD · RTX 3050 4 GB · Windows 11", 6621120],
+  ["vnb59576", "notebook-asus-vivobook-x1504va-bq4178w-intel-core-5-120u-pantalla-full-hd-15-6-8gb-de-ram-512gb-ssd-win11home-quiet-azul-espanol/59576", "Notebook ASUS Vivobook 15 · Intel Core 5 120U · 15,6\" · 8 GB RAM · 512 GB SSD · Windows 11", 4029300],
+  ["vnb56997", "notebook-hp-250rt-g9-intel-n150-pantalla-hd-15-6-8gb-de-ram-256gb-ssd-freedos-gris-oscuro-espanol/56997", "Notebook HP 250 G9 · Intel N150 · 15,6\" · 8 GB RAM · 256 GB SSD · sin Windows", 2272380],
+  ["vnb55873", "notebook-asus-e510ka-bq1203w-intel-celeron-n4500-pantalla-full-hd-15-6-4gb-de-ram-128gb-emmc-star-negro-espanol/55873", "Notebook ASUS E510 · Celeron N4500 · 15,6\" · 4 GB RAM · 128 GB · Windows 11", 1444740],
+];
+for (const [clave, ruta, nombre, costo] of NOTEBOOKS) {
+  if (!PRODUCTOS[clave]) PRODUCTOS[clave] = { fuente: "web", url: VISAO + "notebook/" + ruta + "/", muestra: nombre + " · teclado en español", cat: "tecno", semilla: costo, sinMinimo: true };
+}

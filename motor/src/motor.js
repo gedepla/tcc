@@ -187,6 +187,12 @@ function nombreItem(clave, cant) {
   return cant > 1 ? `${cant} x ${n}` : n;
 }
 
+// Lo grande o pesado (motos, monopatines, televisores…) no se ofrece: solo lo que entra en un paquete chico.
+const GRANDE = CONFIG.productosGrandes ? new RegExp(CONFIG.productosGrandes, "i") : null;
+export function esGrande(kit) {
+  if ((CONFIG.categoriasOcultas || []).includes(kit.categoria)) return true;
+  return !!GRANDE && kit.items.some(([c]) => GRANDE.test(PRODUCTOS[c]?.muestra || ""));
+}
 export function calcularKits(lecturas, anteriores = {}, imagenes = {}) {
   const alertas = [];
   const kits = KITS.map((kit) => {
@@ -214,8 +220,9 @@ export function calcularKits(lecturas, anteriores = {}, imagenes = {}) {
     const precio = motivos.some((m) => /no se pudo|no está|no definido|falta|no existe|no publica|respondió|tardó|todavía|subrequests|sospechoso/.test(m)) ? null : precioDeVenta(costo, kit.categoria);
     if (kit.suelto && costo < (CONFIG.minimoSuelto || 0) && !PRODUCTOS[kit.items[0][0]]?.sinMinimo) motivos.push(`suelto: cuesta menos de ${CONFIG.minimoSuelto}`);
     if (precio && CONFIG.precioMaximo && precio > CONFIG.precioMaximo) motivos.push(`precio ${precio} supera el máximo de ${CONFIG.precioMaximo}`);
+    if (esGrande(kit)) motivos.push("grande: no entra en un paquete chico, no se ofrece por ahora");
     const activo = motivos.length === 0;
-    if (!activo && !(kit.suelto && motivos.every((m) => m.startsWith("suelto:")))) alertas.push({ kit: kit.id, nombre: kit.nombre, motivos });
+    if (!activo && !motivos.every((m) => m.startsWith("suelto:") || m.startsWith("grande:"))) alertas.push({ kit: kit.id, nombre: kit.nombre, motivos });
     const ganancia = precio ? precio - costo - fijos() : null;
     const misFotos = kit.fotos.length ? kit.fotos : CONFIG.fotosDeProveedores ? fotos : [];
     return {
