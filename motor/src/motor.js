@@ -179,7 +179,8 @@ export function precioDeVenta(costo, categoria) {
   const m = CONFIG.margenPorCategoria[categoria] ?? CONFIG.margenPorDefecto;
   // Piso: la ganancia limpia tiene que ser al menos CONFIG.gananciaMinima del precio final.
   const piso = (costo + fijos()) / (1 - (CONFIG.gananciaMinima || 0));
-  return redondear(Math.max(costo * (1 + m) + fijos(), piso));
+  // El IVA se suma al final: precio con IVA, listo para dar factura.
+  return redondear(Math.max(costo * (1 + m) + fijos(), piso) * (1 + (CONFIG.iva || 0)));
 }
 
 function nombreItem(clave, cant) {
@@ -223,7 +224,7 @@ export function calcularKits(lecturas, anteriores = {}, imagenes = {}) {
     if (esGrande(kit)) motivos.push("grande: no entra en un paquete chico, no se ofrece por ahora");
     const activo = motivos.length === 0;
     if (!activo && !motivos.every((m) => m.startsWith("suelto:") || m.startsWith("grande:"))) alertas.push({ kit: kit.id, nombre: kit.nombre, motivos });
-    const ganancia = precio ? precio - costo - fijos() : null;
+    const ganancia = precio ? Math.round(precio / (1 + (CONFIG.iva || 0)) - costo - fijos()) : null;   // sin el IVA, que es del fisco
     const misFotos = kit.fotos.length ? kit.fotos : CONFIG.fotosDeProveedores ? fotos : [];
     return {
       id: kit.id, destacado: kit.destacado, categoria: kit.categoria, nombre: kit.nombre, suelto: !!kit.suelto,

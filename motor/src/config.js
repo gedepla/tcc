@@ -15,8 +15,11 @@ export const CONFIG = {
   // En 0.1 solo protege a los productos muy baratos; el resto queda con el 20 % de arriba.
   gananciaMinima: 0.1,
 
+  // IVA que se suma al final (0.1 = 10 %): el precio que ve el cliente es con IVA, para poder dar factura.
+  iva: 0.1,
+
   // Montos fijos que se suman al precio de cada kit (en guaraníes).
-  costoDelivery: 30000,   // delivery incluido en el precio
+  costoDelivery: 0,       // el delivery va aparte (se envía a todo el país), no entra en el precio
   costoCaja: 0,           // caja, cinta, tarjeta (poné un monto si querés cobrarla aparte)
   costoPublicidad: 0,     // publicidad promedio por venta
 

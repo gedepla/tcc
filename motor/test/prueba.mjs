@@ -30,7 +30,7 @@ const kv = () => { const m = new Map(); return { get: async (k) => m.get(k) ?? n
 
 // 1. Cálculos y datos
 assert.equal(redondear(141000), 149000);
-assert.equal(precioDeVenta(150000, "longevidad"), redondear(150000 * 1.2 + 30000));
+assert.equal(precioDeVenta(150000, "longevidad"), redondear((150000 * 1.2 + CONFIG.costoDelivery) * (1 + CONFIG.iva)));
 assert.equal(leerSchemaOrg(html(94144)).precio, 94144);
 const N = KITS.length;
 assert.equal(N, 265);
@@ -47,8 +47,8 @@ for (const [c, p] of Object.entries(PRODUCTOS)) if (!costo[c] && p.semilla) cost
 for (const c of Object.keys(PRODUCTOS)) assert.ok(costo[c], `sin costo de referencia: ${c}`);
 // Ganancia mínima: lo que queda limpio es al menos CONFIG.gananciaMinima del precio, para cualquier costo
 for (let c = 5000; c < 20000000; c = Math.round(c * 1.37)) {
-  const p = precioDeVenta(c, "tecno"), limpio = p - c - CONFIG.costoDelivery;
-  assert.ok(limpio >= CONFIG.gananciaMinima * p, `costo ${c}: precio ${p} deja ${limpio}`);
+  const p = precioDeVenta(c, "tecno"), sinIva = p / (1 + CONFIG.iva), limpio = sinIva - c - CONFIG.costoDelivery;
+  assert.ok(limpio >= CONFIG.gananciaMinima * sinIva, `costo ${c}: precio ${p} deja ${limpio}`);
 }
 
 // 2. Lectura en tandas: nunca más de 45 consultas por corrida y en pocas corridas se lee todo
@@ -71,7 +71,7 @@ assert.equal(kits.filter((k) => k.activo).length, N, "con todo en stock se ven t
 const sueltos = todo.filter((k) => k.suelto);
 assert.ok(sueltos.every((s) => s.activo === (!s.motivos.some((m) => m.startsWith("grande:"))) && (s.costo >= CONFIG.minimoSuelto || !!PRODUCTOS[KITS_TODOS.find((k) => k.id === s.id).items[0][0]].sinMinimo)), "sueltos según costo mínimo (Mega: todos)");
 console.log(`Sueltos a la venta: ${sueltos.filter((s) => s.activo).length} de ${sueltos.length}`);
-const malos = todo.filter((k) => k.activo && k.ganancia < CONFIG.gananciaMinima * k.precio);
+const malos = todo.filter((k) => k.activo && k.ganancia < CONFIG.gananciaMinima * k.precio / (1 + CONFIG.iva) - 1);
 console.log(`Grandes que no se ofrecen: ${sueltos.filter((s) => s.motivos.some((m) => m.startsWith("grande:"))).length}`);
 assert.equal(malos.length, 0, "ganancia menor al mínimo: " + malos.slice(0, 3).map((k) => k.id).join(","));
 console.log(`Ganancia limpia mínima: ${Math.min(...todo.filter((k) => k.activo).map((k) => Math.round(100 * k.ganancia / k.precio)))} % del precio.`);
