@@ -284,7 +284,7 @@ export async function actualizar(env, fetchFn = fetch) {
   // se toman como disponibles y se vuelven a leer primero.
   for (const c of Object.keys(cache)) if (cache[c].stock === false && !cache[c].v) cache[c] = { ...cache[c], stock: true, ts: 0 };
   const dudosa = (c) => cache[c]?.precio && cache[c].precio < (CONFIG.precioMinimoProducto || 0) ? 0 : 1;
-  const web = claves.filter((c) => PRODUCTOS[c]?.fuente === "web").sort((a, b) => dudosa(a) - dudosa(b) || (cache[a]?.ts || 0) - (cache[b]?.ts || 0));
+  const web = claves.filter((c) => PRODUCTOS[c]?.fuente === "web").sort((a, b) => dudosa(a) - dudosa(b) || (!!cache[a] - !!cache[b]) || (cache[a]?.ts || 0) - (cache[b]?.ts || 0));   // lo nunca leído va primero
   const tanda = new Set(web.slice(0, CONFIG.lecturasPorCorrida || 40));
   const aLeer = claves.filter((c) => PRODUCTOS[c]?.fuente !== "web" || tanda.has(c));
   const nuevas = await leerProductos(fetchFn, aLeer);
