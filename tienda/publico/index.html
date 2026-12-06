@@ -2181,7 +2181,34 @@ const MODOS = {
 };
 const REGALO_RE = /regalo|para (él|el|ella)|pareja|novios|amiga|madre|padre|navidad|niñ[oa]|princesa|infantil|brindis|whisky|espumante/i;
 const SET_RE = /^set\b|set de regalo|estuche|gift|caja de regalo/i;
-const esRegalo = (k) => k.suelto ? SET_RE.test(k.name) : (k.cat === "regalos" || k.cat === "perfumes" || REGALO_RE.test(k.name));
+const esRegalo = (k) => k.suelto ? (SET_RE.test(k.name) || k.cat === "bebidas") : (k.cat === "regalos" || k.cat === "perfumes" || REGALO_RE.test(k.name));
+// Kits de regalo ordenados por "¿para quién?" y ocasión
+const txtRegalo = (k) => (k._r ||= normal(k.name + " " + k.items.join(" ")));
+const NINOS_RE = /\bnin[oa]s?\b|infantil|princesa|kids/;
+const ELLA_RE = /mujer|para ella|femenin|novia|yara|ameerat|jouri|bellissima|aline|salma|shouq|body mist|victoria|ariana|madre|mama\b|amiga|crema|serum|labial|maquill|pistacho|chocolate de dubai/;
+const EL_RE = /hombre|para el\b|masculin|novio\b|fakhar|salem|firas|sherif|pharaoh|faraon|unbeatable|whisky|barba|afeit/;
+const PAREJA_RE = /pareja|novios/;
+const BRINDIS_RE = /brindis|whisky|espumante|licor|vodka|\bgin\b|ginebra|vino|copa/;
+const UTIL_CATS = ["tecno", "audio", "hogar", "auto"];
+const PARA = {
+  todos: ["🎁", "Todos", () => true],
+  novia: ["💝", "Para tu novia", (t) => ELLA_RE.test(t) || PAREJA_RE.test(t)],
+  novio: ["💙", "Para tu novio", (t, k) => EL_RE.test(t) || PAREJA_RE.test(t) || /tech|tecno/.test(t)],
+  mama: ["🌷", "Para mamá", (t) => (ELLA_RE.test(t) && !PAREJA_RE.test(t)) || /casa perfumada/.test(t)],
+  papa: ["👔", "Para papá", (t) => (EL_RE.test(t) && !PAREJA_RE.test(t)) || /tech|tecno/.test(t)],
+  amiga: ["👯", "Para una amiga", (t) => ELLA_RE.test(t) && !/madre|pareja|novios/.test(t)],
+  amigo: ["🤝", "Para un amigo", (t) => (EL_RE.test(t) || BRINDIS_RE.test(t)) && !PAREJA_RE.test(t)],
+  cumple: ["🎂", "Cumpleaños", () => true],
+  brindis: ["🥂", "Brindis", (t) => BRINDIS_RE.test(t)],
+  utiles: ["🧰", "Cosas útiles", (t, k) => UTIL_CATS.includes(k.cat) || /desodorante|casa perfumada|tech|tecno/.test(t)],
+  ninos: ["🧸", "Para chicos", (t) => NINOS_RE.test(t)],
+};
+function regalosPara(c) {
+  const [, , ok] = PARA[c] || PARA.todos;
+  // "Cosas útiles" también suma kits armados de tecnología, hogar, auto y fitness
+  const pool = c === "utiles" ? KITS.filter((k) => enModo(k, "regalos") || (!k.suelto && UTIL_CATS.includes(k.cat))) : KITS.filter((k) => enModo(k, "regalos"));
+  return pool.filter((k) => { const t = txtRegalo(k); return (c === "ninos" || c === "todos" || c === "utiles" || !NINOS_RE.test(t)) && ok(t, k); });
+}
 const enModo = (k, m) => m === "sueltos" ? k.suelto : m === "regalos" ? esRegalo(k) : !k.suelto && !esRegalo(k);
 // Con qué categorías combina cada una (para recomendar y armar kits)
 const COMBINA = {
@@ -2251,6 +2278,7 @@ function cargarDetalle() {
 // ---------- categorías, búsqueda y grilla ----------
 function listaDe(c, q, m = modo) {
   q = normal(q).trim();
+  if (m === "regalos" && !q.trim() && PARA[c]) return regalosPara(c);
   const base = q ? KITS : KITS.filter((k) => enModo(k, m));   // al buscar se busca en todo (productos y kits)
   let l = c === "todos" ? base : c === "vendidos" ? base.filter((k) => k.destacado) : base.filter((k) => k.cat === c);
   if (!q) return c === "todos" && m === "sueltos" ? mezclar(l) : l;
@@ -2280,6 +2308,11 @@ function mezclar(l) {
 function renderCats() {
   $("#modos").innerHTML = Object.entries(MODOS).map(([m, [ic, n, d]]) =>
     `<button class="modo" type="button" role="tab" data-modo="${m}" aria-selected="${m === modo && !query.trim()}"><b><span aria-hidden="true">${ic}</span> ${n} <i>${KITS.filter((k) => enModo(k, m)).length}</i></b><small>${d}</small></button>`).join("");
+  if (modo === "regalos" && !query.trim()) {
+    $("#cats").innerHTML = Object.entries(PARA).map(([k, [ic, n]]) => [k, ic, n, regalosPara(k).length]).filter(([, , , n]) => n)
+      .map(([k, ic, n, c]) => `<button class="cat" type="button" data-cat="${k}" aria-pressed="${k === cat}"><span class="ic" aria-hidden="true">${ic}</span><span>${n} <small>${c}</small></span></button>`).join("");
+    return;
+  }
   const usadas = Object.keys(CATS).filter((c) => listaDe(c, "").length);
   $("#cats").innerHTML = [["todos", ["▦", "Todos"]], ...usadas.map((c) => [c, CATS[c]])].map(([k, [ic, n]]) =>
     `<button class="cat" type="button" data-cat="${k}" aria-pressed="${k === cat}"><span class="ic" aria-hidden="true">${ic}</span><span>${n} <small>${listaDe(k, "").length}</small></span></button>`).join("");
