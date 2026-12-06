@@ -1946,7 +1946,7 @@ body.tcc-modal-open { overflow: hidden; }
       </div>
       <div class="step-item">
         <span class="step-num step-two">2</span>
-        <div><b>Agregalo a tu pedido</b><small>Completá ciudad, barrio y tu ubicación GPS.</small></div>
+        <div><b>Agregalo a tu pedido</b><small>Sin formularios: solo tu ubicación, si querés.</small></div>
       </div>
       <div class="step-item">
         <span class="step-num step-three">3</span>
@@ -2040,12 +2040,12 @@ body.tcc-modal-open { overflow: hidden; }
     <div id="combina" hidden></div>
     <form id="form" novalidate>
       <label for="f-name" hidden>Nombre<input id="f-name" type="text" autocomplete="name"></label>
-      <p class="ubic-tit">📍 ¿Dónde te lo llevamos? <small>(opcional, si no lo coordinamos por WhatsApp)</small></p>
-      <label for="f-zone">Ciudad
+      <p class="ubic-tit">Sin formularios: tocá <b>Pedir ya</b> y cerramos todo por WhatsApp.</p>
+      <label for="f-zone" hidden>Ciudad
         <select id="f-zone"></select>
         <input id="f-zone-custom" type="text" autocomplete="address-level2" placeholder="Escribí tu ciudad" hidden>
       </label>
-      <label for="f-neighborhood">Barrio, compañía o km
+      <label for="f-neighborhood" hidden>Barrio, compañía o km
         <select id="f-neighborhood" disabled><option value="">Primero elegí tu ciudad</option></select>
         <input id="f-neighborhood-custom" type="text" autocomplete="address-line2" placeholder="Escribí tu barrio o compañía" hidden>
       </label>
@@ -2058,9 +2058,9 @@ body.tcc-modal-open { overflow: hidden; }
         <p id="avisoZona" class="aviso-zona" hidden></p>
       </div>
       <div class="gps">
-        <span class="gps-tit">Tu ubicación GPS <small>(opcional)</small></span>
+        <span class="gps-tit">¿Querés pasarnos tu ubicación? <small>(opcional)</small></span>
         <button id="gpsBtn" class="gpsbtn" type="button"><span id="gpsTxt">📍 Usar mi ubicación actual</span></button>
-        <p id="gpsMsg" class="hint" aria-live="polite">Si querés, mandanos tu ubicación y el delivery llega directo.</p>
+        <p id="gpsMsg" class="hint" aria-live="polite">Si no, te la pedimos por WhatsApp.</p>
       </div>
       <label for="f-addr" hidden>Referencia<textarea id="f-addr"></textarea></label>
       <label for="f-pay" hidden>Forma de pago<select id="f-pay"></select></label>
