@@ -1811,7 +1811,7 @@ body.tcc-modal-open { overflow: hidden; }
       <span>✓ Productos <strong>100% originales</strong></span>
     </div>
     <div class="topbar-items">
-      <span>Pagás: <strong>efectivo, transferencia o QR en CDE</strong> · transferencia en el interior</span>
+      <span>Pagás por <strong>transferencia</strong> · envío por transportadora</span>
     </div>
   </div>
 </div>
@@ -1887,7 +1887,7 @@ body.tcc-modal-open { overflow: hidden; }
       </div>
       <div class="hero-trust-row">
         <span class="hero-trust-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>
-        <div><strong>Envíos a todo el Paraguay</strong><small>Delivery en CDE y alrededores, y por AEX, TSI o Multienvíos al interior. Precios con IVA: pedí tu factura.</small></div>
+        <div><strong>Envíos a todo el Paraguay</strong><small>Por AEX, TSI o Multienvíos. Precios con IVA: pedí tu factura.</small></div>
       </div>
       <div class="hero-trust-row">
         <span class="hero-trust-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
@@ -1944,9 +1944,9 @@ body.tcc-modal-open { overflow: hidden; }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
       </span>
       <div>
-        <small>Ciudad del Este y alrededores</small>
-        <h3>Delivery directo</h3>
-        <p>Recibís tu pedido en tu casa o trabajo. El costo del envío te lo confirmamos por WhatsApp según tu zona. Pagás al recibir, por transferencia o QR.</p>
+        <small>Cómo pagás</small>
+        <h3>Transferencia bancaria</h3>
+        <p>Te confirmamos el pedido por WhatsApp, pagás tus productos por transferencia y lo despachamos. Precios con IVA: si querés factura, pedila.</p>
       </div>
     </article>
 
@@ -1955,7 +1955,7 @@ body.tcc-modal-open { overflow: hidden; }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
       </span>
       <div>
-        <small>Todo el resto del Paraguay</small>
+        <small>Cómo te llega</small>
         <h3>Envíos por AEX, TSI y Multienvíos</h3>
         <p>Pagás tus productos por transferencia antes del envío, y el envío lo pagás al recibir.</p>
       </div>
@@ -2007,7 +2007,7 @@ body.tcc-modal-open { overflow: hidden; }
       </label>
       <div class="envio" id="envioWrap" hidden>
         <span class="gps-tit">Método de envío</span>
-        <p class="envio-cde" id="envioCde">🚚 <b>Delivery hasta tu casa.</b> El costo del envío te lo confirmamos por WhatsApp según tu zona. Pagás al recibir, por transferencia o QR.</p>
+        <p class="envio-cde" id="envioCde">🚚 <b>Envío por transportadora.</b> Pagás tus productos por transferencia y el envío lo pagás al recibir.</p>
         <label id="carrierWrap" for="f-carrier" hidden>Elegí la transportadora
           <select id="f-carrier"><option value="">Elegí la transportadora</option><option>AEX</option><option>TSI</option><option>Multienvíos</option><option>La que llegue a mi ciudad</option></select>
         </label>
@@ -2216,7 +2216,7 @@ function fotoFalla(img) {
   const k = byId[track.closest("[data-id]")?.dataset.id] || { cat: "regalos", name: "" };
   slide.outerHTML = dibujo(k);
 }
-function envioTexto() { return lejos() ? "IVA incluido · + envío al recibir" : "IVA incluido · envío aparte"; }
+function envioTexto() { return "IVA incluido · envío por transportadora aparte"; }
 function renderGrid() {
   const list = listaDe(cat, query), page = list.slice(0, visibleLimit);
   $("#grid").innerHTML = page.map((k) => {
@@ -2363,7 +2363,7 @@ function agregar(id) {
 const ciudad = () => $("#f-zone").value === "Otra ciudad" ? $("#f-zone-custom").value.trim() : $("#f-zone").value;
 const barrio = () => ($("#f-neighborhood").value === "__otro__" || $("#f-zone").value === "Otra ciudad") ? $("#f-neighborhood-custom").value.trim() : $("#f-neighborhood").value;
 const cerca = () => ZONAS.cerca.includes($("#f-zone").value);
-function lejos() { const z = $("#f-zone").value; return (z && !ZONAS.cerca.includes(z)) || (km != null && km > RADIO_KM); }
+function lejos() { return true; }   // todo por transportadora, pago por transferencia
 function kmDesdeCDE(lat, lng) {
   const r = Math.PI / 180, dLat = (lat - CENTRO.lat) * r, dLng = (lng - CENTRO.lng) * r;
   const a = Math.sin(dLat / 2) ** 2 + Math.cos(CENTRO.lat * r) * Math.cos(lat * r) * Math.sin(dLng / 2) ** 2;
@@ -2383,7 +2383,7 @@ function aplicarZona() {
   if (ops.includes(antes)) pay.value = antes; else if (l) pay.value = "Transferencia";
   $("#avisoZona").hidden = !l;
   $("#avisoZona").innerHTML = l
-    ? `📦 <b>Envío al interior${km != null && km > RADIO_KM ? ` (estás a ${Math.round(km)} km de CDE)` : ""}.</b><br>1) Pagás tus productos por <b>transferencia</b> antes del envío.<br>2) El <b>envío</b> lo pagás al recibir.`
+    ? `📦 <b>Envío por transportadora.</b><br>1) Pagás tus productos por <b>transferencia</b> antes del envío.<br>2) El <b>envío</b> lo pagás al recibir.`
     : "";
   renderCart(); if (activeKit) $("#tccDetailPrice").innerHTML = `${fmt(activeKit.price)}<small>${envioTexto()}</small>`;
   document.querySelectorAll(".tcc-shipping-hint").forEach((e) => { e.textContent = envioTexto(); });
