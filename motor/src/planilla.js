@@ -58,7 +58,7 @@ export function paginaPlanilla(filas, clave, origen, actualizado) {
   </div>
 </article>`).join("");
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Planilla de kits · Tu Centro de Compras</title><style>
+<title>Planilla de productos · Tu Centro de Compras</title><style>
 body{font-family:system-ui,sans-serif;margin:0;background:#f6f6fb;color:#1d1b2e}
 header{position:sticky;top:0;background:#fff;padding:12px 14px;box-shadow:0 1px 4px #0002;z-index:2}
 h1{font-size:1.15rem;margin:0 0 4px}.res{margin:0 0 8px;color:#475569;font-size:.9rem}
@@ -73,8 +73,8 @@ article.off{background:#fff7ed}.fotos{display:grid;grid-template-columns:1fr 1fr
 .meta,.plata{margin:2px 0;font-size:.85rem}.prov{color:#1d4ed8}.ok{color:#15803d;font-weight:700}.no{color:#b45309;font-weight:700}
 ul{margin:6px 0 0;padding-left:1.1em;font-size:.88rem}li{margin:3px 0}small{color:#64748b}a{color:#2563eb}
 </style></head><body>
-<header><h1>📋 Planilla de kits</h1>
-<p class="res">${filas.filter((f) => f.tipo === "Kit").length} kits (${filas.filter((f) => f.tipo === "Kit" && f.visible).length} visibles) · ${filas.filter((f) => f.tipo !== "Kit" && f.visible).length} productos sueltos a la venta (desde 120.000 Gs de costo) · actualizado ${esc(actualizado)}</p>
+<header><h1>📋 Planilla de productos y kits</h1>
+<p class="res">${filas.filter((f) => f.tipo === "Kit").length} kits (${filas.filter((f) => f.tipo === "Kit" && f.visible).length} visibles) · ${filas.filter((f) => f.tipo !== "Kit" && f.visible).length} productos sueltos a la venta · actualizado ${esc(actualizado)}</p>
 <div class="filtros"><input id="q" placeholder="Buscar código, kit o producto"><select id="p"><option value="">Todos los proveedores</option>${provs.map((p) => `<option>${esc(p)}</option>`).join("")}</select>
 <select id="t"><option value="">Kits y sueltos</option><option>Kit</option><option>Producto suelto</option></select>
 <select id="v"><option value="">Visibles y ocultos</option><option value="1">Solo visibles</option><option value="0">Solo ocultos</option></select>
