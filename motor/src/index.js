@@ -2,8 +2,8 @@
 //  WORKER: rutas públicas y tarea programada
 // ============================================================
 //  GET /kits.csv     → la tienda lee esto (poné este link en PLANILLA_CSV)
-//  GET /kits.json    → lo mismo en JSON, con costo y ganancia
-//  GET /reporte      → página con lo que pasó en la última actualización
+//  GET /kits.json    → lo mismo en JSON (con ?clave= trae costo y ganancia)
+//  GET /reporte?clave=TU_CLAVE → página con lo que pasó en la última actualización
 //  GET /actualizar?clave=TU_CLAVE → corre el motor ahora
 //  GET /compras?clave=TU_CLAVE    → pegás un pedido y te dice qué comprar a cada proveedor
 //  GET /planilla.json?clave=TU_CLAVE → kits, productos y proveedores (para archivar)
@@ -134,9 +134,13 @@ export default {
     }
     if (url.pathname === "/kits.json") {
       const j = await env.CATALOGO.get("catalogo.json");
-      return new Response(j || "[]", { headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" } });
+      // Sin clave no se muestran costos ni ganancias (son solo para el dueño)
+      const conClave = env.CLAVE && url.searchParams.get("clave") === env.CLAVE;
+      const lista = JSON.parse(j || "[]").map((k) => (conClave ? k : (({ costo, ganancia, motivos, ...r }) => r)(k)));
+      return Response.json(lista, { headers: { ...CORS } });
     }
     if (url.pathname === "/reporte") {
+      if (!env.CLAVE || url.searchParams.get("clave") !== env.CLAVE) return new Response("Clave incorrecta", { status: 401 });
       const r = JSON.parse((await env.CATALOGO.get("reporte")) || "null");
       const k = JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]");
       return new Response(paginaReporte(r, k), { headers: { "Content-Type": "text/html; charset=utf-8" } });
