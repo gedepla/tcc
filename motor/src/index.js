@@ -149,7 +149,8 @@ export default {
       const rep = JSON.parse((await env.CATALOGO.get("reporte")) || "null");
       const filas = filasPlanilla(catalogo, estado.lecturas || {}, estado.imagenes || {});
       if (url.pathname === "/planilla.csv") {
-        return new Response(planillaCSV(filas, url.origin), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="kits-tu-centro-de-compras.csv"', "Cache-Control": "no-store" } });
+        const adultos = (JSON.parse((await env.CATALOGO.get("adultos.json")) || "{}").items) || [];
+        return new Response(planillaCSV(filas, url.origin, adultos), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="productos-tu-centro-de-compras.csv"', "Cache-Control": "no-store" } });
       }
       const cuando = rep ? new Date(rep.actualizado).toLocaleString("es-PY", { timeZone: "America/Asuncion" }) : "–";
       return new Response(paginaPlanilla(filas, env.CLAVE, url.origin, cuando), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
