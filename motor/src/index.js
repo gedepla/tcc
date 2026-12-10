@@ -146,6 +146,23 @@ export default {
       return new Response(paginaReporte(r, k), { headers: { "Content-Type": "text/html; charset=utf-8" } });
     }
     if (url.pathname === "/foto") return foto(url, ctx);
+    // Flyers ya renderizados (PNG) para subir a Meta: PUT con clave, GET público
+    if (url.pathname === "/flyer") {
+      const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, PUT, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
+      if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+      const id = (url.searchParams.get("id") || "").replace(/[^a-z0-9-]/gi, "").slice(0, 40);
+      if (!id) return new Response("Falta id", { status: 400, headers: cors });
+      if (req.method === "PUT") {
+        if (!env.CLAVE || url.searchParams.get("clave") !== env.CLAVE) return new Response("Clave incorrecta", { status: 401, headers: cors });
+        const buf = await req.arrayBuffer();
+        if (buf.byteLength > 8e6) return new Response("Muy grande", { status: 413, headers: cors });
+        await env.CATALOGO.put("flyer:" + id, buf, { expirationTtl: 60 * 60 * 24 * 60 });
+        return new Response("ok", { headers: cors });
+      }
+      const img = await env.CATALOGO.get("flyer:" + id, "arrayBuffer");
+      if (!img) return new Response("No existe", { status: 404, headers: cors });
+      return new Response(img, { headers: { ...cors, "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" } });
+    }
     if (url.pathname === "/planilla" || url.pathname === "/planilla.csv") {
       if (!env.CLAVE || url.searchParams.get("clave") !== env.CLAVE) return new Response("Clave incorrecta", { status: 401 });
       const estado = JSON.parse((await env.CATALOGO.get("estado")) || "{}");
