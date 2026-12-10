@@ -57,7 +57,11 @@ async function foto(url, ctx) {
   const clave = new Request(url.toString());
   const guardada = await cache.match(clave);
   if (guardada) return guardada;
-  const r = await fetch(origen.toString(), { headers: { "User-Agent": "Mozilla/5.0", Accept: "image/*" }, cf: { cacheTtl: 604800 } });
+  const r = await fetch(origen.toString(), { headers: {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+    Accept: "image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8",
+    Referer: "https://" + origen.hostname.replace(/^cdn\./, "www.") + "/",
+  }, cf: { cacheTtl: 604800 } });
   const tipo = r.headers.get("Content-Type") || "";
   if (!r.ok || !tipo.startsWith("image/")) return new Response("No se pudo traer la foto", { status: 502 });
   const resp = new Response(r.body, { headers: { "Content-Type": tipo, "Cache-Control": "public, max-age=604800", "Access-Control-Allow-Origin": "*", "Cross-Origin-Resource-Policy": "cross-origin" } });

@@ -172,10 +172,6 @@ const P = [
     titulo: "El perfume que deja huella", chips: ["Eau de Parfum", "105 ml", "Masculino"],
     texto: "🔥 Armaf Club de Nuit Intenso Fuego EDP 105 ml. Intenso, elegante y de los que se notan.\n\n💰 Gs. 429.000 · Precio con IVA\n📲 Pedilo por WhatsApp con el N° 2461.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia. Producto original.",
     headline: "Club de Nuit Intenso Fuego · Gs. 429.000", desc: "Perfume original · N° 2461 por WhatsApp", extra: "Es Eau de Parfum de 105 ml, masculino." },
-  { n: 1347, nombre: "Compresor de Aire Xiaomi Portable Electric Air Compressor 2 Pro - Negro", precio: 439000, foto: "https://resource.megaeletronicos.com/uploads/Product/new/1/4/3/7/9/4/143794/1732026325_1732026325.webp",
-    titulo: "Cubiertas siempre a punto", chips: ["Portátil", "Auto, moto y bici", "Xiaomi"],
-    texto: "🚗 Que una cubierta baja no te arruine el día. Compresor de aire portátil Xiaomi 2 Pro: lo llevás en el auto y lo usás donde estés.\n\n💰 Gs. 439.000 · Precio con IVA\n📲 Pedilo por WhatsApp con el N° 1347.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia. Producto original.",
-    headline: "Compresor portátil Xiaomi 2 Pro · Gs. 439.000", desc: "Para tu auto · N° 1347 por WhatsApp", extra: "Es el modelo 2 Pro, color negro." },
   { n: 2282, nombre: "Auricular Inalámbrico JBL Tune 770NC con ANC - Blanco", precio: 469000, foto: "https://resource.megaeletronicos.com/uploads/Product/new/1/3/3/2/7/2/133272/1686766069_1686766069.webp",
     titulo: "Bajá el ruido, subí tu música", chips: ["Cancelación de ruido", "Bluetooth", "Blanco"],
     texto: "🎧 JBL Tune 770NC con cancelación de ruido. Inalámbricos, cómodos y con el sonido JBL.\n\n💰 Gs. 469.000 · Precio con IVA · Color blanco\n📲 Pedilos por WhatsApp con el N° 2282.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia. Producto original.",
@@ -198,7 +194,7 @@ function pieza(p, f) {
     <div class="cab"><div class="marca"><img src="/icono.svg" alt=""><span>TCC<small>Tu Centro de Compras</small></span></div><div class="num">N° ${p.n}</div></div>
     <div class="titulo">${esc(p.titulo)}</div>
     <div class="nombre">${esc(p.nombre)}</div>
-    <div class="foto"><img crossorigin="anonymous" src="${foto(p.foto)}" alt="${esc(p.nombre)}"></div>
+    <div class="foto"><img crossorigin="anonymous" src="${foto(p.foto)}" data-directa="${esc(p.foto)}" alt="${esc(p.nombre)}"></div>
     <div class="precio"><b>${gs(p.precio)}</b><small>Precio con IVA</small></div>
     <div class="bullets">${p.chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div>
     <div class="cta">${WA_ICO}<div><b>Pedí por WhatsApp con el N° ${p.n}</b><span>0992 500 100 · Envíos a todo el país por transportadora</span></div></div>
@@ -235,6 +231,9 @@ document.getElementById("lista").innerHTML = P.map((p, i) => `
     </div>
   </section>`).join("");
 
+document.querySelectorAll(".foto img").forEach((img) => img.addEventListener("error", () => {
+  if (img.dataset.directa && !img.dataset.probada) { img.dataset.probada = "1"; img.removeAttribute("crossorigin"); img.src = img.dataset.directa; }
+}));
 document.addEventListener("click", async (e) => {
   const c = e.target.closest("[data-copiar]");
   if (c) {
