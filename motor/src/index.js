@@ -48,7 +48,7 @@ ${avisos ? `<h2>Tiendas que no respondieron (se usó el último precio)</h2><ul>
 
 // Las fotos de algunos proveedores (Seiva) no se dejan mostrar en otras páginas:
 // el motor las trae y las entrega él, guardadas una semana en la caché de Cloudflare.
-const FOTOS_PERMITIDAS = ["seiva.com.py", "resource.megaeletronicos.com", "www.megaeletronicos.com", "nissei.com"];
+const FOTOS_PERMITIDAS = ["seiva.com.py", "resource.megaeletronicos.com", "www.megaeletronicos.com", "nissei.com", "cdn.visaovip.com", "www.visaovip.com"];
 async function foto(url, ctx) {
   let origen;
   try { origen = new URL(url.searchParams.get("u") || ""); } catch { return new Response("Falta la foto", { status: 400 }); }
