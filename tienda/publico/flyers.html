@@ -91,7 +91,7 @@ button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
   <main id="lista"></main>
 </div>
 
-<script>
+<script type="module">
 const MOTOR = "https://motor-kits.gedepla.workers.dev";
 const WA_NUM = "595992500100";
 const LEGAL = "Precio con IVA, sujeto a confirmación · vigente al 09/12/2026 · Envío aparte por transportadora (AEX, TSI o Multienvíos) según zona · Pagás por transferencia antes del despacho · Producto original";
@@ -120,10 +120,42 @@ const P = [
     titulo: "Perfume árabe por menos de 90 mil", chips: ["Eau de Parfum", "100 ml"],
     texto: "✨ Lattafa Hayaati Gold Elixir, 100 ml de perfume árabe por Gs. 89.000. Ideal para probar o para regalar.\n\n💰 Gs. 89.000 · Precio con IVA\n\n📲 Pedilo por WhatsApp con el N° 2691.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia. Producto original.",
     headline: "Lattafa Hayaati 100 ml · Gs. 89.000", desc: "Perfume original · N° 2691 por WhatsApp", extra: "Es Hayaati Gold Elixir, Eau de Parfum de 100 ml." },
-  { n: 1248, nombre: "Guampa + bombilla para tereré Indio", precio: 159000, foto: "https://nissei.com/media/catalog/product/k/i/kit_de_terere_indio_guampa_bombilla_plata_IND-7848003240183_0000.jpg",
-    titulo: "Tu tereré, con estilo", chips: ["Guampa + bombilla", "Para vos o para regalar"],
-    texto: "🧉 ¿Tu tereré de todos los días merece algo mejor? Guampa + bombilla Indio, lista para usar desde el primer día.\n\n💰 Gs. 159.000 · Precio con IVA\n📲 Escribinos por WhatsApp con el N° 1248 y te lo preparamos.\n🚚 Envíos a todo el país por transportadora (el envío se cobra aparte).\n🏦 Pagás por transferencia.",
-    headline: "Guampa + bombilla Indio · Gs. 159.000", desc: "Pedí con el N° 1248 por WhatsApp", extra: "Viene guampa + bombilla, listas para usar." },
+  { n: 1539, nombre: "Sérum Facial Rejuran Turnover Ampoule C-PDRN 0.5% 50 ml", precio: 309000, foto: "",
+    titulo: "El sérum coreano con PDRN", chips: ["PDRN 0.5%", "50 ml", "Skincare coreano"],
+    texto: "✨ Rejuran Turnover Ampoule con PDRN, el ingrediente estrella del skincare coreano. Para sumar a tu rutina facial de noche y de día.\n\n💰 Gs. 309.000 · Precio con IVA\n\n📲 Pedilo por WhatsApp con el N° 1539.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia. Producto original.",
+    headline: "Rejuran C-PDRN Ampoule · Gs. 309.000", desc: "Skincare coreano · N° 1539 por WhatsApp", extra: "Es el Rejuran Turnover Ampoule C-PDRN 0.5% de 50 ml." },
+  { n: 1671, nombre: "Crema Facial Dr.Reju-All Advanced PDRN Rejuvenating Cream Max 60 ml", precio: 389000, foto: "",
+    titulo: "Crema PDRN para tu rutina", chips: ["PDRN", "60 ml", "Skincare coreano"],
+    texto: "🌙 Crema facial Dr.Reju-All Advanced PDRN, textura rica e hidratante para cerrar tu rutina de noche.\n\n💰 Gs. 389.000 · Precio con IVA\n\n📲 Pedilo por WhatsApp con el N° 1671.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia. Producto original.",
+    headline: "Dr.Reju-All PDRN Cream · Gs. 389.000", desc: "Hidratación coreana · N° 1671 por WhatsApp", extra: "Es la crema Dr.Reju-All Advanced PDRN Rejuvenating Cream Max de 60 ml." },
+  { n: 1664, nombre: "Crema Facial Medicube PDRN Collagen Gua Sha para cuello 90 g", precio: 229000, foto: "",
+    titulo: "Cuidá también tu cuello", chips: ["Colágeno + PDRN", "Aplicador gua sha", "90 g"],
+    texto: "💆‍♀️ Crema Medicube PDRN Collagen con aplicador gua sha, pensada para el cuidado del cuello. Masaje e hidratación en un solo paso.\n\n💰 Gs. 229.000 · Precio con IVA\n\n📲 Pedilo por WhatsApp con el N° 1664.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia. Producto original.",
+    headline: "Medicube Collagen Gua Sha · Gs. 229.000", desc: "Para el cuello · N° 1664 por WhatsApp", extra: "Es la crema Medicube PDRN Collagen Gua Sha para cuello, 90 g, con aplicador." },
+  { n: 1751, nombre: "Sérum Facial Dr.Reju-All Advanced PDRN Copper Peptide (GHK-Cu) 30 ml", precio: 229000, foto: "",
+    titulo: "PDRN + péptidos de cobre", chips: ["GHK-Cu", "30 ml", "Skincare coreano"],
+    texto: "💧 Sérum Dr.Reju-All con PDRN y péptidos de cobre (GHK-Cu), los activos de moda en el skincare coreano. Liviano y fácil de sumar a tu rutina.\n\n💰 Gs. 229.000 · Precio con IVA\n\n📲 Pedilo por WhatsApp con el N° 1751.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia. Producto original.",
+    headline: "Dr.Reju-All Copper Peptide · Gs. 229.000", desc: "Skincare coreano · N° 1751 por WhatsApp", extra: "Es el sérum Dr.Reju-All Advanced PDRN Copper Peptide (GHK-Cu) de 30 ml." },
+  { n: 1001, nombre: "NAD+ 120 cápsulas + Resveratrol 120 cápsulas", precio: 199000, foto: "",
+    titulo: "Tu rutina de bienestar diario", chips: ["NAD+", "Resveratrol", "120 + 120 cápsulas"],
+    texto: "🌿 Combo NAD+ y Resveratrol, 120 cápsulas de cada uno: dos de los complementos más buscados para sumar a tu rutina de bienestar.\n\n💰 Gs. 199.000 · Precio con IVA\nComplemento alimenticio. No reemplaza una alimentación variada; consultá a tu médico si tomás medicación.\n\n📲 Pedilo por WhatsApp con el N° 1001.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia. Producto original.",
+    headline: "NAD+ y Resveratrol · Gs. 199.000", desc: "Bienestar diario · N° 1001 por WhatsApp", extra: "Son 2 frascos: NAD+ 120 cápsulas y Resveratrol 120 cápsulas. Es un complemento alimenticio; si tomás medicación, consultá con tu médico." },
+  { n: 1027, nombre: "Omega 3 + Citrato de Magnesio (2 frascos)", precio: 229000, foto: "",
+    titulo: "Omega 3 + magnesio, en un combo", chips: ["Omega 3", "Citrato de magnesio", "2 frascos"],
+    texto: "🐟 Combo Omega 3 + Citrato de magnesio, dos complementos clásicos para acompañar tu día a día.\n\n💰 Gs. 229.000 · Precio con IVA\nComplemento alimenticio. No reemplaza una alimentación variada; consultá a tu médico si tomás medicación.\n\n📲 Pedilo por WhatsApp con el N° 1027.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia. Producto original.",
+    headline: "Omega 3 + Magnesio · Gs. 229.000", desc: "Bienestar diario · N° 1027 por WhatsApp", extra: "Son 2 frascos: Omega 3 y Citrato de magnesio. Es un complemento alimenticio; si tomás medicación, consultá con tu médico." },
+  { n: 2853, nombre: "Notebook ASUS Vivobook 15 · Intel Core 5 120U · 8 GB · 512 GB SSD · Windows 11", precio: 0, foto: "",
+    titulo: "Tu notebook para estudiar y trabajar", chips: ["Teclado en español", "512 GB SSD", "Windows 11"],
+    texto: "💻 ASUS Vivobook 15 con Intel Core 5, 8 GB de RAM, 512 GB SSD y Windows 11. Teclado en español, lista para usar.\n\n💰 {precio} · Precio con IVA\n\n📲 Consultá por WhatsApp con el N° 2853.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia. Producto original con factura.",
+    headline: "ASUS Vivobook 15 · Core 5 · 512 GB", desc: "Teclado en español · N° 2853 por WhatsApp", extra: "Es la ASUS Vivobook 15 con Intel Core 5 120U, 8 GB RAM, 512 GB SSD, Windows 11 y teclado en español." },
+  { n: 2849, nombre: "Notebook HP 250 G9 · Intel N150 · 8 GB · 256 GB SSD · Windows 11", precio: 0, foto: "",
+    titulo: "Notebook HP con Windows 11", chips: ["Teclado en español", "8 GB RAM", "Windows 11"],
+    texto: "💻 HP 250 G9 con Intel N150, 8 GB de RAM, 256 GB SSD y Windows 11. Ideal para clases, oficina y uso diario. Teclado en español.\n\n💰 {precio} · Precio con IVA\n\n📲 Consultá por WhatsApp con el N° 2849.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia. Producto original con factura.",
+    headline: "HP 250 G9 · 8 GB · Windows 11", desc: "Teclado en español · N° 2849 por WhatsApp", extra: "Es la HP 250 G9 con Intel N150, 8 GB RAM, 256 GB SSD, Windows 11 y teclado en español." },
+  { n: 2848, nombre: "Notebook gamer ASUS TUF A15 · Ryzen 7 8845HS · RTX 3050 · 512 GB SSD · Windows 11", precio: 0, foto: "",
+    titulo: "Notebook gamer para jugar en serio", chips: ["RTX 3050", "Ryzen 7", "Teclado en español"],
+    texto: "🎮 ASUS TUF A15 gamer con Ryzen 7 8845HS y placa RTX 3050, 512 GB SSD y Windows 11. Teclado en español.\n\n💰 {precio} · Precio con IVA\n\n📲 Consultá por WhatsApp con el N° 2848.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia. Producto original con factura.",
+    headline: "ASUS TUF A15 · Ryzen 7 · RTX 3050", desc: "Notebook gamer · N° 2848 por WhatsApp", extra: "Es la ASUS TUF A15 gamer con Ryzen 7 8845HS, RTX 3050 4 GB, 8 GB RAM, 512 GB SSD, Windows 11 y teclado en español." },
   { n: 1631, nombre: "Crema Capilar Karseell Maca Power Essence Repair Curl Defining 500 ml", precio: 129000, foto: "https://resource.megaeletronicos.com/uploads/Product/new/1/6/3/3/5/8/163358/1783783708_1783783708.webp",
     titulo: "Rizos definidos y con brillo", chips: ["500 ml", "Para cabello rizado"],
     texto: "🌀 Para tus rizos: crema capilar Karseell Maca Power Curl Defining, 500 ml que rinden un montón.\n\n💰 Gs. 129.000 · Precio con IVA\n📲 Pedila por WhatsApp con el N° 1631.\n🚚 Envíos a todo el país por transportadora (se cobra aparte).\n🏦 Pagás por transferencia. Producto original.",
@@ -132,14 +164,6 @@ const P = [
     titulo: "Brillo de salón, en casa", chips: ["Sérum coreano", "330 ml"],
     texto: "✨ El sérum capilar coreano que todos buscan: Mise En Scene Perfect Serum, 330 ml.\nUnas gotas y tu pelo se ve con brillo y suave.\n\n💰 Gs. 179.000 · Precio con IVA\n📲 Escribinos por WhatsApp con el N° 1469.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia.",
     headline: "Mise En Scene Perfect Serum · Gs. 179.000", desc: "Producto original · N° 1469 por WhatsApp", extra: "Es la presentación de 330 ml." },
-  { n: 1972, nombre: "Amazon Fire Stick TV HD (2026) Full HD - Negro", precio: 249000, foto: "https://resource.megaeletronicos.com/uploads/Product/new/1/6/0/9/0/6/160906/1776356380_1776356380.webp",
-    titulo: "Convertí tu tele en Smart", chips: ["Full HD", "Modelo 2026", "Se conecta al HDMI"],
-    texto: "📺 ¿Tu tele no es Smart? Con el Fire Stick TV HD 2026 la conectás al HDMI y mirás tus apps de streaming en Full HD.\n\n💰 Gs. 249.000 · Precio con IVA\n📲 Pedilo por WhatsApp con el N° 1972.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia.",
-    headline: "Fire Stick TV HD 2026 · Gs. 249.000", desc: "Tu tele Smart · N° 1972 por WhatsApp", extra: "Es el modelo HD 2026, color negro. Necesitás Wi-Fi y una entrada HDMI en la tele." },
-  { n: 1825, nombre: "Mini Máquina Expendedora MGA's Miniverse Real Brands - Verde Claro", precio: 179000, foto: "https://resource.megaeletronicos.com/uploads/Product/new/1/6/5/9/6/9/165969/1788356023_1788356023.webp",
-    titulo: "La mini máquina que todos quieren", chips: ["Miniverse", "Verde claro", "Para regalar"],
-    texto: "🎁 La mini máquina expendedora Miniverse que todos quieren. Coleccionable y perfecta para regalar en estas fiestas.\n\n💰 Gs. 179.000 · Precio con IVA · Color verde claro\n📲 Pedila por WhatsApp con el N° 1825.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia.",
-    headline: "Mini máquina Miniverse · Gs. 179.000", desc: "Verde claro · N° 1825 por WhatsApp", extra: "Esta es la verde claro. También está la roja: es el N° 1826 (te confirmo stock)." },
   { n: 1635, nombre: "Crema Facial Anua Collagen Retinol Refining Gua Sha 80 ml", precio: 189000, foto: "https://resource.megaeletronicos.com/uploads/Product/new/1/6/1/3/7/9/161379/1785162597_1785162597.webp",
     titulo: "Tu rutina facial, nivel coreano", chips: ["Colágeno + retinol", "Aplicador gua sha", "80 ml"],
     texto: "💆‍♀️ Skincare coreano de verdad: crema facial Anua Collagen Retinol con aplicador gua sha, 80 ml.\n\n💰 Gs. 189.000 · Precio con IVA\n📲 Escribinos por WhatsApp con el N° 1635.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia. Producto original.",
@@ -188,9 +212,18 @@ function pieza(p, f) {
 function bloque(t, txt) {
   return `<div class="bloque"><h3>${t}<button type="button" class="sec" data-copiar>Copiar</button></h3><pre>${esc(txt)}</pre></div>`;
 }
+async function datosEnVivo() {
+  try {
+    const cat = await fetch(MOTOR + "/kits.json").then((r) => r.json());
+    const por = Object.fromEntries(cat.map((k) => [k.id, k]));
+    for (const p of P) { const k = por[p.n]; if (!k) continue; if (!p.foto && (k.fotos || [])[0]) p.foto = k.fotos[0]; if (k.activo && k.precio) p.precio = k.precio; p.oculto = !k.activo; }
+  } catch (e) {}
+}
+await datosEnVivo();
+for (const p of P) p.texto = p.texto.replace("{precio}", gs(p.precio));
 document.getElementById("lista").innerHTML = P.map((p, i) => `
   <section class="prod" aria-labelledby="t${p.n}">
-    <h2 id="t${p.n}">${i + 1}. N° ${p.n} · ${esc(p.nombre)} · ${gs(p.precio)}</h2>
+    <h2 id="t${p.n}">${i + 1}. N° ${p.n} · ${esc(p.nombre)} · ${gs(p.precio)}${p.oculto ? " · ⚠️ hoy sin stock en la tienda" : ""}</h2>
     <div class="piezas">${FORMATOS.map(([f, lab, h]) => `
       <div class="pv"><small>${lab}</small>
         <div class="marco" style="width:${1080 * ESCALA}px;height:${h * ESCALA}px"><div style="transform:scale(${ESCALA});transform-origin:0 0">${pieza(p, f)}</div></div>
