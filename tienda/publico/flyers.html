@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Campaña 10 flyers · TCC</title>
+<title>Campaña de flyers · TCC</title>
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,11 +80,11 @@ button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 <body>
 <div class="wrap">
   <header class="top">
-    <h1>Campaña de 10 flyers · WhatsApp directo</h1>
+    <h1>Campaña de flyers · WhatsApp directo</h1>
     <p>Cada producto tiene sus 3 piezas (4:5, 9:16 y 1:1), el texto del anuncio, el título, la descripción y la respuesta para WhatsApp. Las piezas se descargan como PNG en tamaño real, listas para Meta Ads.</p>
     <p class="estado">Precios con IVA vigentes al 09/12/2026. Segmentación de referencia: Asunción + 40 km, 24–49 años. Destino: WhatsApp 0992 500 100.</p>
     <div class="acciones">
-      <button id="todas" type="button">Descargar las 30 piezas (PNG)</button>
+      <button id="todas" type="button">Descargar todas las piezas (PNG)</button>
       <span class="estado" id="progreso" aria-live="polite"></span>
     </div>
   </header>
@@ -96,6 +96,30 @@ const MOTOR = "https://motor-kits.gedepla.workers.dev";
 const WA_NUM = "595992500100";
 const LEGAL = "Precio con IVA, sujeto a confirmación · vigente al 09/12/2026 · Envío aparte por transportadora (AEX, TSI o Multienvíos) según zona · Pagás por transferencia antes del despacho · Producto original";
 const P = [
+  { n: 1159, nombre: "Perfume Lattafa Yara EDP 100 ml", precio: 189000, foto: "https://resource.megaeletronicos.com/uploads/Product/new/1/3/9/9/9/6/139996/1722260597_1722260597.webp",
+    titulo: "El perfume rosa que todos quieren", chips: ["Eau de Parfum", "100 ml", "Femenino"],
+    texto: "🌸 Lattafa Yara, el perfume árabe que es tendencia: dulce, cremoso y de los que duran.\n\n💰 Gs. 189.000 · Precio con IVA\n\n📲 Pedilo por WhatsApp con el N° 1159.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia. Producto original.",
+    headline: "Lattafa Yara 100 ml · Gs. 189.000", desc: "Perfume original · N° 1159 por WhatsApp", extra: "Es el Yara clásico (rosa), Eau de Parfum de 100 ml." },
+  { n: 2436, nombre: "Perfume Lattafa Yara Candy EDP 100 ml", precio: 189000, foto: "https://resource.megaeletronicos.com/uploads/Product/new/1/4/5/8/5/5/145855/1737990729_1737990729.webp",
+    titulo: "Yara Candy: dulce y llamativo", chips: ["Eau de Parfum", "100 ml", "Femenino"],
+    texto: "🍬 La versión más dulce de la familia Yara: Lattafa Yara Candy, 100 ml.\n\n💰 Gs. 189.000 · Precio con IVA\n\n📲 Pedilo por WhatsApp con el N° 2436.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia. Producto original.",
+    headline: "Lattafa Yara Candy · Gs. 189.000", desc: "Perfume original · N° 2436 por WhatsApp", extra: "Es Yara Candy, Eau de Parfum de 100 ml." },
+  { n: 2587, nombre: "Perfume Lattafa Khamrah EDP 100 ml", precio: 209000, foto: "https://resource.megaeletronicos.com/uploads/Product/new/1/4/1/0/3/4/141034/1722263696_1722263696.webp",
+    titulo: "Khamrah: cálido, dulce e intenso", chips: ["Eau de Parfum", "100 ml", "Unisex"],
+    texto: "🔥 Lattafa Khamrah, uno de los perfumes árabes más buscados. Cálido y especiado, para él o para ella.\n\n💰 Gs. 209.000 · Precio con IVA\n\n📲 Pedilo por WhatsApp con el N° 2587.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia. Producto original.",
+    headline: "Lattafa Khamrah 100 ml · Gs. 209.000", desc: "Unisex · N° 2587 por WhatsApp", extra: "Es Khamrah clásico, unisex, Eau de Parfum de 100 ml." },
+  { n: 2448, nombre: "Perfume Masculino Armaf Club de Nuit Intense Man EDT 105 ml", precio: 209000, foto: "https://resource.megaeletronicos.com/uploads/Product/new/1/4/3/6/1/2/143612/1729868715_1729868715.webp",
+    titulo: "El clásico que no falla", chips: ["Eau de Toilette", "105 ml", "Masculino"],
+    texto: "🖤 Armaf Club de Nuit Intense Man, el perfume masculino que todos recomiendan. Elegante y con mucha presencia.\n\n💰 Gs. 209.000 · Precio con IVA\n\n📲 Pedilo por WhatsApp con el N° 2448.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia. Producto original.",
+    headline: "Club de Nuit Intense Man · Gs. 209.000", desc: "Perfume original · N° 2448 por WhatsApp", extra: "Es Club de Nuit Intense Man, Eau de Toilette de 105 ml." },
+  { n: 1158, nombre: "Perfume Lattafa Asad EDP 100 ml", precio: 159000, foto: "https://resource.megaeletronicos.com/uploads/Product/new/1/3/9/9/9/7/139997/1737983074_1737983074.webp",
+    titulo: "Asad: fuerte, como vos", chips: ["Eau de Parfum", "100 ml", "Masculino"],
+    texto: "🦁 Lattafa Asad, perfume masculino intenso y de larga duración, a un precio que sorprende.\n\n💰 Gs. 159.000 · Precio con IVA\n\n📲 Pedilo por WhatsApp con el N° 1158.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia. Producto original.",
+    headline: "Lattafa Asad 100 ml · Gs. 159.000", desc: "Masculino · N° 1158 por WhatsApp", extra: "Es Asad clásico, Eau de Parfum de 100 ml." },
+  { n: 2691, nombre: "Perfume Lattafa Hayaati Gold Elixir EDP 100 ml", precio: 89000, foto: "https://resource.megaeletronicos.com/uploads/Product/new/1/4/9/5/5/8/149558/1752499726_1752499726.webp",
+    titulo: "Perfume árabe por menos de 90 mil", chips: ["Eau de Parfum", "100 ml"],
+    texto: "✨ Lattafa Hayaati Gold Elixir, 100 ml de perfume árabe por Gs. 89.000. Ideal para probar o para regalar.\n\n💰 Gs. 89.000 · Precio con IVA\n\n📲 Pedilo por WhatsApp con el N° 2691.\n🚚 Envíos a todo el país por transportadora (aparte). 🏦 Pagás por transferencia. Producto original.",
+    headline: "Lattafa Hayaati 100 ml · Gs. 89.000", desc: "Perfume original · N° 2691 por WhatsApp", extra: "Es Hayaati Gold Elixir, Eau de Parfum de 100 ml." },
   { n: 1248, nombre: "Guampa + bombilla para tereré Indio", precio: 159000, foto: "https://nissei.com/media/catalog/product/k/i/kit_de_terere_indio_guampa_bombilla_plata_IND-7848003240183_0000.jpg",
     titulo: "Tu tereré, con estilo", chips: ["Guampa + bombilla", "Para vos o para regalar"],
     texto: "🧉 ¿Tu tereré de todos los días merece algo mejor? Guampa + bombilla Indio, lista para usar desde el primer día.\n\n💰 Gs. 159.000 · Precio con IVA\n📲 Escribinos por WhatsApp con el N° 1248 y te lo preparamos.\n🚚 Envíos a todo el país por transportadora (el envío se cobra aparte).\n🏦 Pagás por transferencia.",
@@ -212,11 +236,11 @@ document.getElementById("todas").onclick = async (e) => {
   e.target.disabled = true;
   let k = 0;
   for (const p of P) for (const [f] of FORMATOS) {
-    document.getElementById("progreso").textContent = `Generando ${++k} de 30…`;
+    document.getElementById("progreso").textContent = `Generando ${++k} de ${P.length * 3}…`;
     await bajar(p.n, f);
     await new Promise((r) => setTimeout(r, 400));
   }
-  document.getElementById("progreso").textContent = "Listo: se descargaron las 30 piezas.";
+  document.getElementById("progreso").textContent = `Listo: se descargaron las ${P.length * 3} piezas.`;
   e.target.disabled = false;
 };
 </script>
