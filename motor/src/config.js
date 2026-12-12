@@ -5,6 +5,9 @@
 export const CONFIG = {
   // Ganancia sobre el costo de los productos (0.2 = 20 %).
   margenPorDefecto: 0.2,
+  // Productos baratos llevan más margen: si el costo es menor a "hasta", se usa "margen".
+  // Arriba de ese costo vale el margen por defecto, pero el precio nunca baja del de un producto de "hasta" (sin saltos raros).
+  margenBarato: { hasta: 300000, margen: 0.3 },
 
   // Ganancia distinta por categoría, si algún día la querés (ej. perfumes: 0.5).
   // Si una categoría no está acá, usa la de por defecto.

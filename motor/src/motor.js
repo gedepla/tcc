@@ -177,11 +177,16 @@ export function redondear(n, terminacion = CONFIG.terminacion) {
 const fijos = () => (CONFIG.costoDelivery || 0) + (CONFIG.costoCaja || 0) + (CONFIG.costoPublicidad || 0);
 
 export function precioDeVenta(costo, categoria) {
-  const m = CONFIG.margenPorCategoria[categoria] ?? CONFIG.margenPorDefecto;
+  const porCat = CONFIG.margenPorCategoria[categoria];
+  const mb = CONFIG.margenBarato;
+  let base;
+  if (porCat != null) base = costo * (1 + porCat);
+  else if (mb && costo < mb.hasta) base = costo * (1 + mb.margen);                       // baratos: 30 %
+  else base = Math.max(costo * (1 + CONFIG.margenPorDefecto), mb ? mb.hasta * (1 + mb.margen) : 0); // resto: 20 %, sin bajar del tope de los baratos
   // Piso: la ganancia limpia tiene que ser al menos CONFIG.gananciaMinima del precio final.
   const piso = (costo + fijos()) / (1 - (CONFIG.gananciaMinima || 0));
   // El IVA se suma al final: precio con IVA, listo para dar factura.
-  return redondear(Math.max(costo * (1 + m) + fijos(), piso) * (1 + (CONFIG.iva || 0)));
+  return redondear(Math.max(base + fijos(), piso) * (1 + (CONFIG.iva || 0)));
 }
 
 function nombreItem(clave, cant) {

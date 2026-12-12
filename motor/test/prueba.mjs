@@ -30,7 +30,9 @@ const kv = () => { const m = new Map(); return { get: async (k) => m.get(k) ?? n
 
 // 1. Cálculos y datos
 assert.equal(redondear(141000), 149000);
-assert.equal(precioDeVenta(150000, "longevidad"), redondear((150000 * 1.2 + CONFIG.costoDelivery) * (1 + CONFIG.iva)));
+assert.equal(precioDeVenta(150000, "longevidad"), redondear((150000 * 1.3 + CONFIG.costoDelivery) * (1 + CONFIG.iva)));   // costo < 300 mil: 30 %
+assert.equal(precioDeVenta(1000000, "tecno"), redondear((1000000 * 1.2 + CONFIG.costoDelivery) * (1 + CONFIG.iva)));  // resto: 20 %
+assert.ok(precioDeVenta(310000) >= precioDeVenta(299000), "sin salto hacia abajo en 300 mil");
 assert.equal(leerSchemaOrg(html(94144)).precio, 94144);
 const N = KITS.length;
 assert.equal(N, 265);
