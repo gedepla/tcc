@@ -212,7 +212,7 @@ async function datosEnVivo() {
   } catch (e) {}
 }
 await datosEnVivo();
-for (const p of P) p.texto = p.texto.replace("{precio}", gs(p.precio));
+for (const p of P) { p.texto = p.texto.replace("{precio}", gs(p.precio)).replace(/Gs\. [\d.]+/g, gs(p.precio)); p.headline = p.headline.replace(/Gs\. [\d.]+/g, gs(p.precio)); }   // siempre el precio del momento
 document.getElementById("lista").innerHTML = P.map((p, i) => `
   <section class="prod" aria-labelledby="t${p.n}">
     <h2 id="t${p.n}">${i + 1}. N° ${p.n} · ${esc(p.nombre)} · ${gs(p.precio)}${p.oculto ? " · ⚠️ hoy sin stock en la tienda" : ""}</h2>
