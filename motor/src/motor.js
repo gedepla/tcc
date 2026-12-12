@@ -171,7 +171,7 @@ export async function leerProductos(fetchFn, claves) {
 
 export function redondear(n, terminacion = CONFIG.terminacion) {
   const paso = 10000;
-  return Math.ceil((n - terminacion) / paso) * paso + terminacion;
+  return Math.ceil((Math.round(n) - terminacion) / paso) * paso + terminacion;   // Math.round evita saltos por decimales (429000.0000001)
 }
 
 const fijos = () => (CONFIG.costoDelivery || 0) + (CONFIG.costoCaja || 0) + (CONFIG.costoPublicidad || 0);
