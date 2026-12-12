@@ -74,6 +74,17 @@ button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 .f11 .cab { top: 44px; } .f11 .titulo { top: 140px; font-size: 60px; right: 470px; } .f11 .nombre { top: 330px; right: 470px; font-size: 26px; }
 .f11 .foto { left: auto; right: 64px; transform: none; top: 140px; width: 400px; height: 400px; } .f11 .precio { left: 64px; top: 520px; }
 .f11 .bullets { top: 690px; } .f11 .cta { top: 790px; padding: 18px 26px; } .f11 .cta b { font-size: 36px; } .f11 .legal { top: 948px; font-size: 18px; }
+.cierre { position: relative; width: 1080px; height: 1080px; overflow: hidden; color: #fff; font-family: Inter, sans-serif;
+  background: radial-gradient(120% 80% at 80% 10%, var(--navy-2) 0%, var(--navy) 45%, var(--deep) 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 34px; }
+.cierre .franja { position: absolute; right: -180px; top: -120px; width: 620px; height: 620px; border-radius: 50%; background: var(--yellow); opacity: .10; }
+.cierre .logo { width: 260px; height: 260px; background: #fff; border-radius: 60px; padding: 30px; box-shadow: 0 30px 60px rgba(0,0,0,.35); }
+.cierre h2 { margin: 0; font: 800 88px/1 "Plus Jakarta Sans", Inter, sans-serif; letter-spacing: -.02em; }
+.cierre h2 small { display: block; font: 700 36px Inter, sans-serif; color: #c7d2e5; margin-top: 14px; letter-spacing: 0; }
+.cierre .wa { background: var(--wa); border-radius: 28px; padding: 26px 40px; display: flex; align-items: center; gap: 22px; }
+.cierre .wa svg { width: 84px; height: 84px; }
+.cierre .wa b { display: block; font: 800 72px/1 "Plus Jakarta Sans", Inter, sans-serif; }
+.cierre .wa span { font: 700 30px Inter, sans-serif; color: #eafff1; }
+.cierre .pie { font: 600 28px/1.4 Inter, sans-serif; color: #dbe4f3; max-width: 860px; }
 @media (prefers-reduced-motion: no-preference) { button { transition: background .15s; } }
 </style>
 </head>
@@ -88,6 +99,20 @@ button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
       <span class="estado" id="progreso" aria-live="polite"></span>
     </div>
   </header>
+  <section class="prod" aria-labelledby="tcierre">
+    <h2 id="tcierre">Tarjeta de cierre del carrusel · logo + WhatsApp (1:1)</h2>
+    <div class="pv"><small>1:1 · 1080×1080</small>
+      <div class="marco" style="width:281px;height:281px"><div style="transform:scale(.26);transform-origin:0 0">
+        <div class="cierre" data-n="cierre" data-f="f11">
+          <div class="franja"></div>
+          <img class="logo" src="/icono.svg" alt="TCC">
+          <h2>Tu Centro de Compras<small>Productos originales desde Ciudad del Este</small></h2>
+          <div class="wa"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.3-1.3A10 10 0 1 0 12 2zm5.1 13.9c-.2.6-1.2 1.2-1.7 1.2-.4.1-1 .1-1.6-.1-.4-.1-.8-.3-1.4-.5-2.5-1.1-4.1-3.6-4.2-3.8-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.1.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.7-.1 1.3z"/></svg><div><b>0992 500 100</b><span>Escribinos y pedí con el N° del producto</span></div></div>
+          <div class="pie">Precios con IVA · Envíos a todo el país por transportadora · Pagás por transferencia</div>
+        </div>
+      </div></div>
+    </div>
+  </section>
   <main id="lista"></main>
 </div>
 
@@ -246,7 +271,7 @@ document.addEventListener("click", async (e) => {
 });
 
 async function bajar(n, f) {
-  const orig = document.querySelector(`.pieza[data-n="${n}"][data-f="${f}"]`);
+  const orig = document.querySelector(`[data-n="${n}"][data-f="${f}"]`);
   const caja = document.createElement("div");
   caja.style.cssText = "position:fixed;left:-20000px;top:0";
   const clon = orig.cloneNode(true);
