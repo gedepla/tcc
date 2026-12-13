@@ -240,7 +240,9 @@ export function paginasPendientes(paginas, ahora = Date.now()) {
   for (const [clave, L] of Object.entries(LISTADOS)) {
     for (let n = 1; n <= L.paginas; n++) {
       const k = clave + "|" + n;
-      lista.push({ clave, n, k, ts: paginas[k]?.ts || 0 });
+      // Se ordena por el último intento: una página que falla no se reintenta primero en cada corrida
+      // (si no, una tienda caída frenaría la lectura de las demás).
+      lista.push({ clave, n, k, ts: Math.max(paginas[k]?.ts || 0, paginas[k]?.intento || 0) });
       if (paginas[k]?.vacia) break;
     }
   }

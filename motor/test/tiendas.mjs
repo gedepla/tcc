@@ -129,6 +129,9 @@ for (const [t, v] of Object.entries(TIENDAS_NUEVAS)) assert.equal(tiendaDeId(v.d
   assert.ok(total <= porSeisHoras, `todas las páginas (${total}) se releen en menos de 6 horas (${porSeisHoras})`);
   assert.ok(todas.slice(0, Object.keys(LISTADOS).length).every((p) => p.n === 1), "primero la página 1 de cada listado");
   const vacia = paginasPendientes({ "elegancia|nicho|3": { ts: 5, vacia: true, items: [] } });
+  // Una página que falló recién va al final de la fila, no al principio
+  const fallo = paginasPendientes({ "cellshop|perfumes|1": { ts: 0, intento: Date.now(), error: "x", items: [] } });
+  assert.notEqual(fallo[0].k, "cellshop|perfumes|1"); assert.equal(fallo.at(-1).k, "cellshop|perfumes|1");
   assert.ok(vacia.some((p) => p.k === "elegancia|nicho|3") && !vacia.some((p) => p.k === "elegancia|nicho|4"));
 }
 
