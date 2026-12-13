@@ -15,6 +15,8 @@
 //  POST /gestor/api/nota        → nota de texto y/o foto
 //  POST /gestor/api/borrar-nota → borra una nota
 //  GET  /gestor/foto?n=…&t=…    → la foto de una nota (con su código secreto, para verla o mandarla)
+//  GET  /gestor/api/clientes    → clientes que entraron con Google (nombre, correo, alta, pedidos, compras)
+//  POST /gestor/api/beneficio   → beneficio de un cliente ({id, beneficio}) o de todos ({general})
 
 export const ESTADOS = ["nuevo", "cobrado", "comprado", "enviado", "entregado", "cancelado"];
 const ABIERTOS = ["nuevo", "cobrado", "comprado", "enviado"];
@@ -23,12 +25,14 @@ const HORA = 3600e3;
 export const LIMITE_HORAS = { nuevo: 3, cobrado: 24, comprado: 48, enviado: 120 };
 const MAX_FOTO = 1_400_000; // caracteres en base64 (~1 MB); el límite de D1 por fila es 2 MB
 
+import { listarClientes, guardarBeneficioGeneral } from "./clientes.js";
+
 const NO_INDEX = { "X-Robots-Tag": "noindex, nofollow, noarchive", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" };
 const json = (o, status = 200) => Response.json(o, { status, headers: NO_INDEX });
 
-let esquemaListo = false;
+const esquemaListo = new WeakSet();
 export async function esquema(db) {
-  if (esquemaListo) return;
+  if (esquemaListo.has(db)) return;
   await db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS pedidos (id INTEGER PRIMARY KEY AUTOINCREMENT, codigo TEXT UNIQUE, creado INTEGER, cambio INTEGER,
       estado TEXT, texto TEXT, total INTEGER, celular TEXT, nombre TEXT, origen TEXT, transporte TEXT, guia TEXT, avisado TEXT)`),
@@ -36,8 +40,15 @@ export async function esquema(db) {
       foto TEXT, token TEXT, sistema INTEGER DEFAULT 0)`),
     db.prepare(`CREATE INDEX IF NOT EXISTS notas_pedido ON notas(pedido_id)`),
     db.prepare(`CREATE INDEX IF NOT EXISTS pedidos_estado ON pedidos(estado, cambio)`),
+    // Clientes que entraron a la tienda con su cuenta de Google (ver clientes.js)
+    db.prepare(`CREATE TABLE IF NOT EXISTS clientes (id INTEGER PRIMARY KEY AUTOINCREMENT, google TEXT UNIQUE, correo TEXT, nombre TEXT,
+      foto TEXT, alta INTEGER, ultimo INTEGER, ingresos INTEGER DEFAULT 1, celular TEXT, ciudad TEXT, beneficio TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS ajustes (clave TEXT PRIMARY KEY, valor TEXT)`),
   ]);
-  esquemaListo = true;
+  // Cada pedido puede quedar unido a un cliente registrado (columna nueva: en una base vieja se agrega una sola vez).
+  try { await db.prepare("ALTER TABLE pedidos ADD COLUMN cliente_id INTEGER").run(); } catch (e) {}
+  await db.prepare("CREATE INDEX IF NOT EXISTS pedidos_cliente ON pedidos(cliente_id)").run();
+  esquemaListo.add(db);
 }
 
 const azar = (n, abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789") => {
@@ -73,7 +84,7 @@ async function nota(db, pedidoId, texto, sistema = 1) {
 }
 
 // Guarda un pedido (desde la tienda, desde la web sin WhatsApp o cargado a mano).
-export async function crearPedido(db, { codigo, texto, celular = "", nombre = "", origen = "web" }) {
+export async function crearPedido(db, { codigo, texto, celular = "", nombre = "", origen = "web", clienteId = null }) {
   await esquema(db);
   texto = String(texto || "").slice(0, 4000).trim();
   if (!texto) return { ok: false, error: "Falta el pedido" };
@@ -83,8 +94,8 @@ export async function crearPedido(db, { codigo, texto, celular = "", nombre = ""
   // Freno contra abusos: como mucho 300 pedidos nuevos por hora.
   const r = await db.prepare("SELECT COUNT(*) AS n FROM pedidos WHERE creado > ?").bind(ahora - HORA).first();
   if ((r?.n || 0) > 300) return { ok: false, error: "Demasiados pedidos seguidos" };
-  const res = await db.prepare(`INSERT OR IGNORE INTO pedidos (codigo, creado, cambio, estado, texto, total, celular, nombre, origen)
-    VALUES (?, ?, ?, 'nuevo', ?, ?, ?, ?, ?)`).bind(codigo, ahora, ahora, texto, totalDelTexto(texto), limpiarCel(celular), String(nombre).slice(0, 80), origen).run();
+  const res = await db.prepare(`INSERT OR IGNORE INTO pedidos (codigo, creado, cambio, estado, texto, total, celular, nombre, origen, cliente_id)
+    VALUES (?, ?, ?, 'nuevo', ?, ?, ?, ?, ?, ?)`).bind(codigo, ahora, ahora, texto, totalDelTexto(texto), limpiarCel(celular), String(nombre).slice(0, 80), origen, clienteId || null).run();
   return { ok: true, codigo, nuevo: !!res.meta?.changes };
 }
 
@@ -105,7 +116,8 @@ async function listar(db, ver) {
   await esquema(db);
   try { await limpiarFotosViejas(db); } catch (e) {}
   const filtro = ver === "cerrados" ? "estado IN ('entregado','cancelado')" : ver === "todos" ? "1=1" : "estado IN ('nuevo','cobrado','comprado','enviado')";
-  const { results: pedidos } = await db.prepare(`SELECT * FROM pedidos WHERE ${filtro} ORDER BY cambio ASC LIMIT 300`).all();
+  const { results: pedidos } = await db.prepare(`SELECT pedidos.*, clientes.nombre AS cliente_nombre, clientes.correo AS cliente_correo
+    FROM pedidos LEFT JOIN clientes ON clientes.id = pedidos.cliente_id WHERE ${filtro} ORDER BY cambio ASC LIMIT 300`).all();
   if (!pedidos.length) return [];
   // (D1 acepta pocos parámetros por consulta: las notas se buscan con una subconsulta)
   const { results: notas } = await db.prepare(`SELECT id, pedido_id, creado, texto, token, sistema, foto IS NOT NULL AS hayfoto
@@ -155,8 +167,14 @@ export async function rutasGestor(req, env, url) {
   await esquema(db);
 
   if (p === "/gestor/api/pedidos") return json({ ok: true, pedidos: await listar(db, url.searchParams.get("ver")), limites: LIMITE_HORAS });
+  if (p === "/gestor/api/clientes") return json({ ok: true, ...(await listarClientes(db)) });
   if (req.method !== "POST") return json({ ok: false, error: "Usá POST" }, 405);
   const b = await cuerpo(req);
+  if (p === "/gestor/api/beneficio") {
+    if (b.general !== undefined) await guardarBeneficioGeneral(db, b.general);
+    else await db.prepare("UPDATE clientes SET beneficio = ? WHERE id = ?").bind(String(b.beneficio || "").slice(0, 300).trim(), Number(b.id) || 0).run();
+    return json({ ok: true });
+  }
   const id = Number(b.id) || 0;
 
   if (p === "/gestor/api/crear") {
@@ -230,12 +248,14 @@ details{margin-top:6px}summary{cursor:pointer;font-weight:700;color:#1f4fd1}
 .notas{margin:8px 0}.nota{border-top:1px solid #eef1f7;padding:6px 0;font-size:.9rem}.nota.sis{color:#6b7690;font-size:.82rem}
 .nota img{max-width:160px;max-height:160px;border-radius:8px;display:block;margin-top:4px;cursor:pointer}
 .fecha{color:#6b7690;font-size:.78rem;margin-right:6px}textarea,input{width:100%;border:1px solid #c9d2e3;border-radius:8px;padding:8px;font:inherit;margin:4px 0}
+.reg{font-size:.72rem;font-weight:800;background:#e0f2fe;color:#075985;border-radius:999px;padding:2px 7px;vertical-align:middle}
+.cli{display:flex;gap:10px;align-items:flex-start}.cli img{width:42px;height:42px;border-radius:50%;flex:none}.cli .sub{color:#6b7690;font-size:.85rem}
 .fila{display:grid;grid-template-columns:1fr 1fr;gap:6px}.oculto{display:none}#login{max-width:360px;margin:20vh auto;background:#fff;padding:20px;border-radius:14px}
 #login button{width:100%;padding:10px;border:0;border-radius:999px;background:#1f4fd1;color:#fff;font-weight:800}.err{color:#d62828}
 </style></head><body>
 <div id="login" class="oculto"><h2>Pedidos TCC</h2><p>Escribí la clave del motor.</p><input id="clave" type="password" autocomplete="current-password"><button id="entrar">Entrar</button><p id="lerr" class="err"></p></div>
 <div id="app" class="oculto">
-<header><h1>Pedidos TCC</h1><select id="ver"><option value="abiertos">Abiertos</option><option value="cerrados">Cerrados</option><option value="todos">Todos</option></select>
+<header><h1>Pedidos TCC</h1><select id="ver"><option value="abiertos">Abiertos</option><option value="cerrados">Cerrados</option><option value="todos">Todos</option><option value="clientes">👥 Clientes registrados</option></select>
 <button id="nuevoBtn">+ Pedido</button><button id="salir">Salir</button></header>
 <main><div id="nuevoForm" class="card oculto"><b>Cargar un pedido a mano</b><textarea id="nTexto" rows="4" placeholder="Pegá el mensaje del cliente"></textarea>
 <div class="fila"><input id="nCel" placeholder="Celular"><input id="nNom" placeholder="Nombre"></div><div class="btns"><button class="sig" id="nGuardar">Guardar</button></div></div>
@@ -275,6 +295,7 @@ function mensaje(p) {
 }
 async function cargar() {
   if (!clave) return mostrarLogin();
+  if ($("#ver").value === "clientes") return cargarClientes();
   const j = await api("pedidos?ver=" + $("#ver").value);
   pedidos = j.pedidos;
   const abiertosN = pedidos.filter((p) => p.tareas.length);
@@ -293,7 +314,7 @@ function tarjeta(p) {
     (!n.sistema ? ' <button data-borrar="' + n.id + '" style="border:0;background:none;color:#d62828">borrar</button>' : "") + '</div>').join("");
   const abierto = abiertos.has(p.id) ? " open" : "";
   return '<div class="card e-' + p.estado + (p.atrasado ? " atrasado" : "") + '" data-id="' + p.id + '">' +
-    '<div class="top"><span class="cod">' + esc(p.codigo) + (p.nombre ? " · " + esc(p.nombre) : "") + '</span><span class="est">' + p.estado + '</span></div>' +
+    '<div class="top"><span class="cod">' + esc(p.codigo) + (p.nombre ? " · " + esc(p.nombre) : "") + (p.cliente_id ? ' <span class="reg" title="' + esc(p.cliente_correo || "") + '">👤 registrado</span>' : "") + '</span><span class="est">' + p.estado + '</span></div>' +
     '<div>' + (p.total ? "💰 " + gs(p.total) + " · " : "") + (p.celular ? "📱 " + esc(p.celular) + " · " : "") + "🕒 " + fecha(p.creado) +
     (p.tareas.length ? ' · <span class="' + (p.atrasado ? "tarde" : "") + '">' + p.horas + ' h en este paso' + (p.atrasado ? " (atrasado)" : "") + '</span>' : "") + '</div>' +
     (p.tareas.length ? '<ul class="falta">' + p.tareas.map((t) => "<li>" + esc(t) + "</li>").join("") + '</ul>' : "") +
@@ -352,6 +373,35 @@ document.addEventListener("click", async (e) => {
     else if (b.dataset.borrar) { if (confirm("¿Borrar esta nota?")) { await api("borrar-nota", { id: p.id, nota: Number(b.dataset.borrar) }); cargar(); } }
     else if (b.dataset.ver) window.open(b.src, "_blank", "noopener");
   } catch (err) { if (b.dataset.nota) { b.disabled = false; b.textContent = "Agregar nota / foto"; } }
+});
+// ---- Clientes registrados (entraron a la tienda con Google): para premiarlos con beneficios ----
+let clientes = [];
+async function cargarClientes() {
+  const j = await api("clientes");
+  clientes = j.clientes;
+  const compraron = clientes.filter((c) => c.entregados > 0).length;
+  $("#resumen").innerHTML = '<span>👥 Registrados <b>' + clientes.length + '</b></span><span>🛍️ Con compras entregadas <b>' + compraron + '</b></span>';
+  document.title = "Clientes TCC";
+  $("#lista").innerHTML = '<div class="card"><b>🎁 Beneficio para todos los registrados</b><p class="sub" style="margin:4px 0;color:#6b7690;font-size:.85rem">Lo ve cada cliente en "Mi cuenta" y sale en su mensaje de WhatsApp. Si un cliente tiene uno propio, ve el suyo.</p>' +
+    '<textarea id="benGeneral" rows="2" maxlength="300" placeholder="Ej.: 10 % de descuento en tu próxima compra">' + esc(j.general) + '</textarea>' +
+    '<div class="btns"><button class="sig" data-bengen>Guardar beneficio para todos</button>' + (clientes.length ? '<button data-correos>Copiar todos los correos</button>' : "") + '</div></div>' +
+    (clientes.map(tarjetaCliente).join("") || "<p>Todavía no entró ningún cliente con Google.</p>");
+}
+function tarjetaCliente(c) {
+  return '<div class="card" data-cli="' + c.id + '"><div class="cli">' + (c.foto ? '<img src="' + esc(c.foto) + '" alt="" referrerpolicy="no-referrer">' : "") +
+    '<div><b>' + esc(c.nombre) + '</b><br><a href="mailto:' + esc(c.correo) + '">' + esc(c.correo) + '</a>' +
+    '<div class="sub">Alta: ' + fecha(c.alta) + ' · Último ingreso: ' + fecha(c.ultimo) + ' · Entró ' + c.ingresos + ' veces</div>' +
+    '<div class="sub">🧾 ' + c.pedidos + ' pedidos · ✅ ' + c.entregados + ' entregados' + (c.comprado ? ' · 💰 ' + gs(c.comprado) : "") + (c.celular ? ' · 📱 ' + esc(c.celular) : "") + (c.ciudad ? ' · 🏙️ ' + esc(c.ciudad) : "") + '</div></div></div>' +
+    '<textarea data-ben rows="2" maxlength="300" placeholder="Beneficio solo para este cliente (vacío = el de todos)">' + esc(c.beneficio || "") + '</textarea>' +
+    '<div class="btns"><button data-benguardar="' + c.id + '">Guardar beneficio</button>' + (c.celular ? '<a class="wa" target="_blank" rel="noopener" href="https://wa.me/' + wa(c.celular) + '">WhatsApp</a>' : "") + '</div></div>';
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  try {
+    if (b.dataset.bengen !== undefined) { await api("beneficio", { general: $("#benGeneral").value }); b.textContent = "Guardado ✅"; }
+    else if (b.dataset.benguardar) { await api("beneficio", { id: Number(b.dataset.benguardar), beneficio: b.closest(".card").querySelector("[data-ben]").value }); b.textContent = "Guardado ✅"; }
+    else if (b.dataset.correos !== undefined) { const t = clientes.map((c) => c.correo).join(", "); try { await navigator.clipboard.writeText(t); b.textContent = "Copiados ✅"; } catch (x) { prompt("Correos:", t); } }
+  } catch (err) {}
 });
 // El texto del aviso se puede cambiar antes de abrir WhatsApp.
 document.addEventListener("input", (e) => { if (e.target.dataset?.avtxt !== undefined) { const c = e.target.closest(".card"), p = pedidos.find((x) => x.id === Number(c.dataset.id)); c.querySelector("[data-avlink]").href = linkWa(p, e.target.value); } });

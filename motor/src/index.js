@@ -17,6 +17,8 @@
 //  POST /pedido-especial → anota el pedido (sin datos del cliente) cuando toca "Pedir ya" y abre WhatsApp
 //  GET /gestor       → panel privado de pedidos con estados, fotos y notas (ver gestor.js; pide la clave)
 //  POST /pedido-nuevo → la tienda anota cada "Pedir ya" con su código TCC-XXXXX (base D1, no KV)
+//  Clientes (clase Clientes, al final): la tienda los registra cuando entran con Google. Es RPC por
+//  service binding: no hay ninguna ruta pública para leer o cambiar clientes (ver clientes.js).
 import { actualizar, aCSV } from "./motor.js";
 import { paginaCompras, proveedorDe } from "./compras.js";
 import { PRODUCTOS } from "./productos.js";
@@ -29,6 +31,8 @@ import { CONFIG } from "./config.js";
 import { guardarPedido, paginaPedidos, avisarPorCorreo } from "./pedidos.js";
 import { rutasBuscador } from "./buscador.js";
 import { rutasGestor, crearPedido } from "./gestor.js";
+import { WorkerEntrypoint } from "cloudflare:workers";
+import { entrar, cuenta, guardarDatos, pedidoDeCliente, borrarCuenta } from "./clientes.js";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=300" };
 const gs = (n) => (n == null ? "–" : n.toLocaleString("es-PY") + " Gs");
@@ -262,3 +266,16 @@ export default {
   },
 
 };
+
+// ------------------------------------------------------------
+//  Clientes registrados: solo la tienda (service binding "CLIENTES", entrypoint "Clientes") puede llamar esto.
+//  Desde internet no existe: no tiene URL.
+// ------------------------------------------------------------
+export class Clientes extends WorkerEntrypoint {
+  #db() { if (!this.env.PEDIDOS) throw new Error("Falta la base de pedidos (D1)"); return this.env.PEDIDOS; }
+  entrar(datosGoogle) { return entrar(this.#db(), datosGoogle); }
+  cuenta(id) { return cuenta(this.#db(), id); }
+  guardarDatos(id, datos) { return guardarDatos(this.#db(), id, datos); }
+  pedido(id, datos) { return pedidoDeCliente(this.#db(), id, datos); }
+  borrar(id) { return borrarCuenta(this.#db(), id); }
+}

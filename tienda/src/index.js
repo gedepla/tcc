@@ -4,6 +4,7 @@
 //  /p/123 → página para compartir: WhatsApp y Facebook muestran la foto, el nombre y el precio
 //           del producto; la persona que lo abre entra directo a ese producto en la tienda.
 //  Todo lo demás lo sirve la carpeta publico/.
+import { rutasCuenta } from "./cuenta.js";
 const MOTOR = "https://motor-kits.gedepla.workers.dev";
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const gs = (n) => Number(n).toLocaleString("es-PY") + " Gs";
@@ -27,6 +28,9 @@ async function fotoJPG(k, url, env) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    // Cuenta del cliente ("Entrar con Google", Mi cuenta, Mis pedidos): ver cuenta.js
+    const cuenta = await rutasCuenta(req, env, url);
+    if (cuenta) return cuenta;
     // Foto de un producto del buscador ("¿No lo encontraste?"), con el link en el dominio de la tienda
     const fb = url.pathname.match(/^\/p\/f\/([\w-]+\.[\w-]+)\.jpg$/);
     if (fb) {
