@@ -55,13 +55,16 @@ export const precioBuscador = (costo) => redondear(costo * (1 + BUSCADOR.margen)
 // ---------- 1. Buscar en internet páginas de producto de las tiendas ----------
 async function buscarEnInternet(q, env) {
   if (!env.BRAVE_KEY) return null;
-  const sitios = TIENDAS.map((t) => "site:" + t.dominio).join(" OR ");
-  const url = "https://api.search.brave.com/res/v1/web/search?" + new URLSearchParams({ q: `${q} (${sitios})`, count: "20", country: "ALL", search_lang: "es", safesearch: "moderate" });
-  const r = await conTiempo(url, { headers: { Accept: "application/json", "X-Subscription-Token": env.BRAVE_KEY } }, 8000);
-  if (!r.ok) throw new Error("El buscador respondió " + r.status);
-  const d = await r.json();
-  const links = (d.web?.results || []).map((x) => x.url).filter((u) => TIENDAS.some((t) => t.producto.test(u)));
-  return [...new Set(links)];
+  const pedir = async (consulta) => {
+    const url = "https://api.search.brave.com/res/v1/web/search?" + new URLSearchParams({ q: consulta, count: "20", country: "ALL", search_lang: "es", safesearch: "moderate" });
+    const r = await conTiempo(url, { headers: { Accept: "application/json", "X-Subscription-Token": env.BRAVE_KEY } }, 8000);
+    if (!r.ok) throw new Error("El buscador respondió " + r.status);
+    const d = await r.json();
+    return [...new Set((d.web?.results || []).map((x) => x.url).filter((u) => TIENDAS.some((t) => t.producto.test(u))))];
+  };
+  // Primero en las tres tiendas juntas; si no aparece nada, solo en la que tiene el catálogo más grande.
+  const links = await pedir(`${q} (${TIENDAS.map((t) => "site:" + t.dominio).join(" OR ")})`);
+  return links.length ? links : pedir(`${q} site:${TIENDAS[0].dominio}`);
 }
 
 // ---------- 2. Leer cada página de producto ----------
