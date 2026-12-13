@@ -215,8 +215,14 @@ export async function leerListado(fetchFn, clave, n) {
   const url = L.url(n);
   const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 20000);
   let r;
-  try { r = await fetchFn(url, { signal: ctl.signal, headers: { "User-Agent": UA, Accept: L.tienda === "cellshop" ? "application/json" : "text/html", "Accept-Language": "es-PY,es;q=0.9" } }); }
+  // redirect "manual": si una web redirige en círculo, Cloudflare cuenta cada salto como un pedido
+  // y se acaba el cupo de la corrida (≈50). Así cada página gasta un solo pedido y el error dice adónde manda.
+  try { r = await fetchFn(url, { signal: ctl.signal, redirect: "manual", headers: { "User-Agent": UA, Accept: L.tienda === "cellshop" ? "application/json" : "text/html", "Accept-Language": "es-PY,es;q=0.9" } }); }
   finally { clearTimeout(tm); }
+  if (r.status >= 300 && r.status < 400) {
+    const destino = r.headers?.get?.("location") || "";
+    throw new Error(`${TIENDAS_NUEVAS[L.tienda].nombre} redirige (${r.status}) a ${destino.replace(/[?#].*/, "").slice(0, 70)}`);
+  }
   if (!r.ok) throw new Error(`${TIENDAS_NUEVAS[L.tienda].nombre} respondió ${r.status}`);
   const crudos = await LECTORES[L.tienda](r, url);
   const T = TIENDAS_NUEVAS[L.tienda];

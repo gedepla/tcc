@@ -195,3 +195,13 @@ console.log("✓ tiendas nuevas: Cellshop, Shopping China, SAX, Atlántico Shop 
   assert.match(e.errores[0], /tienda 4 respondió 403/);
   console.log("✓ estado anónimo sin nombres de tiendas");
 }
+
+// ---------- Una web que redirige no gasta el cupo de pedidos ----------
+{
+  let pedidos = 0, opciones;
+  const fetchRedirige = async (u, o) => { pedidos++; opciones = o; return { ok: false, status: 302, headers: { get: (h) => h === "location" ? "https://cellshop.com.py/graphql?query=x&y=1" : null } }; };
+  await assert.rejects(leerListado(fetchRedirige, "cellshop|perfumes", 1), /redirige \(302\) a https:\/\/cellshop\.com\.py\/graphql$/);
+  assert.equal(opciones.redirect, "manual", "no se siguen redirecciones");
+  assert.equal(pedidos, 1);
+  console.log("✓ una web que redirige gasta un solo pedido y el error dice adónde");
+}
