@@ -7,11 +7,11 @@ export const CONFIG = {
   // Decora Store: 0994 508 100.
   whatsapp: "595994508100",
   nombreTienda: "Decora Store",
+  // Pedido mínimo en guaraníes (sin contar el envío). El carrito no deja pedir por menos.
+  pedidoMinimo: 150000,
 
-  // Ganancia sobre el costo (0.2 = 20 %). Nunca baja de esto.
-  margen: 0.2,
-  // Lo muy barato lleva un poco más, porque igual hay que armar el paquete (0.3 = 30 %).
-  margenBarato: { hasta: 50000, margen: 0.3 },
+  // Ganancia sobre el costo (0.3 = 30 %), igual en todos los productos.
+  margen: 0.3,
   // IVA que se suma al final, para poder dar factura (0.1 = 10 %).
   iva: 0.1,
   // Redondeo hacia arriba: los precios terminan en 900 (12.900, 25.900…).

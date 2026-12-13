@@ -68,9 +68,7 @@ export function redondear(n) {
   return Math.ceil((Math.round(n) - terminacion) / paso) * paso + terminacion;
 }
 export function precioDeVenta(costo) {
-  const mb = CONFIG.margenBarato;
-  const margen = Math.max(CONFIG.margen, mb && costo < mb.hasta ? mb.margen : 0);   // nunca menos del 20 %
-  return redondear(costo * (1 + margen) * (1 + CONFIG.iva));
+  return redondear(costo * (1 + CONFIG.margen) * (1 + CONFIG.iva));   // 30 % de ganancia + IVA
 }
 export const gananciaDe = (precio, costo) => Math.round(precio / (1 + CONFIG.iva) - costo);
 

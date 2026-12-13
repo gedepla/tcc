@@ -10,7 +10,8 @@ No toca nada de TCC: todo está en la carpeta `decoraciones/` de la rama `decora
   Solo tiendas que publican el precio en su web: se compra a precio de público.
 - **Se actualiza solo**: cada 10 minutos lee hasta 40 páginas de proveedores (las más viejas primero).
   Todo el catálogo se vuelve a leer en mucho menos de 6 horas. Si una página no se puede leer en 12 horas, sus productos se ocultan.
-- **Precio** (`src/config.js`): costo + 20 % de ganancia como mínimo (30 % en lo de menos de Gs. 50.000) + IVA 10 %, redondeado hacia arriba a ...900.
+- **Precio** (`src/config.js`): costo + 30 % de ganancia en todo + IVA 10 %, redondeado hacia arriba a ...900.
+- **Pedido mínimo** (`src/config.js`, `pedidoMinimo`): 150.000 Gs sin el envío. El carrito no deja mandar el pedido por WhatsApp hasta llegar y le dice al cliente cuánto le falta.
 - **Filtros**: solo decoración "no muy cara" (costo entre Gs. 8.000 y 250.000), con stock, con foto y que entre en un paquete chico
   (nada de muebles, alfombras, árboles de Navidad ni cosas de 1 metro o más). Si un costo sube más de 20 % de golpe, el producto se oculta.
 - **El cliente nunca ve al proveedor**: la tienda muestra un código propio (D…), el nombre sin códigos de la tienda, el precio y
@@ -39,7 +40,7 @@ No hace falta crearla a mano: en la primera publicación Cloudflare crea sola la
    - **Deploy command:** `npx wrangler deploy`
 4. **Save and Deploy**. En 1 o 2 minutos queda publicada en `decora-store.<tu-subdominio>.workers.dev`.
 
-> Importante: el paso 1 tiene que estar hecho antes (con el ID ya puesto en `wrangler.toml`), si no la publicación falla.
+> La base `CATALOGO` la crea Cloudflare sola en la primera publicación; no hace falta poner ningún ID.
 
 ### Paso 3. Poner la clave del panel
 1. Entrá al Worker **decora-store** → **Settings** (Configuración) → **Variables and Secrets**.

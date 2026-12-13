@@ -98,7 +98,7 @@ export default {
       });
     }
     if (url.pathname === "/api/config.json") {
-      return Response.json({ whatsapp: CONFIG.whatsapp, nombre: CONFIG.nombreTienda }, { headers: { "Cache-Control": "public, max-age=300" } });
+      return Response.json({ whatsapp: CONFIG.whatsapp, nombre: CONFIG.nombreTienda, pedidoMinimo: CONFIG.pedidoMinimo }, { headers: { "Cache-Control": "public, max-age=300" } });
     }
     const f = url.pathname.match(/^\/foto\/(D[0-9A-Z]{6})$/);
     if (f) return foto(f[1], env, ctx, new Request(url.origin + url.pathname));

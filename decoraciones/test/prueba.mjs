@@ -41,13 +41,14 @@ prueba("Lista en HTML (dólares): toma el precio con descuento y el nombre del l
   assert.equal(r[1].costo, Math.round(1.35 * CONFIG.cotizacionUSD));
 });
 
-prueba("Precio: margen de al menos 20 %, IVA y redondeo en 900", () => {
+prueba("Precio: 30 % de ganancia, IVA y redondeo en 900", () => {
   for (const costo of [8000, 12500, 36000, 49999, 50000, 120000, 250000]) {
     const p = precioDeVenta(costo);
     assert.equal(p % 1000, 900, `${p} termina en 900`);
-    assert.ok(gananciaDe(p, costo) >= costo * CONFIG.margen - 1, `${costo} → ${p} deja al menos 20 %`);
+    assert.ok(gananciaDe(p, costo) >= costo * CONFIG.margen - 1, `${costo} → ${p} deja al menos 30 %`);
   }
   assert.equal(precioDeVenta(36000), 51900);   // 36.000 × 1,3 × 1,1 = 51.480 → 51.900
+  assert.equal(precioDeVenta(100000), 143900); // 100.000 × 1,3 × 1,1 = 143.000 → 143.900
 });
 
 prueba("Nombres sin códigos de la tienda", () => {
