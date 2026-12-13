@@ -12,6 +12,8 @@
 //  POST /pedido      → pedido enviado desde la web (sin WhatsApp)
 //  GET /pedidos?clave=TU_CLAVE → pedidos que llegaron por la web
 //  POST /chat        → Karrito, la mascota que responde a los clientes
+//  GET /buscar?q=    → productos que la tienda no tiene: 2 o 3 opciones con foto y precio (ver buscador.js)
+//  POST /pedido-especial → el cliente deja su celular para que le envíen ese producto
 import { actualizar, aCSV } from "./motor.js";
 import { paginaCompras, proveedorDe } from "./compras.js";
 import { PRODUCTOS } from "./productos.js";
@@ -20,6 +22,7 @@ import { filasPlanilla, paginaPlanilla, planillaCSV } from "./planilla.js";
 import { responderChat } from "./chat.js";
 import { actualizarAdultos } from "./adultos.js";
 import { guardarPedido, paginaPedidos, avisarPorCorreo } from "./pedidos.js";
+import { rutasBuscador } from "./buscador.js";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=300" };
 const gs = (n) => (n == null ? "–" : n.toLocaleString("es-PY") + " Gs");
@@ -72,6 +75,10 @@ async function foto(url, ctx) {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    if (url.pathname.startsWith("/buscar") || url.pathname === "/pedido-especial") {
+      const r = await rutasBuscador(req, env, ctx, url);
+      if (r) return r;
+    }
     if (url.pathname === "/pedido") {
       const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
       if (req.method === "OPTIONS") return new Response(null, { headers: cors });
