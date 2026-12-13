@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Decoraciones · Decoración linda y barata para tu casa</title>
+<meta name="description" content="Adornos, floreros, velas, cuadros y decoración navideña a buen precio. Pedí por WhatsApp y te lo enviamos.">
+<meta property="og:title" content="Decoraciones">
+<meta property="og:description" content="Decoración linda y barata para tu casa. Pedí por WhatsApp.">
+<meta name="theme-color" content="#b4532a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b4532a'/%3E%3Cpath d='M14 34 32 18l18 16v16H14z' fill='%23fff7ee'/%3E%3Ccircle cx='32' cy='38' r='5' fill='%23e3a04a'/%3E%3C/svg%3E">
+<style>
+:root{--marca:#b4532a;--marca2:#e3a04a;--verde:#2f5d50;--fondo:#faf6f1;--tarjeta:#fff;--texto:#2b2420;--suave:#7a6a5f;--borde:#eadfd3}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--texto);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--fondo);border-bottom:1px solid var(--borde)}
+.top{display:flex;align-items:center;gap:10px;padding:10px 14px;max-width:1100px;margin:auto}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.25rem;color:var(--marca);text-decoration:none}
+.logo svg{width:34px;height:34px}
+.buscar{flex:1;min-width:0}
+.buscar input{width:100%;padding:10px 12px;border:1px solid var(--borde);border-radius:999px;background:#fff;font:inherit}
+.carro{position:relative;background:var(--marca);color:#fff;border:0;border-radius:999px;padding:9px 14px;font-weight:700}
+.carro b{position:absolute;top:-6px;right:-6px;background:var(--verde);color:#fff;border-radius:999px;font-size:.75rem;padding:2px 7px}
+.lema{max-width:1100px;margin:auto;padding:0 14px 8px;color:var(--suave);font-size:.9rem}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:4px 14px 12px;max-width:1100px;margin:auto;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;border:1px solid var(--borde);background:#fff;border-radius:999px;padding:8px 14px;color:var(--texto)}
+.cats button.on{background:var(--verde);border-color:var(--verde);color:#fff}
+main{max-width:1100px;margin:auto;padding:14px}
+.grilla{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:640px){.grilla{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.grilla{grid-template-columns:repeat(4,1fr)}}
+.prod{background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.prod .img{aspect-ratio:1;background:#f1ebe4;display:flex;align-items:center;justify-content:center}
+.prod img{width:100%;height:100%;object-fit:contain;background:#fff}
+.prod .info{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.prod h3{font-size:.92rem;font-weight:600;margin:0;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.precio{font-weight:800;font-size:1.1rem;color:var(--marca)}
+.acciones{display:flex;gap:6px;margin-top:auto}
+.pedir{flex:1;background:var(--marca);color:#fff;border:0;border-radius:10px;padding:9px 6px;font-weight:700}
+.sumar{background:#fff;border:1px solid var(--marca);color:var(--marca);border-radius:10px;padding:9px 10px;font-weight:700}
+.mas{display:block;margin:18px auto;background:#fff;border:1px solid var(--borde);border-radius:999px;padding:10px 22px}
+.vacio{text-align:center;color:var(--suave);padding:40px 10px}
+.panel{position:fixed;inset:0;background:rgba(30,20,10,.45);display:none;z-index:10}
+.panel.abierto{display:block}
+.hoja{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.hoja{left:auto;top:0;width:420px;max-height:none;border-radius:0}}
+.hoja h2{margin:0 0 10px;font-size:1.15rem;display:flex;justify-content:space-between;align-items:center}
+.cerrar{background:none;border:0;font-size:1.5rem;line-height:1;color:var(--suave)}
+.linea{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--borde)}
+.linea img{width:54px;height:54px;object-fit:contain;border-radius:8px;background:#f6f1ea}
+.linea .n{flex:1;font-size:.9rem}
+.cant{display:flex;align-items:center;gap:6px}
+.cant button{width:30px;height:30px;border-radius:8px;border:1px solid var(--borde);background:#fff}
+.total{display:flex;justify-content:space-between;font-weight:800;font-size:1.1rem;margin:14px 0 4px}
+.nota{color:var(--suave);font-size:.85rem;margin:4px 0 12px}
+.ubic{display:flex;gap:6px;margin-bottom:12px}
+.ubic input{flex:1;min-width:0;padding:10px;border:1px solid var(--borde);border-radius:10px;font:inherit}
+.ubic button{border:1px solid var(--borde);background:#fff;border-radius:10px;padding:0 10px}
+.wa{display:block;width:100%;text-align:center;background:#1f9d55;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:800;font-size:1.05rem;text-decoration:none}
+footer{text-align:center;color:var(--suave);font-size:.85rem;padding:24px 14px 40px}
+.aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--verde);color:#fff;padding:10px 16px;border-radius:999px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.aviso.ver{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <a class="logo" href="./" aria-label="Decoraciones, inicio">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#b4532a"/><path d="M14 34 32 18l18 16v16H14z" fill="#fff7ee"/><circle cx="32" cy="38" r="5" fill="#e3a04a"/></svg>
+      <span>Decoraciones</span>
+    </a>
+    <div class="buscar"><input id="q" type="search" placeholder="Buscar: florero, vela, adorno…" aria-label="Buscar productos"></div>
+    <button class="carro" id="abrirCarro" aria-label="Ver mi pedido">Pedido <b id="cuenta">0</b></button>
+  </div>
+  <div class="lema">Decoración linda y barata para tu casa · Envíos a Asunción y todo el país</div>
+  <nav class="cats" id="cats"></nav>
+</header>
+
+<main>
+  <div class="grilla" id="grilla"></div>
+  <p class="vacio" id="vacio" hidden>Cargando productos…</p>
+  <button class="mas" id="mas" hidden>Ver más</button>
+</main>
+
+<footer>Pedidos por WhatsApp · Pago por transferencia · El envío se cobra aparte según la zona</footer>
+
+<div class="panel" id="panel" aria-hidden="true">
+  <div class="hoja" role="dialog" aria-label="Tu pedido">
+    <h2>Tu pedido <button class="cerrar" id="cerrar" aria-label="Cerrar">×</button></h2>
+    <div id="lineas"></div>
+    <div class="total"><span>Total</span><span id="total">0 Gs</span></div>
+    <p class="nota">Más el envío, que te confirmamos por WhatsApp según tu zona.</p>
+    <div class="ubic">
+      <input id="ubic" placeholder="Ubicación (opcional)" aria-label="Ubicación, opcional">
+      <button id="gps" type="button">Usar mi ubicación</button>
+    </div>
+    <a class="wa" id="enviar" href="#" target="_blank" rel="noopener">Pedir ya por WhatsApp</a>
+  </div>
+</div>
+<div class="aviso" id="aviso"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const gs = (n) => Number(n).toLocaleString("es-PY") + " Gs";
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const POR_PAGINA = 40;
+let PRODUCTOS = [], CATS = {}, WHATSAPP = "595992500100";
+let cat = "todo", texto = "", mostrados = POR_PAGINA;
+let carrito = JSON.parse(localStorage.getItem("deco-carrito") || "{}");   // { id: cantidad }
+
+const quitarTildes = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const porId = () => Object.fromEntries(PRODUCTOS.map((p) => [p.id, p]));
+
+function guardar() {
+  // si un producto dejó de estar disponible, sale del pedido
+  const ids = porId();
+  for (const id of Object.keys(carrito)) if (!ids[id] || carrito[id] < 1) delete carrito[id];
+  localStorage.setItem("deco-carrito", JSON.stringify(carrito));
+  $("#cuenta").textContent = Object.values(carrito).reduce((a, b) => a + b, 0);
+}
+
+function avisar(t) {
+  const a = $("#aviso"); a.textContent = t; a.classList.add("ver");
+  clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.remove("ver"), 1600);
+}
+
+function pintarCats() {
+  // diciembre: Navidad primero
+  const orden = Object.keys(CATS);
+  if (new Date().getMonth() !== 11) orden.push(orden.shift());
+  const conProductos = orden.filter((c) => PRODUCTOS.some((p) => p.c === c));
+  $("#cats").innerHTML = [["todo", "Todo"], ...conProductos.map((c) => [c, CATS[c]])]
+    .map(([c, n]) => `<button data-c="${esc(c)}" class="${c === cat ? "on" : ""}">${esc(n)}</button>`).join("");
+}
+
+function filtrados() {
+  const q = quitarTildes(texto.trim());
+  return PRODUCTOS.filter((p) => (cat === "todo" || p.c === cat) && (!q || quitarTildes(p.n).includes(q)));
+}
+
+function tarjeta(p) {
+  return `<article class="prod" id="p-${p.id}">
+    <div class="img"><img loading="lazy" src="/foto/${p.id}" alt="${esc(p.n)}" onerror="this.style.visibility='hidden'"></div>
+    <div class="info"><h3>${esc(p.n)}</h3><div class="precio">${gs(p.p)}</div>
+      <div class="acciones"><button class="pedir" data-pedir="${p.id}">Pedir ya</button><button class="sumar" data-sumar="${p.id}" aria-label="Agregar al pedido">+</button></div>
+    </div></article>`;
+}
+
+function pintar() {
+  const lista = filtrados();
+  $("#grilla").innerHTML = lista.slice(0, mostrados).map(tarjeta).join("");
+  $("#vacio").hidden = lista.length > 0;
+  $("#vacio").textContent = PRODUCTOS.length ? "No encontramos productos con esa búsqueda." : "Estamos cargando los productos, volvé en unos minutos.";
+  $("#mas").hidden = lista.length <= mostrados;
+}
+
+function mensaje(ids) {
+  const items = porId();
+  const lineas = Object.entries(ids).map(([id, n]) => `• ${n} x ${items[id].n} (${id}) – ${gs(items[id].p * n)}`);
+  const total = Object.entries(ids).reduce((s, [id, n]) => s + items[id].p * n, 0);
+  const ubic = $("#ubic").value.trim();
+  return `Hola! Quiero hacer este pedido en Decoraciones:\n${lineas.join("\n")}\nTotal: ${gs(total)} + envío` + (ubic ? `\nMi ubicación: ${ubic}` : "");
+}
+const linkWA = (ids) => "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(mensaje(ids));
+
+function pintarCarro() {
+  const items = porId();
+  const ids = Object.keys(carrito);
+  $("#lineas").innerHTML = ids.length ? ids.map((id) => `<div class="linea"><img src="/foto/${id}" alt=""><div class="n">${esc(items[id].n)}<br><b>${gs(items[id].p)}</b></div>
+    <div class="cant"><button data-menos="${id}" aria-label="Uno menos">−</button><span>${carrito[id]}</span><button data-sumar="${id}" aria-label="Uno más">+</button></div></div>`).join("")
+    : `<p class="nota">Todavía no agregaste nada. Tocá "+" en los productos que te gusten.</p>`;
+  $("#total").textContent = gs(ids.reduce((s, id) => s + items[id].p * carrito[id], 0));
+  $("#enviar").style.display = ids.length ? "block" : "none";
+  $("#enviar").href = ids.length ? linkWA(carrito) : "#";
+}
+
+function abrir(si) { $("#panel").classList.toggle("abierto", si); $("#panel").setAttribute("aria-hidden", !si); if (si) pintarCarro(); }
+
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button,a"); if (!t) return;
+  if (t.dataset.c) { cat = t.dataset.c; mostrados = POR_PAGINA; pintarCats(); pintar(); scrollTo({ top: 0, behavior: "smooth" }); }
+  else if (t.dataset.pedir) { open(linkWA({ [t.dataset.pedir]: 1 }), "_blank", "noopener"); }
+  else if (t.dataset.sumar) { carrito[t.dataset.sumar] = (carrito[t.dataset.sumar] || 0) + 1; guardar(); avisar("Agregado a tu pedido"); if ($("#panel").classList.contains("abierto")) pintarCarro(); }
+  else if (t.dataset.menos) { carrito[t.dataset.menos]--; guardar(); pintarCarro(); }
+  else if (t.id === "mas") { mostrados += POR_PAGINA; pintar(); }
+  else if (t.id === "abrirCarro") abrir(true);
+  else if (t.id === "cerrar") abrir(false);
+  else if (t.id === "gps") {
+    if (!navigator.geolocation) return avisar("Tu teléfono no comparte la ubicación");
+    navigator.geolocation.getCurrentPosition((pos) => { $("#ubic").value = `https://maps.google.com/?q=${pos.coords.latitude.toFixed(5)},${pos.coords.longitude.toFixed(5)}`; pintarCarro(); }, () => avisar("No se pudo tomar la ubicación"));
+  }
+});
+$("#panel").addEventListener("click", (e) => { if (e.target.id === "panel") abrir(false); });
+$("#ubic").addEventListener("input", () => { if (Object.keys(carrito).length) $("#enviar").href = linkWA(carrito); });
+$("#q").addEventListener("input", (e) => { texto = e.target.value; mostrados = POR_PAGINA; pintar(); });
+
+(async () => {
+  $("#vacio").hidden = false;
+  try {
+    const [d, c] = await Promise.all([fetch("/api/productos.json").then((r) => r.json()), fetch("/api/config.json").then((r) => r.json()).catch(() => ({}))]);
+    PRODUCTOS = d.productos || []; CATS = d.categorias || {}; if (c.whatsapp) WHATSAPP = c.whatsapp;
+  } catch (e) { PRODUCTOS = []; }
+  guardar(); pintarCats(); pintar();
+})();
+</script>
+</body>
+</html>

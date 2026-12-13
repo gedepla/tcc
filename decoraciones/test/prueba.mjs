@@ -1,0 +1,117 @@
+// Prueba del motor sin internet: tiendas falsas con el mismo formato que las reales.
+//   node test/prueba.mjs
+import assert from "node:assert/strict";
+import { leerShopify, leerWoo, leerRails } from "../src/lectores.js";
+import { precioDeVenta, gananciaDe, limpiarNombre, esGrande, categorizar, codigo, actualizar, paraPublico } from "../src/motor.js";
+import { CONFIG } from "../src/config.js";
+
+let ok = 0;
+const prueba = (nombre, fn) => { fn(); ok++; console.log("✓", nombre); };
+
+prueba("Shopify: precio, stock y foto", () => {
+  const r = leerShopify({ products: [
+    { id: 1, title: "Colgante decorativo 25cm", handle: "colgante", variants: [{ price: "34900", available: true }], images: [{ src: "https://cdn.shopify.com/a.jpg" }] },
+    { id: 2, title: "Bonsai plástico 51cm", handle: "bonsai", variants: [{ price: "59900.00", available: false }], images: [] },
+  ] }, "https://x.com.py");
+  assert.equal(r[0].costo, 34900); assert.equal(r[0].stock, true); assert.equal(r[1].costo, 59900); assert.equal(r[1].stock, false);
+});
+
+prueba("WooCommerce: precio en guaraníes y stock", () => {
+  const r = leerWoo([{ id: 163493, name: "Colgante decorativo navide&ntilde;o", prices: { price: "26000", currency_minor_unit: 0 }, is_in_stock: true, images: [{ src: "https://i0.wp.com/a.png" }], permalink: "https://h/p/" }]);
+  assert.equal(r[0].costo, 26000); assert.equal(r[0].nombre, "Colgante decorativo navideño"); assert.equal(r[0].stock, true);
+});
+
+const listaGs = `<div class="card"><a href="/producto/florero-de-vidrio-azul-815475"><img src="/rails/active_storage/f.jpg" alt="FLORERO DE VIDRIO AZUL"></a>
+<a href="/producto/florero-de-vidrio-azul-815475"><h3>FLORERO DE VIDRIO AZUL LX-703536</h3></a><span>Gs. 36.000</span><span>U$ 5,00 TAX FREE</span></div>
+<div class="card"><a href="https://www.tienda.com.py/producto/vela-aromatica-900001"><img data-src="https://cdn/v.webp"></a><h3>Vela aromática</h3><span class="precio">₲ <b>12.500</b></span><span>Agotado</span></div>`;
+prueba("Lista en HTML (guaraníes): dos productos, precio, foto y agotado", () => {
+  const r = leerRails(listaGs, "https://www.tienda.com.py", "PYG");
+  assert.equal(r.length, 2);
+  assert.equal(r[0].costo, 36000); assert.equal(r[0].foto, "https://www.tienda.com.py/rails/active_storage/f.jpg");
+  assert.equal(r[1].costo, 12500); assert.equal(r[1].stock, false); assert.equal(r[1].foto, "https://cdn/v.webp");
+});
+
+const listaUSD = `<header>Cotación ₲ 6.500</header><div><a href="/producto/estrella-colgante-de-5-puntos-32-cm-44283"><img src="https://b-cdn.net/44283.jpg"></a>
+<p>ESTRELA PENDURADA</p><s>U$ 5.30</s> <b>U$ 2.65</b></div><div><a href="/producto/porta-retrato-15x20cm-dorado-249006"><img src="https://b-cdn.net/2.jpg"></a><b>U$ 1,35</b></div>`;
+prueba("Lista en HTML (dólares): toma el precio con descuento y el nombre del link", () => {
+  const r = leerRails(listaUSD, "https://casa.com.py", "USD", true);
+  assert.equal(r.length, 2);
+  assert.equal(r[0].costo, Math.round(2.65 * CONFIG.cotizacionUSD));
+  assert.equal(r[0].nombre, "Estrella colgante de 5 puntos 32 cm");
+  assert.equal(r[1].costo, Math.round(1.35 * CONFIG.cotizacionUSD));
+});
+
+prueba("Precio: margen de al menos 20 %, IVA y redondeo en 900", () => {
+  for (const costo of [8000, 12500, 36000, 49999, 50000, 120000, 250000]) {
+    const p = precioDeVenta(costo);
+    assert.equal(p % 1000, 900, `${p} termina en 900`);
+    assert.ok(gananciaDe(p, costo) >= costo * CONFIG.margen - 1, `${costo} → ${p} deja al menos 20 %`);
+  }
+  assert.equal(precioDeVenta(36000), 51900);   // 36.000 × 1,3 × 1,1 = 51.480 → 51.900
+});
+
+prueba("Nombres sin códigos de la tienda", () => {
+  assert.equal(limpiarNombre("MANTEQUERA LUXOR LX-703536"), "Mantequera luxor");
+  assert.equal(limpiarNombre("PORTA RETRATO (209831)"), "Porta retrato");
+  assert.equal(limpiarNombre("Farol de luz decorativo 30cm REF=CP260508"), "Farol de luz decorativo 30cm");
+});
+
+prueba("Paquetes chicos: fuera lo grande", () => {
+  assert.equal(esGrande("Farol de luz decorativo 185cm"), true);
+  assert.equal(esGrande("Árbol de navidad 60 cm"), true);
+  assert.equal(esGrande("Espiga plateada 90cm"), false);
+  assert.equal(esGrande("Pasto artificial 1,2 m"), true);
+});
+
+prueba("Categorías", () => {
+  assert.equal(categorizar("Reno navideño con luces"), "navidad");
+  assert.equal(categorizar("Portavela de vidrio"), "velas");
+  assert.equal(categorizar("Maceta de cerámica"), "floreros");
+  assert.equal(categorizar("Porta retrato 10x15"), "cuadros");
+  assert.equal(categorizar("Estatuilla de vidrio tenista"), "adornos");
+  assert.match(codigo("hogarcenter", "163493"), /^D[0-9A-Z]{6}$/);
+});
+
+// Corrida completa con tiendas falsas y una base de datos en memoria.
+const kv = new Map();
+const env = { CATALOGO: { get: async (k) => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); } } };
+const fetchFalso = async (url) => {
+  const json = (d) => ({ ok: true, status: 200, json: async () => d, text: async () => JSON.stringify(d) });
+  if (url.includes("casaparana") && url.includes("decoracion")) return json({ products: [{ id: 9, title: "Colgante decorativo 30cm", handle: "c", variants: [{ price: "29900", available: true }], images: [{ src: "https://cdn.shopify.com/c.jpg" }] }] });
+  if (url.includes("casaparana")) return json({ products: [] });
+  if (url.includes("hogarcenter") && url.includes("category=44&")) return json([{ id: 5, name: "Maceta", prices: { price: "22000", currency_minor_unit: 0 }, is_in_stock: true, images: [{ src: "https://i0.wp.com/m.png" }], permalink: "https://h/maceta" }]);
+  if (url.includes("hogarcenter")) return json([]);
+  if (url.includes("shoppingchina.com.py/casa-y-decoracion/florero") && !url.includes("page=")) return { ok: true, status: 200, text: async () => listaGs };
+  if (url.includes("casaamericana.com.py/categorias/decoracion-y-accesorios-para-el-hogar") && !url.includes("page=")) return { ok: true, status: 200, text: async () => listaUSD };
+  if (url.includes("tardona")) throw Object.assign(new Error("x"), { name: "AbortError" });
+  return { ok: true, status: 200, text: async () => "<html>sin productos</html>", json: async () => ({}) };
+};
+CONFIG.paginasPorCorrida = 500;
+const reporte = await actualizar(env, fetchFalso);
+const publico = JSON.parse(kv.get("publico.json"));
+prueba("Corrida completa: catálogo público sin costo, proveedor ni links", () => {
+  assert.ok(reporte.visibles >= 4, "al menos 4 visibles, hay " + reporte.visibles);
+  const texto = kv.get("publico.json");
+  for (const prohibido of ["costo", "casaparana", "hogarcenter", "shoppingchina", "casaamericana", "http", "prov"]) assert.ok(!texto.includes(prohibido), "el público no muestra " + prohibido);
+  assert.ok(publico.productos.every((p) => /^D[0-9A-Z]{6}$/.test(p.id) && p.p > 0 && p.n));
+  const fotos = JSON.parse(kv.get("fotos.json"));
+  assert.ok(publico.productos.every((p) => fotos[p.id]), "cada visible tiene foto");
+});
+prueba("Lo agotado no se muestra", () => {
+  assert.ok(!publico.productos.some((p) => /vela arom/i.test(p.n)));
+});
+prueba("Si un costo sube más de 20 %, se oculta", () => {
+  const interno = JSON.parse(kv.get("interno.json"));
+  const maceta = interno.lista.find((k) => k.nombre === "Maceta");
+  const estado = JSON.parse(kv.get("estado"));
+  estado.costos[maceta.id] = 10000;   // antes costaba 10.000, hoy 22.000
+  kv.set("estado", JSON.stringify(estado));
+  return maceta;
+});
+await actualizar(env, fetchFalso);
+prueba("…y queda oculta con el motivo", () => {
+  const interno = JSON.parse(kv.get("interno.json"));
+  const maceta = interno.lista.find((k) => k.nombre === "Maceta");
+  assert.equal(maceta.activo, false); assert.match(maceta.motivos.join(), /subió/);
+});
+console.log(`\n${ok} pruebas bien.`);

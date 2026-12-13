@@ -1,0 +1,25 @@
+# Tienda "Decoraciones": un solo Worker con la tienda (carpeta publico/) y el motor de precios (src/).
+# Va en la cuenta de Cloudflare de Decoraciones, NO en la de TCC.
+name = "decoraciones"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+workers_dev = true
+keep_vars = true
+
+[assets]
+directory = "./publico"
+binding = "ASSETS"
+# Las rutas /api/* y /foto/* las atiende el motor; el resto es la tienda.
+run_worker_first = ["/api/*", "/foto/*", "/admin/*"]
+
+# Base de datos donde el motor guarda el catálogo. Crear con:
+#   npx wrangler kv namespace create CATALOGO
+# y pegar acá el id que devuelve.
+[[kv_namespaces]]
+binding = "CATALOGO"
+id = "PEGAR_ID_DEL_KV"
+
+# Corre cada 10 minutos: lee hasta 40 páginas de proveedores por vez, de la más vieja a la más nueva.
+# Así todo el catálogo se vuelve a leer en mucho menos de 6 horas.
+[triggers]
+crons = ["*/10 * * * *"]

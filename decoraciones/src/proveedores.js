@@ -1,0 +1,85 @@
+// ============================================================
+//  PROVEEDORES: de dónde salen los productos y cómo se lee cada tienda
+// ============================================================
+//  Esto es solo para el motor y para el panel de Gerardo: el cliente nunca ve
+//  el nombre de la tienda, sus links ni sus códigos.
+//
+//  Cada "página" es una lista de productos con precio. El motor las va leyendo
+//  de a tandas (las más viejas primero) y arma el catálogo con lo que encontró.
+//  Para sumar una tienda o una categoría, se agrega una línea acá.
+
+const rango = (n) => Array.from({ length: n }, (_, i) => i + 1);
+
+// Tiendas con catálogo propio en Rails (mismo sistema en las dos): lista con precio en el HTML.
+const rails = (base, rutas, extra = {}) =>
+  rutas.flatMap(([ruta, paginas, categoria]) =>
+    rango(paginas).map((p) => ({ url: `${base}${ruta}${p > 1 ? `?page=${p}` : ""}`, categoria, ...extra })));
+
+export const PROVEEDORES = {
+  // Ciudad del Este. Precios en dólares en la web. Envía a todo el país por transportadora.
+  casaamericana: {
+    nombre: "Casa Americana",
+    lector: "rails",
+    moneda: "USD",
+    nombreDesdeLink: true,   // el link trae el nombre en castellano (la lista a veces viene en portugués)
+    contacto: "https://casaamericana.com.py",
+    paginas: rails("https://casaamericana.com.py/categorias/", [
+      ["decoracion-y-accesorios-para-el-hogar", 16],
+      ["velas-e-inciensos", 4, "velas"],
+      ["decoracion-navidena", 10, "navidad"],
+      ["arboles-y-adornos-para-arbol", 10, "navidad"],
+      ["figuras-y-escenarios-navidenos", 6, "navidad"],
+      ["articulos-de-mesa-navidena", 4, "navidad"],
+    ]),
+  },
+
+  // Ciudad del Este. Precios en guaraníes. Envía a todo el país.
+  shoppingchina: {
+    nombre: "Shopping China",
+    lector: "rails",
+    moneda: "PYG",
+    contacto: "https://www.shoppingchina.com.py",
+    paginas: rails("https://www.shoppingchina.com.py/", [
+      ["casa-y-decoracion/decoracion", 4],
+      ["casa-y-decoracion/figura", 3],
+      ["casa-y-decoracion/florero", 2, "floreros"],
+      ["casa-y-decoracion/macetero", 2, "floreros"],
+      ["casa-y-decoracion/plantas-flores", 2, "floreros"],
+      ["casa-y-decoracion/cuadro", 2, "cuadros"],
+      ["casa-y-decoracion/porta-retrato", 2, "cuadros"],
+      ["casa-y-decoracion/velas", 2, "velas"],
+      ["casa-y-decoracion/candelabro", 1, "velas"],
+      ["casa-y-decoracion/reloj", 2, "espejos"],
+      ["casa-y-decoracion/espejo", 2, "espejos"],
+      ["navidenos", 4, "navidad"],
+    ]),
+  },
+
+  // Ciudad del Este (WooCommerce). Precio y stock exactos por su lista pública de productos.
+  hogarcenter: {
+    nombre: "Hogar Center",
+    lector: "woocommerce",
+    moneda: "PYG",
+    contacto: "https://www.hogarcenterpy.com",
+    paginas: [
+      [44, null], [92, "floreros"], [441, "floreros"], [440, "floreros"], [447, "navidad"], [301, "navidad"],
+      [363, "velas"], [313, "velas"], [331, "velas"], [282, "velas"],
+    ].map(([cat, categoria]) => ({ url: `https://www.hogarcenterpy.com/wp-json/wc/store/v1/products?category=${cat}&per_page=100`, categoria })),
+  },
+
+  // Asunción (Shopify). Precio y disponibilidad exactos por su lista pública de productos.
+  casaparana: {
+    nombre: "Casa Paraná",
+    lector: "shopify",
+    moneda: "PYG",
+    contacto: "https://www.casaparana.com.py",
+    paginas: [
+      ["decoracion-1", null], ["navidad", "navidad"],
+    ].map(([col, categoria]) => ({ url: `https://www.casaparana.com.py/collections/${col}/products.json?limit=250`, categoria })),
+  },
+};
+
+// Todas las páginas con un código corto y estable (para guardarlas en la base).
+export function todasLasPaginas() {
+  return Object.entries(PROVEEDORES).flatMap(([prov, p]) => p.paginas.map((pg) => ({ ...pg, prov, clave: `${prov}|${pg.url}` })));
+}
