@@ -290,7 +290,8 @@ export async function estadoAnonimo(env, ahora = Date.now()) {
   const cat = catalogoTiendas(paginas, ahora);
   const porTienda = {};
   for (const [t, r] of Object.entries(cat.resumen)) porTienda[TIENDAS_NUEVAS[t].digito] = r;
-  const errores = Object.values(paginas).filter((p) => p.error).slice(0, 5).map((p) => tapar(p.error));
+  // Los errores más recientes primero (los viejos pueden ser de un problema ya arreglado)
+  const errores = Object.values(paginas).filter((p) => p.error).sort((a, b) => (b.intento || 0) - (a.intento || 0)).slice(0, 5).map((p) => tapar(p.error));
   return { guardado: true, corrida: corrida && { ...corrida, hace: Math.round((ahora - corrida.ts) / 60000) + " min" }, paginas: Object.keys(paginas).length, visibles: cat.items.length, porTienda, errores };
 }
 
