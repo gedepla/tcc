@@ -24,13 +24,9 @@ No toca nada de TCC: todo está en la carpeta `decoraciones/` de la rama `decora
 Todo se hace en el navegador, en **dash.cloudflare.com**, con la sesión iniciada en la **cuenta nueva** (no la de TCC).
 Arriba a la izquierda se ve el nombre de la cuenta: fijate que sea la nueva antes de empezar.
 
-### Paso 1. Crear la base de datos del catálogo
-1. Menú de la izquierda: **Storage & Databases → Workers KV** (en español: "Almacenamiento y bases de datos → KV").
-2. Botón **Create** (Crear). Nombre: `CATALOGO`. Crear.
-3. Copiá el **ID** que aparece al lado de `CATALOGO` (una tira larga de letras y números).
-4. Mandame ese ID por el chat y yo lo pongo en el archivo `wrangler.toml` de la rama.
-   (Si lo querés hacer vos: en GitHub abrí `decoraciones/wrangler.toml` en la rama `decoraciones`, tocá el lápiz,
-   reemplazá `PEGAR_ID_DEL_KV` por el ID y guardá con "Commit changes".)
+### Paso 1. Base de datos del catálogo
+No hace falta crearla a mano: en la primera publicación Cloudflare crea sola la base `CATALOGO`
+(porque `wrangler.toml` no trae un id) y después la reutiliza.
 
 ### Paso 2. Conectar el repositorio
 1. Menú de la izquierda: **Compute (Workers) → Workers & Pages**. Botón **Create** → pestaña **Workers** → **Import a repository**.

@@ -12,12 +12,10 @@ binding = "ASSETS"
 # Las rutas /api/* y /foto/* las atiende el motor; el resto es la tienda.
 run_worker_first = ["/api/*", "/foto/*", "/admin/*"]
 
-# Base de datos donde el motor guarda el catálogo. Crear con:
-#   npx wrangler kv namespace create CATALOGO
-# y pegar acá el id que devuelve.
+# Base de datos donde el motor guarda el catálogo. Sin "id": Cloudflare la crea sola
+# en la primera publicación y después la reutiliza.
 [[kv_namespaces]]
 binding = "CATALOGO"
-id = "PEGAR_ID_DEL_KV"
 
 # Corre cada 10 minutos: lee hasta 40 páginas de proveedores por vez, de la más vieja a la más nueva.
 # Así todo el catálogo se vuelve a leer en mucho menos de 6 horas.
