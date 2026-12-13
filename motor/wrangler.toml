@@ -10,6 +10,12 @@ workers_dev = true
 binding = "CATALOGO"
 id = "b8cd18ddab964487a8f8f594889d263b"
 
+# Base de pedidos (panel /gestor). Plan gratis de D1; no usa KV. Sin "database_id": la primera
+# publicación la crea sola (Wrangler 4.45 o más nuevo) y la deja conectada.
+[[d1_databases]]
+binding = "PEDIDOS"
+database_name = "tcc-pedidos"
+
 # Corre cada 6 minutos: lee 40 tiendas por vez, así los ~1.350 productos se actualizan en ~3,5 horas (menos de 6).
 [triggers]
 # La segunda corrida (minutos 3, 9, 15…) lee las tiendas nuevas; la del minuto 3 además actualiza la sección +18.
