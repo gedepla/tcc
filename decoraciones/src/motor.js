@@ -5,7 +5,7 @@ import { CONFIG } from "./config.js";
 import { PROVEEDORES, todasLasPaginas } from "./proveedores.js";
 import { leerShopify, leerWoo, leerRails } from "./lectores.js";
 
-const UA = "Mozilla/5.0 (compatible; Decoraciones-precios/1.0)";
+const UA = "Mozilla/5.0 (compatible; DecoraStore-precios/1.0)";
 const HORA = 3600 * 1000;
 
 // ---------- Códigos propios (el cliente nunca ve el código del proveedor) ----------

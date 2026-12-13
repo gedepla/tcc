@@ -1,12 +1,12 @@
 // ============================================================
-//  CONFIGURACIÓN DE "DECORACIONES" – lo único que hace falta tocar seguido
+//  CONFIGURACIÓN DE "DECORA STORE" – lo único que hace falta tocar seguido
 // ============================================================
 
 export const CONFIG = {
   // Número de WhatsApp que recibe los pedidos (con 595 adelante, sin el 0).
-  // PROVISORIO: es el de TCC. Cambialo por el de Decoraciones cuando lo tengas.
-  whatsapp: "595992500100",
-  nombreTienda: "Decoraciones",
+  // Decora Store: 0994 508 100.
+  whatsapp: "595994508100",
+  nombreTienda: "Decora Store",
 
   // Ganancia sobre el costo (0.2 = 20 %). Nunca baja de esto.
   margen: 0.2,

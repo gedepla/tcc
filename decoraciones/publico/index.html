@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Decoraciones · Decoración linda y barata para tu casa</title>
+<title>Decora Store · Decoración linda y barata para tu casa</title>
 <meta name="description" content="Adornos, floreros, velas, cuadros y decoración navideña a buen precio. Pedí por WhatsApp y te lo enviamos.">
-<meta property="og:title" content="Decoraciones">
+<meta property="og:title" content="Decora Store">
 <meta property="og:description" content="Decoración linda y barata para tu casa. Pedí por WhatsApp.">
 <meta name="theme-color" content="#b4532a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b4532a'/%3E%3Cpath d='M14 34 32 18l18 16v16H14z' fill='%23fff7ee'/%3E%3Ccircle cx='32' cy='38' r='5' fill='%23e3a04a'/%3E%3C/svg%3E">
@@ -67,9 +67,9 @@ footer{text-align:center;color:var(--suave);font-size:.85rem;padding:24px 14px 4
 <body>
 <header>
   <div class="top">
-    <a class="logo" href="./" aria-label="Decoraciones, inicio">
+    <a class="logo" href="./" aria-label="Decora Store, inicio">
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#b4532a"/><path d="M14 34 32 18l18 16v16H14z" fill="#fff7ee"/><circle cx="32" cy="38" r="5" fill="#e3a04a"/></svg>
-      <span>Decoraciones</span>
+      <span>Decora Store</span>
     </a>
     <div class="buscar"><input id="q" type="search" placeholder="Buscar: florero, vela, adorno…" aria-label="Buscar productos"></div>
     <button class="carro" id="abrirCarro" aria-label="Ver mi pedido">Pedido <b id="cuenta">0</b></button>
@@ -106,7 +106,7 @@ const $ = (s) => document.querySelector(s);
 const gs = (n) => Number(n).toLocaleString("es-PY") + " Gs";
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const POR_PAGINA = 40;
-let PRODUCTOS = [], CATS = {}, WHATSAPP = "595992500100";
+let PRODUCTOS = [], CATS = {}, WHATSAPP = "595994508100";
 let cat = "todo", texto = "", mostrados = POR_PAGINA;
 let carrito = JSON.parse(localStorage.getItem("deco-carrito") || "{}");   // { id: cantidad }
 
@@ -161,7 +161,7 @@ function mensaje(ids) {
   const lineas = Object.entries(ids).map(([id, n]) => `• ${n} x ${items[id].n} (${id}) – ${gs(items[id].p * n)}`);
   const total = Object.entries(ids).reduce((s, [id, n]) => s + items[id].p * n, 0);
   const ubic = $("#ubic").value.trim();
-  return `Hola! Quiero hacer este pedido en Decoraciones:\n${lineas.join("\n")}\nTotal: ${gs(total)} + envío` + (ubic ? `\nMi ubicación: ${ubic}` : "");
+  return `Hola! Quiero hacer este pedido en Decora Store:\n${lineas.join("\n")}\nTotal: ${gs(total)} + envío` + (ubic ? `\nMi ubicación: ${ubic}` : "");
 }
 const linkWA = (ids) => "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(mensaje(ids));
 

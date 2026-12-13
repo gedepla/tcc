@@ -1,6 +1,6 @@
-# Tienda "Decoraciones": un solo Worker con la tienda (carpeta publico/) y el motor de precios (src/).
-# Va en la cuenta de Cloudflare de Decoraciones, NO en la de TCC.
-name = "decoraciones"
+# Tienda "Decora Store": un solo Worker con la tienda (carpeta publico/) y el motor de precios (src/).
+# Va en OTRA cuenta de Cloudflare, NO en la de TCC (para no sobrecargarla).
+name = "decora-store"
 main = "src/index.js"
 compatibility_date = "2026-06-01"
 workers_dev = true

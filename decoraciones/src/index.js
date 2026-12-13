@@ -15,7 +15,7 @@ import { CONFIG } from "./config.js";
 
 const gs = (n) => (n == null ? "–" : Number(n).toLocaleString("es-PY") + " Gs");
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const html = (cuerpo, titulo = "Decoraciones · panel") => new Response(`<!doctype html><html lang="es"><head><meta charset="utf-8">
+const html = (cuerpo, titulo = "Decora Store · panel") => new Response(`<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(titulo)}</title><style>
 body{font-family:system-ui,sans-serif;margin:0;padding:16px;background:#f7f3ee;color:#2b2420}h1{font-size:1.25rem}
 table{border-collapse:collapse;width:100%;background:#fff;font-size:.88rem}td,th{padding:6px 8px;border-bottom:1px solid #eee3d8;text-align:left;vertical-align:top}
@@ -35,7 +35,7 @@ async function foto(codigo, env, ctx, req) {
   if (Date.now() - fotosCache.ts > 5 * 60 * 1000) fotosCache = { ts: Date.now(), mapa: JSON.parse((await env.CATALOGO.get("fotos.json")) || "{}") };
   const origen = fotosCache.mapa[codigo];
   if (!origen) return new Response("No existe", { status: 404 });
-  const r = await fetch(origen, { headers: { "User-Agent": "Mozilla/5.0 (compatible; Decoraciones/1.0)", Accept: "image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8" }, cf: { cacheTtl: 604800 } });
+  const r = await fetch(origen, { headers: { "User-Agent": "Mozilla/5.0 (compatible; DecoraStore/1.0)", Accept: "image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8" }, cf: { cacheTtl: 604800 } });
   const tipo = r.headers.get("Content-Type") || "";
   if (!r.ok || !tipo.startsWith("image/")) return new Response("No se pudo traer la foto", { status: 502 });
   const resp = new Response(r.body, { headers: { "Content-Type": tipo, "Cache-Control": "public, max-age=604800" } });
@@ -48,7 +48,7 @@ async function interno(env) {
 }
 
 function paginaReporte(d) {
-  if (!d) return html(`<h1>Decoraciones</h1><p>El motor todavía no corrió. Abrí <code>/admin/actualizar?clave=…</code> para correrlo ahora.</p>`);
+  if (!d) return html(`<h1>Decora Store</h1><p>El motor todavía no corrió. Abrí <code>/admin/actualizar?clave=…</code> para correrlo ahora.</p>`);
   const r = d.reporte;
   const provs = Object.values(r.porProveedor).map((p) => `<tr><td>${esc(p.nombre)}</td><td>${p.leidas} de ${p.paginas}</td><td>${p.conError}</td><td>${p.visibles}</td><td>${p.ocultos}</td></tr>`).join("");
   const filas = d.lista
@@ -56,7 +56,7 @@ function paginaReporte(d) {
     .map((k) => `<tr class="${k.activo ? "" : "off"}"><td>${k.id}</td><td>${esc(k.nombre)}</td><td>${esc(CATEGORIAS[k.categoria])}</td><td>${esc(PROVEEDORES[k.prov]?.nombre)}</td><td>${gs(k.costo)}</td><td>${gs(k.precio)}</td><td>${gs(k.ganancia)}</td><td>${k.activo ? "Visible" : "Oculto: " + esc(k.motivos.join("; "))}</td><td>${k.link ? `<a href="${esc(k.link)}" target="_blank" rel="noopener">ver</a>` : ""}</td></tr>`)
     .join("");
   const errores = (r.errores || []).map((e) => `<li>${esc(e.pagina)}: ${esc(e.error)}</li>`).join("");
-  return html(`<h1>Decoraciones · última lectura</h1>
+  return html(`<h1>Decora Store · última lectura</h1>
 <p>${new Date(r.actualizado).toLocaleString("es-PY", { timeZone: "America/Asuncion" })} · ${r.leidasEstaCorrida} páginas leídas en ${r.segundos} s</p>
 <div class="res"><div><b>${r.visibles}</b> productos visibles</div><div><b>${r.ocultos}</b> ocultos</div></div>
 <div class="box"><table><tr><th>Proveedor</th><th>Páginas leídas</th><th>Con error</th><th>Visibles</th><th>Ocultos</th></tr>${provs}</table></div>
@@ -83,7 +83,7 @@ function paginaCompras(d, texto, clave) {
 <p>Costo total: <b>${gs(total)}</b></p><div class="box"><table><tr><th>Cant.</th><th>Código</th><th>Producto</th><th>Costo</th><th>Precio de venta</th><th></th></tr>${filas}</table></div>`;
     }).join("") || "<p>No encontré códigos (empiezan con D) en el texto.</p>";
   }
-  return html(`<h1>Decoraciones · qué comprar</h1>
+  return html(`<h1>Decora Store · qué comprar</h1>
 <form method="post" action="/admin/compras?clave=${encodeURIComponent(clave)}"><p>Pegá el pedido tal como llegó por WhatsApp:</p>
 <textarea name="texto">${esc(texto || "")}</textarea><p><button>Ver qué comprar</button></p></form>${resultado}`);
 }
