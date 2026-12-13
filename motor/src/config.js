@@ -58,7 +58,7 @@ export const CONFIG = {
   // gratis permite ~50 consultas por corrida y el motor ya usa casi todas.
   // 10 páginas por corrida = ~600 cada 6 horas para ~430 páginas de listados: todo se relee en menos de 6 horas.
   // Un producto cuya página no se leyó en las últimas "vigenciaHoras" sale solo de la web.
-  tiendas: { paginasPorCorrida: 10, vigenciaHoras: 6 },
+  tiendas: { paginasPorCorrida: 10, vigenciaHoras: 6, topeCelular: 1000000 },   // celulares: precio final máximo (Gs)
 
   // Fotos: si un kit no tiene fotos propias, usa las fotos de los productos de cada tienda.
   fotosDeProveedores: true,
