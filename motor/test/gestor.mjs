@@ -1,4 +1,4 @@
-// Prueba del gestor de pedidos con una base SQLite local que imita a D1 (sin internet).
+// Correr con: node test/gestor.mjs — Prueba del gestor de pedidos con una base SQLite local que imita a D1 (sin internet).
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { rutasGestor, queFalta, totalDelTexto } from "../src/gestor.js";
