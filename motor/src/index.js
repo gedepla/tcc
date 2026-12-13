@@ -13,7 +13,7 @@
 //  GET /pedidos?clave=TU_CLAVE → pedidos que llegaron por la web
 //  POST /chat        → Karrito, la mascota que responde a los clientes
 //  GET /buscar?q=    → productos que la tienda no tiene: 2 o 3 opciones con foto y precio (ver buscador.js)
-//  POST /pedido-especial → el cliente deja su celular para que le envíen ese producto
+//  POST /pedido-especial → anota el pedido (sin datos del cliente) cuando toca "Pedir ya" y abre WhatsApp
 import { actualizar, aCSV } from "./motor.js";
 import { paginaCompras, proveedorDe } from "./compras.js";
 import { PRODUCTOS } from "./productos.js";
