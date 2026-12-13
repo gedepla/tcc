@@ -96,8 +96,34 @@ a { color: inherit; }
 }
 .nav-search input::placeholder { color: #8a7a6c; }
 .nav-search input:focus { outline: none; border-color: var(--oro); box-shadow: 0 0 0 4px rgba(201, 162, 74, .3); }
-.search-icon { position: absolute; right: 5px; top: 5px; bottom: 5px; width: 36px; border-radius: 50%; background: var(--terracota); color: #fff; display: grid; place-items: center; pointer-events: none; }
-.search-icon svg { width: 17px; height: 17px; }
+.nav-search input { padding-right: 122px; }
+.modo-ia { position: absolute; right: 5px; top: 5px; bottom: 5px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border: 0; border-radius: 999px; background: linear-gradient(135deg, var(--terracota), #cf7a3e); color: #fff; font-size: 12.5px; font-weight: 800; letter-spacing: .02em; box-shadow: 0 3px 10px rgba(184, 87, 43, .35); transition: filter .15s; }
+.modo-ia:hover { filter: brightness(1.08); }
+.modo-ia .chispa { color: #fde7b0; font-size: 14px; }
+
+/* ---------- buscador con IA ---------- */
+.ia-head { background: linear-gradient(125deg, #0b2b20, #1b5640); }
+.ia-head h2 .chispa { color: var(--oro); }
+.ia-body { flex: 1; overflow: auto; padding: 16px 16px 8px; background: var(--surface-soft); display: flex; flex-direction: column; gap: 12px; }
+.burbuja { max-width: 90%; padding: 10px 13px; border-radius: 16px; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; }
+.burbuja.cliente { align-self: flex-end; background: var(--verde); color: #fff; border-bottom-right-radius: 5px; }
+.burbuja.ia { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 5px; }
+.burbuja.ia.pensando { color: var(--muted); font-style: italic; }
+.ia-prods { display: grid; gap: 8px; align-self: stretch; }
+.ia-prod { display: flex; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
+.ia-prod img { width: 64px; height: 64px; object-fit: contain; border-radius: 10px; background: #fff; flex: none; }
+.ia-prod .n { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.35; }
+.ia-prod .n b { display: block; color: var(--terracota); font: 700 15px var(--display); margin-top: 3px; }
+.ia-prod .btn-add { height: 38px; }
+.ia-ideas { display: flex; flex-wrap: wrap; gap: 6px; }
+.ia-ideas button { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 999px; padding: 7px 12px; font-size: 12.5px; font-weight: 600; color: var(--verde); }
+.ia-ideas button:hover { border-color: var(--verde); }
+.ia-form { display: flex; gap: 8px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface); }
+.ia-form input { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: #fff; }
+.ia-form input:focus { outline: none; border-color: var(--verde-mid); box-shadow: 0 0 0 3px rgba(27, 86, 64, .15); }
+.ia-form button { height: 46px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--verde); color: #fff; font-weight: 800; }
+.ia-aviso { font-size: 11px; color: var(--muted); text-align: center; padding: 0 16px 6px; background: var(--surface); }
+.empty .modo-ia-link { display: inline-flex; margin-top: 12px; border: 0; border-radius: 999px; padding: 11px 20px; background: var(--terracota); color: #fff; font-weight: 800; }
 
 .nav-whatsapp {
   display: inline-flex; align-items: center; gap: 9px; padding: 7px 14px; border-radius: 12px;
@@ -363,8 +389,8 @@ a { color: inherit; }
       <span class="brand-words"><strong>Decora <em>Store</em></strong><small>Decoración para tu casa</small></span>
     </a>
     <div class="nav-search">
-      <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Buscá: florero, vela, pesebre…" aria-label="Buscar productos">
-      <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+      <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Buscá o preguntale a la IA: algo para la mesa de Navidad…" aria-label="Buscar productos">
+      <button type="button" class="modo-ia" id="modoIA" aria-label="Buscar con IA"><span class="chispa">✦</span> Modo IA</button>
     </div>
     <a class="nav-whatsapp waLink" href="https://wa.me/595994508100" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#ic-wa"/></svg>
@@ -506,6 +532,20 @@ a { color: inherit; }
     </div>
   </div>
 </div>
+<div class="panel" id="panelIA" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-label="Buscador con IA">
+    <div class="sheet-head ia-head">
+      <div><h2><span class="chispa">✦</span> Modo IA</h2><small>Contame qué querés decorar y te muestro opciones</small></div>
+      <button class="close" id="cerrarIA" type="button" aria-label="Cerrar">×</button>
+    </div>
+    <div class="ia-body" id="charla"></div>
+    <div class="ia-aviso">La IA puede equivocarse: el precio y el stock que valen son los de cada producto.</div>
+    <form class="ia-form" id="formIA">
+      <input id="preguntaIA" autocomplete="off" maxlength="300" placeholder="Ej: regalo para mi mamá hasta 100 mil" aria-label="Qué buscás">
+      <button type="submit">Enviar</button>
+    </form>
+  </div>
+</div>
 <div class="toast" id="aviso" role="status"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -577,7 +617,7 @@ function pintar() {
   const lista = filtrados();
   $("#grilla").innerHTML = lista.slice(0, mostrados).map(tarjeta).join("");
   $("#vacio").hidden = lista.length > 0;
-  $("#vacio").textContent = PRODUCTOS.length ? "No encontramos productos con esa búsqueda." : "Estamos cargando los productos, volvé en unos minutos.";
+  $("#vacio").innerHTML = PRODUCTOS.length ? `No encontramos "${esc(texto)}" escrito así.<br><button type="button" class="modo-ia-link" data-iaq>✦ Preguntale a la IA</button>` : "Estamos cargando los productos, volvé en unos minutos.";
   $("#masWrap").hidden = lista.length <= mostrados;
   $("#conteo").textContent = lista.length ? `Mostrando ${Math.min(mostrados, lista.length)} de ${lista.length} productos` : "";
 }
@@ -613,6 +653,35 @@ function pintarCarro() {
 }
 const faltaParaMinimo = () => { const items = porId(); return MINIMO - Object.keys(carrito).reduce((s, id) => s + items[id].p * carrito[id], 0); };
 
+// ---------- buscador con IA ----------
+let charla = [];   // [{ rol: "cliente" | "ia", texto, productos? }]
+const IDEAS = ["Adornos para la mesa de Navidad", "Regalo lindo hasta 100 mil", "Algo para el living con plantas", "Velas que huelan rico"];
+function miniProducto(id) {
+  const p = porId()[id]; if (!p) return "";
+  return `<div class="ia-prod"><img src="/foto/${p.id}" alt=""><div class="n">${esc(p.n)}<b>${gs(p.p)}</b></div><button type="button" class="btn-add" data-sumar="${p.id}" aria-label="Agregar al pedido">+</button></div>`;
+}
+function pintarCharla(pensando) {
+  const html = charla.map((m) => `<div class="burbuja ${m.rol}">${esc(m.texto)}</div>` + (m.productos?.length ? `<div class="ia-prods">${m.productos.map(miniProducto).join("")}</div>` : "")).join("");
+  $("#charla").innerHTML = (charla.length ? html : `<div class="burbuja ia">¡Hola! Soy la IA de Decora Store. Decime qué ambiente querés decorar, para quién es o cuánto querés gastar, y te elijo opciones del catálogo de hoy.</div><div class="ia-ideas">${IDEAS.map((t) => `<button type="button" data-idea="${esc(t)}">${esc(t)}</button>`).join("")}</div>`)
+    + (pensando ? `<div class="burbuja ia pensando">Buscando en el catálogo…</div>` : "");
+  $("#charla").scrollTop = $("#charla").scrollHeight;
+}
+async function preguntarIA(texto) {
+  texto = String(texto || "").trim(); if (!texto) return;
+  charla.push({ rol: "cliente", texto }); pintarCharla(true);
+  try {
+    const r = await fetch("/api/asistente", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mensajes: charla.slice(-8).map(({ rol, texto }) => ({ rol, texto })) }) }).then((x) => x.json());
+    charla.push({ rol: "ia", texto: r.texto || "No encontré algo así.", productos: r.productos || [] });
+  } catch { charla.push({ rol: "ia", texto: "Uy, ahora no pude buscar. Probá de nuevo o escribinos por WhatsApp." }); }
+  pintarCharla(false);
+}
+function abrirIA(si, texto) {
+  $("#panelIA").classList.toggle("open", si); $("#panelIA").setAttribute("aria-hidden", !si);
+  if (!si) return;
+  pintarCharla(false);
+  if (texto) preguntarIA(texto); else setTimeout(() => $("#preguntaIA").focus(), 50);
+}
+
 function abrir(si) { $("#panel").classList.toggle("open", si); $("#panel").setAttribute("aria-hidden", !si); if (si) pintarCarro(); }
 function irACatalogo() {
   const alto = document.querySelector(".site-header").offsetHeight;
@@ -638,6 +707,9 @@ document.addEventListener("click", (e) => {
   else if (t.id === "mas") { mostrados += POR_PAGINA; pintar(); }
   else if (t.id === "enviar" && faltaParaMinimo() > 0) { e.preventDefault(); avisar("Te faltan " + gs(faltaParaMinimo()) + " para el mínimo"); }
   else if (t.id === "abrirCarro") abrir(true);
+  else if (t.id === "modoIA" || t.dataset.iaq !== undefined) { const q = $("#q").value.trim(); abrir(false); abrirIA(true, q); }
+  else if (t.id === "cerrarIA") abrirIA(false);
+  else if (t.dataset.idea) preguntarIA(t.dataset.idea);
   else if (t.id === "cerrar") abrir(false);
   else if (t.id === "gps") {
     if (!navigator.geolocation) return avisar("Tu teléfono no comparte la ubicación");
@@ -645,10 +717,17 @@ document.addEventListener("click", (e) => {
   }
 });
 $("#panel").addEventListener("click", (e) => { if (e.target.id === "panel") abrir(false); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") abrir(false); });
+$("#panelIA").addEventListener("click", (e) => { if (e.target.id === "panelIA") abrirIA(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { abrir(false); abrirIA(false); } });
+$("#formIA").addEventListener("submit", (e) => { e.preventDefault(); const i = $("#preguntaIA"); preguntarIA(i.value); i.value = ""; });
 $("#ubic").addEventListener("input", () => { if (Object.keys(carrito).length && faltaParaMinimo() <= 0) $("#enviar").href = linkWA(carrito); });
 $("#q").addEventListener("input", (e) => { texto = e.target.value; mostrados = POR_PAGINA; pintar(); });
-$("#q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.target.blur(); irACatalogo(); } });
+$("#q").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  const q = e.target.value.trim(); e.target.blur();
+  // una frase ("algo para…", "regalo hasta 100 mil") o sin resultados: la responde la IA
+  if (q && (!filtrados().length || q.split(/\s+/).length >= 4 || /\d/.test(q))) abrirIA(true, q); else irACatalogo();
+});
 
 (async () => {
   $("#grilla").innerHTML = '<div class="skeleton"></div>'.repeat(10);

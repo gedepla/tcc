@@ -4,6 +4,7 @@
 //  Para el cliente:
 //    /                       la tienda (carpeta publico/)
 //    /api/productos.json     productos visibles: código, nombre, precio y categoría (sin costo ni proveedor)
+//    /api/asistente (POST)   buscador con IA: el cliente escribe qué busca y la IA elige del catálogo
 //    /foto/D123ABC           foto del producto, servida por la tienda (no se ve de qué página sale)
 //  Solo para Gerardo (con la clave que se carga como secreto CLAVE):
 //    /admin/reporte?clave=…     qué pasó en la última lectura, costo, precio y ganancia de cada producto
@@ -12,6 +13,7 @@
 import { actualizar, CATEGORIAS } from "./motor.js";
 import { PROVEEDORES } from "./proveedores.js";
 import { CONFIG } from "./config.js";
+import { responderAsistente } from "./asistente.js";
 
 const gs = (n) => (n == null ? "–" : Number(n).toLocaleString("es-PY") + " Gs");
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -99,6 +101,10 @@ export default {
     }
     if (url.pathname === "/api/config.json") {
       return Response.json({ whatsapp: CONFIG.whatsapp, nombre: CONFIG.nombreTienda, pedidoMinimo: CONFIG.pedidoMinimo }, { headers: { "Cache-Control": "public, max-age=300" } });
+    }
+    if (url.pathname === "/api/asistente") {
+      if (req.method !== "POST") return new Response("Usá POST", { status: 405 });
+      return Response.json(await responderAsistente(req, env), { headers: { "Cache-Control": "no-store" } });
     }
     const f = url.pathname.match(/^\/foto\/(D[0-9A-Z]{6})$/);
     if (f) return foto(f[1], env, ctx, new Request(url.origin + url.pathname));

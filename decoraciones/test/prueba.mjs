@@ -115,4 +115,37 @@ prueba("…y queda oculta con el motivo", () => {
   const maceta = interno.lista.find((k) => k.nombre === "Maceta");
   assert.equal(maceta.activo, false); assert.match(maceta.motivos.join(), /subió/);
 });
+const { presupuesto, relacionados, separarProductos, responderAsistente } = await import("../src/asistente.js");
+const muestra = [
+  { id: "D000001", n: "Florero de vidrio tallado 18 cm", p: 25900, c: "floreros" },
+  { id: "D000002", n: "Set 3 bolas navideñas rojas", p: 11900, c: "navidad" },
+  { id: "D000003", n: "Vela aromática vainilla", p: 18900, c: "velas" },
+  { id: "D000004", n: "Estatua de resina ave 46 cm", p: 270900, c: "adornos" },
+];
+prueba("Buscador IA: entiende presupuestos", () => {
+  assert.equal(presupuesto("algo hasta 100 mil"), 100000);
+  assert.equal(presupuesto("hasta 150.000 gs"), 150000);
+  assert.equal(presupuesto("un florero lindo"), null);
+});
+prueba("Buscador IA: elige lo relacionado y respeta el presupuesto", () => {
+  assert.equal(relacionados(muestra, "un florero para la mesa")[0].id, "D000001");
+  assert.equal(relacionados(muestra, "adornos para el árbol de navidad")[0].id, "D000002");
+  assert.ok(!relacionados(muestra, "estatua hasta 50 mil").slice(0, 1).some((p) => p.id === "D000004"));
+});
+prueba("Buscador IA: los códigos se vuelven tarjetas y no se inventan", () => {
+  const r = separarProductos("Te queda lindo el Florero [D000001] y la Vela [D000003]. Otro [DZZZZZZ].", muestra);
+  assert.deepEqual(r.productos, ["D000001", "D000003"]);
+  assert.ok(!/\[D/.test(r.texto));
+});
+const kvIA = new Map([["publico.json", JSON.stringify({ productos: muestra })]]);
+const pedirIA = (texto) => new Request("https://x/api/asistente", { method: "POST", body: JSON.stringify({ mensajes: [{ rol: "cliente", texto }] }) });
+const conIA = await responderAsistente(pedirIA("velas que huelan rico"), { CATALOGO: { get: async (k) => kvIA.get(k) }, AI: { run: async (_m, o) => {
+  assert.ok(!/casaparana|hogarcenter|shoppingchina|casaamericana|http|costo:/i.test(o.messages[0].content), "la IA no ve costos ni proveedores");
+  return { response: "Para perfumar el living, la Vela aromática vainilla [D000003] es ideal." };
+} } });
+const sinIA = await responderAsistente(pedirIA("velas que huelan rico"), { CATALOGO: { get: async (k) => kvIA.get(k) }, AI: { run: async () => { throw new Error("límite"); } } });
+prueba("Buscador IA: responde con IA y, si la IA falla, busca por palabras", () => {
+  assert.deepEqual(conIA.productos, ["D000003"]); assert.equal(conIA.motor, "ia");
+  assert.equal(sinIA.motor, "palabras"); assert.equal(sinIA.productos[0], "D000003");
+});
 console.log(`\n${ok} pruebas bien.`);

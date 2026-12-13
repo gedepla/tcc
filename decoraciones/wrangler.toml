@@ -22,3 +22,8 @@ binding = "CATALOGO"
 # Así todo el catálogo se vuelve a leer en mucho menos de 6 horas.
 [triggers]
 crons = ["*/10 * * * *"]
+
+# IA de Cloudflare para el buscador con IA ("Modo IA"). Gratis en el plan Free, sin tarjeta:
+# si se pasa del límite diario no cobra, falla, y la tienda busca por palabras.
+[ai]
+binding = "AI"
