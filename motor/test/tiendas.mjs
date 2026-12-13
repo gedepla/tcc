@@ -184,3 +184,14 @@ for (const [t, v] of Object.entries(TIENDAS_NUEVAS)) assert.equal(tiendaDeId(v.d
 assert.equal(tarjetas('<a href="/producto/x-1">A Gs. 1</a><a href="/otra">B Gs. 9.999</a>', "https://www.shoppingchina.com.py/", (u) => (u.match(/-(\d+)$/) || [])[1])[0].texto, "A Gs. 1");
 
 console.log("✓ tiendas nuevas: Cellshop, Shopping China, SAX, Atlántico Shop y Elegancia leen productos, precios y stock");
+
+// ---------- Estado anónimo: sin nombres de tiendas ----------
+{
+  const { estadoAnonimo } = await import("../src/tiendas.js");
+  const m = new Map([["tiendas", JSON.stringify({ paginas: { "sax|perfumes-y-cosmeticos|1": { ts: 0, intento: Date.now(), error: "SAX Department Store respondió 403 (saxdepartment.com)", items: [] } }, corrida: { ts: Date.now(), leidas: 1, errores: 1 } })]]);
+  const e = await estadoAnonimo({ CATALOGO: { get: async (k) => m.get(k) ?? null } });
+  const txt = JSON.stringify(e);
+  for (const v of Object.values(TIENDAS_NUEVAS)) { assert.ok(!txt.includes(v.nombre) && !txt.includes(v.web), "sin " + v.nombre); }
+  assert.match(e.errores[0], /tienda 4 respondió 403/);
+  console.log("✓ estado anónimo sin nombres de tiendas");
+}

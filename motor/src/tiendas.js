@@ -270,8 +270,22 @@ export async function actualizarTiendas(env, fetchFn = fetch, cuantas = CONFIG.t
   const catalogo = catalogoTiendas(paginas, ahora);
   // Una sola escritura por corrida (límite gratis de Cloudflare: 1.000 por día en toda la cuenta).
   // El catálogo visible se arma al leerlo (leerCatalogoTiendas).
-  await env.CATALOGO.put("tiendas", JSON.stringify({ paginas }));
+  await env.CATALOGO.put("tiendas", JSON.stringify({ paginas, corrida: { ts: ahora, leidas: tanda.length, errores: errores.length } }));
   return { leidas: tanda.length, errores, visibles: catalogo.items.length, resumen: catalogo.resumen };
+}
+
+// Estado público y anónimo (sin nombres ni webs de las tiendas: el cliente nunca debe saber quién provee).
+// Sirve para ver desde afuera si la lectura anda: /tiendas-estado
+export async function estadoAnonimo(env, ahora = Date.now()) {
+  const crudo = await env.CATALOGO.get("tiendas");
+  if (!crudo) return { guardado: false };
+  const { paginas = {}, corrida = null } = JSON.parse(crudo);
+  const tapar = (t) => Object.values(TIENDAS_NUEVAS).reduce((x, v) => x.split(v.nombre).join("tienda " + v.digito).split(v.web).join("web " + v.digito), String(t || ""));
+  const cat = catalogoTiendas(paginas, ahora);
+  const porTienda = {};
+  for (const [t, r] of Object.entries(cat.resumen)) porTienda[TIENDAS_NUEVAS[t].digito] = r;
+  const errores = Object.values(paginas).filter((p) => p.error).slice(0, 5).map((p) => tapar(p.error));
+  return { guardado: true, corrida: corrida && { ...corrida, hace: Math.round((ahora - corrida.ts) / 60000) + " min" }, paginas: Object.keys(paginas).length, visibles: cat.items.length, porTienda, errores };
 }
 
 // Catálogo de las tiendas nuevas para la web, armado desde lo guardado. Se recuerda mientras no cambie.
