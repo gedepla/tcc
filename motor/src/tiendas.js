@@ -266,9 +266,21 @@ export async function actualizarTiendas(env, fetchFn = fetch, cuantas = CONFIG.t
   // Páginas que ya no existen en LISTADOS: afuera
   for (const k of Object.keys(paginas)) if (!LISTADOS[k.split("|").slice(0, 2).join("|")]) delete paginas[k];
   const catalogo = catalogoTiendas(paginas, ahora);
+  // Una sola escritura por corrida (límite gratis de Cloudflare: 1.000 por día en toda la cuenta).
+  // El catálogo visible se arma al leerlo (leerCatalogoTiendas).
   await env.CATALOGO.put("tiendas", JSON.stringify({ paginas }));
-  await env.CATALOGO.put("tiendas.json", JSON.stringify(catalogo));
   return { leidas: tanda.length, errores, visibles: catalogo.items.length, resumen: catalogo.resumen };
+}
+
+// Catálogo de las tiendas nuevas para la web, armado desde lo guardado. Se recuerda mientras no cambie.
+let memo = { crudo: null, catalogo: null };
+export async function leerCatalogoTiendas(env, ahora = Date.now()) {
+  const crudo = (await env.CATALOGO.get("tiendas")) || "{}";
+  // Mismo dato y menos de 10 minutos: se reusa (las páginas vencen a las 6 horas, el margen sobra).
+  if (memo.crudo === crudo && ahora - memo.ahora < 10 * 60e3) return memo.catalogo;
+  const catalogo = catalogoTiendas(JSON.parse(crudo).paginas || {}, ahora);
+  memo = { crudo, catalogo, ahora };
+  return catalogo;
 }
 
 // Junta lo vigente (leído en las últimas 6 horas), sin repetir, con el precio de venta.

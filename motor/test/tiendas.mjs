@@ -1,7 +1,7 @@
 // Prueba sin internet de las tiendas nuevas (tiendas.js): cada tienda con el formato que
 // publica en su web (visto el 13/12/2026), filtros, códigos, rotación y lista de compras.
 import assert from "node:assert/strict";
-import { LISTADOS, TIENDAS_NUEVAS, leerListado, clasificar, paginasPendientes, actualizarTiendas, catalogoTiendas, filasCSVTiendas, tarjetas, tiendaDeId } from "../src/tiendas.js";
+import { LISTADOS, TIENDAS_NUEVAS, leerCatalogoTiendas, leerListado, clasificar, paginasPendientes, actualizarTiendas, catalogoTiendas, filasCSVTiendas, tarjetas, tiendaDeId } from "../src/tiendas.js";
 import { precioDeVenta, aCSV } from "../src/motor.js";
 import { comprasTiendas } from "../src/compras.js";
 import { CONFIG } from "../src/config.js";
@@ -134,12 +134,13 @@ for (const [t, v] of Object.entries(TIENDAS_NUEVAS)) assert.equal(tiendaDeId(v.d
 
 // ---------- Corrida completa con KV simulado ----------
 {
-  const m = new Map(); const env = { CATALOGO: { get: async (k) => m.get(k) ?? null, put: async (k, v) => m.set(k, v) } };
+  const m = new Map(); const escrituras = []; const env = { CATALOGO: { get: async (k) => m.get(k) ?? null, put: async (k, v) => { escrituras.push(k); m.set(k, v); } } };
   const mapa = [["shoppingchina", SHOPPING], ["saxdepartment", SAX], ["atlanticoshop", (u) => (/page=1$/.test(u) ? resp(ATLANTICO) : resp("<html></html>"))],
     ["eleganciacompany", ELEGANCIA], ["cellshop", (u) => (u.includes("22526") ? resp(CELLSHOP_NB) : resp(CELLSHOP))]];
   let r = await actualizarTiendas(env, fetchDe(mapa), Object.keys(LISTADOS).length);
   assert.equal(r.errores.length, 0);
-  let cat = JSON.parse(m.get("tiendas.json"));
+  assert.deepEqual(escrituras, ["tiendas"], "una sola escritura en Cloudflare por corrida");
+  let cat = await leerCatalogoTiendas(env);
   const ids = cat.items.map((i) => i.id);
   assert.equal(new Set(ids).size, ids.length, "sin repetidos");
   for (const i of cat.items) assert.equal(i.precio, precioDeVenta(i.c, i.k));
@@ -154,7 +155,7 @@ for (const [t, v] of Object.entries(TIENDAS_NUEVAS)) assert.equal(tiendaDeId(v.d
   m.set("tiendas", JSON.stringify(est));
   r = await actualizarTiendas(env, caida, 1);
   assert.equal(r.errores.length, 1); assert.match(r.errores[0], /SAX Department Store respondió 503/);
-  cat = JSON.parse(m.get("tiendas.json"));
+  cat = await leerCatalogoTiendas(env);
   assert.equal(cat.resumen.sax.productos, 0, "SAX sin leer hace más de 6 horas: sus productos salen de la web");
   const fresco = catalogoTiendas(JSON.parse(m.get("tiendas")).paginas, Date.now());
   assert.ok(fresco.items.every((i) => i.t !== "sax"));

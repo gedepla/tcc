@@ -337,10 +337,9 @@ export async function actualizar(env, fetchFn = fetch) {
     productos: Object.fromEntries(Object.entries(lecturas).filter(([, l]) => l.error || l.stock === false).map(([c, l]) => [c, { nombre: PRODUCTOS[c]?.muestra, ...l }])),
   };
 
-  // Para no pasar el límite gratis de escrituras (1.000 por día), el CSV se arma al pedirlo
-  // y las descripciones se guardan solo cuando cambian.
+  // Para no pasar el límite gratis de escrituras (1.000 por día), el CSV se arma al pedirlo,
+  // las descripciones se guardan solo cuando cambian y el reporte va dentro de "estado" (una escritura menos por corrida).
   await env.CATALOGO.put("catalogo.json", JSON.stringify(kits));
-  await env.CATALOGO.put("reporte", JSON.stringify(reporte));
   if (cambiadas.length || !estado.firmas) {
     const descripciones = { ...(estado.descripciones || {}), ...JSON.parse((await env.CATALOGO.get("descripciones")) || "{}") };
     for (const [c, l] of cambiadas) { descripciones[c] = l.descripcion; firmas[c] = firma(l.descripcion); }
@@ -348,6 +347,6 @@ export async function actualizar(env, fetchFn = fetch) {
     await env.CATALOGO.put("descripciones", JSON.stringify(descripciones));
     await env.CATALOGO.put("detalle.json", JSON.stringify(detalleTienda(descripciones)));
   }
-  await env.CATALOGO.put("estado", JSON.stringify({ precios, imagenes, firmas, lecturas: lecturasGuardadas }));
+  await env.CATALOGO.put("estado", JSON.stringify({ precios, imagenes, firmas, lecturas: lecturasGuardadas, reporte }));
   return reporte;
 }

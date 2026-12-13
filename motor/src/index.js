@@ -13,6 +13,8 @@
 //  GET /pedidos?clave=TU_CLAVE → pedidos que llegaron por la web
 //  POST /chat        → Karrito, la mascota que responde a los clientes
 //  GET /tiendas?clave=TU_CLAVE → cómo va la lectura de las tiendas nuevas (Cellshop, Shopping China, SAX, Atlántico, Elegancia)
+//  GET /buscar?q=    → productos que la tienda no tiene: 2 o 3 opciones con foto y precio (ver buscador.js)
+//  POST /pedido-especial → anota el pedido (sin datos del cliente) cuando toca "Pedir ya" y abre WhatsApp
 import { actualizar, aCSV } from "./motor.js";
 import { paginaCompras, proveedorDe } from "./compras.js";
 import { PRODUCTOS } from "./productos.js";
@@ -20,9 +22,10 @@ import { TODOS as KITS } from "./sueltos.js";
 import { filasPlanilla, paginaPlanilla, planillaCSV } from "./planilla.js";
 import { responderChat } from "./chat.js";
 import { actualizarAdultos } from "./adultos.js";
-import { actualizarTiendas, filasCSVTiendas, TIENDAS_NUEVAS } from "./tiendas.js";
+import { actualizarTiendas, filasCSVTiendas, leerCatalogoTiendas, TIENDAS_NUEVAS } from "./tiendas.js";
 import { CONFIG } from "./config.js";
 import { guardarPedido, paginaPedidos, avisarPorCorreo } from "./pedidos.js";
+import { rutasBuscador } from "./buscador.js";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=300" };
 const gs = (n) => (n == null ? "–" : n.toLocaleString("es-PY") + " Gs");
@@ -50,8 +53,13 @@ ${avisos ? `<h2>Tiendas que no respondieron (se usó el último precio)</h2><ul>
 }
 
 // Productos de las tiendas nuevas que hoy están a la venta (ver tiendas.js)
+// El reporte ahora va dentro de "estado"; si todavía no corrió la versión nueva, se usa la llave vieja.
+async function leerReporte(env) {
+  const e = JSON.parse((await env.CATALOGO.get("estado")) || "{}");
+  return e.reporte || JSON.parse((await env.CATALOGO.get("reporte")) || "null");
+}
 async function itemsTiendas(env) {
-  return (JSON.parse((await env.CATALOGO.get("tiendas.json")) || "{}").items) || [];
+  return (await leerCatalogoTiendas(env)).items || [];
 }
 function paginaTiendas(d) {
   const filas = Object.entries(TIENDAS_NUEVAS).map(([t, v]) => {
@@ -92,6 +100,10 @@ async function foto(url, ctx) {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    if (url.pathname.startsWith("/buscar") || url.pathname === "/pedido-especial") {
+      const r = await rutasBuscador(req, env, ctx, url);
+      if (r) return r;
+    }
     if (url.pathname === "/pedido") {
       const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
       if (req.method === "OPTIONS") return new Response(null, { headers: cors });
@@ -169,14 +181,14 @@ export default {
     }
     if (url.pathname === "/reporte") {
       if (!env.CLAVE || url.searchParams.get("clave") !== env.CLAVE) return new Response("Clave incorrecta", { status: 401 });
-      const r = JSON.parse((await env.CATALOGO.get("reporte")) || "null");
+      const r = await leerReporte(env);
       const k = JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]");
       return new Response(paginaReporte(r, k), { headers: { "Content-Type": "text/html; charset=utf-8" } });
     }
     if (url.pathname === "/tiendas") {
       if (!env.CLAVE || url.searchParams.get("clave") !== env.CLAVE) return new Response("Clave incorrecta", { status: 401 });
       if (url.searchParams.get("leer")) await actualizarTiendas(env, fetch, Math.min(30, Number(url.searchParams.get("leer")) || 5));
-      const d = JSON.parse((await env.CATALOGO.get("tiendas.json")) || '{"items":[],"resumen":{}}');
+      const d = await leerCatalogoTiendas(env);
       return new Response(paginaTiendas(d), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
     }
     if (url.pathname === "/foto") return foto(url, ctx);
@@ -201,7 +213,7 @@ export default {
       if (!env.CLAVE || url.searchParams.get("clave") !== env.CLAVE) return new Response("Clave incorrecta", { status: 401 });
       const estado = JSON.parse((await env.CATALOGO.get("estado")) || "{}");
       const catalogo = JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]");
-      const rep = JSON.parse((await env.CATALOGO.get("reporte")) || "null");
+      const rep = await leerReporte(env);
       const filas = filasPlanilla(catalogo, estado.lecturas || {}, estado.imagenes || {});
       if (url.pathname === "/planilla.csv") {
         const adultos = (JSON.parse((await env.CATALOGO.get("adultos.json")) || "{}").items) || [];
