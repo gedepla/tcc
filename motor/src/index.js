@@ -15,6 +15,8 @@
 //  GET /tiendas?clave=TU_CLAVE → cómo va la lectura de las tiendas nuevas (Cellshop, Shopping China, SAX, Atlántico, Elegancia)
 //  GET /buscar?q=    → productos que la tienda no tiene: 2 o 3 opciones con foto y precio (ver buscador.js)
 //  POST /pedido-especial → anota el pedido (sin datos del cliente) cuando toca "Pedir ya" y abre WhatsApp
+//  GET /gestor       → panel privado de pedidos con estados, fotos y notas (ver gestor.js; pide la clave)
+//  POST /pedido-nuevo → la tienda anota cada "Pedir ya" con su código TCC-XXXXX (base D1, no KV)
 import { actualizar, aCSV } from "./motor.js";
 import { paginaCompras, proveedorDe } from "./compras.js";
 import { PRODUCTOS } from "./productos.js";
@@ -26,6 +28,7 @@ import { actualizarTiendas, filasCSVTiendas, leerCatalogoTiendas, TIENDAS_NUEVAS
 import { CONFIG } from "./config.js";
 import { guardarPedido, paginaPedidos, avisarPorCorreo } from "./pedidos.js";
 import { rutasBuscador } from "./buscador.js";
+import { rutasGestor, crearPedido } from "./gestor.js";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=300" };
 const gs = (n) => (n == null ? "–" : n.toLocaleString("es-PY") + " Gs");
@@ -100,6 +103,8 @@ async function foto(url, ctx) {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    const gestor = await rutasGestor(req, env, url);
+    if (gestor) return gestor;
     if (url.pathname.startsWith("/buscar") || url.pathname === "/pedido-especial") {
       const r = await rutasBuscador(req, env, ctx, url);
       if (r) return r;
@@ -110,6 +115,8 @@ export default {
       if (req.method !== "POST") return new Response("Usá POST", { status: 405, headers: cors });
       const { pedido, ...r } = await guardarPedido(req, env);
       if (pedido) r.correo = await avisarPorCorreo(env, pedido, url.origin);
+      // También queda en el gestor de pedidos (si la base D1 está conectada).
+      if (pedido && env.PEDIDOS) { try { await crearPedido(env.PEDIDOS, { texto: pedido.texto, celular: pedido.celular, origen: "web" }); } catch (e) {} }
       return Response.json(r, { status: r.ok ? 200 : 400, headers: { ...cors, "Cache-Control": "no-store" } });
     }
     if (url.pathname === "/config-correo") {

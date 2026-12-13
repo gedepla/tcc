@@ -2361,6 +2361,28 @@ function tipoSticker(k) {
   return k.suelto ? `<span class="sticker es-prod">Producto</span>` : `<span class="sticker es-kit">${esRegalo(k) ? "🎁 Kit de regalo" : "📦 Kit"}${k.items.length > 1 ? " · " + k.items.length + " productos" : ""}</span>`;
 }
 // "Pedir ya": va directo a WhatsApp con ese producto, sin pasar por el carrito
+// Cada "Pedir ya" lleva un código de pedido (TCC-XXXXX) y queda anotado en el gestor de pedidos del motor
+// (solo el texto del pedido, sin datos del cliente). Si el aviso falla, WhatsApp se abre igual.
+function codigoPedido() {
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", b = crypto.getRandomValues(new Uint8Array(5));
+  return "TCC-" + [...b].map((x) => abc[x % abc.length]).join("");
+}
+function anotarPedido(a) {
+  try {
+    const u = new URL(a.href);
+    if (u.hostname !== "wa.me") return;
+    let t = u.searchParams.get("text") || "";
+    if (!t || /Pedido TCC-/.test(t)) return;
+    const codigo = codigoPedido();
+    t = "🧾 Pedido " + codigo + "\n" + t;
+    a.href = "https://wa.me" + u.pathname + "?text=" + encodeURIComponent(t);
+    navigator.sendBeacon && navigator.sendBeacon(MOTOR + "/pedido-nuevo", new Blob([JSON.stringify({ codigo, texto: t })], { type: "text/plain" }));
+  } catch (e) {}
+}
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest("a.pedir, #send, #tccDetailPedir");
+  if (a && a.getAttribute("aria-disabled") !== "true") anotarPedido(a);
+}, true);
 function waUno(k) {
   const t = [`¡Hola! Quiero pedir ${k.suelto ? "este producto" : "este kit"}:`, `🛍️ N° ${k.id} · ${k.name} — ${fmt(k.price)}`,
     /^https?:/.test(location.origin) ? `🔗 ${location.origin}/p/${k.id}` : "", k.cat === "bebidas" ? "🔞 Soy mayor de edad" : "", "¿Me confirmás el envío a mi zona?"].filter(Boolean).join("\n");
