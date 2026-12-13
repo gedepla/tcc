@@ -8,6 +8,7 @@
 import { TODOS as KITS } from "./sueltos.js";
 import { PRODUCTOS } from "./productos.js";
 import { NOMBRES_SEIVA } from "./nombres-seiva.js";
+import { TIENDAS_NUEVAS } from "./tiendas.js";
 
 const gs = (n) => (n == null ? "–" : Math.round(n).toLocaleString("es-PY") + " Gs");
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -18,6 +19,7 @@ export const TIENDAS = {
   "Mega Eletrônicos": { web: "megaeletronicos.com" },
   "Nissei": { web: "nissei.com" },
   "Visão VIP": { web: "visaovip.com" },
+  ...Object.fromEntries(Object.values(TIENDAS_NUEVAS).map((t) => [t.nombre, { web: t.web }])),
 };
 export const tiendaTexto = (prov) => prov + (TIENDAS[prov] ? " (" + TIENDAS[prov].web + ")" : "");
 
@@ -78,7 +80,24 @@ export function listaDeCompras(pedido, lecturas = {}) {
   return grupos.sort((a, b) => b.total - a.total);
 }
 
-export function paginaCompras(clave, texto, lecturas, catalogo, adultos = []) {
+// Tiendas nuevas: códigos de 8 cifras ("N° 21234567"), ver tiendas.js
+export function comprasTiendas(texto, tiendas = []) {
+  const porId = Object.fromEntries((tiendas || []).map((k) => [String(k.id), k]));
+  const grupos = {}, pedidos = [];
+  for (const linea of String(texto || "").split(/\n/)) {
+    const m = linea.match(/(?:#|N°\s*)(\d{8})\b/i); if (!m) continue;
+    const c = linea.match(/\bx\s*(\d{1,3})\b/i), cant = c ? Number(c[1]) : 1;
+    const k = porId[m[1]];
+    const tienda = k ? TIENDAS_NUEVAS[k.t]?.nombre : Object.values(TIENDAS_NUEVAS).find((t) => t.digito === Math.floor(Number(m[1]) / 1e7))?.nombre || "Tienda nueva";
+    pedidos.push({ id: m[1], cant, k: k || {} });
+    const g = (grupos[tienda] ||= { proveedor: tienda, items: [], total: 0 });
+    g.items.push({ cant, producto: k?.n || "N° " + m[1] + " (hoy no está a la venta: revisar en la tienda)", ref: "Código " + (k?.r || String(Number(m[1]) % 1e7)), link: k?.u || "", costo: k?.c ?? null, kits: ["#" + m[1]], stock: k ? true : false });
+    g.total += (k?.c || 0) * cant;
+  }
+  return { grupos: Object.values(grupos), pedidos };
+}
+
+export function paginaCompras(clave, texto, lecturas, catalogo, adultos = [], tiendas = []) {
   const pedido = leerPedido(texto);
   // Sección +18: códigos "N° A1234" = producto 1234 de Angeles Sex Shop
   const porA = Object.fromEntries((adultos || []).map((k) => [k.id, k]));
@@ -92,10 +111,14 @@ export function paginaCompras(clave, texto, lecturas, catalogo, adultos = []) {
   const precioKit = Object.fromEntries((catalogo || []).map((k) => [k.id, k.precio]));
   if (deA.length) grupos.push({ proveedor: "Angeles Sex Shop", total: deA.reduce((s, a) => s + (a.k.costo || 0) * a.cant, 0),
     items: deA.map((a) => ({ cant: a.cant, producto: a.k.nombre || a.id, ref: "Código " + a.id.slice(1), link: "https://angelescdesexshop.com.py/?p=" + a.id.slice(1), costo: a.k.costo ?? null, kits: [a.id] })) });
-  const cobro = pedido.reduce((s, p) => s + (precioKit[p.kit.id] || 0) * p.cant, 0) + deA.reduce((s, a) => s + (a.k.precio || 0) * a.cant, 0);
+  const nuevas = comprasTiendas(texto, tiendas);
+  grupos.push(...nuevas.grupos);
+  const cobro = pedido.reduce((s, p) => s + (precioKit[p.kit.id] || 0) * p.cant, 0) + deA.reduce((s, a) => s + (a.k.precio || 0) * a.cant, 0)
+    + nuevas.pedidos.reduce((s, p) => s + (p.k.precio || 0) * p.cant, 0);
   const costo = grupos.reduce((s, g) => s + g.total, 0);
 
-  const kitsHtml = pedido.map((p) => `<li><b>N° ${p.kit.id}</b> ${esc(p.kit.nombre)} × ${p.cant}</li>`).join("") + deA.map((a) => `<li><b>N° ${a.id}</b> ${esc(a.k.nombre || "")} × ${a.cant}</li>`).join("");
+  const kitsHtml = pedido.map((p) => `<li><b>N° ${p.kit.id}</b> ${esc(p.kit.nombre)} × ${p.cant}</li>`).join("") + deA.map((a) => `<li><b>N° ${a.id}</b> ${esc(a.k.nombre || "")} × ${a.cant}</li>`).join("")
+    + nuevas.pedidos.map((p) => `<li><b>N° ${p.id}</b> ${esc(p.k.n || "")} × ${p.cant}</li>`).join("");
   const gruposHtml = grupos.map((g, gi) => {
     const textoCopiar = [`Pedido para ${tiendaTexto(g.proveedor)}:`, ...g.items.map((i) => `- ${i.cant} x ${i.producto}${i.ref ? " (" + i.ref + ")" : ""}${i.link ? "\n  " + i.link : ""}`)].join("\n");
     const filas = g.items.map((i) => `<tr${i.stock === false ? ' class="off"' : ""}>
@@ -125,8 +148,8 @@ a{color:#2563eb}.tienda{margin:-4px 0 8px;color:#475569}ul{padding-left:1.2em}.v
 <form method="get"><input type="hidden" name="clave" value="${esc(clave)}">
 <textarea id="pedido" name="pedido" placeholder="Pegá acá el pedido completo como llegó por WhatsApp">${esc(texto || "")}</textarea>
 <button>Ver qué comprar</button></form>
-${texto && !pedido.length && !deA.length ? '<p class="vacio">No encontré productos en ese texto. Fijate que esté el número (N° 1234) o el nombre.</p>' : ""}
-${pedido.length || deA.length ? `<section><h2>Pedido</h2><ul>${kitsHtml}</ul>
+${texto && !pedido.length && !deA.length && !nuevas.pedidos.length ? '<p class="vacio">No encontré productos en ese texto. Fijate que esté el número (N° 1234) o el nombre.</p>' : ""}
+${pedido.length || deA.length || nuevas.pedidos.length ? `<section><h2>Pedido</h2><ul>${kitsHtml}</ul>
 <div class="res"><div>Cobrás (con IVA)<b>${gs(cobro)}</b></div><div>Comprás<b>${gs(costo)}</b></div><div>Te queda sin IVA<b>${gs(Math.round(cobro / 1.1) - costo)}</b></div></div>
 <small>El envío va aparte. Costos según la última lectura de cada tienda.</small></section>${gruposHtml}` : ""}
 <script>function copiar(i){const t=document.getElementById('t'+i);const ok=()=>{event.target.textContent='✅ Copiado'};navigator.clipboard?navigator.clipboard.writeText(t.value).then(ok,()=>{t.select();document.execCommand('copy');ok()}):(t.select(),document.execCommand('copy'),ok())}</script>

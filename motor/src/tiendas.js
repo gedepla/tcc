@@ -1,0 +1,294 @@
+// ============================================================
+//  TIENDAS NUEVAS (dic. 2026): catálogos enteros que se leen solos
+// ============================================================
+//  A diferencia de productos.js (una página por producto), estas tiendas se leen por
+//  LISTADOS: cada consulta trae de 24 a 100 productos con precio. Así entran miles de
+//  productos sin pasarse de las ~50 consultas por corrida del plan gratis de Cloudflare.
+//
+//  Cómo funciona:
+//  - LISTADOS tiene cada categoría de cada tienda y hasta cuántas páginas tiene.
+//  - En cada corrida se leen las páginas más viejas primero (CONFIG.tiendas.paginasPorCorrida…).
+//  - Un producto se publica solo si su página se leyó en las últimas 6 horas, tiene stock,
+//    pasa los filtros (perfumes de alta gama y no árabes, paquete chico, notebooks con teclado
+//    en español) y su precio sale de la misma fórmula que el resto de la tienda.
+//  - Si un producto deja de aparecer en su tienda, a las 6 horas sale solo de la web.
+//  - El cliente nunca ve el nombre de la tienda: el código es un número de 8 cifras.
+import { CONFIG } from "./config.js";
+import { precioDeVenta } from "./motor.js";
+
+const UA = "Mozilla/5.0 (compatible; TuCentroDeCompras-precios/1.0)";
+
+// Cada tienda tiene un dígito: el código que ve el cliente es dígito × 10.000.000 + código de la tienda.
+export const TIENDAS_NUEVAS = {
+  cellshop:   { digito: 2, nombre: "Cellshop", web: "cellshop.com.py" },
+  shopping:   { digito: 3, nombre: "Shopping China", web: "shoppingchina.com.py" },
+  sax:        { digito: 4, nombre: "SAX Department Store", web: "saxdepartment.com" },
+  atlantico:  { digito: 5, nombre: "Atlántico Shop", web: "atlanticoshop.com.py" },
+  elegancia:  { digito: 6, nombre: "Elegancia Company", web: "eleganciacompany.com" },
+};
+const porDigito = Object.fromEntries(Object.entries(TIENDAS_NUEVAS).map(([t, v]) => [v.digito, t]));
+export const tiendaDeId = (id) => porDigito[Math.floor(Number(id) / 1e7)] || null;
+
+// cat: categoría de la tienda TCC ("auto" = se decide por el nombre). paginas: tope (si una página
+// viene vacía, las siguientes no se leen hasta que esa vuelva a traer productos).
+const CS = (cat, id, paginas) => ({ tienda: "cellshop", cat, paginas, url: (n) => "https://cellshop.com.py/graphql?query=" + encodeURIComponent(
+  `{products(filter:{category_id:{eq:"${id}"}},pageSize:100,currentPage:${n}){items{sku name stock_status small_image{url} price_range{minimum_price{final_price{value currency}}}}}}`) });
+const SC = (cat, ruta, paginas) => ({ tienda: "shopping", cat, paginas, url: (n) => `https://www.shoppingchina.com.py/${ruta}${n > 1 ? "?page=" + n : ""}` });
+const SX = (cat, ruta, paginas) => ({ tienda: "sax", cat, paginas, url: (n) => `https://www.saxdepartment.com/${ruta}${n > 1 ? "?page=" + n : ""}` });
+const AT = (cat, ruta, paginas) => ({ tienda: "atlantico", cat, paginas, url: (n) => `https://atlanticoshop.com.py/${ruta}${ruta.includes("?") ? "&" : "?"}limit=100&page=${n}` });
+const EL = (cat, menu, paginas) => ({ tienda: "elegancia", cat, paginas, url: (n) => `https://www.eleganciacompany.com/productos?menu_id=${menu}${n > 1 ? "&page=" + n : ""}` });
+
+export const LISTADOS = {
+  "cellshop|perfumes": CS("perfumes", 556, 33),
+  "cellshop|skincare": CS("piel", 712, 9),
+  "cellshop|vitaminas": CS("longevidad", 2476, 7),
+  "cellshop|salud": CS("longevidad", 1675, 2),
+  "cellshop|notebooks": CS("tecno", 526, 3),
+  "cellshop|auriculares": CS("audio", 355, 4),
+  "shopping|perfumeria": SC("perfumes", "perfumeria", 140),
+  "sax|perfumes-y-cosmeticos": SX("auto", "categorias/perfumes-and-cosmeticos", 26),
+  "atlantico|perfumes": AT("perfumes", "perfumes", 8),
+  "atlantico|skincare": AT("piel", "index.php?route=product/category&path=200", 10),
+  "atlantico|salud-y-belleza": AT("piel", "index.php?route=product/category&path=101", 10),
+  "atlantico|informatica": AT("tecno", "informatica", 15),
+  "atlantico|notebooks": AT("tecno", "computadora-notebook", 5),
+  "elegancia|perfumes": EL("perfumes", "perfumes", 60),
+  "elegancia|nicho": EL("perfumes", "nicho", 40),
+  "elegancia|cosmeticos": EL("piel", "cosmeticos", 30),
+  "elegancia|maquillaje": EL("piel", "maquillaje", 30),
+};
+
+// ---------- Filtros ----------
+// Perfumes: solo marcas de diseñador o de nicho (alta gama), nunca marcas árabes.
+const ALTA_GAMA = new RegExp("\\b(" + [
+  "chanel", "dior", "guerlain", "herm[eè]s", "yves saint laurent", "ysl", "saint laurent", "giorgio armani", "armani", "prada", "versace",
+  "carolina herrera", "paco rabanne", "rabanne", "jean paul gaultier", "gaultier", "givenchy", "lanc[oô]me", "tom ford", "creed", "montblanc", "mont blanc",
+  "burberry", "hugo boss", "boss", "dolce ?(&|and|e) ?gabbana", "d&g", "valentino", "gucci", "bvlgari", "bulgari", "calvin klein", "ralph lauren",
+  "azzaro", "kenzo", "issey miyake", "narciso rodriguez", "mugler", "thierry mugler", "chlo[eé]", "marc jacobs", "ferragamo", "salvatore ferragamo",
+  "tiffany", "cartier", "boucheron", "van cleef", "mancera", "montale", "juliette has a gun", "byredo", "le labo", "maison margiela", "margiela",
+  "kilian", "xerjoff", "parfums de marly", "de marly", "initio", "nishane", "roja", "penhaligon'?s", "jo malone", "acqua di parma", "diptyque",
+  "frederic malle", "maison francis kurkdjian", "kurkdjian", "mfk", "louis vuitton", "loewe", "celine", "bottega veneta", "jimmy choo", "lacoste",
+  "coach", "michael kors", "moschino", "elie saab", "zadig", "viktor ?(&|and) ?rolf", "estee lauder", "est[ée]e lauder", "clinique", "dsquared2?",
+  "emporio armani", "nina ricci", "cacharel", "chopard", "dunhill", "trussardi", "escada",
+  "atkinsons", "clive christian", "memo paris", "ex nihilo", "carner", "vilhelm", "essential parfums",
+].join("|") + ")\\b", "i");
+// Nunca entran (marcas árabes o de Medio Oriente, y lo que no es un perfume sellado)
+const ARABES = /\b(arab|[aá]rabe|dubai|lattafa|armaf|afnan|rasasi|al ?haramain|alhambra|maison alhambra|al ?wataniah|bidaya|arabiyat|orientica|french avenue|fragrance world|spirit of dubai|ard al|zaafaran|swiss arabian|ajmal|nabeel|zimaya|paris corner|pendora|emir|khadlaj|amouage|asdaaf|al ?rehab|arabian oud|al qurashi|gulf orchid|al maghribi|riiffs|ameerat|maison asrar|anfas|ahlam|sahari|oud al|al ?faris|surrati|hamidi|nusuk|ra'?ed)\b/i;
+const NO_SELLADO = /\b(tester|probador|decant|sin caja|sin tapa|muestra|amostra|vial)\b/i;
+// Paquete chico: nada grande ni pesado (además de CONFIG.productosGrandes)
+const GRANDE = new RegExp([CONFIG.productosGrandes, "monitor|impresora|multifunci[oó]n|gabinete|silla|escritorio|no ?break|\\bups\\b|proyector|torre|rack|all ?in ?one|desktop|cpu\\b"].filter(Boolean).join("|"), "i");
+const NOTEBOOK = /\b(notebook|laptop|ultrabook|chromebook|macbook)\b/i;
+const TECLADO_ES = /espa[nñ]ol|teclado (en )?esp|\besp\b|\(es\)|spanish|latam|teclado latino/i;
+const ACCESORIO_NB = /\b(mochila|malet[ií]n|estuche|funda|cargador|fuente|bater[ií]a|soporte|base|mesa|cooler|sleeve|bolso)\b/i;
+const ANTEOJOS = /\b(anteojo|lente|gafas|[oó]culos|sunglass|armaz[oó]n|rb\d|vo\d|th\d|sl \d)/i;
+const ES_PERFUME = /\b(perfume|parfum|eau de|edp|edt|edc|cologne|colonia|fragancia|body splash|splash|extrait)\b/i;
+const ES_AUDIO = /\b(auricular|aud[ií]fono|headphone|headset|earbud|earphone|airpods|buds|parlante|speaker)\b/i;
+
+// Decide la categoría final y si el producto entra (null = no entra)
+export function clasificar(nombre, cat) {
+  const n = String(nombre || "");
+  if (!n || ARABES.test(n) || NO_SELLADO.test(n) || GRANDE.test(n)) return null;
+  let c = cat;
+  if (c === "auto") {
+    if (ANTEOJOS.test(n)) return null;
+    c = ES_PERFUME.test(n) ? "perfumes" : "piel";
+  }
+  if (c === "perfumes") return ALTA_GAMA.test(n) ? "perfumes" : null;
+  if (NOTEBOOK.test(n) && !ACCESORIO_NB.test(n) && !TECLADO_ES.test(n)) return null;
+  if ((c === "tecno" || c === "audio") && ES_AUDIO.test(n)) return "audio";
+  if (c === "piel" && ES_PERFUME.test(n) && !/\b(crema|lo[cç][aã]o|loci[oó]n|gel|jab[oó]n|shampoo|desodorante)\b/i.test(n)) return ALTA_GAMA.test(n) ? "perfumes" : null;
+  return c;
+}
+
+// ---------- Lectura de HTML ----------
+const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "—", aacute: "á", eacute: "é", iacute: "í", oacute: "ó", uacute: "ú", ntilde: "ñ", Ntilde: "Ñ", ccedil: "ç", atilde: "ã", otilde: "õ", ecirc: "ê", ocirc: "ô", acirc: "â", uuml: "ü", reg: "®", trade: "™" };
+export const decodificar = (s) => String(s || "")
+  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+  .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+  .replace(/&([a-z]+);/gi, (m, n) => ENT[n] ?? ENT[n.toLowerCase()] ?? m);
+const limpio = (s) => decodificar(s).replace(/\s+/g, " ").trim();
+const attr = (tag, nombre) => { const m = tag.match(new RegExp(`\\s${nombre}\\s*=\\s*(["'])(.*?)\\1`, "is")); return m ? decodificar(m[2]).trim() : ""; };
+
+// Recorre el HTML y junta, por producto, todo lo que aparece desde su link hasta el link del
+// producto siguiente: textos de sus links, "alt" y "src" de sus fotos y el texto suelto (precio, stock).
+// refDe(url) devuelve el código del producto si el link es de un producto, o null.
+export function tarjetas(html, base, refDe) {
+  const sinCodigo = String(html || "").replace(/<(script|style|noscript|svg)\b[\s\S]*?<\/\1>/gi, " ").replace(/<!--[\s\S]*?-->/g, " ");
+  const orden = [], porRef = {};
+  let actual = null, ancla = null;
+  const re = /<a\b[^>]*>|<\/a\s*>|<img\b[^>]*>|<[^>]+>|[^<]+/gi;
+  let m;
+  while ((m = re.exec(sinCodigo))) {
+    const t = m[0];
+    if (/^<a\b/i.test(t)) {
+      if (ancla) actual.anclas.push(limpio(ancla.texto));
+      let abs = null;
+      try { abs = new URL(attr(t, "href"), base).toString(); } catch {}
+      const ref = abs ? refDe(abs) : null;
+      if (ref) {
+        if (!porRef[ref]) { porRef[ref] = { ref, url: abs, anclas: [], alts: [], fotos: [], texto: "" }; orden.push(ref); }
+        actual = porRef[ref]; ancla = { texto: "" };
+      } else { actual = null; ancla = null; }
+    } else if (/^<\/a/i.test(t)) {
+      if (ancla && actual) actual.anclas.push(limpio(ancla.texto));
+      ancla = null;
+    } else if (/^<img\b/i.test(t)) {
+      if (!actual) continue;
+      const alt = attr(t, "alt"); if (alt) actual.alts.push(alt);
+      const src = [attr(t, "data-src"), attr(t, "data-lazy-src"), attr(t, "data-original"), (attr(t, "srcset") || attr(t, "data-srcset")).split(/\s/)[0], attr(t, "src")]
+        .find((u) => u && !/^data:/.test(u) && !/placeholder|loading|blank\.|spacer/i.test(u));
+      if (src) try { actual.fotos.push(new URL(src, base).toString()); } catch {}
+    } else if (t[0] !== "<") {
+      if (actual) actual.texto += " " + t;
+      if (ancla) ancla.texto += " " + t;
+    }
+  }
+  return orden.map((r) => ({ ...porRef[r], texto: limpio(porRef[r].texto) }));
+}
+
+const numGs = (s) => Number(String(s).replace(/\D/g, "")) || 0;
+const numUsd = (s) => { const t = String(s).replace(/\s/g, ""); return Number(/,\d{2}$/.test(t) ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "")) || 0; };
+const usdAGs = (usd) => Math.round(usd * (CONFIG.cotizacionUSD || 6500));
+// Nombre: el "alt" de la foto si lo tiene (suele ser el nombre completo); si no, el texto más largo del link.
+const mejorNombre = (t, cortar) => {
+  const ok = (s) => s.length > 3 && !/^(ver|veja|comprar|agregar|añadir)/i.test(s) && !/\.\.\.$|…$/.test(s);
+  const largo = (l) => l.map((s) => limpio(cortar ? s.split(cortar)[0] : s)).filter(ok).sort((a, b) => b.length - a.length)[0];
+  return largo(t.alts) || largo(t.anclas) || "";
+};
+// Precio final entre varios: el último que no sea una cuota (las cuotas son mucho más bajas que el precio)
+const precioFinal = (lista) => { const max = Math.max(0, ...lista); return lista.filter((x) => x >= max * 0.4).at(-1) || 0; };
+const sinRepetir = (s) => { const w = s.split(" "); const h = w.length / 2; return w.length % 2 === 0 && w.slice(0, h).join(" ") === w.slice(h).join(" ") ? w.slice(0, h).join(" ") : s; };
+
+// Cada lector devuelve [{ref, nombre, costo (Gs), stock, foto, url}]
+export const LECTORES = {
+  async cellshop(r) {
+    const j = await r.json();
+    if (j.errors && !j.data?.products) throw new Error("Cellshop: " + (j.errors[0]?.message || "error"));
+    return (j.data?.products?.items || []).map((p) => {
+      const v = p.price_range?.minimum_price?.final_price || {};
+      return {
+        ref: String(p.sku || ""), nombre: limpio(p.name), costo: v.currency === "PYG" ? Math.round(v.value) : v.currency === "USD" ? usdAGs(v.value) : 0,
+        stock: p.stock_status === "IN_STOCK", foto: (p.small_image?.url || "").split("?")[0] || null,
+        url: "https://cellshop.com.py/catalogsearch/result/?q=" + encodeURIComponent(p.sku || ""),
+      };
+    });
+  },
+  // Shopping China: tarjeta entera dentro del link; "Gs. 358.000 Gs. 257.000" → vale el último (precio con descuento)
+  async shopping(r, base) {
+    return tarjetas(await r.text(), base, (u) => (u.match(/shoppingchina\.com\.py\/producto\/[^?#]*-(\d+)\/?(?:[?#]|$)/) || [])[1] || null).map((t) => {
+      const enLink = t.anclas.join(" "), donde = /Gs\.?\s*\d/i.test(enLink) ? enLink : t.texto;
+      const precios = [...donde.matchAll(/Gs\.?\s*([\d.]+)/gi)].map((x) => numGs(x[1])).filter(Boolean);
+      const nombre = sinRepetir(limpio(mejorNombre(t, /Gs\.?\s*\d/i).replace(/-?\d+\s?%/g, " ")));
+      return { ref: t.ref, nombre, costo: precioFinal(precios), stock: !/agotado|sin stock/i.test(t.texto), foto: t.fotos[0] || null, url: t.url };
+    });
+  },
+  // SAX: "Chanel PERFUME CHANEL ALLURE … US$ 147.84 SKU: 2082035"
+  async sax(r, base) {
+    return tarjetas(await r.text(), base, (u) => (u.match(/saxdepartment\.com\/produto\/([^/?#]+)/) || [])[1] || null).map((t) => {
+      const sku = (t.texto.match(/SKU:?\s*(\d+)/i) || [])[1];
+      const usd = (t.texto.match(/US\$\s*([\d.,]+)/) || [])[1];
+      return { ref: sku || "", nombre: mejorNombre(t, /US\$/), costo: usd ? usdAGs(numUsd(usd)) : 0, stock: !/agotado|esgotado|sin stock|indispon/i.test(t.texto), foto: t.fotos[0] || null, url: t.url };
+    });
+  },
+  // Atlántico Shop (OpenCart): "$15.40 Ex Imp: $14.00" → vale el primero (con impuestos)
+  async atlantico(r, base) {
+    return tarjetas(await r.text(), base, (u) => (u.match(/atlanticoshop\.com\.py\/.*[?&]product_id=(\d+)/) || [])[1] || null).map((t) => {
+      const usd = (t.texto.replace(/Ex\.?\s*(Imp|impuestos)[^$]*\$\s*[\d.,]+/gi, " ").match(/\$\s*([\d.,]+)/) || [])[1];
+      return { ref: t.ref, nombre: mejorNombre(t), costo: usd ? usdAGs(numUsd(usd)) : 0, stock: !/agotado|sin stock|fuera de stock|no disponible/i.test(t.texto), foto: t.fotos[0] || null,
+        url: "https://atlanticoshop.com.py/index.php?route=product/product&product_id=" + t.ref };
+    });
+  },
+  // Elegancia: "US$ 30.00 SIN IVA" (se suma el IVA al costo) o "No Disponible"
+  async elegancia(r, base) {
+    return tarjetas(await r.text(), base, (u) => (u.match(/eleganciacompany\.com\/productos\/[^/?#]+\/(\d+)/) || [])[1] || null).map((t) => {
+      const usd = (t.texto.match(/US\$\s*([\d.,]+)/) || [])[1];
+      const sinIva = /sin iva/i.test(t.texto);
+      return { ref: t.ref, nombre: mejorNombre(t), costo: usd ? Math.round(usdAGs(numUsd(usd)) * (sinIva ? 1 + (CONFIG.iva || 0) : 1)) : 0,
+        stock: !!usd && !/no disponible|indisponible|agotado/i.test(t.texto), foto: t.fotos[0] || null, url: t.url };
+    });
+  },
+};
+
+// Lee una página de un listado y devuelve los productos que entran a la tienda.
+export async function leerListado(fetchFn, clave, n) {
+  const L = LISTADOS[clave]; if (!L) throw new Error("listado desconocido " + clave);
+  const url = L.url(n);
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 20000);
+  let r;
+  try { r = await fetchFn(url, { signal: ctl.signal, headers: { "User-Agent": UA, Accept: L.tienda === "cellshop" ? "application/json" : "text/html", "Accept-Language": "es-PY,es;q=0.9" } }); }
+  finally { clearTimeout(tm); }
+  if (!r.ok) throw new Error(`${TIENDAS_NUEVAS[L.tienda].nombre} respondió ${r.status}`);
+  const crudos = await LECTORES[L.tienda](r, url);
+  const T = TIENDAS_NUEVAS[L.tienda];
+  const items = [];
+  for (const p of crudos) {
+    const num = Number(p.ref);
+    if (!p.ref || !/^\d+$/.test(p.ref) || num >= 1e7) continue;
+    const cat = clasificar(p.nombre, L.cat);
+    if (!cat || !p.stock || !(p.costo >= (CONFIG.precioMinimoProducto || 0))) continue;
+    items.push({ id: T.digito * 1e7 + num, t: L.tienda, r: p.ref, n: p.nombre.slice(0, 140), k: cat, c: p.costo, f: p.foto, u: p.url });
+  }
+  return { leidos: crudos.length, items };
+}
+
+// ---------- Rotación ----------
+const VIGENCIA = () => (CONFIG.tiendas?.vigenciaHoras || 6) * 3600e3;
+
+// Las páginas a leer, de la más vieja a la más nueva. Después de una página vacía no se sigue.
+export function paginasPendientes(paginas, ahora = Date.now()) {
+  const lista = [];
+  for (const [clave, L] of Object.entries(LISTADOS)) {
+    for (let n = 1; n <= L.paginas; n++) {
+      const k = clave + "|" + n;
+      lista.push({ clave, n, k, ts: paginas[k]?.ts || 0 });
+      if (paginas[k]?.vacia) break;
+    }
+  }
+  return lista.sort((a, b) => a.ts - b.ts || a.n - b.n);
+}
+
+export async function actualizarTiendas(env, fetchFn = fetch, cuantas = CONFIG.tiendas?.paginasPorCorrida || 6) {
+  const estado = JSON.parse((await env.CATALOGO.get("tiendas")) || "{}");
+  const paginas = estado.paginas || {};
+  const ahora = Date.now();
+  const tanda = paginasPendientes(paginas, ahora).slice(0, cuantas);
+  const errores = [];
+  for (const p of tanda) {
+    try {
+      const { leidos, items } = await leerListado(fetchFn, p.clave, p.n);
+      paginas[p.k] = { ts: ahora, vacia: leidos === 0, items };
+    } catch (e) {
+      // Si la tienda no responde, la página queda como estaba (y sale de la web si pasan 6 horas).
+      paginas[p.k] = { ...(paginas[p.k] || { items: [] }), ts: paginas[p.k]?.ts || 0, intento: ahora, error: String(e.message || e).slice(0, 120) };
+      errores.push(p.k + ": " + paginas[p.k].error);
+    }
+  }
+  // Páginas que ya no existen en LISTADOS: afuera
+  for (const k of Object.keys(paginas)) if (!LISTADOS[k.split("|").slice(0, 2).join("|")]) delete paginas[k];
+  const catalogo = catalogoTiendas(paginas, ahora);
+  await env.CATALOGO.put("tiendas", JSON.stringify({ paginas }));
+  await env.CATALOGO.put("tiendas.json", JSON.stringify(catalogo));
+  return { leidas: tanda.length, errores, visibles: catalogo.items.length, resumen: catalogo.resumen };
+}
+
+// Junta lo vigente (leído en las últimas 6 horas), sin repetir, con el precio de venta.
+export function catalogoTiendas(paginas, ahora = Date.now()) {
+  const porId = new Map();
+  const resumen = Object.fromEntries(Object.keys(TIENDAS_NUEVAS).map((t) => [t, { productos: 0, paginasAlDia: 0, paginasViejas: 0, errores: 0 }]));
+  for (const [k, p] of Object.entries(paginas)) {
+    const t = k.split("|")[0]; const r = resumen[t]; if (!r) continue;
+    if (p.error) r.errores++;
+    if (!p.ts || ahora - p.ts > VIGENCIA()) { r.paginasViejas++; continue; }
+    r.paginasAlDia++;
+    for (const it of p.items || []) { const ya = porId.get(it.id); if (!ya || ya.ts < p.ts) porId.set(it.id, { ...it, ts: p.ts }); }
+  }
+  const items = [...porId.values()].map((it) => ({ ...it, precio: precioDeVenta(it.c, it.k) })).sort((a, b) => a.id - b.id);
+  for (const it of items) resumen[it.t].productos++;
+  return { actualizado: new Date(ahora).toISOString(), items, resumen };
+}
+
+// Filas para /kits.csv (mismas columnas que motor.js → aCSV), sin la cabecera
+const celda = (v) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+export function filasCSVTiendas(items) {
+  return items.map((it) => [it.id, "no", it.k, it.n, it.n, it.precio, "", it.f || "", "", "", "", "si", "producto"].map(celda).join(",")).join("\n") + (items.length ? "\n" : "");
+}

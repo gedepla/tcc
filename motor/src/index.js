@@ -12,6 +12,7 @@
 //  POST /pedido      → pedido enviado desde la web (sin WhatsApp)
 //  GET /pedidos?clave=TU_CLAVE → pedidos que llegaron por la web
 //  POST /chat        → Karrito, la mascota que responde a los clientes
+//  GET /tiendas?clave=TU_CLAVE → cómo va la lectura de las tiendas nuevas (Cellshop, Shopping China, SAX, Atlántico, Elegancia)
 import { actualizar, aCSV } from "./motor.js";
 import { paginaCompras, proveedorDe } from "./compras.js";
 import { PRODUCTOS } from "./productos.js";
@@ -19,6 +20,8 @@ import { TODOS as KITS } from "./sueltos.js";
 import { filasPlanilla, paginaPlanilla, planillaCSV } from "./planilla.js";
 import { responderChat } from "./chat.js";
 import { actualizarAdultos } from "./adultos.js";
+import { actualizarTiendas, filasCSVTiendas, TIENDAS_NUEVAS } from "./tiendas.js";
+import { CONFIG } from "./config.js";
 import { guardarPedido, paginaPedidos, avisarPorCorreo } from "./pedidos.js";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=300" };
@@ -44,6 +47,23 @@ tr.off td{color:#9a3412;background:#fff7ed}.box{overflow-x:auto}.res{display:fle
 ${avisos ? `<h2>Tiendas que no respondieron (se usó el último precio)</h2><ul>${avisos}</ul>` : ""}
 <div class="box"><table><tr><th>#</th><th>Kit</th><th>Costo</th><th>Precio</th><th>Ganancia</th><th>Estado</th></tr>${filas}</table></div>
 </body></html>`;
+}
+
+// Productos de las tiendas nuevas que hoy están a la venta (ver tiendas.js)
+async function itemsTiendas(env) {
+  return (JSON.parse((await env.CATALOGO.get("tiendas.json")) || "{}").items) || [];
+}
+function paginaTiendas(d) {
+  const filas = Object.entries(TIENDAS_NUEVAS).map(([t, v]) => {
+    const r = d.resumen?.[t] || {};
+    return `<tr><td>${esc(v.nombre)}<br><small>${esc(v.web)}</small></td><td>${r.productos ?? 0}</td><td>${r.paginasAlDia ?? 0}</td><td>${r.paginasViejas ?? 0}</td><td>${r.errores ?? 0}</td></tr>`;
+  }).join("");
+  const cuando = d.actualizado ? new Date(d.actualizado).toLocaleString("es-PY", { timeZone: "America/Asuncion" }) : "todavía no corrió";
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tiendas nuevas</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;padding:16px;background:#f6f6fb;color:#1d1b2e}table{border-collapse:collapse;width:100%;background:#fff}td,th{padding:8px;border-bottom:1px solid #e5e3ef;text-align:left}small{color:#64748b}</style></head><body>
+<h1>Tiendas nuevas · lectura automática</h1><p>Última lectura: ${esc(cuando)}. Total a la venta: <b>${(d.items || []).length}</b> productos.</p>
+<table><tr><th>Tienda</th><th>Productos a la venta</th><th>Páginas al día</th><th>Páginas sin leer hace +6 h</th><th>Páginas con error</th></tr>${filas}</table>
+<p><small>Entra solo lo que tiene stock y pasa los filtros: perfumes de marcas de alta gama (nunca árabes), paquete chico, notebooks solo con teclado en español.</small></p></body></html>`;
 }
 
 // Las fotos de algunos proveedores (Seiva) no se dejan mostrar en otras páginas:
@@ -113,7 +133,7 @@ export default {
       return Response.json(r, { headers: { ...cors, "Cache-Control": "no-store" } });
     }
     if (url.pathname === "/kits.csv") {
-      const csv = aCSV(JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]"));
+      const csv = aCSV(JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]")) + filasCSVTiendas(await itemsTiendas(env));
       return new Response(csv, { headers: { ...CORS, "Content-Type": "text/csv; charset=utf-8" } });
     }
     // Sección +18 (página aparte): productos de Angeles Sex Shop, sin costo para el público
@@ -131,7 +151,11 @@ export default {
     // Un solo producto o kit (para el link de "Compartir" con foto y precio)
     if (url.pathname === "/item") {
       const id = url.searchParams.get("id");
-      const k = JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]").find((x) => String(x.id) === id);
+      let k = JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]").find((x) => String(x.id) === id);
+      if (!k) {
+        const t = (await itemsTiendas(env)).find((x) => String(x.id) === id);
+        if (t) k = { id: t.id, categoria: t.k, nombre: t.n, productos: [t.n], precio: t.precio, fotos: t.f ? [t.f] : [], activo: true, suelto: true };
+      }
       if (!k) return Response.json(null, { status: 404, headers: CORS });
       const { costo, ganancia, motivos, ...publico } = k;
       return Response.json(publico, { headers: { ...CORS, "Cache-Control": "public, max-age=300" } });
@@ -148,6 +172,12 @@ export default {
       const r = JSON.parse((await env.CATALOGO.get("reporte")) || "null");
       const k = JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]");
       return new Response(paginaReporte(r, k), { headers: { "Content-Type": "text/html; charset=utf-8" } });
+    }
+    if (url.pathname === "/tiendas") {
+      if (!env.CLAVE || url.searchParams.get("clave") !== env.CLAVE) return new Response("Clave incorrecta", { status: 401 });
+      if (url.searchParams.get("leer")) await actualizarTiendas(env, fetch, Math.min(30, Number(url.searchParams.get("leer")) || 5));
+      const d = JSON.parse((await env.CATALOGO.get("tiendas.json")) || '{"items":[],"resumen":{}}');
+      return new Response(paginaTiendas(d), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
     }
     if (url.pathname === "/foto") return foto(url, ctx);
     // Flyers ya renderizados (PNG) para subir a Meta: PUT con clave, GET público
@@ -175,7 +205,7 @@ export default {
       const filas = filasPlanilla(catalogo, estado.lecturas || {}, estado.imagenes || {});
       if (url.pathname === "/planilla.csv") {
         const adultos = (JSON.parse((await env.CATALOGO.get("adultos.json")) || "{}").items) || [];
-        return new Response(planillaCSV(filas, url.origin, adultos), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="productos-tu-centro-de-compras.csv"', "Cache-Control": "no-store" } });
+        return new Response(planillaCSV(filas, url.origin, adultos, await itemsTiendas(env)), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="productos-tu-centro-de-compras.csv"', "Cache-Control": "no-store" } });
       }
       const cuando = rep ? new Date(rep.actualizado).toLocaleString("es-PY", { timeZone: "America/Asuncion" }) : "–";
       return new Response(paginaPlanilla(filas, env.CLAVE, url.origin, cuando), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
@@ -187,7 +217,7 @@ export default {
       const lecturas = estado.lecturas || {};
       if (url.pathname === "/compras") {
         const adultos = (JSON.parse((await env.CATALOGO.get("adultos.json")) || "{}").items) || [];
-        return new Response(paginaCompras(env.CLAVE, url.searchParams.get("pedido") || "", lecturas, catalogo, adultos), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+        return new Response(paginaCompras(env.CLAVE, url.searchParams.get("pedido") || "", lecturas, catalogo, adultos, await itemsTiendas(env)), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
       }
       const productos = Object.keys(PRODUCTOS).map((c) => ({ clave: c, producto: PRODUCTOS[c].muestra, ...proveedorDe(c), costo: lecturas[c]?.precio ?? null, stock: lecturas[c]?.stock ?? null, imagen: lecturas[c]?.imagen || estado.imagenes?.[c] || null }));
       const kits = catalogo.map((k) => ({ id: k.id, categoria: k.categoria, nombre: k.nombre, precio: k.precio, costo: k.costo, ganancia: k.ganancia, activo: k.activo, motivos: k.motivos, items: KITS.find((x) => x.id === k.id)?.items || [] }));
@@ -202,7 +232,12 @@ export default {
   },
 
   async scheduled(event, env, ctx) {
-    // "3 * * * *": una vez por hora se actualiza la sección +18; el resto de las corridas, la tienda.
-    ctx.waitUntil(event.cron === "3 * * * *" ? actualizarAdultos(env) : actualizar(env));
+    // "3 * * * *": una vez por hora se actualiza la sección +18 y se leen ~15 páginas de las tiendas nuevas;
+    // el resto de las corridas, la tienda y unas pocas páginas de las tiendas nuevas.
+    // Cada parte va por separado: si una falla, la otra igual se guarda.
+    const T = CONFIG.tiendas || {};
+    ctx.waitUntil(event.cron === "3 * * * *"
+      ? Promise.allSettled([actualizarAdultos(env)]).then(() => actualizarTiendas(env, fetch, T.paginasPorHora ?? 15))
+      : Promise.allSettled([actualizar(env)]).then(() => actualizarTiendas(env, fetch, T.paginasPorCorrida ?? 6)));
   },
 };

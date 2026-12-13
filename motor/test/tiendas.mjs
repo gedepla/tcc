@@ -1,0 +1,182 @@
+// Prueba sin internet de las tiendas nuevas (tiendas.js): cada tienda con el formato que
+// publica en su web (visto el 13/12/2026), filtros, códigos, rotación y lista de compras.
+import assert from "node:assert/strict";
+import { LISTADOS, TIENDAS_NUEVAS, leerListado, clasificar, paginasPendientes, actualizarTiendas, catalogoTiendas, filasCSVTiendas, tarjetas, tiendaDeId } from "../src/tiendas.js";
+import { precioDeVenta, aCSV } from "../src/motor.js";
+import { comprasTiendas } from "../src/compras.js";
+import { CONFIG } from "../src/config.js";
+
+const USD = CONFIG.cotizacionUSD;
+
+// ---------- Formatos de cada tienda ----------
+const CELLSHOP = JSON.stringify({ data: { products: { items: [
+  { sku: "4641940", name: "Perfume Boucheron Homme EDT 100ml", stock_status: "IN_STOCK", small_image: { url: "https://cellshop.com.py/media/catalog/product/4/6/4641940_1.jpg?optimize=medium" }, price_range: { minimum_price: { final_price: { value: 756800, currency: "PYG" } } } },
+  { sku: "5000001", name: "Perfume Juliette Has A Gun Not a Perfume EDP 100ml", stock_status: "OUT_OF_STOCK", small_image: { url: "x" }, price_range: { minimum_price: { final_price: { value: 818752, currency: "PYG" } } } },
+  { sku: "5000002", name: "Perfume Arabiyat Oud Al Faris EDP 100ml", stock_status: "IN_STOCK", small_image: { url: "x" }, price_range: { minimum_price: { final_price: { value: 150000, currency: "PYG" } } } },
+  { sku: "5000003", name: "Perfume Lattafa Asad EDP 100ml", stock_status: "IN_STOCK", small_image: { url: "x" }, price_range: { minimum_price: { final_price: { value: 180000, currency: "PYG" } } } },
+] } } });
+const CELLSHOP_NB = JSON.stringify({ data: { products: { items: [
+  { sku: "2666167", name: "Notebook HP Envy 13-ba1047wm Intel i5/8GB/256GB SSD/13.3\" FHD/W10", stock_status: "IN_STOCK", small_image: { url: "x" }, price_range: { minimum_price: { final_price: { value: 3973184, currency: "PYG" } } } },
+  { sku: "2666168", name: "Notebook Lenovo IdeaPad 3 i5/8GB/512GB 15.6\" Teclado Español", stock_status: "IN_STOCK", small_image: { url: "x" }, price_range: { minimum_price: { final_price: { value: 3500000, currency: "PYG" } } } },
+] } } });
+
+const SHOPPING = `<html><body><nav><a href="/perfumeria">Perfumería</a></nav>
+<div class="item"><a href="https://www.shoppingchina.com.py/producto/perfume-issey-miyake-l-eau-d-issey-pure-petale-de-nectar-edt-90ml-712816">
+<img data-src="https://shoppingchina.b-cdn.net/p/712816.jpg" src="data:image/gif;base64,R0" alt="PERFUME ISSEY MIYAKE L&#39;EAU D&#39;ISSEY PURE PETALE DE NECTAR EDT 90ML">
+<span class="off">-28%</span><h3>PERFUME ISSEY MIYAKE L'EAU D'ISSEY PURE PETALE DE NECTAR EDT 90ML</h3>
+<s>Gs. 358.000</s> <b>Gs. 257.000</b><small>12 cuotas de Gs. 23.000</small></a></div>
+<div class="item"><a href="/producto/perfume-ferrari-scuderia-black-eau-de-toilette-125ml-499714"><img src="/p/499714.jpg" alt="Perfume Ferrari Scuderia Black Eau de Toilette 125ml">
+<h3>Perfume Ferrari Scuderia Black Eau de Toilette 125ml</h3><b>Gs. 157.000</b></a></div>
+<div class="item"><a href="/producto/perfume-al-wataniah-kenz-edp-100ml-900001"><img src="/p/900001.jpg" alt="Perfume Al Wataniah Kenz EDP 100ml"><b>Gs. 99.000</b></a></div>
+<div class="item"><a href="/producto/perfume-dior-sauvage-edp-100ml-900002"><h3>Perfume Dior Sauvage EDP 100ml</h3><b>Gs. 890.000</b></a></div>
+<ul class="pagination"><a href="/perfumeria?page=2">2</a><a href="/perfumeria?page=138">»</a></ul>
+<footer>Atención Gs. 1.000 de regalo <a href="/contacto">Contacto</a></footer></body></html>`;
+
+const SAX = `<div class="produto"><a href="https://www.saxdepartment.com/produto/p-chanel-allure-homme-sport-ext-100ml"><img src="https://cdn.saxdepartment.com/x/2082035.jpg" alt="PERFUME CHANEL ALLURE HOMME SPORT EXT"></a>
+<a href="https://www.saxdepartment.com/produto/p-chanel-allure-homme-sport-ext-100ml"><span>Chanel</span><span>PERFUME CHANEL ALLURE HOMME SPORT EXT</span><div><span>US$ 147.84</span><span>SKU: 2082035</span></div></a></div>
+<div class="produto"><a href="https://www.saxdepartment.com/produto/rb3767-001-4c-54"><img src="/r.jpg" alt="RAY BAN RB3767"></a><a href="https://www.saxdepartment.com/produto/rb3767-001-4c-54">Ray Ban RAY BAN RB3767 US$ 180.55 SKU: 5316649</a></div>
+<div class="produto"><a href="https://www.saxdepartment.com/produto/creme-lancome-renergie-50ml"><img src="/c.jpg" alt="LANCOME CREMA RENERGIE H.P.N. 50ML"></a><a href="https://www.saxdepartment.com/produto/creme-lancome-renergie-50ml">Lancome LANCOME CREMA RENERGIE H.P.N. 50ML US$ 95.00 SKU: 4100001</a></div>`;
+
+const ATLANTICO = `<div class="product-thumb"><div class="image"><a href="https://atlanticoshop.com.py/perfumes?product_id=53541"><img src="https://atlanticoshop.com.py/image/cache/catalog/cream_beiru_angel-800x800.webp" alt="Body Cream Beirute Angel - 150g" title="Body Cream Beirute Angel - 150g"></a></div>
+<div class="caption"><h4><a href="https://atlanticoshop.com.py/perfumes?product_id=53541">Body Cream Beirute Angel - 150g</a></h4><p class="price">$7.70 <span class="price-tax">Ex impuestos: $7.00</span></p></div></div>
+<div class="product-thumb"><div class="image"><a href="https://atlanticoshop.com.py/perfumes?product_id=40185"><img src="/a.webp" alt="Perfume Armaf Odyssey Mandarin Sky EDP Masculino - 100mL"></a></div><h4><a href="https://atlanticoshop.com.py/perfumes?product_id=40185">Perfume Armaf Odyssey Mandarin Sky EDP Masc...</a></h4><p class="price">$19.80 <span>Ex Imp: $18.00</span></p></div>
+<div class="product-thumb"><div class="image"><a href="https://atlanticoshop.com.py/perfumes?product_id=45001"><img src="/d.webp" alt="Perfume Dior Sauvage Elixir Masculino - 60mL"></a></div><h4><a href="https://atlanticoshop.com.py/perfumes?product_id=45001">Perfume Dior Sauvage Elixir Mas...</a></h4><p class="price">$1,150.00 <span>Ex Imp: $1,045.45</span></p></div>
+<div class="pagination"><a href="https://atlanticoshop.com.py/index.php?route=extension/module/oclayerednavigation/category&amp;path=134&amp;page=2">2</a></div>`;
+
+const ELEGANCIA = `<div class="card"><a href="https://www.eleganciacompany.com/productos/perfumes/205916"><img src="https://api.eleganciacompany.com/storage/products/205916_1.png" alt="AF ZIMAYA FARAH EDP 100ML"></a>
+<p>Codigo: 205916</p><b>ZIMAYA</b><a href="https://www.eleganciacompany.com/productos/perfumes/205916">AF ZIMAYA FARAH EDP 100ML</a><p>No Disponible</p><a href="https://www.eleganciacompany.com/productos/perfumes/205916"><b>Veja Mais +</b></a></div>
+<div class="card"><a href="https://www.eleganciacompany.com/productos/nicho/884828"><img src="https://api.eleganciacompany.com/storage/products/884828_1.png" alt="CREED VIKING EDP 100ML"></a>
+<p>Codigo: 884828</p><b>CREED</b><a href="https://www.eleganciacompany.com/productos/nicho/884828">CREED VIKING EDP 100ML</a><p>US$ 330.00 SIN IVA</p><p>R$ 1,930.50</p><a href="https://www.eleganciacompany.com/productos/nicho/884828"><b>Veja Mais +</b></a></div>
+<div class="card"><a href="https://www.eleganciacompany.com/productos/nicho/888001"><img src="/x.png" alt="GUERLAIN L'HOMME IDEAL EDP 100ML"></a><p>Codigo: 888001</p><a href="https://www.eleganciacompany.com/productos/nicho/888001">GUERLAIN L'HOMME IDEAL EDP 100ML</a><p>No Disponible</p></div>`;
+
+const resp = (body, status = 200) => new Response(body, { status });
+const fetchDe = (mapa) => async (url) => { for (const [k, v] of mapa) if (url.includes(k)) return typeof v === "function" ? v(url) : resp(v); return resp("", 404); };
+
+// ---------- Cellshop (GraphQL: precio en guaraníes y stock) ----------
+{
+  const f = fetchDe([["category_id%3A%7Beq%3A%22556", CELLSHOP], ["category_id%3A%7Beq%3A%22526", CELLSHOP_NB]]);
+  const { leidos, items } = await leerListado(f, "cellshop|perfumes", 1);
+  assert.equal(leidos, 4);
+  assert.equal(items.length, 1, "sin stock y árabes afuera");
+  assert.deepEqual([items[0].id, items[0].c, items[0].k, items[0].f], [24641940, 756800, "perfumes", "https://cellshop.com.py/media/catalog/product/4/6/4641940_1.jpg"]);
+  const nb = await leerListado(f, "cellshop|notebooks", 1);
+  assert.deepEqual(nb.items.map((i) => i.r), ["2666168"], "solo la notebook con teclado en español");
+  assert.match(LISTADOS["cellshop|perfumes"].url(3), /currentPage%3A3/);
+}
+
+// ---------- Shopping China (listado HTML, guaraníes) ----------
+{
+  const { leidos, items } = await leerListado(fetchDe([["shoppingchina", SHOPPING]]), "shopping|perfumeria", 1);
+  assert.equal(leidos, 4, "4 productos: la paginación y el pie no cuentan");
+  assert.equal(items.length, 2, "Ferrari no es alta gama y Al Wataniah es árabe");
+  const issey = items.find((i) => i.r === "712816");
+  assert.equal(issey.c, 257000, "precio con descuento, no el tachado ni la cuota");
+  assert.equal(issey.n, "PERFUME ISSEY MIYAKE L'EAU D'ISSEY PURE PETALE DE NECTAR EDT 90ML");
+  assert.equal(issey.f, "https://shoppingchina.b-cdn.net/p/712816.jpg", "la foto real, no la de carga");
+  assert.equal(issey.id, 30712816);
+  const dior = items.find((i) => i.r === "900002");
+  assert.equal(dior.n, "Perfume Dior Sauvage EDP 100ml"); assert.equal(dior.c, 890000);
+  assert.equal(dior.u, "https://www.shoppingchina.com.py/producto/perfume-dior-sauvage-edp-100ml-900002");
+}
+
+// ---------- SAX (dólares + SKU; anteojos afuera; cremas a "piel") ----------
+{
+  const { items } = await leerListado(fetchDe([["saxdepartment", SAX]]), "sax|perfumes-y-cosmeticos", 1);
+  assert.deepEqual(items.map((i) => [i.r, i.k]), [["2082035", "perfumes"], ["4100001", "piel"]]);
+  assert.equal(items[0].c, Math.round(147.84 * USD));
+  assert.equal(items[0].n, "PERFUME CHANEL ALLURE HOMME SPORT EXT");
+}
+
+// ---------- Atlántico Shop (OpenCart, dólares con impuestos; nombre completo del "alt") ----------
+{
+  const { leidos, items } = await leerListado(fetchDe([["atlanticoshop", ATLANTICO]]), "atlantico|perfumes", 1);
+  assert.equal(leidos, 3);
+  assert.deepEqual(items.map((i) => i.r), ["45001"], "la crema corporal no es perfume de alta gama y Armaf es árabe");
+  assert.equal(items[0].c, Math.round(1150 * USD), "precio con impuestos, no el 'Ex Imp'");
+  assert.equal(items[0].n, "Perfume Dior Sauvage Elixir Masculino - 60mL", "nombre del alt, no el cortado con ...");
+  assert.match(LISTADOS["atlantico|perfumes"].url(2), /perfumes\?limit=100&page=2$/);
+  assert.match(LISTADOS["atlantico|skincare"].url(1), /path=200&limit=100&page=1$/);
+}
+
+// ---------- Elegancia (dólares SIN IVA → se suma el IVA; "No Disponible" afuera) ----------
+{
+  const { leidos, items } = await leerListado(fetchDe([["eleganciacompany", ELEGANCIA]]), "elegancia|nicho", 1);
+  assert.equal(leidos, 3);
+  assert.deepEqual(items.map((i) => i.r), ["884828"]);
+  assert.equal(items[0].c, Math.round(330 * USD * 1.1));
+  assert.equal(items[0].n, "CREED VIKING EDP 100ML");
+}
+
+// ---------- Filtros ----------
+assert.equal(clasificar("Perfume Lattafa Khamrah EDP 100ml", "perfumes"), null);
+assert.equal(clasificar("Perfume Spirit of Dubai Majalis EDP 50ml", "perfumes"), null);
+assert.equal(clasificar("TESTER Dior Sauvage EDT 100ml", "perfumes"), null);
+assert.equal(clasificar("Perfume Carolina Herrera Good Girl EDP 80ml", "perfumes"), "perfumes");
+assert.equal(clasificar("Monitor Samsung 27\" Curvo", "tecno"), null);
+assert.equal(clasificar("Auricular Sony WH-1000XM5 Bluetooth", "tecno"), "audio");
+assert.equal(clasificar("MacBook Air M2 13\" 256GB", "tecno"), null, "teclado en inglés");
+assert.equal(clasificar("Mochila para Notebook Bopai 15.6", "tecno"), "tecno");
+assert.equal(clasificar("Crema Hidratante CeraVe 340g", "piel"), "piel");
+
+// ---------- Códigos: 8 cifras, sin chocar con kits (1–265), productos (1001…) ni +18 (A…) ----------
+for (const [t, v] of Object.entries(TIENDAS_NUEVAS)) assert.equal(tiendaDeId(v.digito * 1e7 + 1234), t);
+
+// ---------- Rotación: lo nunca leído primero; después de una página vacía no se sigue ----------
+{
+  const todas = paginasPendientes({});
+  const total = todas.length;
+  const porSeisHoras = 60 * CONFIG.tiendas.paginasPorCorrida + 6 * CONFIG.tiendas.paginasPorHora;
+  assert.ok(total <= porSeisHoras, `todas las páginas (${total}) se releen en menos de 6 horas (${porSeisHoras})`);
+  assert.ok(todas.slice(0, Object.keys(LISTADOS).length).every((p) => p.n === 1), "primero la página 1 de cada listado");
+  const vacia = paginasPendientes({ "elegancia|nicho|3": { ts: 5, vacia: true, items: [] } });
+  assert.ok(vacia.some((p) => p.k === "elegancia|nicho|3") && !vacia.some((p) => p.k === "elegancia|nicho|4"));
+}
+
+// ---------- Corrida completa con KV simulado ----------
+{
+  const m = new Map(); const env = { CATALOGO: { get: async (k) => m.get(k) ?? null, put: async (k, v) => m.set(k, v) } };
+  const mapa = [["shoppingchina", SHOPPING], ["saxdepartment", SAX], ["atlanticoshop", (u) => (/page=1$/.test(u) ? resp(ATLANTICO) : resp("<html></html>"))],
+    ["eleganciacompany", ELEGANCIA], ["cellshop", (u) => (u.includes("22526") ? resp(CELLSHOP_NB) : resp(CELLSHOP))]];
+  let r = await actualizarTiendas(env, fetchDe(mapa), Object.keys(LISTADOS).length);
+  assert.equal(r.errores.length, 0);
+  let cat = JSON.parse(m.get("tiendas.json"));
+  const ids = cat.items.map((i) => i.id);
+  assert.equal(new Set(ids).size, ids.length, "sin repetidos");
+  for (const i of cat.items) assert.equal(i.precio, precioDeVenta(i.c, i.k));
+  // Atlántico: el Dior (perfumes) y la crema corporal, que en el listado de cuidado de la piel sí entra
+  assert.ok(cat.resumen.cellshop.productos >= 2 && cat.resumen.shopping.productos === 2 && cat.resumen.sax.productos === 2 && cat.resumen.atlantico.productos === 2 && cat.resumen.elegancia.productos === 1);
+
+  // Si una tienda deja de responder, sus productos siguen con la última lectura… hasta 6 horas
+  const caida = fetchDe([["saxdepartment", () => resp("error", 503)]]);
+  const est = JSON.parse(m.get("tiendas"));
+  for (const { k } of paginasPendientes({})) est.paginas[k] = { items: [], ...est.paginas[k], ts: Date.now() };   // todo leído recién…
+  est.paginas["sax|perfumes-y-cosmeticos|1"].ts = Date.now() - 7 * 3600e3;                                          // …menos SAX, hace 7 horas
+  m.set("tiendas", JSON.stringify(est));
+  r = await actualizarTiendas(env, caida, 1);
+  assert.equal(r.errores.length, 1); assert.match(r.errores[0], /SAX Department Store respondió 503/);
+  cat = JSON.parse(m.get("tiendas.json"));
+  assert.equal(cat.resumen.sax.productos, 0, "SAX sin leer hace más de 6 horas: sus productos salen de la web");
+  const fresco = catalogoTiendas(JSON.parse(m.get("tiendas")).paginas, Date.now());
+  assert.ok(fresco.items.every((i) => i.t !== "sax"));
+
+  // /kits.csv: mismas columnas que el resto de la tienda
+  const filas = filasCSVTiendas(cat.items).trim().split("\n");
+  const cab = aCSV([]).trim().split(",");
+  assert.equal(filas.length, cat.items.length);
+  assert.ok(filas.every((f) => f.startsWith(String(f.split(",")[0])) && /,si,producto$/.test(f)));
+  assert.equal(cab.length, 13);
+  const textos = cat.items.map((i) => filasCSVTiendas([i]).split(",").slice(0, 7).join(",")).join("\n");   // id, categoría, nombre y precio
+  assert.ok(!/cellshop|shopping ?china|\bsax\b|atl[aá]ntico|elegancia|ciudad del este/i.test(textos), "el cliente no ve de qué tienda es en los textos");
+
+  // Lista de compras: "N° 30712816 x2" → Shopping China, con su código
+  const issey = cat.items.find((i) => i.id === 30712816);
+  const c = comprasTiendas(`Hola! Quiero:\n1. N° 30712816 PERFUME ISSEY MIYAKE x2\n2. N° 59999999 algo viejo`, cat.items);
+  assert.equal(c.grupos.find((g) => g.proveedor === "Shopping China").items[0].cant, 2);
+  assert.equal(c.grupos.find((g) => g.proveedor === "Shopping China").total, issey.c * 2);
+  assert.equal(c.grupos.find((g) => g.proveedor === "Atlántico Shop").items[0].stock, false, "un código que ya no está se avisa");
+}
+
+// El HTML de una tienda con links a otras secciones no mezcla productos
+assert.equal(tarjetas('<a href="/producto/x-1">A Gs. 1</a><a href="/otra">B Gs. 9.999</a>', "https://www.shoppingchina.com.py/", (u) => (u.match(/-(\d+)$/) || [])[1])[0].texto, "A Gs. 1");
+
+console.log("✓ tiendas nuevas: Cellshop, Shopping China, SAX, Atlántico Shop y Elegancia leen productos, precios y stock");

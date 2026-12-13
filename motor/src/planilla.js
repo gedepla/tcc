@@ -7,6 +7,7 @@ import { TODOS as KITS } from "./sueltos.js";
 import { PRODUCTOS } from "./productos.js";
 import { proveedorDe, tiendaTexto } from "./compras.js";
 import { arreglarFoto } from "./motor.js";
+import { TIENDAS_NUEVAS } from "./tiendas.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const gs = (n) => (n == null ? "–" : Math.round(n).toLocaleString("es-PY") + " Gs");
@@ -34,11 +35,12 @@ export function filasPlanilla(catalogo, lecturas, imagenes) {
 
 const celda = (v) => { const s = v == null ? "" : String(v); return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 
-export function planillaCSV(filas, origen, adultos = []) {
+export function planillaCSV(filas, origen, adultos = [], tiendas = []) {
   const cab = ["Código", "Tipo", "Kit / producto", "Categoría", "Tienda donde comprar", "Precio", "Costo", "Ganancia", "Estado", "Cantidad", "Producto", "Código en el proveedor", "Costo unidad", "Link del producto", "Foto"];
   const out = [cab];
   for (const f of filas.filter((f) => f.tipo === "Kit" || !/suelto: cuesta menos/.test(f.motivo))) for (const i of f.items) out.push([f.id, f.tipo, f.nombre, f.categoria, tiendaTexto(f.proveedor), f.precio, f.costo, f.ganancia, f.visible ? "Visible" : "Oculto: " + f.motivo, i.cant, i.producto, i.ref, i.costo, i.link, fotoVisible(origen, i.foto)]);
   // Sección +18 (Angeles Sex Shop): una fila por producto
+  for (const t of tiendas) { const T = TIENDAS_NUEVAS[t.t] || {}; out.push([t.id, "Producto (tienda nueva)", t.n, CAT[t.k] || t.k, `${T.nombre} (${T.web})`, t.precio, t.c, Math.round(t.precio / 1.1 - t.c), "Visible", 1, t.n, "Código " + t.r, t.c, t.u || "", t.f || ""]); }
   for (const a of adultos) out.push([a.id, "Producto +18", a.nombre, "Sección +18 · " + a.cat, "Angeles Sex Shop (angelescdesexshop.com.py)", a.precio, a.costo, a.precio ? Math.round(a.precio / 1.1 - a.costo) : "", "Visible", 1, a.nombre, "Código " + a.id.slice(1), a.costo, "https://angelescdesexshop.com.py/?p=" + a.id.slice(1), a.foto || ""]);
   // punto y coma: Excel en español lo abre directo en columnas
   return "﻿" + out.map((r) => r.map(celda).join(";")).join("\r\n") + "\r\n";
