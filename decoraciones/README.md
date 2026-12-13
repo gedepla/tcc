@@ -33,7 +33,7 @@ No hace falta crearla a mano: en la primera publicación Cloudflare crea sola la
 2. Si pide conectar GitHub, elegí la cuenta `gedepla` y dale acceso al repositorio `tcc`.
 3. Elegí el repositorio **tcc** y completá:
    - **Project name:** `decora-store`
-   - **Production branch:** `decoraciones`
+   - **Production branch:** `decoraciones` (si al crear no aparece, se cambia después en **Settings → Builds → Production branch**)
    - **Root directory** (en "Advanced settings" / "Configuración avanzada"): `decoraciones`
    - **Build command:** dejarlo vacío
    - **Deploy command:** `npx wrangler deploy`
