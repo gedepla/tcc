@@ -21,3 +21,10 @@ Se edita `publico/index.html` y se sube a la rama `main`: Cloudflare la publica 
 - Tiendas nuevas (`motor/src/tiendas.js`): Cellshop, Shopping China, SAX, Atlántico Shop y Elegancia Company se leen de a pocas páginas por corrida, con precio y stock, y lo que no se pudo leer en 6 horas sale solo de la web. Cómo va: `/tiendas?clave=TU_CLAVE`.
 
 La carpeta `motor/` está conectada al Worker `motor-kits`: cada cambio ahí se publica solo.
+
+## Links para anuncios (rama compra-directa)
+- Producto: `https://tucentrodecompras.gedepla.workers.dev/p/2546?r=fb` → página del producto con foto, precio, descripción y botón "Lo quiero" (WhatsApp con el pedido escrito).
+- Categoría: `/?cat=perfumes` (también `piel`, `tecno`, `longevidad`, `audio`…) o `/?modo=kits`, `/?modo=regalos`.
+- `r=` marca de dónde vino (fb, ig, tt…). Meta, TikTok y Google se reconocen solos. El pedido llega con `Ref. WEB-FB-2546`.
+- Anuncios que van directo a WhatsApp: en el mensaje prellenado del anuncio poné `Ref. WA-2546` para compararlos.
+- Píxel de Meta: poné su número en `META_PIXEL` (publico/index.html) y cuenta "Contacto" cada vez que alguien toca "Pedir ya".
