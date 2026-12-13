@@ -1,7 +1,7 @@
 // Correr con: node test/gestor.mjs — Prueba del gestor de pedidos con una base SQLite local que imita a D1 (sin internet).
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { rutasGestor, queFalta, totalDelTexto } from "../src/gestor.js";
+import { rutasGestor, queFalta, totalDelTexto, limpiarFotosViejas } from "../src/gestor.js";
 
 function d1() {
   const db = new DatabaseSync(":memory:");
@@ -97,5 +97,10 @@ assert.match((await r.json()).codigo, /^TCC-[A-Z0-9]{5}$/);
 const viejo = { estado: "nuevo", cambio: Date.now() - 5 * 3600e3, celular: "1", avisado: "nuevo" };
 assert.equal(queFalta(viejo, false).atrasado, true);
 assert.equal(totalDelTexto("💰 Total productos: 1.234.000 Gs (con IVA)"), 1234000);
+
+// fotos de pedidos cerrados hace más de 60 días se borran (el texto queda)
+assert.equal(await limpiarFotosViejas(env.PEDIDOS, Date.now() + 61 * 24 * 3600e3), 1);
+p = (await (await llamar("/gestor/api/pedidos?ver=cerrados")).json()).pedidos.find((x) => x.estado === "entregado");
+assert.ok(p.notas.every((n) => !n.hayfoto) && p.notas.some((n) => /foto borrada/.test(n.texto)));
 
 console.log("gestor: todo bien");

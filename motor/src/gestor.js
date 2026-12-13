@@ -88,8 +88,22 @@ export async function crearPedido(db, { codigo, texto, celular = "", nombre = ""
   return { ok: true, codigo, nuevo: !!res.meta?.changes };
 }
 
+// El plan gratis de D1 deja 500 MB por base: las fotos de pedidos cerrados hace más de 60 días se borran solas
+// (el pedido y sus notas de texto quedan). Corre como mucho una vez por día.
+export const DIAS_FOTOS = 60;
+let ultimaLimpieza = 0;
+export async function limpiarFotosViejas(db, ahora = Date.now()) {
+  if (ahora - ultimaLimpieza < 24 * HORA) return 0;
+  ultimaLimpieza = ahora;
+  const r = await db.prepare(`UPDATE notas SET foto = NULL, texto = texto || ' (foto borrada a los ${DIAS_FOTOS} días)'
+    WHERE foto IS NOT NULL AND pedido_id IN (SELECT id FROM pedidos WHERE estado IN ('entregado','cancelado') AND cambio < ?)`)
+    .bind(ahora - DIAS_FOTOS * 24 * HORA).run();
+  return r.meta?.changes || 0;
+}
+
 async function listar(db, ver) {
   await esquema(db);
+  try { await limpiarFotosViejas(db); } catch (e) {}
   const filtro = ver === "cerrados" ? "estado IN ('entregado','cancelado')" : ver === "todos" ? "1=1" : "estado IN ('nuevo','cobrado','comprado','enviado')";
   const { results: pedidos } = await db.prepare(`SELECT * FROM pedidos WHERE ${filtro} ORDER BY cambio ASC LIMIT 300`).all();
   if (!pedidos.length) return [];
@@ -298,13 +312,13 @@ function tarjeta(p) {
     '<textarea data-notatxt rows="2" placeholder="Escribí una nota (opcional)"></textarea><input type="file" accept="image/*" data-foto>' +
     '<div class="btns"><button class="sig" data-nota="' + p.id + '">Agregar nota / foto</button></div></details></div>';
 }
-// Achica la foto en el celular (máx. 1600 px, JPG) para que pese poco y entre gratis en la base.
+// Achica la foto en el celular (máx. 1280 px, JPG de unos 150 a 350 KB) para que pese poco y entre gratis en la base.
 function achicar(file) {
   return new Promise((ok, mal) => {
     const img = new Image(); img.onload = () => {
-      let { width: w, height: h } = img; const k = Math.min(1, 1600 / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
+      let { width: w, height: h } = img; const k = Math.min(1, 1280 / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
       const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
-      let q = 0.75, d = c.toDataURL("image/jpeg", q); while (d.length > 1300000 && q > 0.3) { q -= 0.1; d = c.toDataURL("image/jpeg", q); }
+      let q = 0.7, d = c.toDataURL("image/jpeg", q); while (d.length > 500000 && q > 0.3) { q -= 0.1; d = c.toDataURL("image/jpeg", q); }
       URL.revokeObjectURL(img.src); ok(d);
     }; img.onerror = () => mal(new Error("No se pudo leer la foto")); img.src = URL.createObjectURL(file);
   });
