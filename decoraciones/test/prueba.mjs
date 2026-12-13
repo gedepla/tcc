@@ -148,4 +148,15 @@ prueba("Buscador IA: responde con IA y, si la IA falla, busca por palabras", () 
   assert.deepEqual(conIA.productos, ["D000003"]); assert.equal(conIA.motor, "ia");
   assert.equal(sinIA.motor, "palabras"); assert.equal(sinIA.productos[0], "D000003");
 });
+const { limpiarDescripcion, descripcionDePagina, plantilla } = await import("../src/descripcion.js");
+prueba("Descripción: sin proveedor, links, teléfonos ni envíos", () => {
+  const d = limpiarDescripcion("Florero de vidrio soplado a mano.\nIdeal para flores secas o frescas.\nVisitá Casa Paraná en www.casaparana.com.py\nEnvíos a todo el país\nWhatsApp 0981 123 456", "Florero");
+  assert.match(d, /vidrio soplado/); assert.match(d, /flores secas/);
+  assert.ok(!/paran|www|env[ií]o|0981/i.test(d));
+});
+prueba("Descripción: se lee de la página del producto", () => {
+  const html = `<html><head><meta name="description" content="Corto"></head><body><script type="application/ld+json">{"@type":"Product","name":"X","description":"Portarretrato de madera natural para fotos de 10x15 cm, con apoyo trasero."}</script></body></html>`;
+  assert.match(descripcionDePagina(html), /madera natural/);
+  assert.match(plantilla("Vela de soja", "velas"), /Vela de soja/);
+});
 console.log(`\n${ok} pruebas bien.`);

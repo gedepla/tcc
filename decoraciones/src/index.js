@@ -5,6 +5,7 @@
 //    /                       la tienda (carpeta publico/)
 //    /api/productos.json     productos visibles: código, nombre, precio y categoría (sin costo ni proveedor)
 //    /api/asistente (POST)   buscador con IA: el cliente escribe qué busca y la IA elige del catálogo
+//    /api/producto/D123ABC   descripción del producto (vista agrandada), sin datos del proveedor
 //    /foto/D123ABC           foto del producto, servida por la tienda (no se ve de qué página sale)
 //  Solo para Gerardo (con la clave que se carga como secreto CLAVE):
 //    /admin/reporte?clave=…     qué pasó en la última lectura, costo, precio y ganancia de cada producto
@@ -14,6 +15,7 @@ import { actualizar, CATEGORIAS } from "./motor.js";
 import { PROVEEDORES } from "./proveedores.js";
 import { CONFIG } from "./config.js";
 import { responderAsistente } from "./asistente.js";
+import { detalleProducto } from "./descripcion.js";
 
 const gs = (n) => (n == null ? "–" : Number(n).toLocaleString("es-PY") + " Gs");
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -106,6 +108,8 @@ export default {
       if (req.method !== "POST") return new Response("Usá POST", { status: 405 });
       return Response.json(await responderAsistente(req, env), { headers: { "Cache-Control": "no-store" } });
     }
+    const d = url.pathname.match(/^\/api\/producto\/(D[0-9A-Z]{6})$/);
+    if (d) return detalleProducto(d[1], env, ctx, url.origin);
     const f = url.pathname.match(/^\/foto\/(D[0-9A-Z]{6})$/);
     if (f) return foto(f[1], env, ctx, new Request(url.origin + url.pathname));
 

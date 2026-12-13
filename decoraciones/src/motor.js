@@ -134,6 +134,7 @@ export function armarCatalogo(paginas, guardadas, costosAnteriores, ahora) {
       items.set(cod, {
         id: cod, nombre, categoria: categorizar(nombre, pg.categoria), precio, costo: p.costo,
         ganancia: gananciaDe(precio, p.costo), foto: p.foto, prov: pg.prov, link: p.link,
+        desc: p.desc,
         activo: motivos.length === 0, motivos,
       });
     }

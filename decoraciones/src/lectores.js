@@ -1,6 +1,6 @@
 // ============================================================
 //  LECTORES: convierten la respuesta de cada tienda en una lista de productos
-//  { pid, nombre, costo, stock, foto, link }   (costo en guaraníes, sin margen)
+//  { pid, nombre, costo, stock, foto, link, desc? }   (costo en guaraníes, sin margen)
 // ============================================================
 import { CONFIG } from "./config.js";
 
@@ -11,6 +11,13 @@ export const sinHTML = (s) => String(s || "")
   .replace(/&[a-z]+;/gi, (e) => ENT[e.toLowerCase()] ?? " ")
   .replace(/\s+/g, " ")
   .trim();
+
+// HTML → texto con saltos de línea (para descripciones)
+export const aTexto = (s) => String(s || "")
+  .replace(/<\s*(br|\/p|\/li|\/h\d|\/div|\/tr)[^>]*>/gi, "\n")
+  .replace(/<li[^>]*>/gi, "• ")
+  .split("\n").map(sinHTML).filter(Boolean).join("\n")
+  .slice(0, 1500);
 
 const aGs = (monto, moneda) => Math.round(moneda === "USD" ? monto * CONFIG.cotizacionUSD : monto);
 
@@ -33,6 +40,7 @@ export function leerShopify(datos, base, moneda = "PYG") {
       stock: vars.some((x) => x.available),
       foto: (p.images || [])[0]?.src || null,
       link: `${base}/products/${p.handle}`,
+      desc: aTexto(p.body_html) || undefined,
     };
   }).filter((p) => p.costo > 0);
 }
@@ -49,6 +57,7 @@ export function leerWoo(lista) {
       stock: p.is_in_stock !== false && p.is_purchasable !== false,
       foto: (p.images || [])[0]?.src || null,
       link: p.permalink || null,
+      desc: aTexto(p.description || p.short_description) || undefined,
     };
   }).filter((p) => p.costo > 0);
 }

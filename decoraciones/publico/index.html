@@ -324,6 +324,50 @@ a { color: inherit; }
 .minimo.listo { background: var(--verde-soft); border-color: #c7dccf; }
 .minimo.listo b { color: var(--verde); }
 .send.bloqueado { background: #b9b0a5; box-shadow: none; pointer-events: none; }
+/* ---------- vista agrandada del producto ---------- */
+.card-img, .card-body h3 { cursor: pointer; }
+.envio { font-size: 11px; color: var(--muted); font-weight: 600; }
+.ver-mas { position: absolute; right: 10px; bottom: 10px; padding: 5px 10px; border-radius: 999px; background: rgba(18, 63, 48, .88); color: #fff; font-size: 11px; font-weight: 700; opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .2s; }
+.card:hover .ver-mas { opacity: 1; transform: none; }
+.modal { position: fixed; inset: 0; z-index: 45; background: rgba(11, 43, 32, .55); display: grid; place-items: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.modal.open { opacity: 1; pointer-events: auto; }
+.ficha { position: relative; width: min(980px, 100%); max-height: calc(100vh - 40px); overflow: auto; background: var(--surface); border-radius: 22px; box-shadow: var(--shadow-lg); display: grid; grid-template-columns: 1.05fr 1fr; transform: translateY(12px); transition: transform .25s; }
+.modal.open .ficha { transform: none; }
+.ficha-foto { position: relative; background: #fff; display: grid; place-items: center; min-height: 420px; border-right: 1px solid var(--line); }
+.ficha-foto img { width: 100%; height: 100%; max-height: 560px; object-fit: contain; padding: 22px; }
+.ficha-info { padding: 26px 26px 22px; display: flex; flex-direction: column; gap: 12px; }
+.ficha-info .card-tag { position: static; align-self: flex-start; }
+.ficha-info h2 { font: 700 clamp(22px, 2.6vw, 28px)/1.2 var(--display); color: var(--verde-deep); }
+.ficha-precio { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.ficha-precio .price { font-size: 32px; }
+.aclara { font-size: 12.5px; color: var(--muted); line-height: 1.45; padding: 10px 12px; border-radius: 12px; background: var(--surface-soft); border: 1px solid var(--line); }
+.aclara b { color: var(--ink-2); }
+.ficha-desc h4 { margin: 0 0 6px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--terracota); }
+.ficha-desc p { margin: 0; white-space: pre-line; color: var(--ink-2); font-size: 13.5px; line-height: 1.6; }
+.ficha-desc p.cargando { color: var(--muted); font-style: italic; }
+.ficha-comprar { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+.ficha-comprar .qty { padding: 5px; }
+.ficha-comprar .qty button { width: 34px; height: 34px; }
+.ficha-comprar .btn-sumar { flex: 1; height: 48px; border: 0; border-radius: 12px; background: var(--terracota); color: #fff; font-weight: 800; font-size: 14px; }
+.ficha-comprar .btn-sumar:hover { background: var(--terracota-hover); }
+.ficha .send { height: 48px; font-size: 14.5px; }
+.ficha .cerrar-ficha { position: absolute; right: 14px; top: 14px; z-index: 2; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 22px; line-height: 1; box-shadow: var(--shadow-sm); }
+.ficha-rel { grid-column: 1 / -1; padding: 18px 26px 24px; border-top: 1px solid var(--line); background: var(--surface-soft); }
+.ficha-rel h4 { margin: 0 0 10px; font: 700 17px var(--display); color: var(--verde-deep); }
+.ficha-rel .rel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ficha-rel button { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.ficha-rel img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; }
+.ficha-rel span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ficha-rel b { color: var(--terracota); }
+@media (max-width: 760px) {
+  .modal { padding: 0; place-items: end stretch; }
+  .ficha { grid-template-columns: 1fr; max-height: 94vh; border-radius: 22px 22px 0 0; }
+  .ficha-foto { min-height: 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  .ficha-foto img { max-height: 340px; padding: 14px; }
+  .ficha-info { padding: 18px 18px 16px; }
+  .ficha-rel { padding: 14px 18px calc(18px + env(safe-area-inset-bottom)); }
+  .ficha-rel .rel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .toast { position: fixed; left: 50%; bottom: 24px; z-index: 50; transform: translate(-50%, 10px); background: var(--verde-deep); color: #fff; padding: 11px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 600; box-shadow: var(--shadow-lg); opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast::before { content: "✓"; color: var(--oro); margin-right: 8px; }
@@ -369,7 +413,7 @@ a { color: inherit; }
   <div class="wrap topbar-inner">
     <div class="topbar-items">
       <span><i class="topbar-dot" aria-hidden="true"></i> Envíos a <strong>Asunción</strong> y todo el Paraguay</span>
-      <span>Precios <strong>actualizados</strong> todos los días</span>
+      <span>Precios con IVA, <strong>envío aparte</strong></span>
     </div>
     <div class="topbar-items"><span>Pedido mínimo <strong class="txtMinimo">150.000 Gs</strong> · pago por transferencia</span></div>
   </div>
@@ -546,6 +590,9 @@ a { color: inherit; }
     </form>
   </div>
 </div>
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="ficha" role="dialog" aria-label="Detalle del producto" id="ficha"></div>
+</div>
 <div class="toast" id="aviso" role="status"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -600,12 +647,13 @@ function filtrados() {
 
 function tarjeta(p) {
   return `<article class="card" id="p-${p.id}">
-    <div class="card-img"><img loading="lazy" src="/foto/${p.id}" alt="${esc(p.n)}" onerror="this.style.visibility='hidden'">
-      <span class="card-tag ${p.c === "navidad" ? "navidad" : ""}">${esc(CATS[p.c] || "")}</span></div>
+    <div class="card-img" data-ver="${p.id}"><img loading="lazy" src="/foto/${p.id}" alt="${esc(p.n)}" onerror="this.style.visibility='hidden'">
+      <span class="card-tag ${p.c === "navidad" ? "navidad" : ""}">${esc(CATS[p.c] || "")}</span><span class="ver-mas">Ver detalle</span></div>
     <div class="card-body">
-      <h3>${esc(p.n)}</h3>
+      <h3 data-ver="${p.id}">${esc(p.n)}</h3>
       <span class="card-code">Cód. ${esc(p.id)}</span>
       <div class="price">${precio(p.p)}</div>
+      <span class="envio">IVA incluido · envío aparte</span>
       <div class="card-actions">
         <button type="button" class="btn-order" data-pedir="${p.id}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#ic-wa"/></svg>Pedir ya</button>
         <button type="button" class="btn-add" data-sumar="${p.id}" aria-label="Agregar al pedido">+</button>
@@ -658,7 +706,7 @@ let charla = [];   // [{ rol: "cliente" | "ia", texto, productos? }]
 const IDEAS = ["Adornos para la mesa de Navidad", "Regalo lindo hasta 100 mil", "Algo para el living con plantas", "Velas que huelan rico"];
 function miniProducto(id) {
   const p = porId()[id]; if (!p) return "";
-  return `<div class="ia-prod"><img src="/foto/${p.id}" alt=""><div class="n">${esc(p.n)}<b>${gs(p.p)}</b></div><button type="button" class="btn-add" data-sumar="${p.id}" aria-label="Agregar al pedido">+</button></div>`;
+  return `<div class="ia-prod"><img src="/foto/${p.id}" alt="" data-ver="${p.id}" style="cursor:pointer"><div class="n" data-ver="${p.id}" style="cursor:pointer">${esc(p.n)}<b>${gs(p.p)}</b></div><button type="button" class="btn-add" data-sumar="${p.id}" aria-label="Agregar al pedido">+</button></div>`;
 }
 function pintarCharla(pensando) {
   const html = charla.map((m) => `<div class="burbuja ${m.rol}">${esc(m.texto)}</div>` + (m.productos?.length ? `<div class="ia-prods">${m.productos.map(miniProducto).join("")}</div>` : "")).join("");
@@ -682,6 +730,42 @@ function abrirIA(si, texto) {
   if (texto) preguntarIA(texto); else setTimeout(() => $("#preguntaIA").focus(), 50);
 }
 
+// ---------- vista agrandada ----------
+let fichaId = null, fichaCant = 1;
+function pintarFicha(desc, cargando) {
+  const p = porId()[fichaId]; if (!p) return;
+  const rel = PRODUCTOS.filter((x) => x.c === p.c && x.id !== p.id).sort((a, b) => Math.abs(a.p - p.p) - Math.abs(b.p - p.p)).slice(0, 4);
+  const directo = p.p * fichaCant >= MINIMO;
+  $("#ficha").innerHTML = `<button type="button" class="cerrar-ficha" data-cerrar-ficha aria-label="Cerrar">×</button>
+    <div class="ficha-foto"><img src="/foto/${p.id}" alt="${esc(p.n)}"></div>
+    <div class="ficha-info">
+      <span class="card-tag ${p.c === "navidad" ? "navidad" : ""}">${esc(CATS[p.c] || "")}</span>
+      <h2>${esc(p.n)}</h2>
+      <span class="card-code">Código ${esc(p.id)}</span>
+      <div class="ficha-precio"><div class="price">${precio(p.p)}</div><span class="envio">IVA incluido</span></div>
+      <div class="aclara"><b>El envío no está incluido:</b> va aparte y te lo confirmamos por WhatsApp según tu zona. Pedido mínimo ${gs(MINIMO)} en productos.</div>
+      <div class="ficha-desc"><h4>Descripción</h4><p class="${cargando ? "cargando" : ""}">${esc(cargando ? "Cargando la descripción…" : desc)}</p></div>
+      <div class="ficha-comprar">
+        <div class="qty"><button type="button" data-fcant="-1" aria-label="Uno menos">−</button><span>${fichaCant}</span><button type="button" data-fcant="1" aria-label="Uno más">+</button></div>
+        <button type="button" class="btn-sumar" data-fsumar>Agregar al pedido</button>
+      </div>
+      <a class="send" href="#" data-fpedir>${directo ? "Pedir ya por WhatsApp" : "Agregar y ver mi pedido"}</a>
+    </div>
+    ${rel.length ? `<div class="ficha-rel"><h4>También te puede gustar</h4><div class="rel">${rel.map((x) => `<button type="button" data-ver="${x.id}"><img loading="lazy" src="/foto/${x.id}" alt=""><span>${esc(x.n)}</span><b>${gs(x.p)}</b></button>`).join("")}</div></div>` : ""}`;
+  $("#ficha").dataset.desc = desc || "";
+}
+async function verProducto(id) {
+  if (!porId()[id]) return;
+  fichaId = id; fichaCant = 1; abrir(false); abrirIA(false);
+  $("#modal").classList.add("open"); $("#modal").setAttribute("aria-hidden", false); $("#ficha").scrollTop = 0;
+  history.replaceState(null, "", "#" + id);
+  pintarFicha("", true);
+  let d = "";
+  try { d = (await fetch("/api/producto/" + id).then((r) => r.json())).d || ""; } catch { /* sin descripción */ }
+  if (fichaId === id) pintarFicha(d || "Consultanos medidas, colores y materiales por WhatsApp antes de pedir.", false);
+}
+function cerrarFicha() { $("#modal").classList.remove("open"); $("#modal").setAttribute("aria-hidden", true); fichaId = null; if (location.hash) history.replaceState(null, "", location.pathname + location.search); }
+
 function abrir(si) { $("#panel").classList.toggle("open", si); $("#panel").setAttribute("aria-hidden", !si); if (si) pintarCarro(); }
 function irACatalogo() {
   const alto = document.querySelector(".site-header").offsetHeight;
@@ -689,6 +773,8 @@ function irACatalogo() {
 }
 
 document.addEventListener("click", (e) => {
+  const v = e.target.closest("[data-ver]");
+  if (v) { e.preventDefault(); verProducto(v.dataset.ver); return; }
   const t = e.target.closest("button,a"); if (!t) return;
   if (t.dataset.c) { cat = t.dataset.c; mostrados = POR_PAGINA; pintarCats(); pintar(); irACatalogo(); }
   else if (t.dataset.ir) { e.preventDefault(); cat = CATS[t.dataset.ir] ? t.dataset.ir : "todo"; mostrados = POR_PAGINA; pintarCats(); pintar(); irACatalogo(); }
@@ -706,6 +792,15 @@ document.addEventListener("click", (e) => {
   else if (t.dataset.menos) { carrito[t.dataset.menos]--; guardar(); pintarCarro(); }
   else if (t.id === "mas") { mostrados += POR_PAGINA; pintar(); }
   else if (t.id === "enviar" && faltaParaMinimo() > 0) { e.preventDefault(); avisar("Te faltan " + gs(faltaParaMinimo()) + " para el mínimo"); }
+  else if (t.dataset.fcant) { fichaCant = Math.max(1, fichaCant + Number(t.dataset.fcant)); pintarFicha($("#ficha").dataset.desc, false); }
+  else if (t.dataset.fsumar !== undefined) { carrito[fichaId] = (carrito[fichaId] || 0) + fichaCant; guardar(); avisar(`Agregado: ${fichaCant} al pedido`); cerrarFicha(); }
+  else if (t.dataset.fpedir !== undefined) {
+    e.preventDefault();
+    const p = porId()[fichaId];
+    if (p.p * fichaCant >= MINIMO && !Object.keys(carrito).length) open(linkWA({ [p.id]: fichaCant }), "_blank", "noopener");
+    else { carrito[fichaId] = (carrito[fichaId] || 0) + fichaCant; guardar(); cerrarFicha(); abrir(true); }
+  }
+  else if (t.dataset.cerrarFicha !== undefined) cerrarFicha();
   else if (t.id === "abrirCarro") abrir(true);
   else if (t.id === "modoIA" || t.dataset.iaq !== undefined) { const q = $("#q").value.trim(); abrir(false); abrirIA(true, q); }
   else if (t.id === "cerrarIA") abrirIA(false);
@@ -718,7 +813,8 @@ document.addEventListener("click", (e) => {
 });
 $("#panel").addEventListener("click", (e) => { if (e.target.id === "panel") abrir(false); });
 $("#panelIA").addEventListener("click", (e) => { if (e.target.id === "panelIA") abrirIA(false); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") { abrir(false); abrirIA(false); } });
+$("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") cerrarFicha(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { abrir(false); abrirIA(false); cerrarFicha(); } });
 $("#formIA").addEventListener("submit", (e) => { e.preventDefault(); const i = $("#preguntaIA"); preguntarIA(i.value); i.value = ""; });
 $("#ubic").addEventListener("input", () => { if (Object.keys(carrito).length && faltaParaMinimo() <= 0) $("#enviar").href = linkWA(carrito); });
 $("#q").addEventListener("input", (e) => { texto = e.target.value; mostrados = POR_PAGINA; pintar(); });
@@ -742,6 +838,8 @@ $("#q").addEventListener("keydown", (e) => {
   document.querySelectorAll(".txtMinimo").forEach((x) => (x.textContent = gs(MINIMO)));
   if (new Date().getMonth() !== 11) $("#navNavidad").hidden = true;
   guardar(); pintarCats(); pintar();
+  const h = location.hash.slice(1).toUpperCase();
+  if (/^D[0-9A-Z]{6}$/.test(h)) verProducto(h);
 })();
 </script>
 </body>
