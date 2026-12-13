@@ -22,7 +22,7 @@ export const CONFIG = {
   costoMaximo: 250000,
 
   // Solo paquetes chicos: se ocultan los productos con estas palabras o con medidas de 1 metro o más.
-  productosGrandes: "mueble|mesa |mesita|silla|sill[oó]n|banqueta|estante|rack|biombo|alfombra|cortina|colch|edred[oó]n|s[aá]bana|espejo de pie|[aá]rbol de navidad|pino de navidad|inflable|pesebre grande",
+  productosGrandes: "mueble|mesa |mesita|silla|sill[oó]n|banqueta|estante|rack|biombo|cortina|colch|edred[oó]n|s[aá]bana|espejo de pie|[aá]rbol de navidad|pino de navidad|inflable|pesebre grande",
   medidaMaximaCm: 99,
 
   // Tiendas que publican en dólares: se pasa a guaraníes con esta cotización

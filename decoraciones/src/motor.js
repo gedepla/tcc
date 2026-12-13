@@ -32,19 +32,27 @@ export function limpiarNombre(n) {
 
 // ---------- Categorías de la tienda ----------
 export const CATEGORIAS = {
-  navidad: "Navidad",
   adornos: "Adornos y figuras",
   floreros: "Floreros y plantas",
   velas: "Velas y aromas",
   cuadros: "Cuadros y portarretratos",
   espejos: "Espejos y relojes",
+  textiles: "Cojines, mantas y alfombras",
+  mesa: "Mesa y vajilla",
+  organizacion: "Cestos y organizadores",
+  bano: "Baño",
+  navidad: "Navidad",   // al final del menú (pedido de Gerardo)
 };
 const REGLAS = [
   ["navidad", /navide|navidad|pap[aá] noel|noel|reno\b|pesebre|nacimiento|guirnalda|esfera|bola(s)? de|adorno(s)? para [aá]rbol|christmas|feliz navidad|mu[ñn]eco de nieve|bota navide/i],
   ["velas", /vela|portavela|candelabro|aroma|difusor|incienso|sahumerio|perfumador/i],
-  ["floreros", /florero|maceta|macetero|planta|flor(es)?\b|bons[aá]i|suculenta|cactus|helecho|orqu[ií]dea|ramo/i],
+  ["floreros", /florero|maceta|macetero|planta|flor(es)? (artificial|seca|preservad)|arreglo floral|bons[aá]i|suculenta|cactus|helecho|orqu[ií]dea|ramo/i],
   ["cuadros", /cuadro|porta ?retrato|portarretrato|marco|letrero|placa decorativa|l[aá]mina/i],
   ["espejos", /espejo|reloj/i],
+  ["bano", /ba[ñn]o|jabonera|dispensador de jab|portacepillo|porta cepillo/i],
+  ["textiles", /coj[ií]n|almohad[oó]n|funda de almoh|manta|frazada|plaid|alfombra|tapete|felpudo|pie de cama/i],
+  ["organizacion", /canasta|cesto|cesta|organizador|caja organiz|ratt?[aá]n|mimbre|baúl|baul/i],
+  ["mesa", /mantel|camino de mesa|caminero|individual|posavaso|posaplato|salvamantel|servilleter|aro para servilleta|plato|taza|bowl|ensaladera|fuente|bandeja|jarra|copa|vaso|azucarer|frutera|panera|cristal|porcelana|vajilla|tetera|cubeta/i],
 ];
 export function categorizar(nombre, sugerida) {
   for (const [cat, re] of REGLAS) if (re.test(nombre)) return cat;
@@ -55,11 +63,17 @@ export function categorizar(nombre, sugerida) {
 const GRANDE = new RegExp(CONFIG.productosGrandes, "i");
 export function esGrande(nombre) {
   if (GRANDE.test(nombre)) return true;
+  // "120x160", "50 x 80 cm": medidas sin unidad = centímetros
+  const doblable = /mantel|manta|frazada|plaid|camino de mesa|caminero|individual|toalla|cortina de ba/i.test(nombre);   // se dobla: entra en un paquete chico
+  const lados = doblable ? [] : [...String(nombre).matchAll(/(\d{2,3})\s*[x×]\s*(\d{2,3})/gi)].flatMap(([, a, b]) => [+a, +b]);
+  if (lados.some((cm) => cm > CONFIG.medidaMaximaCm)) return true;
+  // alfombras: solo las chicas (de baño, felpudos o con medidas chicas)
+  if (/alfombra/i.test(nombre) && !lados.length && !/ba[ñn]o|felpudo|tapete|individual|mouse|antideslizante/i.test(nombre)) return true;
   const medidas = [...String(nombre).matchAll(/(\d+(?:[.,]\d+)?)\s*(cm|m|mt|mts|metros?)\b/gi)].map(([, n, u]) => {
     const v = parseFloat(n.replace(",", "."));
     return /^m/i.test(u) ? v * 100 : v;
   });
-  return medidas.some((cm) => cm > CONFIG.medidaMaximaCm);
+  return !doblable && medidas.some((cm) => cm > CONFIG.medidaMaximaCm);
 }
 
 // ---------- Precios ----------

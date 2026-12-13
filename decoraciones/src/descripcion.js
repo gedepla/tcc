@@ -20,9 +20,23 @@ const NOMBRES = new RegExp([
   "casa\\s*paran[aá]", "hogar\\s*center", "shopping\\s*china", "casa\\s*americana", "ciudad del este", "\\bcde\\b",
 ].map((n) => n.replace(/\s+/g, "\\s*")).join("|"), "i");
 
+// TEXTO EN MAYÚSCULAS → "Texto en mayúsculas"
+function sinGritos(l) {
+  const letras = l.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g, "");
+  if (letras.length < 12 || letras.replace(/[^A-ZÁÉÍÓÚÑ]/g, "").length / letras.length < 0.7) return l;
+  return l.toLowerCase().replace(/(^|[.!?]\s+|•\s*)([a-záéíóúñ])/g, (_, a, b) => a + b.toUpperCase());
+}
+
 export function limpiarDescripcion(t, nombre = "") {
   const vistas = new Set();
-  const lineas = String(t || "").split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter((l) => {
+  const cortado = /(\.{3}|…)\s*$/.test(String(t || ""));
+  t = String(t || "")
+    .replace(/(\.{3}|…)\s*$/, "")                       // metadatos cortados: se saca la frase a medias
+    .replace(/\s*,\s*,\s*/g, "\n")                        // saltos de línea que vinieron como ", ,"
+    .replace(/descripci[oó]n corta\s*[,:]?\s*/gi, "")
+    .replace(/(especificaciones|caracter[ií]sticas)\s*[,:]?\s*(\n|$)/gi, "\n$1:\n")
+    .replace(/([.:])\s*,\s+(?=[A-ZÁÉÍÓÚÑ])/g, "$1\n");
+  const lineas = t.split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter((l) => {
     if (!l || l.length < 3) return false;
     if (NOMBRES.test(l)) return false;
     if (/https?:\/\/|www\.|@|\+?\d[\d\s-]{7,}\d|whats ?app|sucursal|garant[ií]a|env[ií]o|delivery|retir|stock|consult|cotizaci|precio|pago|cuotas|imagen(es)? (son )?ilustrativ|ilustrativ|c[oó]digo|sku|ref\.?\s*:/i.test(l)) return false;
@@ -31,7 +45,18 @@ export function limpiarDescripcion(t, nombre = "") {
     vistas.add(k);
     return true;
   });
-  let d = lineas.join("\n");
+  // si el texto venía cortado, se termina en la última frase completa
+  if (cortado && lineas.length) {
+    const u = lineas.pop();
+    const hasta = Math.max(u.lastIndexOf(". "), u.lastIndexOf("! "), u.lastIndexOf("? "), /[.!?]$/.test(u) ? u.length - 1 : -1);
+    const coma = u.lastIndexOf(", ");
+    if (hasta > 20) lineas.push(u.slice(0, hasta + 1));
+    else if (coma > 15) lineas.push(u.slice(0, coma));
+    else if (!lineas.length) lineas.push(u.replace(/[\s,;:]+\S*$/, "") + "…");
+  }
+  // títulos sueltos al final ("Especificaciones", "Material:") no sirven
+  while (lineas.length && /^[^.!?]{0,30}:?$/.test(lineas.at(-1)) && /:$|^(especificaciones|caracter[ií]sticas)$/i.test(lineas.at(-1))) lineas.pop();
+  let d = lineas.filter(Boolean).map((l) => sinGritos(l.replace(/^,\s*|,\s*$/g, ""))).join("\n");
   if (d.length > 700) d = d.slice(0, 700).replace(/\s+\S*$/, "") + "…";
   return d.length >= 25 ? d : "";
 }
@@ -58,7 +83,8 @@ export function descripcionDePagina(html) {
   for (const re of [/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i, /<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i]) {
     const m = html.match(re); if (m) pruebas.push(aTexto(m[1]));
   }
-  return pruebas.filter((t) => t && t.length > 25).sort((a, b) => b.length - a.length)[0] || "";
+  const cortada = (t) => /(\.{3}|…)\s*$/.test(t);
+  return pruebas.filter((t) => t && t.length > 25).sort((a, b) => cortada(a) - cortada(b) || b.length - a.length)[0] || "";
 }
 
 const USOS = {

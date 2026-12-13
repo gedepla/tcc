@@ -159,4 +159,11 @@ prueba("Descripción: se lee de la página del producto", () => {
   assert.match(descripcionDePagina(html), /madera natural/);
   assert.match(plantilla("Vela de soja", "velas"), /Vela de soja/);
 });
+prueba("Descripción: texto cortado, con comas raras o en mayúsculas", () => {
+  const a = limpiarDescripcion("Descripción corta, Florero de vidrio tallado de 18 cm, sin plomo., , Especificaciones, , Tipo de producto: Florero, Modelo: Langxu, Material:...", "x");
+  assert.ok(!/\.\.\.|…|Descripci[oó]n corta|, ,/.test(a), a);
+  assert.match(a, /^Florero de vidrio/); assert.match(a, /Modelo: Langxu$/);
+  const b = limpiarDescripcion("PELOTAS DE ADORNO PARA ÁRBOL. SON INDISPENSABLES PARA CUALQUIER DECORACIÓN, HACIENDO QUE SEA MÁS ...", "x");
+  assert.equal(b, "Pelotas de adorno para árbol.");
+});
 console.log(`\n${ok} pruebas bien.`);

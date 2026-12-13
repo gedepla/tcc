@@ -5,6 +5,9 @@
 //    /                       la tienda (carpeta publico/)
 //    /api/productos.json     productos visibles: código, nombre, precio y categoría (sin costo ni proveedor)
 //    /api/asistente (POST)   buscador con IA: el cliente escribe qué busca y la IA elige del catálogo
+//    /api/kits.csv           el mismo catálogo en el formato de la tienda TCC (portada en popurrí)
+//    /api/chat (POST)        el asistente con IA, con el formato del chat de la tienda TCC
+//    /p/D123ABC              link para compartir (en WhatsApp se ve la foto, el nombre y el precio)
 //    /api/producto/D123ABC   descripción del producto (vista agrandada), sin datos del proveedor
 //    /foto/D123ABC           foto del producto, servida por la tienda (no se ve de qué página sale)
 //  Solo para Gerardo (con la clave que se carga como secreto CLAVE):
@@ -16,6 +19,7 @@ import { PROVEEDORES } from "./proveedores.js";
 import { CONFIG } from "./config.js";
 import { responderAsistente } from "./asistente.js";
 import { detalleProducto } from "./descripcion.js";
+import { kitsCSV } from "./vidriera.js";
 
 const gs = (n) => (n == null ? "–" : Number(n).toLocaleString("es-PY") + " Gs");
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -45,6 +49,20 @@ async function foto(codigo, env, ctx, req) {
   const resp = new Response(r.body, { headers: { "Content-Type": tipo, "Cache-Control": "public, max-age=604800" } });
   ctx.waitUntil(cache.put(req, resp.clone()));
   return resp;
+}
+
+// Página chiquita para compartir un producto: WhatsApp muestra foto, nombre y precio, y la persona va directo al producto.
+async function compartido(id, env, origen) {
+  const { productos = [] } = JSON.parse((await env.CATALOGO.get("publico.json")) || "{}");
+  const p = productos.find((x) => x.id === id);
+  const destino = `${origen}/#${id}`;
+  if (!p) return Response.redirect(origen + "/", 302);
+  const titulo = `${p.n} · ${gs(p.p)}`;
+  return new Response(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(titulo)}</title>
+<meta property="og:title" content="${esc(titulo)}"><meta property="og:description" content="Decora Store · decoración para tu casa, envíos a todo el Paraguay">
+<meta property="og:image" content="${origen}/p/${id}.jpg"><meta property="og:url" content="${origen}/p/${id}"><meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="refresh" content="0;url=${esc(destino)}"></head><body><a href="${esc(destino)}">Ver ${esc(p.n)}</a></body></html>`,
+    { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=600" } });
 }
 
 async function interno(env) {
@@ -101,6 +119,19 @@ export default {
         headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" },
       });
     }
+    if (url.pathname === "/api/kits.csv") {
+      const { productos = [] } = JSON.parse((await env.CATALOGO.get("publico.json")) || "{}");
+      return new Response(kitsCSV(productos, url.origin), { headers: { "Content-Type": "text/csv; charset=utf-8", "Cache-Control": "public, max-age=120" } });
+    }
+    if (url.pathname === "/api/chat") {
+      if (req.method !== "POST") return new Response("Usá POST", { status: 405 });
+      const r = await responderAsistente(req, env);
+      return Response.json({ texto: r.texto, kits: r.productos || [], motor: r.motor }, { headers: { "Cache-Control": "no-store" } });
+    }
+    const pj = url.pathname.match(/^\/p\/(D[0-9A-Z]{6})\.jpg$/);
+    if (pj) return foto(pj[1], env, ctx, new Request(url.origin + "/foto/" + pj[1]));
+    const pc = url.pathname.match(/^\/p\/(D[0-9A-Z]{6})$/);
+    if (pc) return compartido(pc[1], env, url.origin);
     if (url.pathname === "/api/config.json") {
       return Response.json({ whatsapp: CONFIG.whatsapp, nombre: CONFIG.nombreTienda, pedidoMinimo: CONFIG.pedidoMinimo }, { headers: { "Cache-Control": "public, max-age=300" } });
     }

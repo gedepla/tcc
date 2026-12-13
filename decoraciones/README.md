@@ -66,3 +66,9 @@ Funciona igual. Si en el reporte aparecen errores de "límite" o "subrequests", 
 
 ## Probar sin internet
 `node test/prueba.mjs`
+
+## Tienda (página)
+La página usa el mismo código de la tienda TCC (`fuente/base.html` + `fuente/tienda.js`), con los colores, la marca,
+las categorías, el pedido mínimo y el envío aparte de Decora. Después de cambiar algo en `fuente/`, se arma con
+`node fuente/armar.mjs` (escribe `publico/index.html`). El catálogo sale de `/api/kits.csv` (mismo formato que TCC,
+en popurrí de todas las categorías, Navidad al final del menú).

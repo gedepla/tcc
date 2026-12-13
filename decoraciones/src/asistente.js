@@ -88,7 +88,7 @@ ${lista.map((p) => `${p.id} | ${p.n} | ${CATEGORIAS[p.c] || p.c} | ${gs(p.p)}`).
 
 function limpiarMensajes(mensajes) {
   const lista = (Array.isArray(mensajes) ? mensajes : []).slice(-8)
-    .map((m) => ({ role: m.rol === "ia" ? "assistant" : "user", content: String(m.texto || "").slice(0, 500).trim() }))
+    .map((m) => ({ role: /^(ia|karrito|asistente|assistant)$/.test(m.rol) ? "assistant" : "user", content: String(m.texto || "").slice(0, 500).trim() }))
     .filter((m) => m.content);
   while (lista.length && lista[0].role !== "user") lista.shift();
   return lista;
