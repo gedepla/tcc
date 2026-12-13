@@ -166,4 +166,9 @@ prueba("Descripción: texto cortado, con comas raras o en mayúsculas", () => {
   const b = limpiarDescripcion("PELOTAS DE ADORNO PARA ÁRBOL. SON INDISPENSABLES PARA CUALQUIER DECORACIÓN, HACIENDO QUE SEA MÁS ...", "x");
   assert.equal(b, "Pelotas de adorno para árbol.");
 });
+prueba("Rails: un botón 'Agregar a favoritos' no se toma como nombre", () => {
+  const html = `<div><a href="/producto/florero-ceramica-blanco-123"><img src="/f.jpg"></a><button title="Agregar a favoritos"></button><span>Gs. 20.000</span></div>`;
+  const [p] = leerRails(html, "https://x", "PYG");
+  assert.equal(p.nombre.toLowerCase(), "florero ceramica blanco");
+});
 console.log(`\n${ok} pruebas bien.`);

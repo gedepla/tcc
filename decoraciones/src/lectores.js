@@ -101,10 +101,12 @@ export function leerRails(html, base, moneda, nombreDesdeLink = false) {
 
     let nombre = null;
     if (!nombreDesdeLink) {
-      const alt = trozo.match(/<img[^>]+alt=["']([^"']{4,})["']/i);
-      const tit = desdeLink.match(/title=["']([^"']{4,})["']/i);
-      const txt = desdeLink.match(/<h\d[^>]*>([\s\S]*?)<\/h\d>/i);
-      nombre = sinHTML((txt && txt[1]) || (tit && tit[1]) || (alt && alt[1]) || "");
+      // textos de botones ("Agregar a favoritos", "Comprar"…) no son el nombre del producto
+      const boton = /favorito|carrito|comprar|agregar|a[ñn]adir|ver m[aá]s|vista r[aá]pida|wishlist|compartir/i;
+      const txt = [...desdeLink.matchAll(/<h\d[^>]*>([\s\S]*?)<\/h\d>/gi)].map((x) => x[1]);
+      const tit = [...desdeLink.matchAll(/title=["']([^"']{4,})["']/gi)].map((x) => x[1]);
+      const alt = [...trozo.matchAll(/<img[^>]+alt=["']([^"']{4,})["']/gi)].map((x) => x[1]);
+      nombre = [...txt, ...tit, ...alt].map(sinHTML).find((n) => n.length >= 4 && !boton.test(n)) || "";
     }
     if (!nombre || nombre.length < 4) nombre = nombreDeLink(m[1]);
 

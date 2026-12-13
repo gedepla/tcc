@@ -142,6 +142,7 @@ export function armarCatalogo(paginas, guardadas, costosAnteriores, ahora) {
       if (p.costo > CONFIG.costoMaximo) motivos.push("más caro que el tope");
       if (esGrande(p.nombre)) motivos.push("grande: no entra en un paquete chico");
       if (!p.foto) motivos.push("sin foto");
+      if (/favorito|carrito|^comprar|^agregar/i.test(p.nombre)) motivos.push("nombre mal leído: se espera la próxima lectura");
       const antes = costosAnteriores[cod];
       if (antes && p.costo > antes * (1 + CONFIG.alertaSubida)) motivos.push(`subió de ${antes} a ${p.costo}`);
       const precio = precioDeVenta(p.costo);
