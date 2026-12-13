@@ -1850,24 +1850,16 @@ body.tcc-modal-open { overflow: hidden; }
 @keyframes fueraPunto { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1); } }
 .fuera-ops { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .fuera-op { display: flex; flex-direction: column; background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
-.fuera-op.elegida { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, .15); }
 .fuera-op img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; padding: 8px; }
 .fuera-op-txt { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .fuera-op h4 { margin: 0; font-size: 15px; line-height: 1.3; color: var(--ink); }
 .fuera-op details { font-size: 13px; color: var(--ink-2); font-weight: 500; }
 .fuera-op summary { cursor: pointer; color: var(--blue); font-weight: 700; }
 .fuera-op details p { margin: 6px 0 0; max-height: 180px; overflow: auto; }
-.fuera-elegir { margin-top: auto; border: 0; border-radius: 999px; padding: 10px 14px; font: inherit; font-weight: 800; background: var(--yellow); color: var(--ink); cursor: pointer; }
-.fuera-elegir[aria-pressed="true"] { background: var(--blue); color: #fff; }
-.fuera-form { max-width: 520px; margin: 0 auto; }
-.fuera-form label { display: block; font-weight: 800; margin-bottom: 6px; color: var(--ink); }
-.fuera-fila { display: flex; gap: 8px; flex-wrap: wrap; }
-.fuera-fila input { flex: 1 1 180px; min-width: 0; font: inherit; font-size: 17px; padding: 12px 14px; border: 2px solid var(--line-strong); border-radius: 12px; }
-.fuera-fila button { flex: 1 1 200px; border: 0; border-radius: 12px; padding: 12px 16px; font: inherit; font-weight: 800; background: var(--wa); color: #fff; cursor: pointer; }
-.fuera-fila button:disabled { opacity: .6; }
-.fuera-err { color: var(--red); margin: 8px 0 0; font-size: 14px; }
+.fuera-pedir { margin-top: auto; display: block; text-align: center; text-decoration: none; border-radius: 999px; padding: 11px 14px; font-weight: 800; background: var(--wa); color: #fff; }
+.fuera-pedir:hover { background: var(--wa-hover); }
+.fuera-solo { max-width: 320px; margin: 0 auto; }
 .fuera-otra { text-align: center; margin: 12px 0 0; font-size: 14px; color: var(--muted); }
-.fuera.listo h3 { color: var(--green); }
 </style>
 </head>
 <body>
@@ -2825,31 +2817,36 @@ function pintarSugerencias() {
 }
 function cerrarSug() { $("#sugerencias").hidden = true; $("#q").setAttribute("aria-expanded", "false"); }
 // ---------- "¿No lo encontraste? Escribinos y te lo enviamos." ----------
-// Si la tienda no tiene lo que buscó, el motor busca 2 o 3 opciones en internet (foto, descripción y precio)
-// y el cliente deja su celular para que le escribamos y se lo enviemos.
+// Si la tienda no tiene lo que buscó, el motor busca 2 o 3 opciones en internet (foto, descripción y precio).
+// Sin pedir datos: "Pedir ya" abre WhatsApp con el pedido escrito (producto, precio, foto y un código).
 const noEstan = {};
+const codigoFuera = (id, q) => "B-" + (id ? id.slice(0, 6) : normal(q).replace(/[^a-z0-9]/g, "").slice(0, 6)).toUpperCase();
+function waFuera(f, o) {
+  const texto = o ? [
+    "¡Hola! Quiero pedir este producto:",
+    `🛍️ ${o.nombre}`,
+    `💰 Precio: ${fmt(o.precio)}`,
+    o.descripcion && `📝 ${o.descripcion.replace(/\n+/g, " ").slice(0, 300)}${o.descripcion.length > 300 ? "…" : ""}`,
+    o.fotoCodigo && `📷 Foto: ${location.origin}/p/f/${o.fotoCodigo}.jpg`,
+    `🔖 Código: ${codigoFuera(o.id, f.q)}`,
+  ] : [`¡Hola! Busco: ${f.q}. ¿Me lo pueden enviar?`, `🔖 Código: ${codigoFuera("", f.q)}`];
+  return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(texto.filter(Boolean).join("\n"));
+}
 function pintarNoEncontrado(q) {
   const key = normal(q);
-  if (!noEstan[key]) { noEstan[key] = { q, estado: "buscando", opciones: [], elegida: null, cel: "" }; buscarFueraDeTienda(noEstan[key]); }
-  const f = noEstan[key], el = $("#empty");
-  if (f.listo) { el.innerHTML = f.listo; return; }
-  const op = (o) => `<article class="fuera-op${f.elegida === o.id ? " elegida" : ""}">
+  if (!noEstan[key]) { noEstan[key] = { q, estado: "buscando", opciones: [] }; buscarFueraDeTienda(noEstan[key]); }
+  const f = noEstan[key];
+  const op = (o) => `<article class="fuera-op">
       <img src="${esc(o.foto)}" alt="${esc(o.nombre)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
       <div class="fuera-op-txt"><h4>${esc(o.nombre)}</h4><span class="price">${fmt(o.precio)}</span>
         ${o.descripcion ? `<details><summary>Ver descripción</summary><p>${esc(o.descripcion).replace(/\n/g, "<br>")}</p></details>` : ""}
-        <button type="button" class="fuera-elegir" data-fuera-elegir="${esc(o.id)}" aria-pressed="${f.elegida === o.id}">${f.elegida === o.id ? "✓ Elegido" : "Quiero este"}</button></div>
+        <a class="fuera-pedir" href="${esc(waFuera(f, o))}" target="_blank" rel="noopener" data-fuera-pedir="${esc(o.id)}">Pedir ya</a></div>
     </article>`;
-  el.innerHTML = `<div class="fuera" data-fuera="${esc(key)}">
+  $("#empty").innerHTML = `<div class="fuera" data-fuera="${esc(key)}">
     <h3>¿No lo encontraste? Escribinos y te lo enviamos.</h3>
     ${f.estado === "buscando" ? `<p class="fuera-sub">Buscando “${esc(q)}” para vos…</p><div class="fuera-cargando" aria-hidden="true"><i></i><i></i><i></i></div>`
-      : f.opciones.length ? `<p class="fuera-sub">Encontramos estas opciones de “${esc(q)}”. Elegí la que te guste y dejanos tu celular:</p><div class="fuera-ops">${f.opciones.map(op).join("")}</div>`
-      : `<p class="fuera-sub">Dejanos tu celular y te escribimos con opciones de “${esc(q)}”.</p>`}
-    <form class="fuera-form" data-fuera-form>
-      <label for="fueraCel">Tu número de celular</label>
-      <div class="fuera-fila"><input id="fueraCel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0981 123 456" value="${esc(f.cel)}">
-      <button type="submit">Quiero que me lo envíen</button></div>
-      <p class="fuera-err" hidden></p>
-    </form>
+      : f.opciones.length ? `<p class="fuera-sub">Encontramos estas opciones de “${esc(q)}”. Tocá “Pedir ya” y te lo enviamos.</p><div class="fuera-ops">${f.opciones.map(op).join("")}</div>`
+      : `<p class="fuera-sub">Pedilo por WhatsApp y te lo enviamos.</p><p class="fuera-solo"><a class="fuera-pedir" href="${esc(waFuera(f))}" target="_blank" rel="noopener" data-fuera-pedir="">Pedir ya por WhatsApp</a></p>`}
     <p class="fuera-otra">O <button type="button" class="link-karrito" data-karrito-q="${esc(q)}">preguntale a Karrito</button>.</p>
   </div>`;
 }
@@ -2859,26 +2856,13 @@ function buscarFueraDeTienda(f) {
     .catch(() => {})
     .finally(() => { f.estado = "listo"; if (normal(query.trim()) === normal(f.q) && !$("#empty").hidden) pintarNoEncontrado(f.q); });
 }
-const fueraActual = () => noEstan[$("#empty .fuera")?.dataset.fuera || ""];
-$("#empty").addEventListener("input", (e) => { const f = fueraActual(); if (f && e.target.id === "fueraCel") { f.cel = e.target.value; e.target.closest("form").querySelector(".fuera-err").hidden = true; } });
+// Al tocar "Pedir ya" se anota el código para nosotros (sin datos del cliente) y se abre WhatsApp
 $("#empty").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-fuera-elegir]"), f = fueraActual(); if (!b || !f) return;
-  f.elegida = f.elegida === b.dataset.fueraElegir ? null : b.dataset.fueraElegir;
-  pintarNoEncontrado(f.q); if (f.elegida) $("#fueraCel").focus();
-});
-$("#empty").addEventListener("submit", async (e) => {
-  const form = e.target.closest("[data-fuera-form]"), f = fueraActual(); if (!form || !f) return;
-  e.preventDefault();
-  const err = form.querySelector(".fuera-err"), cel = $("#fueraCel").value.trim();
-  if (cel.replace(/\D/g, "").length < 9) { err.textContent = "⚠️ Escribí tu número de celular completo (ej. 0981 123 456)."; err.hidden = false; $("#fueraCel").focus(); return; }
-  const op = f.opciones.find((o) => o.id === f.elegida);
-  const b = form.querySelector("button"); b.disabled = true; b.textContent = "Enviando…";
-  let ok = false;
-  try { ok = (await fetch(MOTOR + "/pedido-especial", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: f.q, id: op?.id || "", nombre: op?.nombre || "", celular: cel }) }).then((r) => r.json())).ok; } catch (x) {}
-  if (!ok) { b.disabled = false; b.textContent = "Quiero que me lo envíen"; err.textContent = "⚠️ No se pudo enviar. Revisá tu internet o escribinos al 0992 500 100."; err.hidden = false; return; }
-  f.listo = `<div class="fuera listo"><h3>¡Listo! Te escribimos al ${esc(cel)} para enviártelo.</h3>
-    <p class="fuera-sub">${op ? `Elegiste: <b>${esc(op.nombre)}</b> · ${fmt(op.precio)}.` : `Buscás: <b>${esc(f.q)}</b>.`} No pagás nada hasta que te confirmemos.</p></div>`;
-  pintarNoEncontrado(f.q); toast("✅ ¡Recibido! Te escribimos pronto");
+  const a = e.target.closest("[data-fuera-pedir]"), f = noEstan[$("#empty .fuera")?.dataset.fuera || ""]; if (!a || !f) return;
+  const o = f.opciones.find((x) => x.id === a.dataset.fueraPedir);
+  const datos = JSON.stringify({ q: f.q, id: o?.id || "", nombre: o?.nombre || "", precio: o?.precio || 0 });
+  try { navigator.sendBeacon ? navigator.sendBeacon(MOTOR + "/pedido-especial", datos) : fetch(MOTOR + "/pedido-especial", { method: "POST", body: datos, keepalive: true }); } catch (x) {}
+  toast("¡Aguyje! Abrimos WhatsApp con tu pedido");
 });
 function irResultados(c = "todos") {
   query = $("#q").value; cat = c; visibleLimit = PAGE_SIZE; cerrarSug(); $("#q").blur();

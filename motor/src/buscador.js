@@ -6,20 +6,21 @@
 //
 //  GET  /buscar?q=freidora de aire   → hasta 3 opciones con foto, descripción en español y precio
 //  GET  /buscar-foto?f=…             → la foto de una opción, servida por el motor (el cliente no ve de dónde sale)
-//  POST /pedido-especial             → el cliente deja su celular; llega a /pedidos y al correo,
-//                                      con el link del producto y su costo (solo para el dueño)
+//  POST /pedido-especial             → aviso de que el cliente tocó "Pedir ya" (sin pedirle datos): queda en
+//                                      /pedidos?clave=… con el código, el link del producto y su costo (solo para el dueño)
+//  El cliente pide por WhatsApp con un mensaje ya escrito: producto, descripción, precio, link de la foto
+//  (en el dominio de la tienda) y un código. Nunca lleva el nombre ni el link de la tienda proveedora.
 //
 //  Cómo busca: le pregunta a un buscador web (Brave Search) por páginas de producto de las tiendas
 //  de CDE, abre las 5 primeras y lee nombre, precio, stock, foto y descripción con el mismo lector
 //  que usa el motor. El precio es costo + 30 %, redondeado como el resto de la tienda.
-//  Sin la clave BRAVE_KEY (variable secreta del Worker) no muestra opciones: solo pide el celular.
+//  Sin la clave BRAVE_KEY (variable secreta del Worker) no muestra opciones: solo ofrece pedirlo por WhatsApp.
 //
 //  No usa la base KV para buscar (los resultados quedan 6 horas en la caché de Cloudflare);
-//  solo escribe 2 claves por cada cliente que deja su celular.
+//  solo escribe 2 claves cuando un cliente toca "Pedir ya" (una vez por producto y cliente por hora).
 
 import { CONFIG } from "./config.js";
 import { leerSchemaOrg, leerDescripcion, redondear } from "./motor.js";
-import { guardarPedido, avisarPorCorreo } from "./pedidos.js";
 
 export const BUSCADOR = {
   margen: 0.3,          // 30 % sobre el costo, como pidió Gerardo
@@ -42,7 +43,24 @@ const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 
 const normal = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
 const b64 = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-const desdeB64 = (s) => decodeURIComponent(escape(atob(String(s).replace(/-/g, "+").replace(/_/g, "/"))));
+const bytesB64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64Bytes = (s) => Uint8Array.from(atob(String(s).replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+
+// El link de la foto va cifrado: quien lo mira no ve de qué tienda sale. Clave: la CLAVE secreta del motor.
+async function llaveFotos(env) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("fotos-buscador:" + (env.CLAVE || "tcc")));
+  return crypto.subtle.importKey("raw", h, "AES-GCM", false, ["encrypt", "decrypt"]);
+}
+async function cifrarFoto(url, env) {
+  const iv = (await crypto.subtle.digest("SHA-256", new TextEncoder().encode(url))).slice(0, 12);   // mismo link → mismo código (sirve la caché)
+  const c = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await llaveFotos(env), new TextEncoder().encode(url));
+  return bytesB64(iv) + "." + bytesB64(c);
+}
+async function descifrarFoto(t, env) {
+  const [iv, c] = String(t).split(".");
+  const p = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64Bytes(iv) }, await llaveFotos(env), b64Bytes(c));
+  return new TextDecoder().decode(p);
+}
 
 async function conTiempo(url, opts = {}, ms = 9000) {
   const ctl = new AbortController();
@@ -143,7 +161,8 @@ export async function buscarFuera(q, env, ctx, origen) {
     const ref = b64(JSON.stringify({ u: p.url, c: p.costo }));
     const id = ref.length > 0 ? (await sha(ref)).slice(0, 12) : "";
     await cache.put(new Request(`${origen}/__buscar-ref/${id}`), new Response(JSON.stringify({ url: p.url, costo: p.costo, nombre: p.nombre, precio: precioBuscador(p.costo) }), { headers: { "Cache-Control": "public, max-age=604800" } }));
-    publicas.push({ id, nombre: p.nombre, descripcion: p.descripcion, precio: precioBuscador(p.costo), foto: `${origen}/buscar-foto?f=${b64(p.foto)}` });
+    const f = await cifrarFoto(p.foto, env);
+    publicas.push({ id, nombre: p.nombre, descripcion: p.descripcion, precio: precioBuscador(p.costo), foto: `${origen}/buscar-foto?f=${f}`, fotoCodigo: f });
   }
   const r = { ok: true, q, opciones: publicas };
   await cache.put(clave, new Response(JSON.stringify(r), { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${BUSCADOR.horasCache * 3600}` } }));
@@ -155,19 +174,19 @@ async function sha(t) {
 }
 
 // Límite por cliente: cuenta en la caché de Cloudflare (no usa la base KV)
-async function demasiadas(req, origen) {
+async function demasiadas(req, origen, tipo = "buscar", max = BUSCADOR.busquedasPorHora) {
   const ip = req.headers.get("CF-Connecting-IP") || "x";
   const hora = new Date().toISOString().slice(0, 13);
-  const clave = new Request(`${origen}/__limite/${encodeURIComponent(ip)}/${hora}`);
+  const clave = new Request(`${origen}/__limite/${tipo}/${encodeURIComponent(ip)}/${hora}`);
   const n = parseInt((await (await caches.default.match(clave))?.text()) || "0", 10) + 1;
   await caches.default.put(clave, new Response(String(n), { headers: { "Cache-Control": "public, max-age=3600" } }));
-  return n > BUSCADOR.busquedasPorHora;
+  return n > max;
 }
 
 // ---------- 4. La foto de una opción ----------
-async function foto(url, ctx) {
+async function foto(url, env, ctx) {
   let origen;
-  try { origen = new URL(desdeB64(url.searchParams.get("f") || "")); } catch { return new Response("Falta la foto", { status: 400 }); }
+  try { origen = new URL(await descifrarFoto(url.searchParams.get("f") || "", env)); } catch { return new Response("Falta la foto", { status: 400 }); }
   if (origen.protocol !== "https:" || !FOTOS.test(origen.hostname)) return new Response("No permitido", { status: 403 });
   const clave = new Request(url.toString());
   const guardada = await caches.default.match(clave);
@@ -180,29 +199,40 @@ async function foto(url, ctx) {
   return resp;
 }
 
-// ---------- 5. El cliente deja su celular ----------
+// ---------- 5. El cliente tocó "Pedir ya" ----------
+// No se le pide ningún dato: el pedido llega por WhatsApp con un código. Acá solo se anota ese código
+// con el link y el costo del producto, para que el dueño sepa dónde comprarlo (página privada /pedidos).
 async function pedidoEspecial(req, env, origen) {
   let p;
-  try { p = await req.json(); } catch { return { ok: false, error: "Pedido ilegible" }; }
+  try { p = JSON.parse(await req.text()); } catch { return { ok: false, error: "Pedido ilegible" }; }
   const q = String(p.q || "").replace(/\s+/g, " ").trim().slice(0, 120);
-  const celular = String(p.celular || "").replace(/[^\d+ ]/g, "").slice(0, 20).trim();
-  if (!q || celular.replace(/\D/g, "").length < 6) return { ok: false, error: "Falta lo que buscás o tu celular" };
   const id = String(p.id || "").replace(/[^a-f0-9]/g, "").slice(0, 12);
+  if (!q) return { ok: false, error: "Falta lo que buscó" };
+  const ip = req.headers.get("CF-Connecting-IP") || "x", hora = new Date().toISOString().slice(0, 13);
+  // Una vez por producto y cliente por hora, y como mucho 10 por hora: así nadie llena la base
+  const ya = new Request(`${origen}/__pedido-esp/${encodeURIComponent(ip)}/${hora}/${id || encodeURIComponent(normal(q))}`);
+  if (await caches.default.match(ya)) return { ok: true, repetido: true };
+  if (await demasiadas(req, origen, "pedidos", 10)) return { ok: true, limite: true };
+  await caches.default.put(ya, new Response("1", { headers: { "Cache-Control": "public, max-age=3600" } }));
   const ref = id ? await (await caches.default.match(new Request(`${origen}/__buscar-ref/${id}`)))?.json().catch(() => null) : null;
-  const elegido = ref ? `✅ Eligió: ${ref.nombre} — ${ref.precio.toLocaleString("es-PY")} Gs` : p.nombre ? `✅ Eligió: ${String(p.nombre).slice(0, 140)}` : "Todavía no eligió ninguna opción";
+  const nombre = ref?.nombre || String(p.nombre || "").slice(0, 140);
+  const precio = ref?.precio || Number(p.precio) || 0;
   const texto = [
-    "🔎 PRODUCTO QUE NO ESTÁ EN LA TIENDA",
+    "🔎 PEDIDO DE UN PRODUCTO QUE NO ESTÁ EN LA TIENDA",
+    `🔖 Código: ${codigoPedido(id, q)}`,
     `Buscó: “${q}”`,
-    elegido,
+    nombre ? `✅ Eligió: ${nombre}${precio ? ` — ${precio.toLocaleString("es-PY")} Gs` : ""}` : "Pidió sin elegir una opción",
     ref ? `🛒 Dónde comprarlo: ${ref.url}` : "",
     ref ? `💵 Costo leído: ${ref.costo.toLocaleString("es-PY")} Gs (precio al cliente con 30 %)` : "",
-    "📱 Escribile para enviárselo.",
+    "📲 El cliente te escribe por WhatsApp con este código.",
   ].filter(Boolean).join("\n");
-  const r = await guardarPedido(new Request(origen + "/pedido", { method: "POST", body: JSON.stringify({ texto, celular }) }), env);
-  if (r.pedido) r.correo = await avisarPorCorreo(env, r.pedido, origen);
-  delete r.pedido;
-  return r;
+  const numero = parseInt((await env.CATALOGO.get("pedidos:ultimo")) || "0", 10) + 1;
+  await env.CATALOGO.put("pedidos:ultimo", String(numero));
+  await env.CATALOGO.put("pedido:" + String(numero).padStart(6, "0"), JSON.stringify({ numero, fecha: new Date().toISOString(), texto, celular: "", correo: "", ip }), { expirationTtl: 60 * 60 * 24 * 180 });
+  return { ok: true, numero };
 }
+// El mismo código lo arma la página para el mensaje de WhatsApp
+export const codigoPedido = (id, q) => "B-" + (id ? id.slice(0, 6) : normal(q).replace(/[^a-z0-9]/g, "").slice(0, 6)).toUpperCase();
 
 // ---------- Rutas ----------
 export async function rutasBuscador(req, env, ctx, url) {
@@ -215,7 +245,7 @@ export async function rutasBuscador(req, env, ctx, url) {
       : await buscarFuera(q, env, ctx, url.origin);
     return Response.json(r, { status: r.ok ? 200 : 400, headers: { ...cors, "Cache-Control": "no-store" } });
   }
-  if (url.pathname === "/buscar-foto") return foto(url, ctx);
+  if (url.pathname === "/buscar-foto") return foto(url, env, ctx);
   if (url.pathname === "/pedido-especial") {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     if (req.method !== "POST") return new Response("Usá POST", { status: 405, headers: cors });

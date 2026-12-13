@@ -27,6 +27,15 @@ async function fotoJPG(k, url, env) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    // Foto de un producto del buscador ("¿No lo encontraste?"), con el link en el dominio de la tienda
+    const fb = url.pathname.match(/^\/p\/f\/([\w-]+\.[\w-]+)\.jpg$/);
+    if (fb) {
+      try {
+        const r = await env.MOTOR.fetch(new Request(`${MOTOR}/buscar-foto?f=${fb[1]}`));
+        if (r.ok) return new Response(r.body, { headers: { "Content-Type": r.headers.get("Content-Type") || "image/jpeg", "Cache-Control": "public, max-age=604800" } });
+      } catch (e) {}
+      return env.ASSETS.fetch(new Request(`${url.origin}/logo-compartir.jpg`));
+    }
     const m = url.pathname.match(/^\/p\/(\d+)(\.jpg)?\/?$/);
     if (!m) return env.ASSETS.fetch(req);
     const id = m[1], destino = `${url.origin}/#k${id}`;

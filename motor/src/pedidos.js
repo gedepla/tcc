@@ -44,8 +44,8 @@ export async function paginaPedidos(env, clave, origen) {
     const codigos = [...p.texto.matchAll(/#(\d+)[^\n]*?x(\d+)/g)].map((m) => `#${m[1]} x${m[2]}`).join("\n");
     return `<article><header><b>Pedido N° ${p.numero}</b><span>${new Date(p.fecha).toLocaleString("es-PY", { timeZone: "America/Asuncion" })}</span></header>
 <pre>${esc(p.texto)}</pre>
-<p>📱 ${esc(p.celular)}${p.correo ? ` · ✉️ ${esc(p.correo)}` : ""}</p>
-<p class="acciones"><a href="https://wa.me/${wa(p.celular)}?text=${encodeURIComponent(`¡Hola! Te escribimos de Tu Centro de Compras por tu pedido N° ${p.numero}.`)}" target="_blank">Escribirle por WhatsApp</a>
+${p.celular ? `<p>📱 ${esc(p.celular)}${p.correo ? ` · ✉️ ${esc(p.correo)}` : ""}</p>` : ""}
+<p class="acciones">${p.celular ? `<a href="https://wa.me/${wa(p.celular)}?text=${encodeURIComponent(`¡Hola! Te escribimos de Tu Centro de Compras por tu pedido N° ${p.numero}.`)}" target="_blank">Escribirle por WhatsApp</a>` : ""}
 <a href="${origen}/compras?clave=${encodeURIComponent(clave)}&pedido=${encodeURIComponent(codigos)}" target="_blank">Qué comprar y dónde</a></p></article>`;
   }).join("") || "<p>Todavía no llegó ningún pedido por la web.</p>";
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pedidos web · TCC</title>
