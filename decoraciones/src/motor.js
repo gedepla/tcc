@@ -37,22 +37,30 @@ export const CATEGORIAS = {
   velas: "Velas y aromas",
   cuadros: "Cuadros y portarretratos",
   espejos: "Espejos y relojes",
-  textiles: "Cojines, mantas y alfombras",
+  luces: "Iluminación",
+  muebles: "Muebles chicos",
+  cojines: "Cojines y almohadas",
+  mantas: "Mantas y frazadas",
+  alfombras: "Alfombras y felpudos",
   mesa: "Mesa y vajilla",
   organizacion: "Cestos y organizadores",
-  bano: "Baño",
+  bano: "Baño y toallas",
   navidad: "Navidad",   // al final del menú (pedido de Gerardo)
 };
 const REGLAS = [
   ["navidad", /navide|navidad|pap[aá] noel|noel|reno\b|pesebre|nacimiento|guirnalda|esfera|bola(s)? de|adorno(s)? para [aá]rbol|christmas|feliz navidad|mu[ñn]eco de nieve|bota navide/i],
-  ["velas", /vela|portavela|candelabro|aroma|difusor|incienso|sahumerio|perfumador/i],
+  ["velas", /vela(?!dor)|portavela|candelabro|aroma|difusor|incienso|sahumerio|perfumador/i],
   ["floreros", /florero|maceta|macetero|planta|flor(es)? (artificial|seca|preservad)|arreglo floral|bons[aá]i|suculenta|cactus|helecho|orqu[ií]dea|ramo/i],
   ["cuadros", /cuadro|porta ?retrato|portarretrato|marco|letrero|placa decorativa|l[aá]mina/i],
+  ["muebles", /mueble|mesita|mesa (auxiliar|de luz|lateral|de centro|ratona|plegable)|banqueta|taburete|puff|pouf|repisa|estante|zapatero|perchero|revistero|biblioteca|carrito organizador|n[oó]rdico de madera/i],
   ["espejos", /espejo|reloj/i],
-  ["bano", /ba[ñn]o|jabonera|dispensador de jab|portacepillo|porta cepillo/i],
-  ["textiles", /coj[ií]n|almohad[oó]n|funda de almoh|manta|frazada|plaid|alfombra|tapete|felpudo|pie de cama/i],
+  ["luces", /l[aá]mpara|velador|luminaria|farol|aplique|plaf[oó]n|tira(s)? (de )?led|luz (led|nocturna|solar|decorativa|de noche)|luces (led|decorativas|solares)|bombill|foco led|cadena de luces|luz de hada/i],
+  ["bano", /ba[ñn]o|jabonera|dispensador de jab|portacepillo|porta cepillo|toalla|toall[oó]n|bata de ba/i],
+  ["cojines", /coj[ií]n|almohad[oó]n|almohada|funda de almoh/i],
+  ["mantas", /manta|frazada|plaid|pie de cama|cubrecama|colcha/i],
+  ["alfombras", /alfombra|tapete|felpudo/i],
   ["organizacion", /canasta|cesto|cesta|organizador|caja organiz|ratt?[aá]n|mimbre|baúl|baul/i],
-  ["mesa", /mantel|camino de mesa|caminero|individual|posavaso|posaplato|salvamantel|servilleter|aro para servilleta|plato|taza|bowl|ensaladera|fuente|bandeja|jarra|copa|vaso|azucarer|frutera|panera|cristal|porcelana|vajilla|tetera|cubeta/i],
+  ["mesa", /mantel|camino de mesa|caminero|individual|posavaso|posaplato|salvamantel|servilleter|aro para servilleta|plato|taza|bowl|ensaladera|fuente|bandeja|jarra|copa|vaso|azucarer|frutera|panera|cristal|porcelana|vajilla|tetera|cubeta|repasador|pa[ñn]o de cocina|delantal|agarradera/i],
 ];
 export function categorizar(nombre, sugerida) {
   for (const [cat, re] of REGLAS) if (re.test(nombre)) return cat;
@@ -62,9 +70,11 @@ export function categorizar(nombre, sugerida) {
 // ---------- Paquetes chicos ----------
 const GRANDE = new RegExp(CONFIG.productosGrandes, "i");
 export function esGrande(nombre) {
-  if (GRANDE.test(nombre)) return true;
+  // "cojín para sofá", "lámpara de escritorio": el mueble grande es para lo que sirve, no lo que se vende
+  const sinUso = String(nombre).replace(/\b(para|de|p\/)\s+(el |la |tu )?(silla|sill[oó]n|sof[aá]|cama|mesa|escritorio|comedor|c[oó]moda)s?(?![a-záéíóúñ])/gi, " ");
+  if (GRANDE.test(sinUso)) return true;
   // "120x160", "50 x 80 cm": medidas sin unidad = centímetros
-  const doblable = /mantel|manta|frazada|plaid|camino de mesa|caminero|individual|toalla|cortina de ba/i.test(nombre);   // se dobla: entra en un paquete chico
+  const doblable = /mantel|manta|frazada|plaid|cubrecama|colcha|camino de mesa|caminero|individual|toalla|toall[oó]n|cortina de ba/i.test(nombre);   // se dobla: entra en un paquete chico
   const lados = doblable ? [] : [...String(nombre).matchAll(/(\d{2,3})\s*[x×]\s*(\d{2,3})/gi)].flatMap(([, a, b]) => [+a, +b]);
   if (lados.some((cm) => cm > CONFIG.medidaMaximaCm)) return true;
   // alfombras: solo las chicas (de baño, felpudos o con medidas chicas)

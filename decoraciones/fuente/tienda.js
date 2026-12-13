@@ -41,8 +41,10 @@ const PAGE_SIZE = 24;
 
 const CATS = {
   adornos: ["🏺", "Adornos y figuras"], floreros: ["🌿", "Floreros y plantas"], velas: ["🕯️", "Velas y aromas"],
-  cuadros: ["🖼️", "Cuadros y portarretratos"], espejos: ["🪞", "Espejos y relojes"], textiles: ["🛋️", "Cojines, mantas y alfombras"],
-  mesa: ["🍽️", "Mesa y vajilla"], organizacion: ["🧺", "Cestos y organizadores"], bano: ["🛁", "Baño"],
+  cuadros: ["🖼️", "Cuadros y portarretratos"], espejos: ["🪞", "Espejos y relojes"],
+  luces: ["💡", "Iluminación"], muebles: ["🪑", "Muebles chicos"], cojines: ["🛋️", "Cojines y almohadas"],
+  mantas: ["🧣", "Mantas y frazadas"], alfombras: ["🟫", "Alfombras y felpudos"],
+  mesa: ["🍽️", "Mesa y vajilla"], organizacion: ["🧺", "Cestos y organizadores"], bano: ["🛁", "Baño y toallas"],
   navidad: ["🎄", "Navidad"],   // al final del menú
 };
 const fotoUrl = (f) => f;   // las fotos ya vienen servidas por la tienda (/foto/D…)

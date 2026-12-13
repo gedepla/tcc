@@ -62,6 +62,13 @@ prueba("Paquetes chicos: fuera lo grande", () => {
   assert.equal(esGrande("Árbol de navidad 60 cm"), true);
   assert.equal(esGrande("Espiga plateada 90cm"), false);
   assert.equal(esGrande("Pasto artificial 1,2 m"), true);
+  assert.equal(esGrande("Mesita de luz nórdica 45 cm"), false);
+  assert.equal(esGrande("Banqueta de madera"), false);
+  assert.equal(esGrande("Sillón de living"), true);
+  assert.equal(esGrande("Lámpara de mesa con pantalla"), false);
+  assert.equal(esGrande("Manta de sofá 130x170"), false);
+  assert.equal(esGrande("Cojín para silla"), false);
+  assert.equal(esGrande("Sofá cama"), true);
 });
 
 prueba("Categorías", () => {
@@ -70,6 +77,15 @@ prueba("Categorías", () => {
   assert.equal(categorizar("Maceta de cerámica"), "floreros");
   assert.equal(categorizar("Porta retrato 10x15"), "cuadros");
   assert.equal(categorizar("Estatuilla de vidrio tenista"), "adornos");
+  assert.equal(categorizar("Velador de cerámica"), "luces");
+  assert.equal(categorizar("Lámpara de mesa con pantalla"), "luces");
+  assert.equal(categorizar("Mesita de luz nórdica"), "muebles");
+  assert.equal(categorizar("Zapatero de 3 niveles"), "muebles");
+  assert.equal(categorizar("Cojín de terciopelo 45x45"), "cojines");
+  assert.equal(categorizar("Manta polar"), "mantas");
+  assert.equal(categorizar("Alfombra de baño"), "bano");
+  assert.equal(categorizar("Felpudo coco"), "alfombras");
+  assert.equal(categorizar("Toallón de algodón"), "bano");
   assert.match(codigo("hogarcenter", "163493"), /^D[0-9A-Z]{6}$/);
 });
 

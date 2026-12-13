@@ -21,8 +21,9 @@ export const CONFIG = {
   costoMinimo: 8000,
   costoMaximo: 250000,
 
+  // Muebles chicos (mesitas, banquetas, repisas, zapateros) sí entran, siempre que midan menos de 1 metro.
   // Solo paquetes chicos: se ocultan los productos con estas palabras o con medidas de 1 metro o más.
-  productosGrandes: "mueble|mesa |mesita|silla|sill[oó]n|banqueta|estante|rack|biombo|cortina|colch|edred[oó]n|s[aá]bana|espejo de pie|[aá]rbol de navidad|pino de navidad|inflable|pesebre grande",
+  productosGrandes: "mesa de (comedor|jard[ií]n|exterior|cocina)|juego de comedor|silla|sill[oó]n|sof[aá]|rack|biombo|ropero|placard|c[oó]moda|escritorio|cama |cortina|colch|edred[oó]n|s[aá]bana|espejo de pie|[aá]rbol de navidad|pino de navidad|inflable|pesebre grande",
   medidaMaximaCm: 99,
 
   // Tiendas que publican en dólares: se pasa a guaraníes con esta cotización
