@@ -54,10 +54,11 @@ export const CONFIG = {
   lecturasPorCorrida: 35,
 
   // Tiendas nuevas (tiendas.js): se leen por listados (24 a 100 productos por consulta).
-  // Cada 6 minutos se leen unas pocas páginas además de las 35 de arriba, y una vez por hora unas 15 más:
-  // ~450 páginas cada 6 horas para ~430 páginas de listados, así todo se vuelve a leer en menos de 6 horas.
+  // Tienen su propia corrida cada 6 minutos (minutos 3, 9, 15…), separada del motor, porque Cloudflare
+  // gratis permite ~50 consultas por corrida y el motor ya usa casi todas.
+  // 10 páginas por corrida = ~600 cada 6 horas para ~430 páginas de listados: todo se relee en menos de 6 horas.
   // Un producto cuya página no se leyó en las últimas "vigenciaHoras" sale solo de la web.
-  tiendas: { paginasPorCorrida: 6, paginasPorHora: 15, vigenciaHoras: 6 },
+  tiendas: { paginasPorCorrida: 10, vigenciaHoras: 6 },
 
   // Fotos: si un kit no tiene fotos propias, usa las fotos de los productos de cada tienda.
   fotosDeProveedores: true,

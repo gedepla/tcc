@@ -125,7 +125,7 @@ for (const [t, v] of Object.entries(TIENDAS_NUEVAS)) assert.equal(tiendaDeId(v.d
 {
   const todas = paginasPendientes({});
   const total = todas.length;
-  const porSeisHoras = 60 * CONFIG.tiendas.paginasPorCorrida + 6 * CONFIG.tiendas.paginasPorHora;
+  const porSeisHoras = 60 * CONFIG.tiendas.paginasPorCorrida;
   assert.ok(total <= porSeisHoras, `todas las páginas (${total}) se releen en menos de 6 horas (${porSeisHoras})`);
   assert.ok(todas.slice(0, Object.keys(LISTADOS).length).every((p) => p.n === 1), "primero la página 1 de cada listado");
   const vacia = paginasPendientes({ "elegancia|nicho|3": { ts: 5, vacia: true, items: [] } });

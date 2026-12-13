@@ -245,12 +245,13 @@ export default {
   },
 
   async scheduled(event, env, ctx) {
-    // "3 * * * *": una vez por hora se actualiza la sección +18 y se leen ~15 páginas de las tiendas nuevas;
-    // el resto de las corridas, la tienda y unas pocas páginas de las tiendas nuevas.
-    // Cada parte va por separado: si una falla, la otra igual se guarda.
+    // "*/6 * * * *": el motor (tienda de siempre). La otra corrida (minutos 3, 9, 15…): las tiendas nuevas,
+    // y en el minuto 3 además la sección +18. Van separadas porque cada corrida tiene un límite de consultas.
     const T = CONFIG.tiendas || {};
-    ctx.waitUntil(event.cron === "3 * * * *"
-      ? Promise.allSettled([actualizarAdultos(env)]).then(() => actualizarTiendas(env, fetch, T.paginasPorHora ?? 15))
-      : Promise.allSettled([actualizar(env)]).then(() => actualizarTiendas(env, fetch, T.paginasPorCorrida ?? 6)));
+    if (event.cron === "*/6 * * * *") { ctx.waitUntil(actualizar(env)); return; }
+    const minuto = new Date(event.scheduledTime || Date.now()).getUTCMinutes();
+    ctx.waitUntil(Promise.allSettled(minuto === 3 ? [actualizarAdultos(env)] : [])
+      .then(() => actualizarTiendas(env, fetch, T.paginasPorCorrida ?? 10)));
   },
+
 };
