@@ -307,29 +307,20 @@ function aplicarZona() {
   document.querySelectorAll(".tcc-shipping-hint").forEach((e) => { e.textContent = envioTexto(); });
 }
 function message() {
-  const l = lejos();
+  const nombre = $("#f-name").value.trim();
   return [
     "¡Hola! Quiero hacer este pedido:",
     ...lineas().map((id) => `🛍️ ${id} ${byId[id].name} x${cart[id]} = ${fmt(byId[id].price * cart[id])}`),
-    ...(l ? [`💰 Total productos: ${fmt(subtotal())}`, "🏦 Pago de productos: TRANSFERENCIA antes del envío", `🚚 Envío: ${$("#f-carrier").value} (no incluido, se abona aparte al recibir)`]
-          : [`💰 Total productos: ${fmt(subtotal())}`, "🚚 Envío: aparte"]),
-    `👤 Nombre: ${$("#f-name").value.trim()}`,
-    `🏙️ Ciudad: ${ciudad()}`,
-    `🏘️ Barrio: ${barrio()}`,
-    $("#f-addr").value.trim() && `🏠 Referencia: ${$("#f-addr").value.trim()}`,
-    `📍 Ubicación: ${gps ? `https://maps.google.com/?q=${gps.lat},${gps.lng}` : "-"}`,
-    `💳 Pago: ${l ? "transferencia de los productos + envío al recibir" : $("#f-pay").value}`,
+    `💰 Total productos: ${fmt(subtotal())}`,
+    "🚚 Envío: no incluido, lo coordinamos por acá",
+    nombre && `👤 Nombre: ${nombre}`,
+    gps && `📍 Ubicación: https://maps.google.com/?q=${gps.lat},${gps.lng}`,
   ].filter(Boolean).join("\n");
 }
+// Pedido fácil (pedido de Gerardo): nombre y ubicación son opcionales; solo se pide el mínimo de compra.
 function falta() {
   if (!lineas().length) return "Tu pedido está vacío: agregá al menos un producto.";
   if (subtotal() < PEDIDO_MINIMO) return `El pedido mínimo es ${fmt(PEDIDO_MINIMO)} (sin el envío): te faltan ${fmt(PEDIDO_MINIMO - subtotal())}.`;
-  if (!$("#f-name").value.trim()) return "Escribí tu nombre.";
-  if (!ciudad()) return "Elegí tu ciudad.";
-  if (!barrio()) return "Elegí tu barrio (o escribilo en “Otro barrio”).";
-  if (lejos() && !$("#f-carrier").value) return "Elegí cómo te enviamos el pedido.";
-  if (!gps) return "Falta tu ubicación: tocá “Usar mi ubicación actual”. Sin ubicación no se puede completar el pedido.";
-  if (!$("#f-pay").value) return "Elegí cómo vas a pagar.";
   return "";
 }
 function renderCart() {

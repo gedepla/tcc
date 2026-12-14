@@ -1803,6 +1803,8 @@ body.tcc-modal-open { overflow: hidden; }
 
 /* ---------- Decora Store: lo propio (menú con todo, pedido mínimo, envío aparte) ---------- */
 .nav-cats { display: contents; }
+.sin-uso { display: none !important; }
+.opc { font-weight: 400; color: var(--muted); }
 .main-nav a[aria-current="true"] { color: var(--yellow); text-decoration: underline; text-underline-offset: 4px; }
 .falta-minimo { margin: 8px 0 4px; font-size: 13px; color: var(--warn); }
 .falta-minimo.ok { color: var(--green); font-weight: 600; }
@@ -1915,7 +1917,7 @@ Consultá al 0994 508 100
 </div>
 <div class="step-item">
 <span class="step-num step-two">2</span>
-<div><b>Armá tu pedido</b><small>Mínimo 150.000 Gs. Completá ciudad, barrio y ubicación.</small></div>
+<div><b>Armá tu pedido</b><small>Mínimo 150.000 Gs. Solo tu nombre y, si querés, tu ubicación.</small></div>
 </div>
 <div class="step-item">
 <span class="step-num step-three">3</span>
@@ -2005,7 +2007,14 @@ Consultá al 0994 508 100
 <div id="lines" class="lines"></div>
 <div id="sum" class="sum"></div>
 <form id="form" novalidate>
-<label for="f-name">Nombre y apellido<input id="f-name" type="text" autocomplete="name" placeholder="Juan Pérez"></label>
+<label for="f-name">Tu nombre <span class="opc">(opcional)</span><input id="f-name" type="text" autocomplete="name" placeholder="Juan Pérez"></label>
+<div class="gps">
+<span class="gps-tit">Tu ubicación <span class="opc">(opcional)</span></span>
+<button id="gpsBtn" class="gpsbtn" type="button"><span id="gpsTxt">📍 Usar mi ubicación actual</span></button>
+<p id="gpsMsg" class="hint" aria-live="polite">Si no querés, la coordinamos por WhatsApp.</p>
+</div>
+<p class="aviso-zona">📦 El envío no está incluido: lo coordinamos con vos por WhatsApp.</p>
+<div class="sin-uso" hidden>
 <label for="f-zone">Ciudad
 <select id="f-zone"></select>
 <input id="f-zone-custom" type="text" autocomplete="address-level2" placeholder="Escribí tu ciudad" hidden>
@@ -2022,13 +2031,9 @@ Consultá al 0994 508 100
 </label>
 <p id="avisoZona" class="aviso-zona" hidden></p>
 </div>
-<div class="gps">
-<span class="gps-tit">Tu ubicación GPS <b>(obligatoria)</b></span>
-<button id="gpsBtn" class="gpsbtn" type="button"><span id="gpsTxt">📍 Usar mi ubicación actual</span></button>
-<p id="gpsMsg" class="hint" aria-live="polite">Cuando el navegador pregunte, tocá “Permitir”. Así el envío llega directo.</p>
-</div>
 <label for="f-addr">Referencia (opcional)<textarea id="f-addr" placeholder="Casa de rejas verdes, frente a la despensa"></textarea></label>
 <label for="f-pay">Forma de pago<select id="f-pay"></select></label>
+</div>
 <p id="err" class="err" hidden></p>
 </form>
 </div>
