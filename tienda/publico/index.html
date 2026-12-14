@@ -3166,10 +3166,10 @@ function aplicarLinkAnuncio() {
   if (c && (CATS[c] || PARA[c]) && listaDe(c, "").length) {
     pedirEdad(c === "bebidas", () => { cat = c; visibleLimit = PAGE_SIZE; renderCats(); renderGrid(); requestAnimationFrame(() => $("#modos").scrollIntoView({ block: "start" })); });
   } else if (m) { renderCats(); renderGrid(); }
-  aplicarAgregar();
 }
 // ?add=N° (desde la página de un producto que no llega solo a la compra mínima): lo suma al pedido y abre el carrito.
-// Si con la copia de respaldo todavía no aparece, se prueba de nuevo cuando llegan los datos del momento.
+// Espera los precios del momento (la copia de respaldo puede tener otro precio y el aviso de cuánto falta saldría mal);
+// si no llegan, usa la copia de respaldo.
 let agregarPendiente = new URLSearchParams(location.search).get("add") || "";
 function aplicarAgregar() {
   const id = agregarPendiente; if (!id || !byId[id]) return;
@@ -3188,7 +3188,7 @@ document.addEventListener("click", (e) => { const a = e.target.closest('a[href^=
 setKits(kitsDeCSV(RESPALDO));
 aplicarLinkAnuncio(); popPintar(false); popArrancar();
 aplicarZona();
-fetch(CATALOGO, { cache: "no-store" }).then((r) => (r.ok ? r.text() : Promise.reject())).then((t) => setKits(kitsDeCSV(t), true)).catch(() => abrirDesdeLink());
+fetch(CATALOGO, { cache: "no-store" }).then((r) => (r.ok ? r.text() : Promise.reject())).then((t) => setKits(kitsDeCSV(t), true)).catch(() => { abrirDesdeLink(); aplicarAgregar(); });
 setTimeout(cargarDetalle, 5000);
 
 </script>
