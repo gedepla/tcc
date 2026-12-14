@@ -1739,6 +1739,11 @@ body.tcc-modal-open { overflow: hidden; }
 .cat .ic { font-size: 16px; }
 .tcc-num { position: absolute; left: 10px; bottom: 8px; z-index: 4; padding: 2px 7px; border-radius: 6px; background: rgba(255,255,255,.94); border: 1px solid var(--line); color: var(--ink); font-size: 11px; font-weight: 800; }
 .slide { cursor: zoom-in; }
+/* Mientras la foto carga se ve un brillo suave (no un cuadro vacío) */
+.slide:has(img):not(.lista) { background: linear-gradient(100deg, #f5efe4 30%, #ece2d0 50%, #f5efe4 70%); background-size: 300% 100%; animation: cargando 1.3s ease-in-out infinite; }
+.slide:has(img):not(.lista) img { opacity: 0; }
+.slide img { transition: opacity .25s; }
+@keyframes cargando { from { background-position: 100% 0; } to { background-position: 0 0; } }
 .dibujo { width: 100%; height: 100%; display: grid; place-items: center; font-size: 64px; background: var(--surface-soft); border-radius: 10px; }
 .tcc-shipping-hint { color: var(--muted); font-weight: 600; }
 .add { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2235,7 +2240,7 @@ function dibujo(k) {
   return `<div class="slide"><div class="dibujo" role="img" aria-label="${esc(k.name)}">${ic}</div></div>`;
 }
 function slides(k) {
-  return k.fotos.length ? k.fotos.map((f) => `<div class="slide"><img src="${esc(f)}" alt="${esc(k.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="fotoFalla(this)"></div>`) : [dibujo(k)];
+  return k.fotos.length ? k.fotos.map((f) => `<div class="slide"><img src="${esc(f)}" alt="${esc(k.name)}" loading="lazy" referrerpolicy="no-referrer" onload="this.parentElement.classList.add('lista')" onerror="fotoFalla(this)"></div>`) : [dibujo(k)];
 }
 function fotoFalla(img) {
   const slide = img.parentElement, track = slide.parentElement;
@@ -2733,6 +2738,9 @@ setKits(kitsDeCSV(RESPALDO));
 aplicarZona();
 fetch(CATALOGO, { cache: "no-store" }).then((r) => (r.ok ? r.text() : Promise.reject())).then((t) => setKits(kitsDeCSV(t), true)).catch(() => abrirDesdeLink());
 setTimeout(cargarDetalle, 5000);
+
+// Por si una foto ya estaba cargada antes de tiempo: que nunca quede escondida.
+setInterval(() => document.querySelectorAll(".slide:not(.lista) img").forEach((i) => { if (i.complete && i.naturalWidth) i.parentElement.classList.add("lista"); }), 1500);
 
 </script>
 </body>

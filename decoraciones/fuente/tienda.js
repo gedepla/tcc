@@ -129,7 +129,7 @@ function dibujo(k) {
   return `<div class="slide"><div class="dibujo" role="img" aria-label="${esc(k.name)}">${ic}</div></div>`;
 }
 function slides(k) {
-  return k.fotos.length ? k.fotos.map((f) => `<div class="slide"><img src="${esc(f)}" alt="${esc(k.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="fotoFalla(this)"></div>`) : [dibujo(k)];
+  return k.fotos.length ? k.fotos.map((f) => `<div class="slide"><img src="${esc(f)}" alt="${esc(k.name)}" loading="lazy" referrerpolicy="no-referrer" onload="this.parentElement.classList.add('lista')" onerror="fotoFalla(this)"></div>`) : [dibujo(k)];
 }
 function fotoFalla(img) {
   const slide = img.parentElement, track = slide.parentElement;
@@ -627,3 +627,6 @@ setKits(kitsDeCSV(RESPALDO));
 aplicarZona();
 fetch(CATALOGO, { cache: "no-store" }).then((r) => (r.ok ? r.text() : Promise.reject())).then((t) => setKits(kitsDeCSV(t), true)).catch(() => abrirDesdeLink());
 setTimeout(cargarDetalle, 5000);
+
+// Por si una foto ya estaba cargada antes de tiempo: que nunca quede escondida.
+setInterval(() => document.querySelectorAll(".slide:not(.lista) img").forEach((i) => { if (i.complete && i.naturalWidth) i.parentElement.classList.add("lista"); }), 1500);
