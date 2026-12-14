@@ -143,6 +143,9 @@ export function elegirPaginas(paginas, guardadas, ahora, cuantas) {
   return paginas.map((pg) => [pg, peso(pg)]).filter(([, w]) => w !== Infinity).sort((a, b) => a[1] - b[1]).slice(0, cuantas).map(([pg]) => pg);
 }
 
+// Lámparas de camping, solares, de jardín o de piscina: no van en Decora Store
+export const AIRE_LIBRE = /camping|campamento|carpa|solar|piscina|pileta|jard[ií]n|exterior|aire libre|outdoor|linterna|reflector/i;
+
 // ---------- Armado del catálogo ----------
 export function armarCatalogo(paginas, guardadas, costosAnteriores, ahora, rotas = {}) {
   const items = new Map();
@@ -164,6 +167,8 @@ export function armarCatalogo(paginas, guardadas, costosAnteriores, ahora, rotas
       if (!fotos.length) motivos.push("sin foto");
       else if (rotas[cod]) motivos.push("sin foto: la foto de la tienda no carga");
       if (/favorito|carrito|^comprar|^agregar|^filtros?$/i.test(p.nombre.trim())) motivos.push("nombre mal leído: se espera la próxima lectura");
+      // Iluminación: solo luces para adentro de la casa (pedido de Gerardo, 14 dic: fuera camping y aire libre)
+      if (categorizar(nombre, pg.categoria) === "luces" && AIRE_LIBRE.test(nombre)) motivos.push("de aire libre: no es decoración de interior");
       const antes = costosAnteriores[cod];
       if (antes && p.costo > antes * (1 + CONFIG.alertaSubida)) motivos.push(`subió de ${antes} a ${p.costo}`);
       const precio = precioDeVenta(p.costo, pg.prov);

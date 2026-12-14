@@ -211,3 +211,11 @@ prueba("Rails: un botón 'Agregar a favoritos' no se toma como nombre", () => {
   assert.equal(p.nombre.toLowerCase(), "florero ceramica blanco");
 });
 console.log(`\n${ok} pruebas bien.`);
+
+{
+  const { AIRE_LIBRE } = await import("../src/motor.js");
+  const fuera = ["Lampara solar portatil para camping negro", "Lampara para camping bat azul pila", "Luz flotante bestway carga solar para piscinas", "Lámpara led solar kpm 49.5 cm", "Luces decorativas kpm 10 led solar"];
+  const quedan = ["Lampara de mesa ceramica beige pantalla textil 36cm", "Velador nautika cairo", "Lustre chino de madera 7704", "Globo de levitacion smartfy gb02p led negro bivolt 10 6 cm", "Lámpara de mesa luxor lx-3c504b recargable negro"];
+  if (!fuera.every((n) => AIRE_LIBRE.test(n)) || quedan.some((n) => AIRE_LIBRE.test(n))) throw new Error("filtro de aire libre");
+  console.log("aire libre ok");
+}
