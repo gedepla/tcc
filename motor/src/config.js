@@ -58,7 +58,12 @@ export const CONFIG = {
   // gratis permite ~50 consultas por corrida y el motor ya usa casi todas.
   // 10 páginas por corrida = ~600 cada 6 horas para ~430 páginas de listados: todo se relee en menos de 6 horas.
   // Un producto cuya página no se leyó en las últimas "vigenciaHoras" sale solo de la web.
-  tiendas: { paginasPorCorrida: 10, vigenciaHoras: 6 },
+  tiendas: { paginasPorCorrida: 10, vigenciaHoras: 6, topeCelular: 1000000 },   // celulares: precio final máximo (Gs)
+
+  // Gestión de Mega Eletrônicos: cada compra allá lleva gestión y envío, que el cliente no ve aparte.
+  // Se suma al precio final (ya con IVA): lo que en Mega cuesta "desde" o más lleva "monto" (35.000);
+  // lo más barato lleva "montoBarato" (15.000). Un pedido con productos de Mega tiene que llegar a "minimoPedido".
+  gestion: { mega: { monto: 35000, desde: 150000, montoBarato: 15000, minimoPedido: 150000 } },
 
   // Fotos: si un kit no tiene fotos propias, usa las fotos de los productos de cada tienda.
   fotosDeProveedores: true,

@@ -25,6 +25,7 @@ export const TIENDAS_NUEVAS = {
   sax:        { digito: 4, nombre: "SAX Department Store", web: "saxdepartment.com" },
   atlantico:  { digito: 5, nombre: "Atlántico Shop", web: "atlanticoshop.com.py" },
   elegancia:  { digito: 6, nombre: "Elegancia Company", web: "eleganciacompany.com" },
+  mega:       { digito: 7, nombre: "Mega Eletrônicos", web: "megaeletronicos.com" },
 };
 const porDigito = Object.fromEntries(Object.entries(TIENDAS_NUEVAS).map(([t, v]) => [v.digito, t]));
 export const tiendaDeId = (id) => porDigito[Math.floor(Number(id) / 1e7)] || null;
@@ -36,6 +37,8 @@ const CS = (cat, id, paginas) => ({ tienda: "cellshop", cat, paginas, url: (n) =
 const SC = (cat, ruta, paginas) => ({ tienda: "shopping", cat, paginas, url: (n) => `https://www.shoppingchina.com.py/${ruta}${n > 1 ? "?page=" + n : ""}` });
 const SX = (cat, ruta, paginas) => ({ tienda: "sax", cat, paginas, url: (n) => `https://www.saxdepartment.com/${ruta}${n > 1 ? "?page=" + n : ""}` });
 const AT = (cat, ruta, paginas) => ({ tienda: "atlantico", cat, paginas, url: (n) => `https://atlanticoshop.com.py/${ruta}${ruta.includes("?") ? "&" : "?"}limit=100&page=${n}` });
+// Mega: 45 productos por página. Sin "order_by": su robots.txt pide no usar el orden por precio.
+const MG = (cat, ruta, paginas) => ({ tienda: "mega", cat, paginas, url: (n) => `https://megaeletronicos.com/producto/categoria/${ruta}${n > 1 ? "?page=" + n : ""}` });
 const EL = (cat, menu, paginas) => ({ tienda: "elegancia", cat, paginas, url: (n) => `https://www.eleganciacompany.com/productos?menu_id=${menu}${n > 1 ? "&page=" + n : ""}` });
 
 export const LISTADOS = {
@@ -56,6 +59,8 @@ export const LISTADOS = {
   "elegancia|nicho": EL("perfumes", "nicho", 40),
   "elegancia|cosmeticos": EL("piel", "cosmeticos", 30),
   "elegancia|maquillaje": EL("piel", "maquillaje", 30),
+  // Celulares: solo los que se venden hasta CONFIG.tiendas.topeCelular (con IVA y ganancia)
+  "mega|celulares": MG("celular", "celular/110101", 17),
 };
 
 // ---------- Filtros ----------
@@ -82,6 +87,8 @@ const TECLADO_ES = /espa[nñ]ol|teclado (en )?esp|\besp\b|\(es\)|spanish|latam|t
 const ACCESORIO_NB = /\b(mochila|malet[ií]n|estuche|funda|cargador|fuente|bater[ií]a|soporte|base|mesa|cooler|sleeve|bolso)\b/i;
 const ANTEOJOS = /\b(anteojo|lente|gafas|[oó]culos|sunglass|armaz[oó]n|rb\d|vo\d|th\d|sl \d)/i;
 const ES_PERFUME = /\b(perfume|parfum|eau de|edp|edt|edc|cologne|colonia|fragancia|body splash|splash|extrait)\b/i;
+const ES_CELULAR = /^\s*(celular|smartphone|tel[eé]fono (celular|m[oó]vil))\b/i;
+const ACCESORIO_CEL = /\b(capinha|capa|funda|estuche|pel[ií]cula|vidrio|cabo|cable|carregador|cargador|suporte|soporte|mochila|adaptador|fone|auricular)\b/i;
 const ES_AUDIO = /\b(auricular|aud[ií]fono|headphone|headset|earbud|earphone|airpods|buds|parlante|speaker)\b/i;
 
 // Decide la categoría final y si el producto entra (null = no entra)
@@ -89,6 +96,7 @@ export function clasificar(nombre, cat) {
   const n = String(nombre || "");
   if (!n || ARABES.test(n) || NO_SELLADO.test(n) || GRANDE.test(n)) return null;
   let c = cat;
+  if (c === "celular") return ES_CELULAR.test(n) && !ACCESORIO_CEL.test(n) ? "celulares" : null;
   if (c === "auto") {
     if (ANTEOJOS.test(n)) return null;
     c = ES_PERFUME.test(n) ? "perfumes" : "piel";
@@ -159,6 +167,9 @@ const mejorNombre = (t, cortar) => {
 const precioFinal = (lista) => { const max = Math.max(0, ...lista); return lista.filter((x) => x >= max * 0.4).at(-1) || 0; };
 const sinRepetir = (s) => { const w = s.split(" "); const h = w.length / 2; return w.length % 2 === 0 && w.slice(0, h).join(" ") === w.slice(h).join(" ") ? w.slice(0, h).join(" ") : s; };
 
+// Mega publica en portugués: los colores y algunas palabras se pasan al castellano para el cliente.
+const PT_ES = { preto: "Negro", preta: "Negra", branco: "Blanco", branca: "Blanca", cinza: "Gris", roxo: "Morado", dourado: "Dorado", prata: "Plata", vermelho: "Rojo", "com": "con", "sem": "sin" };
+const castellano = (s) => String(s || "").replace(/\b(preto|preta|branco|branca|cinza|roxo|dourado|prata|vermelho|com|sem)\b/gi, (w) => PT_ES[w.toLowerCase()] || w);
 // Cada lector devuelve [{ref, nombre, costo (Gs), stock, foto, url}]
 export const LECTORES = {
   async cellshop(r) {
@@ -198,6 +209,16 @@ export const LECTORES = {
         url: "https://atlanticoshop.com.py/index.php?route=product/product&product_id=" + t.ref };
     });
   },
+  // Mega: la tarjeta entera es un link a /producto/<código>/…: "Em estoque Cód: 1690309 Celular … U$ 102,00 U$ 99,90 R$ 587,41 -2%"
+  // → vale el último precio en dólares (el de oferta). La web aclara que sus precios no incluyen IVA: se suma al costo.
+  async mega(r, base) {
+    return tarjetas(await r.text(), base, (u) => (u.match(/megaeletronicos\.com\/producto\/(\d+)\//) || [])[1] || null).map((t) => {
+      const usd = [...t.texto.matchAll(/U\$\s*([\d.,]+)/g)].map((x) => numUsd(x[1])).filter(Boolean);
+      const costo = usd.length ? Math.round(usdAGs(precioFinal(usd)) * (1 + (CONFIG.iva || 0))) : 0;
+      return { ref: t.ref, nombre: castellano(mejorNombre(t, /U\$|R\$/)), costo,
+        stock: !!costo && !/esgotado|agotado|sem estoque|sin stock|indispon/i.test(t.texto), foto: t.fotos[0] || null, url: t.url };
+    });
+  },
   // Elegancia: "US$ 30.00 SIN IVA" (se suma el IVA al costo) o "No Disponible"
   async elegancia(r, base) {
     return tarjetas(await r.text(), base, (u) => (u.match(/eleganciacompany\.com\/productos\/[^/?#]+\/(\d+)/) || [])[1] || null).map((t) => {
@@ -232,6 +253,7 @@ export async function leerListado(fetchFn, clave, n) {
     if (!p.ref || !/^\d+$/.test(p.ref) || num >= 1e7) continue;
     const cat = clasificar(p.nombre, L.cat);
     if (!cat || !p.stock || !(p.costo >= (CONFIG.precioMinimoProducto || 0))) continue;
+    if (L.cat === "celular" && precioDeVenta(p.costo, cat, L.tienda) > (CONFIG.tiendas?.topeCelular || Infinity)) continue;
     items.push({ id: T.digito * 1e7 + num, t: L.tienda, r: p.ref, n: p.nombre.slice(0, 140), k: cat, c: p.costo, f: p.foto, u: p.url });
   }
   return { leidos: crudos.length, items };
@@ -317,7 +339,7 @@ export function catalogoTiendas(paginas, ahora = Date.now()) {
     r.paginasAlDia++;
     for (const it of p.items || []) { const ya = porId.get(it.id); if (!ya || ya.ts < p.ts) porId.set(it.id, { ...it, ts: p.ts }); }
   }
-  const items = [...porId.values()].map((it) => ({ ...it, precio: precioDeVenta(it.c, it.k) })).sort((a, b) => a.id - b.id);
+  const items = [...porId.values()].map((it) => ({ ...it, precio: precioDeVenta(it.c, it.k, it.t) })).sort((a, b) => a.id - b.id);
   for (const it of items) resumen[it.t].productos++;
   return { actualizado: new Date(ahora).toISOString(), items, resumen };
 }
@@ -325,5 +347,5 @@ export function catalogoTiendas(paginas, ahora = Date.now()) {
 // Filas para /kits.csv (mismas columnas que motor.js → aCSV), sin la cabecera
 const celda = (v) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 export function filasCSVTiendas(items) {
-  return items.map((it) => [it.id, "no", it.k, it.n, it.n, it.precio, "", it.f || "", "", "", "", "si", "producto"].map(celda).join(",")).join("\n") + (items.length ? "\n" : "");
+  return items.map((it) => [it.id, "no", it.k, it.n, it.n, it.precio, "", it.f || "", "", "", "", "si", "producto", CONFIG.gestion?.[it.t]?.minimoPedido || ""].map(celda).join(",")).join("\n") + (items.length ? "\n" : "");
 }

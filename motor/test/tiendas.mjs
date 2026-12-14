@@ -139,7 +139,7 @@ for (const [t, v] of Object.entries(TIENDAS_NUEVAS)) assert.equal(tiendaDeId(v.d
 {
   const m = new Map(); const escrituras = []; const env = { CATALOGO: { get: async (k) => m.get(k) ?? null, put: async (k, v) => { escrituras.push(k); m.set(k, v); } } };
   const mapa = [["shoppingchina", SHOPPING], ["saxdepartment", SAX], ["atlanticoshop", (u) => (/page=1$/.test(u) ? resp(ATLANTICO) : resp("<html></html>"))],
-    ["eleganciacompany", ELEGANCIA], ["cellshop", (u) => (u.includes("22526") ? resp(CELLSHOP_NB) : resp(CELLSHOP))]];
+    ["eleganciacompany", ELEGANCIA], ["cellshop", (u) => (u.includes("22526") ? resp(CELLSHOP_NB) : resp(CELLSHOP))], ["megaeletronicos", "<html></html>"]];
   let r = await actualizarTiendas(env, fetchDe(mapa), Object.keys(LISTADOS).length);
   assert.equal(r.errores.length, 0);
   assert.deepEqual(escrituras, ["tiendas"], "una sola escritura en Cloudflare por corrida");
@@ -167,8 +167,8 @@ for (const [t, v] of Object.entries(TIENDAS_NUEVAS)) assert.equal(tiendaDeId(v.d
   const filas = filasCSVTiendas(cat.items).trim().split("\n");
   const cab = aCSV([]).trim().split(",");
   assert.equal(filas.length, cat.items.length);
-  assert.ok(filas.every((f) => f.startsWith(String(f.split(",")[0])) && /,si,producto$/.test(f)));
-  assert.equal(cab.length, 13);
+  assert.ok(filas.every((f) => f.startsWith(String(f.split(",")[0])) && /,si,producto,(\d+)?$/.test(f)));
+  assert.equal(cab.length, 14);
   const textos = cat.items.map((i) => filasCSVTiendas([i]).split(",").slice(0, 7).join(",")).join("\n");   // id, categoría, nombre y precio
   assert.ok(!/cellshop|shopping ?china|\bsax\b|atl[aá]ntico|elegancia|ciudad del este/i.test(textos), "el cliente no ve de qué tienda es en los textos");
 
@@ -204,4 +204,56 @@ console.log("✓ tiendas nuevas: Cellshop, Shopping China, SAX, Atlántico Shop 
   assert.equal(opciones.redirect, "manual", "no se siguen redirecciones");
   assert.equal(pedidos, 1);
   console.log("✓ una web que redirige gasta un solo pedido y el error dice adónde");
+}
+
+// ---------- Mega (tarjeta entera en el link, dólares SIN IVA, ordenado por precio) ----------
+{
+  const card = (cod, nombre, precios, extra = "") => `<div class="col"><a href="https://megaeletronicos.com/producto/${cod}/${nombre.toLowerCase().replace(/[^a-z0-9]+/g, "-")}">
+<span class="badge">Em estoque</span><button><i class="fa fa-heart"></i></button><img data-src="https://resource.megaeletronicos.com/uploads/Product/new/${cod}.webp" src="data:image/gif;base64,R0" alt="${nombre.replace(/"/g, "&quot;")}">
+<span>Cód: ${cod}</span>${extra}<h3>${nombre}</h3><div>${precios.map((p) => `<span>U$ ${p}</span>`).join("")}<span>R$ 587,41</span></div></a></div>`;
+  const MEGA = `<nav><a href="https://megaeletronicos.com/producto/categoria/celular/110101?brand_id=1159">Tecno</a></nav>`
+    + card("1447200", "Mochila Xiaomi Casual Daypack 2076 - Dark Blue", ["6,00"])
+    + card("1628623", "Celular Blackview WAVE 7C Dual SIM de 64GB/4GB RAM de 6.56\" 32MP/13MP - Arctic Blue", ["85,00"])
+    + card("1690309", "Celular TECNO Pop 20C K02 Dual SIM de 64GB/4GB RAM de 6.78\" 8MP/8MP - Preto", ["102,00", "99,90"], "<span>Mega Ofertas de Natal</span><span>-2%</span>")
+    + card("1455731", "Celular Samsung Galaxy A16 SM-A165F Dual SIM de 128GB/4GB RAM de 6.7\" - Preto", ["165,00"])
+    + card("1601312", "Capinha para Celular Samsung A16 - Preto", ["9,00"]);
+  let pedida;
+  const { leidos, items } = await leerListado(async (u) => { pedida = u; return resp(MEGA); }, "mega|celulares", 2);
+  assert.equal(pedida, "https://megaeletronicos.com/producto/categoria/celular/110101?page=2");
+  assert.equal(leidos, 5, "el filtro de marca no es un producto");
+  assert.deepEqual(items.map((i) => i.r), ["1628623", "1690309"], "afuera: mochila, funda y el Samsung que pasa el millón");
+  const tecno = items.find((i) => i.r === "1690309");
+  assert.equal(tecno.c, Math.round(Math.round(99.9 * USD) * 1.1), "precio de oferta + IVA");
+  assert.equal(tecno.k, "celulares", "sección Celulares baratos");
+  assert.equal(tecno.id, 71690309);
+  assert.match(tecno.n, /^Celular TECNO Pop 20C .* - Negro$/, "color en castellano");
+  assert.equal(tecno.f, "https://resource.megaeletronicos.com/uploads/Product/new/1690309.webp");
+  for (const i of items) assert.ok(precioDeVenta(i.c, i.k) <= CONFIG.tiendas.topeCelular, "ninguno pasa el tope");
+  const samsung = Math.round(Math.round(165 * USD) * 1.1);
+  assert.ok(precioDeVenta(samsung, "tecno") > CONFIG.tiendas.topeCelular);
+  console.log("✓ Mega: celulares hasta 1.000.000 Gs con IVA, sin accesorios");
+}
+
+// ---------- Gestión de Mega: precio final con IVA + 35.000 (o + 15.000 en lo que cuesta menos de 150.000) ----------
+{
+  const { precioDeVenta } = await import("../src/motor.js");
+  assert.equal(precioDeVenta(285000, "auto", "mega"), precioDeVenta(285000, "auto") + 35000, "caro: +35.000");
+  assert.equal(precioDeVenta(150000, "auto", "mega"), precioDeVenta(150000, "auto") + 35000, "desde 150.000: +35.000");
+  assert.equal(precioDeVenta(63333, "auto", "mega"), precioDeVenta(63333, "auto") + 15000, "barato: +15.000");
+  assert.equal(precioDeVenta(285000, "auto", "shopping"), precioDeVenta(285000, "auto"), "otras tiendas no cambian");
+  console.log("✓ Mega: precio final con IVA + 35.000 (+15.000 en lo barato)");
+}
+
+// ---------- Compra mínima de Mega en el catálogo de la web (columna "minimo", sin nombrar la tienda) ----------
+{
+  const { aCSV } = await import("../src/motor.js");
+  const { filasCSVTiendas } = await import("../src/tiendas.js");
+  const cab = aCSV([]).split("\n")[0].split(",");
+  assert.equal(cab.at(-1), "minimo");
+  const fila = filasCSVTiendas([{ id: 71690309, t: "mega", k: "tecno", n: "Celular X", precio: 984000 }]).trim().split(",");
+  assert.equal(fila.length, cab.length); assert.equal(fila.at(-1), "150000");
+  const otra = filasCSVTiendas([{ id: 31, t: "shopping", k: "belleza", n: "Crema", precio: 99000 }]).trim().split(",");
+  assert.equal(otra.at(-1), "");
+  assert.ok(!/mega/i.test(cab.join(",") + fila.join(",")), "no nombra la tienda");
+  console.log("✓ Mega: compra mínima de 150.000 marcada en el catálogo");
 }

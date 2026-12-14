@@ -2192,7 +2192,7 @@ const CENTRO = { lat: -25.5097, lng: -54.6111 }, RADIO_KM = 20;   // delivery in
 const PAGE_SIZE = 24;
 
 const CATS = {
-  vendidos: ["⭐", "Más vendidos"], longevidad: ["💊", "Salud"], fitness: ["🏋️", "Fitness"], gym: ["💪", "Hombre"],
+  vendidos: ["⭐", "Más vendidos"], celulares: ["📲", "Celulares baratos"], longevidad: ["💊", "Salud"], fitness: ["🏋️", "Fitness"], gym: ["💪", "Hombre"],
   piel: ["🧴", "Skincare y belleza"], cabello: ["💇", "Cabello"], perfumes: ["🌸", "Perfumes"], audio: ["🎧", "Audio"],
   tv: ["📺", "TV y streaming"], tecno: ["📱", "Tecnología"], auto: ["🚗", "Auto"], movilidad: ["🛴", "Movilidad eléctrica"],
   hogar: ["🧉", "Hogar y tereré"], mascotas: ["🐶", "Mascotas"], bebe: ["🍼", "Bebé"], regalos: ["🎁", "Regalos"], bebidas: ["🥃", "Bebidas (+18)"], consolas: ["🕹️", "Consolas"], notebooks: ["💻", "Notebooks"], gamer: ["🎮", "Gamer"],
@@ -2213,7 +2213,7 @@ const ELLA_RE = /mujer|para ella|femenin|novia|yara|ameerat|jouri|bellissima|ali
 const EL_RE = /hombre|para el\b|masculin|novio\b|fakhar|salem|firas|sherif|pharaoh|faraon|unbeatable|whisky|barba|afeit/;
 const PAREJA_RE = /pareja|novios/;
 const BRINDIS_RE = /brindis|whisky|espumante|licor|vodka|\bgin\b|ginebra|vino|copa/;
-const UTIL_CATS = ["tecno", "audio", "hogar", "auto", "gamer", "notebooks"];
+const UTIL_CATS = ["celulares", "tecno", "audio", "hogar", "auto", "gamer", "notebooks"];
 const PARA = {
   todos: ["🎁", "Todos", () => true],
   novia: ["💝", "Para tu novia", (t) => ELLA_RE.test(t) || PAREJA_RE.test(t)],
@@ -2276,7 +2276,7 @@ function kitsDeCSV(txt) {
     id: col(r, "id"), cat: col(r, "categoria"), name: col(r, "nombre"), price: Number(col(r, "precio")) || 0,
     items: col(r, "productos").split(/\s*\|\s*/).filter(Boolean), badge: col(r, "etiqueta"),
     fotos: ["foto1", "foto2", "foto3", "foto4"].map((n) => col(r, n)).filter((f) => /^https?:/.test(f)).map(fotoUrl),
-    destacado: /^s[ií]/i.test(col(r, "destacado")), suelto: col(r, "tipo") === "producto", activo: /^s[ií]/i.test(col(r, "activo")),
+    destacado: /^s[ií]/i.test(col(r, "destacado")), suelto: col(r, "tipo") === "producto", activo: /^s[ií]/i.test(col(r, "activo")), minimo: Number(col(r, "minimo")) || 0,
   })).filter((k) => k.activo && k.price > 39000 && k.id && k.name && k.fotos.length)   // sin foto no se muestra
        // 39.000 = costo casi cero: precio mal leído, nunca se muestra
     .sort((a, b) => (a.suelto - b.suelto) || (b.destacado - a.destacado) || (a.price - b.price));
@@ -2442,7 +2442,7 @@ function renderGrid() {
             <span class="tcc-shipping-hint">${envioTexto()}</span>
           </div>
           <div class="buy-actions">
-            <a class="pedir" href="${waUno(k)}" target="_blank" rel="noopener">${WA_ICO} Pedir ya</a>
+            <a class="pedir" data-pedir="${k.id}" href="${waUno(k)}" target="_blank" rel="noopener">${WA_ICO} Pedir ya</a>
             <button class="add" type="button" data-add="${k.id}">${en ? `✓ En tu pedido (${en})` : (k.suelto ? "+ Armar mi kit" : "+ Agregar")}</button>
             <button class="share-kit" type="button" data-share="${k.id}" aria-label="Compartir ${esc(k.name)}">${SHARE_ICO}</button>
           </div>
@@ -2521,7 +2521,7 @@ function openDetail(id) {
   track.innerHTML = slides(k).join("");
   $("#tccDetailTitle").textContent = k.name;
   $("#tccDetailKicker").innerHTML = `${tipoSticker(k)} N° ${k.id} · ${esc(CATS[k.cat]?.[1] || "")}`;
-  $("#tccDetailPedir").href = waUno(k);
+  $("#tccDetailPedir").href = waUno(k); $("#tccDetailPedir").dataset.pedir = k.id;
   $("#tccDetailCombina").innerHTML = bloqueCombina([k.id], k.suelto ? "Combiná con esto y armá tu kit" : "También combina con");
   $("#tccDetailPrice").innerHTML = `${fmt(k.price)}<small>${envioTexto()}</small>`;
   $("#tccDetailIncTitle").textContent = k.suelto ? "Descripción" : "Este kit contiene";
@@ -2612,8 +2612,12 @@ function message() {
   ].filter(Boolean).join("\n");
 }
 // Lo único obligatorio es tener algo en el pedido: ubicación, ciudad y barrio son opcionales.
+// Algunos productos piden una compra mínima: el pedido entero tiene que llegar a ese monto.
+const minimoPedido = () => Math.max(0, ...lineas().map((id) => byId[id].minimo || 0));
 function falta() {
   if (!lineas().length) return "Tu pedido está vacío: agregá al menos un producto.";
+  const min = minimoPedido();
+  if (min && subtotal() < min) return `La compra mínima es de ${fmt(min)}: sumá ${fmt(min - subtotal())} más en productos para completar tu pedido.`;
   return "";
 }
 function renderCart() {
@@ -2629,7 +2633,8 @@ function renderCart() {
   const envio = lejos() ? "Lo pagás al recibir" : "Te lo confirmamos por WhatsApp";
   $("#sum").innerHTML = ids.length ? `<div><span>Productos</span><span>${fmt(subtotal())}</span></div>
     <div><span>Envío</span><span>${envio}</span></div>
-    <div class="tot"><span>Total productos (con IVA)</span><span>${fmt(subtotal())}</span></div>` : "";
+    <div class="tot"><span>Total productos (con IVA)</span><span>${fmt(subtotal())}</span></div>${minimoPedido() > subtotal() ? `
+    <div style="color:#b45309;font-weight:700"><span>Compra mínima ${fmt(minimoPedido())}: te faltan ${fmt(minimoPedido() - subtotal())}</span></div>` : ""}` : "";
   $("#sum").hidden = !ids.length;
   $("#combina").innerHTML = ids.length ? bloqueCombina(ids, ids.length > 1 ? "Completá tu kit: combina con lo que elegiste" : "Armá tu kit: combina con lo que elegiste") : "";
   $("#combina").hidden = !ids.length;
@@ -2696,6 +2701,16 @@ $("#gpsBtn").onclick = () => {
     msg.textContent = err.code === 1 ? "No diste permiso. Tocá el candado de arriba, activá “Ubicación” y probá de nuevo." : "No pudimos obtener tu ubicación. Activá el GPS y probá de nuevo.";
   }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
 };
+// "Pedir ya" de un producto que no llega solo a la compra mínima: va al pedido para sumar más.
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[data-pedir]"); if (!a) return;
+  const k = byId[a.dataset.pedir]; if (!k || !(k.minimo > k.price)) return;
+  e.preventDefault();
+  if (!cart[k.id]) agregar(k.id);
+  if (activeKit) closeDetail();
+  openCart(true);
+  const f = falta(); if (f) mostrarError(f);
+}, true);
 $("#send").addEventListener("click", (e) => {
   const f = falta(); if (f) { e.preventDefault(); mostrarError(f); return; }
   cart = {}; save(); setTimeout(() => { renderCart(); renderGrid(); }, 500);
