@@ -233,3 +233,15 @@ console.log("✓ tiendas nuevas: Cellshop, Shopping China, SAX, Atlántico Shop 
   assert.ok(precioDeVenta(samsung, "tecno") > CONFIG.tiendas.topeCelular);
   console.log("✓ Mega: celulares hasta 1.000.000 Gs con IVA, sin accesorios");
 }
+
+// ---------- Gestión de Mega: 35.000 escondidos en el precio, o 10 % más en lo barato ----------
+{
+  const { precioDeVenta } = await import("../src/motor.js");
+  const caro = 285000, barato = 63333;
+  const sinG = precioDeVenta(caro, "auto"), conG = precioDeVenta(caro, "auto", "mega");
+  assert.ok(conG - sinG >= 35000 * 1.1 - 9000 && conG - sinG <= 35000 * 1.1 + 9000, "caro: +35.000 más IVA");
+  const b0 = precioDeVenta(barato, "auto"), b1 = precioDeVenta(barato, "auto", "mega");
+  assert.ok(b1 > b0 && Math.abs(b1 / b0 - 1.1) < 0.1, "barato: 10 % más");
+  assert.equal(precioDeVenta(caro, "auto", "shopping"), sinG, "otras tiendas no cambian");
+  console.log("✓ Mega: gestión de 35.000 escondida en el precio (10 % más en lo barato)");
+}

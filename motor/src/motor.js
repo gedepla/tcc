@@ -176,7 +176,15 @@ export function redondear(n, terminacion = CONFIG.terminacion) {
 
 const fijos = () => (CONFIG.costoDelivery || 0) + (CONFIG.costoCaja || 0) + (CONFIG.costoPublicidad || 0);
 
-export function precioDeVenta(costo, categoria) {
+// Gestión escondida en el precio según el proveedor (CONFIG.gestion): monto fijo o recargo para lo barato.
+export function gestionDe(costo, proveedor) {
+  const g = proveedor && CONFIG.gestion?.[proveedor];
+  if (!g) return { extra: 0, factor: 1 };
+  return costo >= g.desde ? { extra: g.monto, factor: 1 } : { extra: 0, factor: 1 + (g.recargoBarato || 0) };
+}
+
+export function precioDeVenta(costo, categoria, proveedor) {
+  const { extra, factor } = gestionDe(costo, proveedor);
   const porCat = CONFIG.margenPorCategoria[categoria];
   const mb = CONFIG.margenBarato;
   let base;
@@ -186,8 +194,11 @@ export function precioDeVenta(costo, categoria) {
   // Piso: la ganancia limpia tiene que ser al menos CONFIG.gananciaMinima del precio final.
   const piso = (costo + fijos()) / (1 - (CONFIG.gananciaMinima || 0));
   // El IVA se suma al final: precio con IVA, listo para dar factura.
-  return redondear(Math.max(base + fijos(), piso) * (1 + (CONFIG.iva || 0)));
+  return redondear((Math.max(base + fijos(), piso) * factor + extra) * (1 + (CONFIG.iva || 0)));
 }
+
+// Los kits son siempre de un solo proveedor: es de Mega si todos sus productos salen de su web.
+const proveedorDe = (kit) => kit.items.every(([c]) => /megaeletronicos\.com/.test(PRODUCTOS[c]?.url || "")) ? "mega" : null;
 
 function nombreItem(clave, cant) {
   const n = PRODUCTOS[clave]?.muestra || clave;
@@ -224,13 +235,13 @@ export function calcularKits(lecturas, anteriores = {}, imagenes = {}) {
         if (foto && !fotos.includes(foto)) fotos.push(foto);
       }
     }
-    const precio = motivos.some((m) => /no se pudo|no está|no definido|falta|no existe|no publica|respondió|tardó|todavía|subrequests|sospechoso/.test(m)) ? null : precioDeVenta(costo, kit.categoria);
+    const precio = motivos.some((m) => /no se pudo|no está|no definido|falta|no existe|no publica|respondió|tardó|todavía|subrequests|sospechoso/.test(m)) ? null : precioDeVenta(costo, kit.categoria, proveedorDe(kit));
     if (kit.suelto && costo < (CONFIG.minimoSuelto || 0) && !PRODUCTOS[kit.items[0][0]]?.sinMinimo) motivos.push(`suelto: cuesta menos de ${CONFIG.minimoSuelto}`);
     if (precio && CONFIG.precioMaximo && precio > CONFIG.precioMaximo) motivos.push(`precio ${precio} supera el máximo de ${CONFIG.precioMaximo}`);
     if (esGrande(kit)) motivos.push("grande: no entra en un paquete chico, no se ofrece por ahora");
     const activo = motivos.length === 0;
     if (!activo && !motivos.every((m) => m.startsWith("suelto:") || m.startsWith("grande:"))) alertas.push({ kit: kit.id, nombre: kit.nombre, motivos });
-    const ganancia = precio ? Math.round(precio / (1 + (CONFIG.iva || 0)) - costo - fijos()) : null;   // sin el IVA, que es del fisco
+    const ganancia = precio ? Math.round(precio / (1 + (CONFIG.iva || 0)) - costo - fijos() - gestionDe(costo, proveedorDe(kit)).extra) : null;   // sin el IVA, que es del fisco
     const misFotos = kit.fotos.length ? kit.fotos : CONFIG.fotosDeProveedores ? fotos : [];
     return {
       id: kit.id, destacado: kit.destacado, categoria: kit.categoria, nombre: kit.nombre, suelto: !!kit.suelto,

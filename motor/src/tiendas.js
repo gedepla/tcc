@@ -253,7 +253,7 @@ export async function leerListado(fetchFn, clave, n) {
     if (!p.ref || !/^\d+$/.test(p.ref) || num >= 1e7) continue;
     const cat = clasificar(p.nombre, L.cat);
     if (!cat || !p.stock || !(p.costo >= (CONFIG.precioMinimoProducto || 0))) continue;
-    if (L.cat === "celular" && precioDeVenta(p.costo, cat) > (CONFIG.tiendas?.topeCelular || Infinity)) continue;
+    if (L.cat === "celular" && precioDeVenta(p.costo, cat, L.tienda) > (CONFIG.tiendas?.topeCelular || Infinity)) continue;
     items.push({ id: T.digito * 1e7 + num, t: L.tienda, r: p.ref, n: p.nombre.slice(0, 140), k: cat, c: p.costo, f: p.foto, u: p.url });
   }
   return { leidos: crudos.length, items };
@@ -339,7 +339,7 @@ export function catalogoTiendas(paginas, ahora = Date.now()) {
     r.paginasAlDia++;
     for (const it of p.items || []) { const ya = porId.get(it.id); if (!ya || ya.ts < p.ts) porId.set(it.id, { ...it, ts: p.ts }); }
   }
-  const items = [...porId.values()].map((it) => ({ ...it, precio: precioDeVenta(it.c, it.k) })).sort((a, b) => a.id - b.id);
+  const items = [...porId.values()].map((it) => ({ ...it, precio: precioDeVenta(it.c, it.k, it.t) })).sort((a, b) => a.id - b.id);
   for (const it of items) resumen[it.t].productos++;
   return { actualizado: new Date(ahora).toISOString(), items, resumen };
 }
