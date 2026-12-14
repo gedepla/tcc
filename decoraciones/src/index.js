@@ -115,41 +115,53 @@ function precioTienda(k) {
   return gs(k.costo);
 }
 
-// Dónde queda la tienda y a quién llamar (los datos están en proveedores.js).
-function fichaTienda(pr) {
-  if (!pr?.locales) return "";
-  const wa = (n) => `<a href="https://wa.me/${n}" target="_blank" rel="noopener">WhatsApp ${esc(n.replace(/^595/, "0").replace(/(\d{4})(\d{3})(\d{3})/, "$1 $2 $3"))}</a>`;
-  const locs = pr.locales.map((l) => `<li><b>${esc(l.nombre)}</b>: ${l.direccion ? esc(l.direccion) + ", " : ""}${esc(pr.ciudad)}${l.nota ? ` (${esc(l.nota)})` : ""}${l.horario ? ` · ${esc(l.horario)}` : ""}
-${l.telefono ? `<br>📞 <a href="tel:${esc(l.telefono.replace(/\D/g, ""))}">${esc(l.telefono)}</a>` : ""}${l.whatsapp ? ` · ${wa(l.whatsapp)}` : ""}${l.otrosWhatsapp ? ` · otros WhatsApp: ${l.otrosWhatsapp.map(esc).join(", ")}` : ""}${l.mapa ? ` · <a href="${esc(l.mapa)}" target="_blank" rel="noopener">ver en el mapa</a>` : ""}</li>`).join("");
-  return `<div class="res"><div>📍 <b>Queda en ${esc(pr.ciudad)}</b><ul style="margin:6px 0 0;padding-left:18px">${locs}</ul>${pr.correo ? `<p style="margin:6px 0 0">✉️ ${esc(pr.correo)}</p>` : ""}</div></div>`;
+// Contacto corto de la tienda: WhatsApp (o teléfono) y la dirección del primer local.
+function contactoTienda(pr) {
+  const l = pr?.locales?.[0];
+  if (!l) return "";
+  const num = (n) => n.replace(/^595/, "0").replace(/(\d{4})(\d{3})(\d{3})/, "$1 $2 $3");
+  const contacto = l.whatsapp
+    ? `<a href="https://wa.me/${esc(l.whatsapp)}" target="_blank" rel="noopener">WhatsApp ${esc(num(l.whatsapp))}</a>`
+    : l.telefono ? `<a href="tel:${esc(l.telefono.replace(/\D/g, ""))}">📞 ${esc(l.telefono)}</a>` : "";
+  const donde = l.direccion ? `${esc(l.direccion)}, ${esc(pr.ciudad)}` : l.mapa ? `<a href="${esc(l.mapa)}" target="_blank" rel="noopener">ver en el mapa</a> (${esc(pr.ciudad)})` : esc(pr.ciudad);
+  return `${contacto}${contacto ? " · " : ""}${donde}`;
 }
 
-// "Buscar código": Gerardo pone uno o varios códigos (o pega el pedido de WhatsApp entero)
-// y ve de qué tienda es cada producto, cuánto sale ahí y el link para comprarlo.
+// "¿Dónde compro?" (pedido de Gerardo, 14 dic: que sea lo más simple posible).
+// Pega el pedido de WhatsApp o los códigos sueltos, toca un botón y ve, por producto: nombre, tienda, contacto y botón para abrirlo.
+// No se guarda nada: ni en el servidor ni en el navegador (la página va con no-store y el formulario sin autocompletar).
 function paginaCompras(d, texto, clave) {
   let resultado = "";
   if (texto) {
     const porCodigo = new Map((d?.lista || []).map((k) => [k.id, k]));
-    const lineas = texto.toUpperCase().split("\n").flatMap((linea) => {
-      const cant = Number((linea.match(/X\s*(\d+)\b/) || linea.match(/\b(\d+)\s*X\b/) || [])[1] || 1);
+    const vistos = new Set();
+    const items = texto.toUpperCase().split("\n").flatMap((linea) => {
+      // Cantidad: "x2" al final o antes del "=" del pedido (así "30x40" en un nombre no se confunde con la cantidad).
+      const cant = Number((linea.match(/\sX\s?(\d{1,3})\s*(?:=|$)/) || [])[1] || 1);
       return [...linea.matchAll(/\b(D[0-9A-Z]{6})\b/g)].map(([, cod]) => ({ cant, k: porCodigo.get(cod), cod }));
-    });
-    const grupos = {};
-    for (const l of lineas) (grupos[l.k?.prov || "?"] ||= []).push(l);
-    resultado = Object.entries(grupos).map(([prov, ls]) => {
-      const total = ls.reduce((s, l) => s + (l.k ? l.k.costo * l.cant : 0), 0);
-      const filas = ls.map((l) => l.k
-        ? `<tr><td><img src="/foto/${l.cod}" alt="" width="56" height="56" style="object-fit:cover;border-radius:6px"></td><td><b>${l.cod}</b><br>${esc(l.k.nombre)}</td><td>${l.cant}</td><td><b>${precioTienda(l.k)}</b></td><td>${gs(l.k.precio)}</td><td><a href="${esc(l.k.link)}" target="_blank" rel="noopener"><b>Abrir en ${esc(PROVEEDORES[l.k.prov]?.nombre || "la tienda")}</b></a></td></tr>`
-        : `<tr><td></td><td><b>${l.cod}</b></td><td>${l.cant}</td><td colspan="3">No encontré este código. Puede que ya no esté en la tienda: revisá que esté bien escrito.</td></tr>`).join("");
-      return `<h2>${esc(PROVEEDORES[prov]?.nombre || "Códigos no encontrados")}${PROVEEDORES[prov] ? ` · <a href="${esc(PROVEEDORES[prov].contacto)}" target="_blank" rel="noopener">web de la tienda</a>` : ""}</h2>
-${fichaTienda(PROVEEDORES[prov])}${PROVEEDORES[prov] ? `<p>Lo que pagás en esta tienda: <b>${gs(total)}</b></p>` : ""}<div class="box"><table><tr><th></th><th>Código y producto</th><th>Cant.</th><th>Precio en la tienda</th><th>Le cobrás al cliente</th><th>Dónde comprarlo</th></tr>${filas}</table></div>`;
-    }).join("") || "<p>No encontré códigos. Los códigos empiezan con D y tienen 7 letras o números, por ejemplo D7Z4J0X.</p>";
+    }).filter((i) => !vistos.has(i.cod) && vistos.add(i.cod));
+    resultado = items.length
+      ? items.map(({ cant, k, cod }) => {
+          if (!k) return `<div class="item"><div class="txt"><b>${cod}</b><br>No encontré este código. Revisá que esté bien escrito.</div></div>`;
+          const pr = PROVEEDORES[k.prov];
+          return `<div class="item"><img src="/foto/${cod}" alt="" width="64" height="64">
+<div class="txt"><b>${esc(k.nombre)}</b>${cant > 1 ? ` <span class="cant">×${cant}</span>` : ""}<br>
+Comprar en <b>${esc(pr?.nombre || "la tienda")}</b> · ${precioTienda(k)}<br><small>${contactoTienda(pr)}</small><br>
+<a class="boton" href="${esc(k.link)}" target="_blank" rel="noopener">Abrir en ${esc(pr?.nombre || "la tienda")}</a>
+<button type="button" class="claro" onclick="navigator.clipboard.writeText(this.dataset.l).then(()=>this.textContent='Link copiado')" data-l="${esc(k.link)}">Copiar link</button><br>
+<small class="link"><a href="${esc(k.link)}" target="_blank" rel="noopener">${esc(k.link)}</a></small></div></div>`;
+        }).join("")
+      : "<p>No encontré códigos. Los códigos empiezan con D y tienen 7 letras o números, por ejemplo D7Z4J0X.</p>";
   }
-  return html(`<h1>Decora Store · ¿de dónde es este producto?</h1>
-<p style="text-align:right;margin:0"><a href="/admin/salir">Salir del panel</a></p>
-<form method="post" action="/admin/compras">
-<p>Escribí el código del producto (por ejemplo <b>D7Z4J0X</b>), varios códigos, o pegá el pedido entero como te llegó por WhatsApp:</p>
-<textarea name="texto" autofocus>${esc(texto || "")}</textarea><p><button>Buscar</button></p></form>${resultado}`, "Decora Store · buscar código");
+  return html(`<style>.item{display:flex;gap:12px;background:#fff;border-radius:10px;padding:10px;margin:10px 0}
+.item img{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none}.txt{line-height:1.45;min-width:0}.link{word-break:break-all}.txt button{padding:8px 12px;margin-left:6px}.cant{color:#b4532a;font-weight:700}
+a.boton{display:inline-block;margin-top:6px;background:#b4532a;color:#fff;text-decoration:none;border-radius:8px;padding:8px 14px}
+textarea{min-height:110px;font-size:1rem}.fila{display:flex;gap:8px;flex-wrap:wrap}.claro{background:#e9dfd4;color:#2b2420}</style>
+<h1>¿Dónde compro?</h1>
+<form method="post" action="/admin/compras" autocomplete="off">
+<textarea name="texto" autocomplete="off" placeholder="Pegá acá el pedido de WhatsApp o los códigos (D7Z4J0X …)" autofocus>${esc(texto || "")}</textarea>
+<p class="fila"><button>¿Dónde compro?</button><button type="button" class="claro" onclick="navigator.clipboard.readText().then(t=>{const a=document.querySelector('textarea');a.value=t;a.form.submit()}).catch(()=>document.querySelector('textarea').focus())">Pegar y buscar</button><a href="/codigo" class="boton claro" style="margin:0">Borrar</a></p></form>${resultado}
+<p style="margin-top:28px"><small><a href="/admin/salir">Salir del panel</a></small></p>`, "Decora Store · ¿dónde compro?");
 }
 
 // Entrada al panel: un solo casillero para la clave (la elige y la carga Gerardo en Cloudflare).
