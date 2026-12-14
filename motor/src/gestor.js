@@ -7,7 +7,11 @@
 //
 //  GET  /gestor                 → el panel (pide la clave; no está enlazado desde la tienda y no se indexa)
 //  POST /pedido-nuevo           → la tienda avisa que el cliente tocó "Pedir ya" (código TCC-XXXXX y texto)
-//  GET  /gestor/api/pedidos     → lista (header X-Clave)
+//  GET  /gestor/codigo          → el mismo panel, con el buscador de código / pedido arriba
+//  POST /gestor/api/entrar      → recibe la clave y deja el navegador adentro 90 días (cookie firmada, sin guardar la clave)
+//  POST /gestor/api/salir       → cierra la sesión de este navegador
+//  POST /gestor/api/donde       → de un código o pedido: de qué tienda sale, costo, precio al cliente y ficha de la tienda
+//  GET  /gestor/api/pedidos     → lista (sesión o header X-Clave)
 //  POST /gestor/api/crear       → pedido cargado a mano
 //  POST /gestor/api/editar      → celular, nombre, total, transportadora, guía
 //  POST /gestor/api/estado      → cambia el estado
@@ -24,7 +28,24 @@ export const LIMITE_HORAS = { nuevo: 3, cobrado: 24, comprado: 48, enviado: 120 
 const MAX_FOTO = 1_400_000; // caracteres en base64 (~1 MB); el límite de D1 por fila es 2 MB
 
 const NO_INDEX = { "X-Robots-Tag": "noindex, nofollow, noarchive", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" };
-const json = (o, status = 200) => Response.json(o, { status, headers: NO_INDEX });
+const json = (o, status = 200, extra = {}) => Response.json(o, { status, headers: { ...NO_INDEX, ...extra } });
+
+// Sesión: el navegador guarda "vence.firma" (HMAC de la fecha con la clave), nunca la clave.
+// Si se cambia la clave del motor, todas las sesiones se cierran solas.
+const COOKIE = "tcc_gestor", DIAS_SESION = 90;
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+export async function firmaSesion(clave, vence) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(clave), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return hex(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode("gestor|" + vence)));
+}
+export async function sesionValida(req, clave, ahora = Date.now()) {
+  const m = (req.headers.get("Cookie") || "").match(new RegExp("(?:^|;\\s*)" + COOKIE + "=(\\d+)\\.([0-9a-f]{64})"));
+  if (!clave || !m || Number(m[1]) < ahora) return false;
+  const f = await firmaSesion(clave, m[1]);
+  let dif = 0; for (let i = 0; i < 64; i++) dif |= f.charCodeAt(i) ^ m[2].charCodeAt(i);
+  return dif === 0;
+}
+const cookie = (valor, edad) => `${COOKIE}=${valor}; Path=/gestor; Max-Age=${edad}; HttpOnly; Secure; SameSite=Strict`;
 
 let esquemaListo = false;
 export async function esquema(db) {
@@ -121,7 +142,7 @@ async function listar(db, ver) {
 
 async function cuerpo(req) { try { return await req.json(); } catch { return {}; } }
 
-export async function rutasGestor(req, env, url) {
+export async function rutasGestor(req, env, url, extra = {}) {
   const p = url.pathname;
   if (p !== "/gestor" && !p.startsWith("/gestor/") && p !== "/pedido-nuevo") return null;
   const db = env.PEDIDOS;
@@ -137,7 +158,7 @@ export async function rutasGestor(req, env, url) {
     return Response.json(r, { status: r.ok ? 200 : 400, headers: { ...cors, "Cache-Control": "no-store" } });
   }
 
-  if (p === "/gestor") return new Response(PANEL, { headers: { ...NO_INDEX, "Content-Type": "text/html; charset=utf-8" } });
+  if (p === "/gestor" || p === "/gestor/codigo") return new Response(PANEL, { headers: { ...NO_INDEX, "Content-Type": "text/html; charset=utf-8" } });
 
   // Foto de una nota: se abre con su código secreto (así se puede ver en el panel o mandar el link al cliente).
   if (p === "/gestor/foto") {
@@ -149,8 +170,36 @@ export async function rutasGestor(req, env, url) {
     return new Response(bin, { headers: { ...NO_INDEX, "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=86400" } });
   }
 
-  // Todo lo demás pide la clave.
-  if (!env.CLAVE || req.headers.get("X-Clave") !== env.CLAVE) return json({ ok: false, error: "Clave incorrecta" }, 401);
+  // Entrar: la clave se manda una vez y el navegador queda adentro 90 días.
+  if (p === "/gestor/api/entrar" && req.method === "POST") {
+    const b = await cuerpo(req);
+    if (!env.CLAVE || String(b.clave || "") !== env.CLAVE) {
+      await new Promise((r) => setTimeout(r, 700)); // frena a quien pruebe claves al azar
+      return json({ ok: false, error: "Clave incorrecta" }, 401);
+    }
+    const vence = Date.now() + DIAS_SESION * 24 * HORA;
+    return json({ ok: true }, 200, { "Set-Cookie": cookie(vence + "." + (await firmaSesion(env.CLAVE, vence)), DIAS_SESION * 86400) });
+  }
+  if (p === "/gestor/api/salir") return json({ ok: true }, 200, { "Set-Cookie": cookie("", 0) });
+
+  // Todo lo demás pide la sesión (o la clave en el header X-Clave).
+  const conClave = env.CLAVE && req.headers.get("X-Clave") === env.CLAVE;
+  if (!conClave && !(await sesionValida(req, env.CLAVE))) return json({ ok: false, error: "Clave incorrecta" }, 401);
+
+  // Dónde comprar: de un texto (código o pedido pegado) o de un pedido del panel.
+  if (p === "/gestor/api/donde") {
+    if (!extra.dondeComprar) return json({ ok: false, error: "No disponible" }, 503);
+    const b = req.method === "POST" ? await cuerpo(req) : { texto: url.searchParams.get("texto") };
+    let texto = String(b.texto || "").slice(0, 8000);
+    if (b.id) {
+      if (!db) return json({ ok: false, error: "Falta la base de pedidos" }, 503);
+      await esquema(db);
+      const ped = await db.prepare("SELECT texto FROM pedidos WHERE id = ?").bind(Number(b.id) || 0).first();
+      if (!ped) return json({ ok: false, error: "No existe ese pedido" }, 404);
+      texto = ped.texto;
+    }
+    return json(await extra.dondeComprar(texto));
+  }
   if (!db) return json({ ok: false, error: "Falta conectar la base de pedidos (D1) al motor" }, 503);
   await esquema(db);
 
@@ -207,7 +256,7 @@ export async function rutasGestor(req, env, url) {
 }
 
 // ------------------------------------------------------------
-//  El panel (una sola página; guarda la clave en este celular)
+//  El panel (una sola página; el navegador queda adentro 90 días sin guardar la clave)
 // ------------------------------------------------------------
 const PANEL = `<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive">
@@ -232,12 +281,20 @@ details{margin-top:6px}summary{cursor:pointer;font-weight:700;color:#1f4fd1}
 .fecha{color:#6b7690;font-size:.78rem;margin-right:6px}textarea,input{width:100%;border:1px solid #c9d2e3;border-radius:8px;padding:8px;font:inherit;margin:4px 0}
 .fila{display:grid;grid-template-columns:1fr 1fr;gap:6px}.oculto{display:none}#login{max-width:360px;margin:20vh auto;background:#fff;padding:20px;border-radius:14px}
 #login button{width:100%;padding:10px;border:0;border-radius:999px;background:#1f4fd1;color:#fff;font-weight:800}.err{color:#d62828}
+.donde{background:#f4f7ff;border:1px solid #d6e0fb;border-radius:10px;padding:10px;margin:8px 0;font-size:.92rem}.donde h4{margin:10px 0 4px;font-size:.95rem}
+.dl{border-bottom:1px solid #e3e9f7;padding:6px 0}.dl .compra{margin:3px 0 0 8px}.tot{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.tot div{background:#fff;border-radius:8px;padding:6px;text-align:center;font-size:.8rem}.tot b{display:block;font-size:1rem}
+.ficha{background:#fff;border-radius:10px;padding:8px;margin:6px 0}.ficha .falta-dato{color:#b45309}.ficha textarea{font-size:.8rem;height:4.5em;background:#f8fafc}
+#codigoBox textarea{min-height:3em}
 </style></head><body>
 <div id="login" class="oculto"><h2>Pedidos TCC</h2><p>Escribí la clave del motor.</p><input id="clave" type="password" autocomplete="current-password"><button id="entrar">Entrar</button><p id="lerr" class="err"></p></div>
 <div id="app" class="oculto">
 <header><h1>Pedidos TCC</h1><select id="ver"><option value="abiertos">Abiertos</option><option value="cerrados">Cerrados</option><option value="todos">Todos</option></select>
 <button id="nuevoBtn">+ Pedido</button><button id="salir">Salir</button></header>
-<main><div id="nuevoForm" class="card oculto"><b>Cargar un pedido a mano</b><textarea id="nTexto" rows="4" placeholder="Pegá el mensaje del cliente"></textarea>
+<main><div id="codigoBox" class="card"><b>🔎 ¿De qué tienda sale? Código o pedido</b>
+<textarea id="cTexto" rows="2" placeholder="Escribí un código (176, A55, 21234567) o pegá el pedido de WhatsApp"></textarea>
+<div class="btns"><button class="sig" id="cBuscar">Buscar</button><button id="cLimpiar">Limpiar</button></div><div id="cRes"></div></div>
+<div id="nuevoForm" class="card oculto"><b>Cargar un pedido a mano</b><textarea id="nTexto" rows="4" placeholder="Pegá el mensaje del cliente"></textarea>
 <div class="fila"><input id="nCel" placeholder="Celular"><input id="nNom" placeholder="Nombre"></div><div class="btns"><button class="sig" id="nGuardar">Guardar</button></div></div>
 <div class="resumen" id="resumen"></div><div id="lista">Cargando…</div></main></div>
 <script>
@@ -248,18 +305,53 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const gs = (n) => n ? Number(n).toLocaleString("es-PY") + " Gs" : "";
 const fecha = (t) => new Date(t).toLocaleString("es-PY",{timeZone:"America/Asuncion",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
-let clave = localStorage.getItem("tccClave") || "", pedidos = [], abiertos = new Set(), avisoAbierto = 0;
+let pedidos = [], abiertos = new Set(), avisoAbierto = 0, dondeAbiertos = new Set();
+const dondeCache = new Map();
 const linkWa = (p, txt) => "https://wa.me/" + wa(p.celular) + "?text=" + encodeURIComponent(txt);
 async function api(ruta, datos) {
-  const r = await fetch("/gestor/api/" + ruta, datos ? {method:"POST",headers:{"Content-Type":"application/json","X-Clave":clave},body:JSON.stringify(datos)} : {headers:{"X-Clave":clave}});
+  const r = await fetch("/gestor/api/" + ruta, datos ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(datos)} : {});
   const j = await r.json().catch(() => ({ok:false,error:"Error"}));
-  if (r.status === 401) { localStorage.removeItem("tccClave"); mostrarLogin("Clave incorrecta"); throw new Error("clave"); }
+  if (r.status === 401) { mostrarLogin(ruta === "entrar" ? "Clave incorrecta" : ""); throw new Error("clave"); }
   if (!j.ok) { alert(j.error || "No se pudo"); throw new Error(j.error); }
   return j;
 }
 function mostrarLogin(e) { $("#app").classList.add("oculto"); $("#login").classList.remove("oculto"); $("#lerr").textContent = e || ""; }
-$("#entrar").onclick = () => { clave = $("#clave").value.trim(); localStorage.setItem("tccClave", clave); $("#login").classList.add("oculto"); $("#app").classList.remove("oculto"); cargar(); };
-$("#salir").onclick = () => { localStorage.removeItem("tccClave"); clave = ""; mostrarLogin(); };
+function mostrarApp() { $("#login").classList.add("oculto"); $("#app").classList.remove("oculto"); }
+const enApp = () => !$("#app").classList.contains("oculto");
+async function entrar(c) { await api("entrar", { clave: c }); mostrarApp(); await cargar(); if (location.pathname.endsWith("/codigo")) $("#cTexto").focus(); }
+$("#entrar").onclick = () => { const c = $("#clave").value.trim(); $("#clave").value = ""; entrar(c).catch(() => {}); };
+$("#clave").onkeydown = (e) => { if (e.key === "Enter") $("#entrar").click(); };
+$("#salir").onclick = async () => { await api("salir", {}).catch(() => {}); dondeCache.clear(); mostrarLogin(); };
+// Buscador de código o pedido: dice de qué tienda sale cada producto.
+$("#cBuscar").onclick = async () => { const t = $("#cTexto").value.trim(); if (!t) return; $("#cRes").innerHTML = "Buscando…"; try { $("#cRes").innerHTML = verDonde(await api("donde", { texto: t })); } catch (e) { $("#cRes").innerHTML = ""; } };
+$("#cTexto").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !/\\n/.test(e.target.value)) { e.preventDefault(); $("#cBuscar").click(); } };
+$("#cLimpiar").onclick = () => { $("#cTexto").value = ""; $("#cRes").innerHTML = ""; $("#cTexto").focus(); };
+const gs2 = (n) => n == null ? "–" : Math.round(n).toLocaleString("es-PY") + " Gs";
+const dato = (v, txt) => v ? esc(v) : '<span class="falta-dato">' + (txt || "no figura en su web") + '</span>';
+function verDonde(d) {
+  if (!d.lineas.length) return '<p class="err">No encontré códigos ni productos. Fijate que esté el número (176, A55, 21234567 o N° 176).</p>';
+  const lineas = d.lineas.map((l) => '<div class="dl"><b>' + esc(l.codigo) + '</b> ' + esc(l.nombre) + ' × ' + l.cant +
+    (l.aLaVenta ? "" : ' <span class="tarde">hoy no está a la venta en la web</span>') +
+    '<br>Cobrás <b>' + gs2(l.precio) + '</b> c/u · En la tienda <b>' + gs2(l.costo) + '</b> c/u' +
+    l.compras.map((c) => '<div class="compra">🏪 <b>' + esc(c.proveedor) + '</b>: ' + c.cant + ' × ' + esc(c.producto) + (c.ref ? ' <small>(' + esc(c.ref) + ')</small>' : "") +
+      ' · ' + gs2(c.costo) + ' c/u' + (c.stock ? "" : ' <b class="tarde">⚠️ sin stock en la última lectura</b>') +
+      (c.link ? ' <a href="' + esc(c.link) + '" target="_blank" rel="noopener noreferrer">Abrir en la tienda ↗</a>' : "") + '</div>').join("") + '</div>').join("");
+  const tot = '<div class="tot"><div>Cobrás (con IVA)<b>' + gs2(d.cobro) + '</b></div><div>Comprás<b>' + gs2(d.costo) + '</b></div><div>Te queda sin IVA<b>' + gs2(d.ganancia) + '</b></div></div>';
+  const fichas = d.tiendas.map((g, i) => { const f = g.ficha;
+    return '<div class="ficha"><b>🏪 ' + esc(g.proveedor) + '</b> · compra ' + gs2(g.total) +
+      '<br>📍 ' + dato(f.direccion) + (f.direccion || f.ciudad ? ", " + dato(f.ciudad, "ciudad: no figura en su web") : "") +
+      '<br>📞 ' + dato(f.telefono) + ' · WhatsApp: ' + (f.whatsapp ? '<a target="_blank" rel="noopener noreferrer" href="https://wa.me/' + esc(f.whatsapp) + '">+' + esc(f.whatsapp) + '</a>' : dato(null)) +
+      (f.web ? ' · <a target="_blank" rel="noopener noreferrer" href="' + esc(f.web) + '">web</a>' : "") +
+      (f.nota ? '<br><small>' + esc(f.nota) + '</small>' : "") +
+      '<textarea readonly data-copiar>' + esc(g.copiar) + '</textarea><div class="btns"><button data-copiarbtn>📋 Copiar lista</button>' +
+      (f.whatsapp ? '<a class="wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + esc(f.whatsapp) + '?text=' + encodeURIComponent(g.copiar) + '">Pedir por WhatsApp a la tienda</a>' : "") + '</div></div>'; }).join("");
+  return lineas + tot + '<h4>Tiendas</h4>' + fichas + '<small>Costos de la última lectura de cada tienda. El envío va aparte.</small>';
+}
+async function abrirDonde(id, caja) {
+  caja.classList.remove("oculto"); dondeAbiertos.add(id);
+  if (!dondeCache.has(id)) { caja.innerHTML = "Buscando de dónde comprar…"; try { dondeCache.set(id, await api("donde", { id })); } catch (e) { caja.innerHTML = ""; dondeAbiertos.delete(id); return; } }
+  caja.innerHTML = verDonde(dondeCache.get(id));
+}
 $("#ver").onchange = cargar;
 $("#nuevoBtn").onclick = () => $("#nuevoForm").classList.toggle("oculto");
 $("#nGuardar").onclick = async () => { await api("crear",{texto:$("#nTexto").value,celular:$("#nCel").value,nombre:$("#nNom").value}); $("#nTexto").value=$("#nCel").value=$("#nNom").value=""; $("#nuevoForm").classList.add("oculto"); cargar(); };
@@ -274,7 +366,6 @@ function mensaje(p) {
   return hola;
 }
 async function cargar() {
-  if (!clave) return mostrarLogin();
   const j = await api("pedidos?ver=" + $("#ver").value);
   pedidos = j.pedidos;
   const abiertosN = pedidos.filter((p) => p.tareas.length);
@@ -285,6 +376,7 @@ async function cargar() {
   document.title = (abiertosN.length ? "(" + abiertosN.length + ") " : "") + "Pedidos TCC";
   pedidos.sort((a, b) => (b.atrasado - a.atrasado) || (a.cambio - b.cambio));
   $("#lista").innerHTML = pedidos.map(tarjeta).join("") || "<p>No hay pedidos acá. 🎉</p>";
+  for (const id of dondeAbiertos) { const c = document.querySelector('[data-donde="' + id + '"]'); if (c && dondeCache.has(id)) { c.classList.remove("oculto"); c.innerHTML = verDonde(dondeCache.get(id)); } }
 }
 function tarjeta(p) {
   const fotos = p.notas.filter((n) => n.hayfoto);
@@ -299,7 +391,8 @@ function tarjeta(p) {
     (p.tareas.length ? '<ul class="falta">' + p.tareas.map((t) => "<li>" + esc(t) + "</li>").join("") + '</ul>' : "") +
     '<div class="btns">' + (SIG[p.estado] ? '<button class="sig" data-sig="' + p.id + '">' + BOTON[p.estado] + '</button>' : "") +
     '<button class="wa" data-wa="' + p.id + '">Avisar por WhatsApp</button>' + (fotos.length ? '<button class="wa" data-comp="' + p.id + '">Mandar boleta 📎</button>' : "") +
-    (p.estado === "cobrado" ? '<a data-compras="' + p.id + '" href="#">Qué comprar</a>' : "") + '</div>' +
+    '<button data-dondebtn="' + p.id + '">🏪 Dónde comprar</button></div>' +
+    '<div class="donde oculto" data-donde="' + p.id + '"></div>' +
     '<div class="aviso' + (avisoAbierto === p.id ? "" : " oculto") + '" data-aviso="' + p.id + '"><textarea rows="4" data-avtxt>' + esc(mensaje(p)) + '</textarea>' +
     '<div class="btns"><a class="wa" data-avlink target="_blank" rel="noopener" href="' + linkWa(p, mensaje(p)) + '">Abrir WhatsApp y mandar</a><button data-avcerrar>Cancelar</button></div></div>' +
     '<details' + abierto + ' data-det="' + p.id + '"><summary>Detalle, fotos y notas (' + p.notas.filter((n) => !n.sistema).length + ')</summary>' +
@@ -326,6 +419,8 @@ function achicar(file) {
 document.addEventListener("toggle", (e) => { const id = Number(e.target.dataset?.det); if (id) e.target.open ? abiertos.add(id) : abiertos.delete(id); }, true);
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("button,a,img"); if (!b) return;
+  if (b.dataset.copiarbtn !== undefined) { const t = b.closest(".ficha").querySelector("[data-copiar]"); const ok = () => { b.textContent = "✅ Copiado"; };
+    navigator.clipboard ? navigator.clipboard.writeText(t.value).then(ok, () => { t.select(); document.execCommand("copy"); ok(); }) : (t.select(), document.execCommand("copy"), ok()); return; }
   const card = b.closest(".card"), p = pedidos.find((x) => x.id === Number(card?.dataset.id));
   try {
     if (b.dataset.sig) {
@@ -337,7 +432,7 @@ document.addEventListener("click", async (e) => {
     else if (b.dataset.avcerrar !== undefined) { avisoAbierto = 0; card.querySelector(".aviso").classList.add("oculto"); }
     else if (b.dataset.avlink !== undefined) { const txt = card.querySelector("[data-avtxt]").value; avisoAbierto = 0; api("aviso", { id: p.id, texto: txt }).then(cargar).catch(() => {}); }
     else if (b.dataset.comp) await mandarBoleta(p);
-    else if (b.dataset.compras !== undefined) { e.preventDefault(); const cods = [...p.texto.matchAll(/N° (\\d+)[^\\n]*?x(\\d+)/g)].map((m) => "#" + m[1] + " x" + m[2]).join("\\n") || [...p.texto.matchAll(/N° (\\d+)/g)].map((m) => "#" + m[1] + " x1").join("\\n"); window.open("/compras?clave=" + encodeURIComponent(clave) + "&pedido=" + encodeURIComponent(cods), "_blank", "noopener"); }
+    else if (b.dataset.dondebtn) { const caja = card.querySelector("[data-donde]"); if (dondeAbiertos.has(p.id)) { dondeAbiertos.delete(p.id); caja.classList.add("oculto"); } else await abrirDonde(p.id, caja); }
     else if (b.dataset.guardar) {
       const d = { id: p.id }; card.querySelectorAll("[data-c]").forEach((i) => d[i.dataset.c] = i.value);
       await api("editar", d); const est = card.querySelector("[data-estado]").value;
@@ -368,6 +463,9 @@ async function mandarBoleta(p) {
   }
 }
 // Se actualiza solo cada minuto (menos mientras escribís o tenés un aviso abierto).
-setInterval(() => { if (clave && !document.hidden && !avisoAbierto && !document.querySelector("textarea:focus, input:focus")) cargar().catch(() => {}); }, 60000);
-clave ? ($("#app").classList.remove("oculto"), cargar().catch(() => {})) : mostrarLogin();
+setInterval(() => { if (enApp() && !document.hidden && !avisoAbierto && !document.querySelector("textarea:focus, input:focus")) cargar().catch(() => {}); }, 60000);
+// Antes la clave quedaba guardada en el celular: si está, se usa una vez para entrar y se borra.
+const vieja = localStorage.getItem("tccClave");
+if (vieja) { localStorage.removeItem("tccClave"); entrar(vieja).catch(() => {}); }
+else { mostrarApp(); cargar().then(() => { if (location.pathname.endsWith("/codigo")) $("#cTexto").focus(); }).catch(() => {}); }
 </script></body></html>`;

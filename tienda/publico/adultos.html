@@ -150,7 +150,7 @@ function render() {
     <article class="card">
       <div class="foto">${k.foto ? `<img src="${esc(k.foto)}" alt="${esc(k.nombre)}" loading="lazy" decoding="async">` : ""}</div>
       <div class="cuerpo">
-        <span class="cat">${esc(k.cat)}</span>
+        <span class="cat">${esc(k.cat)} · N° ${esc(k.id)}</span>
         <h3 class="nombre">${esc(k.nombre)}</h3>
         <div class="precio">${fmt(k.precio)}<small>IVA incluido · envío aparte</small></div>
         <a class="pedir" href="${pedir(k)}" target="_blank" rel="noopener">${WA_ICO} Pedir ya</a>

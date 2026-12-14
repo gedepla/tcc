@@ -16,6 +16,7 @@
 //  GET /buscar?q=    → productos que la tienda no tiene: 2 o 3 opciones con foto y precio (ver buscador.js)
 //  POST /pedido-especial → anota el pedido (sin datos del cliente) cuando toca "Pedir ya" y abre WhatsApp
 //  GET /gestor       → panel privado de pedidos con estados, fotos y notas (ver gestor.js; pide la clave)
+//  GET /gestor/codigo → en el mismo panel: un código o pedido → de qué tienda sale, costo, precio y ficha (donde.js)
 //  POST /pedido-nuevo → la tienda anota cada "Pedir ya" con su código TCC-XXXXX (base D1, no KV)
 import { actualizar, aCSV } from "./motor.js";
 import { paginaCompras, proveedorDe } from "./compras.js";
@@ -29,6 +30,7 @@ import { CONFIG } from "./config.js";
 import { guardarPedido, paginaPedidos, avisarPorCorreo } from "./pedidos.js";
 import { rutasBuscador } from "./buscador.js";
 import { rutasGestor, crearPedido } from "./gestor.js";
+import { dondeComprar } from "./donde.js";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=300" };
 const gs = (n) => (n == null ? "–" : n.toLocaleString("es-PY") + " Gs");
@@ -60,6 +62,16 @@ ${avisos ? `<h2>Tiendas que no respondieron (se usó el último precio)</h2><ul>
 async function leerReporte(env) {
   const e = JSON.parse((await env.CATALOGO.get("estado")) || "{}");
   return e.reporte || JSON.parse((await env.CATALOGO.get("reporte")) || "null");
+}
+// Datos para "dónde comprar" del panel: se leen de KV (solo lecturas, nada se escribe) y se reusan 5 minutos.
+let memoDonde = { ts: 0, datos: null };
+async function dondeConDatos(env, texto) {
+  if (!memoDonde.datos || Date.now() - memoDonde.ts > 5 * 60e3) {
+    const [estado, catalogo, adultos, tiendas] = await Promise.all([
+      env.CATALOGO.get("estado"), env.CATALOGO.get("catalogo.json"), env.CATALOGO.get("adultos.json"), itemsTiendas(env)]);
+    memoDonde = { ts: Date.now(), datos: { lecturas: JSON.parse(estado || "{}").lecturas || {}, catalogo: JSON.parse(catalogo || "[]"), adultos: JSON.parse(adultos || "{}").items || [], tiendas } };
+  }
+  return dondeComprar(texto, memoDonde.datos);
 }
 async function itemsTiendas(env) {
   return (await leerCatalogoTiendas(env)).items || [];
@@ -103,7 +115,7 @@ async function foto(url, ctx) {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
-    const gestor = await rutasGestor(req, env, url);
+    const gestor = await rutasGestor(req, env, url, { dondeComprar: (texto) => dondeConDatos(env, texto) });
     if (gestor) return gestor;
     if (url.pathname.startsWith("/buscar") || url.pathname === "/pedido-especial") {
       const r = await rutasBuscador(req, env, ctx, url);
