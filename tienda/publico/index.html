@@ -2192,7 +2192,7 @@ const CENTRO = { lat: -25.5097, lng: -54.6111 }, RADIO_KM = 20;   // delivery in
 const PAGE_SIZE = 24;
 
 const CATS = {
-  vendidos: ["⭐", "Más vendidos"], longevidad: ["💊", "Salud"], fitness: ["🏋️", "Fitness"], gym: ["💪", "Hombre"],
+  vendidos: ["⭐", "Más vendidos"], celulares: ["📲", "Celulares baratos"], longevidad: ["💊", "Salud"], fitness: ["🏋️", "Fitness"], gym: ["💪", "Hombre"],
   piel: ["🧴", "Skincare y belleza"], cabello: ["💇", "Cabello"], perfumes: ["🌸", "Perfumes"], audio: ["🎧", "Audio"],
   tv: ["📺", "TV y streaming"], tecno: ["📱", "Tecnología"], auto: ["🚗", "Auto"], movilidad: ["🛴", "Movilidad eléctrica"],
   hogar: ["🧉", "Hogar y tereré"], mascotas: ["🐶", "Mascotas"], bebe: ["🍼", "Bebé"], regalos: ["🎁", "Regalos"], bebidas: ["🥃", "Bebidas (+18)"], consolas: ["🕹️", "Consolas"], notebooks: ["💻", "Notebooks"], gamer: ["🎮", "Gamer"],
@@ -2213,7 +2213,7 @@ const ELLA_RE = /mujer|para ella|femenin|novia|yara|ameerat|jouri|bellissima|ali
 const EL_RE = /hombre|para el\b|masculin|novio\b|fakhar|salem|firas|sherif|pharaoh|faraon|unbeatable|whisky|barba|afeit/;
 const PAREJA_RE = /pareja|novios/;
 const BRINDIS_RE = /brindis|whisky|espumante|licor|vodka|\bgin\b|ginebra|vino|copa/;
-const UTIL_CATS = ["tecno", "audio", "hogar", "auto", "gamer", "notebooks"];
+const UTIL_CATS = ["celulares", "tecno", "audio", "hogar", "auto", "gamer", "notebooks"];
 const PARA = {
   todos: ["🎁", "Todos", () => true],
   novia: ["💝", "Para tu novia", (t) => ELLA_RE.test(t) || PAREJA_RE.test(t)],

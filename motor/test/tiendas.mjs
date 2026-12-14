@@ -224,7 +224,7 @@ console.log("✓ tiendas nuevas: Cellshop, Shopping China, SAX, Atlántico Shop 
   assert.deepEqual(items.map((i) => i.r), ["1628623", "1690309"], "afuera: mochila, funda y el Samsung que pasa el millón");
   const tecno = items.find((i) => i.r === "1690309");
   assert.equal(tecno.c, Math.round(Math.round(99.9 * USD) * 1.1), "precio de oferta + IVA");
-  assert.equal(tecno.k, "tecno");
+  assert.equal(tecno.k, "celulares", "sección Celulares baratos");
   assert.equal(tecno.id, 71690309);
   assert.match(tecno.n, /^Celular TECNO Pop 20C .* - Negro$/, "color en castellano");
   assert.equal(tecno.f, "https://resource.megaeletronicos.com/uploads/Product/new/1690309.webp");

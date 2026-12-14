@@ -15,7 +15,7 @@ const WHATSAPP = "0992 500 100";
 const CATEGORIAS = {
   longevidad: "Salud y vitaminas", audio: "Audio (auriculares, parlantes)", tv: "TV y streaming", auto: "Auto",
   movilidad: "Scooters, motos y bicis eléctricas", fitness: "Fitness y gym (proteínas, suplementos, accesorios)", gym: "Hombre",
-  piel: "Belleza y cuidado de la piel", cabello: "Cabello", perfumes: "Perfumes", tecno: "Tecnología",
+  piel: "Belleza y cuidado de la piel", cabello: "Cabello", perfumes: "Perfumes", tecno: "Tecnología", celulares: "Celulares baratos",
   hogar: "Hogar y tereré", mascotas: "Mascotas", bebe: "Bebé", regalos: "Regalos",
 };
 const CERCA = ["Ciudad del Este", "Presidente Franco", "Hernandarias", "Minga Guazú"];
@@ -49,6 +49,7 @@ const PISTAS = {
   fitness: ["gym", "gimnasio", "entren", "musculo", "proteina", "whey", "creatina", "fitness", "deporte", "correr", "pre entreno", "bajar de peso", "adelgaz", "dieta"],
   gym: ["hombre", "gym", "papa", "novio", "esposo", "barba", "testosterona"],
   longevidad: ["salud", "vitamina", "energia", "cansancio", "defensas", "dormir", "memoria", "articulacion", "colageno", "omega", "abuelo", "abuela"],
+  celulares: ["celular", "telefono", "smartphone", "movil"],
   tecno: ["tecno", "celular", "cargador", "auricular", "parlante", "cable", "reloj", "smart", "router", "internet", "camara", "computadora"],
   hogar: ["hogar", "casa", "cocina", "terere", "mate", "termo", "jarra", "limpieza"],
   mascotas: ["perro", "gato", "mascota", "cachorro"],

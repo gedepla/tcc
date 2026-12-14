@@ -96,7 +96,7 @@ export function clasificar(nombre, cat) {
   const n = String(nombre || "");
   if (!n || ARABES.test(n) || NO_SELLADO.test(n) || GRANDE.test(n)) return null;
   let c = cat;
-  if (c === "celular") return ES_CELULAR.test(n) && !ACCESORIO_CEL.test(n) ? "tecno" : null;
+  if (c === "celular") return ES_CELULAR.test(n) && !ACCESORIO_CEL.test(n) ? "celulares" : null;
   if (c === "auto") {
     if (ANTEOJOS.test(n)) return null;
     c = ES_PERFUME.test(n) ? "perfumes" : "piel";
