@@ -1860,6 +1860,10 @@ body.tcc-modal-open { overflow: hidden; }
 .fuera-pedir:hover { background: var(--wa-hover); }
 .fuera-solo { max-width: 320px; margin: 0 auto; }
 .fuera-otra { text-align: center; margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+.aviso-minimo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; padding: 10px 16px; background: #fff4d6; color: #7a4b00; border-bottom: 2px solid #f5b301; text-align: center; font-size: 14.5px; line-height: 1.35; }
+.aviso-minimo b { font-size: 16px; color: #5c3800; }
+.aviso-minimo.chico { display: block; margin: 0 0 10px; border: 2px solid #f5b301; border-radius: 10px; font-size: 13px; text-align: left; }
+.aviso-minimo.chico b { font-size: 14px; }
 </style>
 </head>
 <body>
@@ -1925,6 +1929,7 @@ body.tcc-modal-open { overflow: hidden; }
     </div>
   </div>
 </header>
+<div class="aviso-minimo" role="note"><b>🛒 Compra mínima: Gs. 150.000</b><span>Con pedidos más chicos, el envío y la gestión te salen casi tan caros como el producto. Sumá productos hasta llegar al mínimo.</span></div>
 
 <section class="premium-hero" id="inicio">
   <div class="wrap hero-inner">
@@ -2057,6 +2062,7 @@ body.tcc-modal-open { overflow: hidden; }
     <button id="closeCart" class="x" type="button" aria-label="Cerrar">×</button>
   </div>
   <div class="dbody">
+    <p class="aviso-minimo chico"><b>🛒 Compra mínima: Gs. 150.000.</b> Con pedidos más chicos, el envío y la gestión salen casi tan caros como el producto.</p>
     <div id="lines" class="lines"></div>
     <div id="sum" class="sum"></div>
     <div id="combina" hidden></div>
@@ -2612,8 +2618,9 @@ function message() {
   ].filter(Boolean).join("\n");
 }
 // Lo único obligatorio es tener algo en el pedido: ubicación, ciudad y barrio son opcionales.
-// Algunos productos piden una compra mínima: el pedido entero tiene que llegar a ese monto.
-const minimoPedido = () => Math.max(0, ...lineas().map((id) => byId[id].minimo || 0));
+// Compra mínima de todo pedido (el envío y la gestión no convienen por menos).
+const MINIMO = 150000;
+const minimoPedido = () => lineas().length ? Math.max(MINIMO, ...lineas().map((id) => byId[id].minimo || 0)) : 0;
 function falta() {
   if (!lineas().length) return "Tu pedido está vacío: agregá al menos un producto.";
   const min = minimoPedido();
@@ -2704,7 +2711,7 @@ $("#gpsBtn").onclick = () => {
 // "Pedir ya" de un producto que no llega solo a la compra mínima: va al pedido para sumar más.
 document.addEventListener("click", (e) => {
   const a = e.target.closest("a[data-pedir]"); if (!a) return;
-  const k = byId[a.dataset.pedir]; if (!k || !(k.minimo > k.price)) return;
+  const k = byId[a.dataset.pedir]; if (!k || k.price >= Math.max(MINIMO, k.minimo || 0)) return;
   e.preventDefault();
   if (!cart[k.id]) agregar(k.id);
   if (activeKit) closeDetail();

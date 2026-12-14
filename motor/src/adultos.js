@@ -30,7 +30,7 @@ export async function leerAdultos(fetchFn = fetch) {
         id: "A" + p.id,
         nombre: texto(p.name),
         cat: texto(p.categories?.[0]?.name) || "Otros",
-        precio: precioDeVenta(costo, "adultos"),
+        precio: precioDeVenta(costo, "adultos", "angeles"),
         costo,
         foto: p.images?.[0]?.src || null,
         desc: texto(p.short_description || p.description).slice(0, 220),

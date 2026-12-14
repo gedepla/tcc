@@ -146,7 +146,7 @@ for (const [t, v] of Object.entries(TIENDAS_NUEVAS)) assert.equal(tiendaDeId(v.d
   let cat = await leerCatalogoTiendas(env);
   const ids = cat.items.map((i) => i.id);
   assert.equal(new Set(ids).size, ids.length, "sin repetidos");
-  for (const i of cat.items) assert.equal(i.precio, precioDeVenta(i.c, i.k));
+  for (const i of cat.items) assert.equal(i.precio, precioDeVenta(i.c, i.k, i.t), "con la gestión de CDE");
   // Atlántico: el Dior (perfumes) y la crema corporal, que en el listado de cuidado de la piel sí entra
   assert.ok(cat.resumen.cellshop.productos >= 2 && cat.resumen.shopping.productos === 2 && cat.resumen.sax.productos === 2 && cat.resumen.atlantico.productos === 2 && cat.resumen.elegancia.productos === 1);
 
@@ -240,7 +240,11 @@ console.log("✓ tiendas nuevas: Cellshop, Shopping China, SAX, Atlántico Shop 
   assert.equal(precioDeVenta(285000, "auto", "mega"), precioDeVenta(285000, "auto") + 35000, "caro: +35.000");
   assert.equal(precioDeVenta(150000, "auto", "mega"), precioDeVenta(150000, "auto") + 35000, "desde 150.000: +35.000");
   assert.equal(precioDeVenta(63333, "auto", "mega"), precioDeVenta(63333, "auto") + 15000, "barato: +15.000");
-  assert.equal(precioDeVenta(285000, "auto", "shopping"), precioDeVenta(285000, "auto"), "otras tiendas no cambian");
+  assert.equal(precioDeVenta(285000, "auto", "shopping"), precioDeVenta(285000, "auto") + 35000, "todas las tiendas de CDE");
+  assert.equal(precioDeVenta(63333, "piel", "nissei"), precioDeVenta(63333, "piel") + 15000);
+  assert.equal(precioDeVenta(285000, "longevidad", "seiva"), precioDeVenta(285000, "longevidad"), "Seiva no cambia");
+  const { tiendaDe } = await import("../src/motor.js");
+  assert.equal(tiendaDe("cxgelm"), "mega"); assert.equal(tiendaDe("nadres"), "seiva");
   console.log("✓ Mega: precio final con IVA + 35.000 (+15.000 en lo barato)");
 }
 
@@ -253,7 +257,7 @@ console.log("✓ tiendas nuevas: Cellshop, Shopping China, SAX, Atlántico Shop 
   const fila = filasCSVTiendas([{ id: 71690309, t: "mega", k: "tecno", n: "Celular X", precio: 984000 }]).trim().split(",");
   assert.equal(fila.length, cab.length); assert.equal(fila.at(-1), "150000");
   const otra = filasCSVTiendas([{ id: 31, t: "shopping", k: "belleza", n: "Crema", precio: 99000 }]).trim().split(",");
-  assert.equal(otra.at(-1), "");
+  assert.equal(otra.at(-1), "150000", "la compra mínima vale para todo");
   assert.ok(!/mega/i.test(cab.join(",") + fila.join(",")), "no nombra la tienda");
   console.log("✓ Mega: compra mínima de 150.000 marcada en el catálogo");
 }

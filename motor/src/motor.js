@@ -178,8 +178,8 @@ const fijos = () => (CONFIG.costoDelivery || 0) + (CONFIG.costoCaja || 0) + (CON
 
 // Gestión escondida en el precio según el proveedor (CONFIG.gestion): monto que se suma al precio final con IVA.
 export function gestionDe(costo, proveedor) {
-  const g = proveedor && CONFIG.gestion?.[proveedor];
-  if (!g) return 0;
+  const g = CONFIG.gestion;
+  if (!g || !proveedor || !(g.proveedores || []).includes(proveedor)) return 0;
   return costo >= g.desde ? g.monto : g.montoBarato || 0;
 }
 
@@ -196,8 +196,15 @@ export function precioDeVenta(costo, categoria, proveedor) {
   return redondear(Math.max(base + fijos(), piso) * (1 + (CONFIG.iva || 0))) + gestionDe(costo, proveedor);
 }
 
-// Los kits son siempre de un solo proveedor: es de Mega si todos sus productos salen de su web.
-const proveedorDe = (kit) => kit.items.every(([c]) => /megaeletronicos\.com/.test(PRODUCTOS[c]?.url || "")) ? "mega" : null;
+// De qué tienda sale un producto del motor (clave corta, la misma de CONFIG.gestion.proveedores).
+export function tiendaDe(clave) {
+  const p = PRODUCTOS[clave] || {};
+  if (p.fuente === "seiva") return "seiva";
+  const u = p.url || "";
+  return /megaeletronicos\.com/.test(u) ? "mega" : /nissei\.com/.test(u) ? "nissei" : /visaovip\.com/.test(u) ? "visao" : null;
+}
+// Los kits son siempre de un solo proveedor: el de su primer producto, si todos coinciden.
+const proveedorDe = (kit) => { const t = tiendaDe(kit.items[0]?.[0]); return t && kit.items.every(([c]) => tiendaDe(c) === t) ? t : null; };
 
 function nombreItem(clave, cant) {
   const n = PRODUCTOS[clave]?.muestra || clave;
@@ -245,7 +252,7 @@ export function calcularKits(lecturas, anteriores = {}, imagenes = {}) {
     return {
       id: kit.id, destacado: kit.destacado, categoria: kit.categoria, nombre: kit.nombre, suelto: !!kit.suelto,
       productos: kit.items.map(([c, n]) => nombreItem(c, n)),
-      costo, precio, ganancia, minimo: CONFIG.gestion?.[proveedorDe(kit)]?.minimoPedido || 0, etiqueta: kit.etiqueta, fotos: misFotos.slice(0, 4), activo, motivos,
+      costo, precio, ganancia, minimo: CONFIG.gestion?.minimoPedido || 0, etiqueta: kit.etiqueta, fotos: misFotos.slice(0, 4), activo, motivos,
     };
   });
   return { kits, alertas };

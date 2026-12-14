@@ -60,10 +60,14 @@ export const CONFIG = {
   // Un producto cuya página no se leyó en las últimas "vigenciaHoras" sale solo de la web.
   tiendas: { paginasPorCorrida: 10, vigenciaHoras: 6, topeCelular: 1000000 },   // celulares: precio final máximo (Gs)
 
-  // Gestión de Mega Eletrônicos: cada compra allá lleva gestión y envío, que el cliente no ve aparte.
-  // Se suma al precio final (ya con IVA): lo que en Mega cuesta "desde" o más lleva "monto" (35.000);
-  // lo más barato lleva "montoBarato" (15.000). Un pedido con productos de Mega tiene que llegar a "minimoPedido".
-  gestion: { mega: { monto: 35000, desde: 150000, montoBarato: 15000, minimoPedido: 150000 } },
+  // Gestión de las tiendas de Ciudad del Este: cada compra allá lleva gestión y envío, que el cliente no ve aparte.
+  // Se suma al precio final (ya con IVA): lo que en la tienda cuesta "desde" o más lleva "monto" (35.000);
+  // lo más barato lleva "montoBarato" (15.000). Toda compra en la web tiene que llegar a "minimoPedido".
+  // "proveedores": las tiendas a las que se aplica (claves de tiendas.js y de los productos del motor).
+  gestion: {
+    monto: 35000, desde: 150000, montoBarato: 15000, minimoPedido: 150000,
+    proveedores: ["mega", "nissei", "visao", "cellshop", "shopping", "sax", "atlantico", "elegancia", "angeles"],
+  },
 
   // Fotos: si un kit no tiene fotos propias, usa las fotos de los productos de cada tienda.
   fotosDeProveedores: true,

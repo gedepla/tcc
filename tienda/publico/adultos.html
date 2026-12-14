@@ -66,6 +66,8 @@ footer p { margin: 0 0 6px; }
 .edad-no { display: inline-block; margin-top: 14px; color: var(--muted); font-size: 14px; }
 body.bloqueado main, body.bloqueado header { filter: blur(14px); pointer-events: none; user-select: none; }
 @media (prefers-reduced-motion: no-preference) { .card { transition: border-color .15s; } .card:hover { border-color: var(--accent); } }
+.aviso-minimo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; padding: 10px 16px; background: #fff4d6; color: #7a4b00; border-bottom: 2px solid #f5b301; text-align: center; font-size: 14.5px; line-height: 1.35; }
+.aviso-minimo b { font-size: 16px; color: #5c3800; }
 </style>
 </head>
 <body class="bloqueado">
@@ -86,6 +88,7 @@ body.bloqueado main, body.bloqueado header { filter: blur(14px); pointer-events:
     <a class="volver" href="/">← Volver a la tienda</a>
   </div>
 </header>
+<div class="aviso-minimo" role="note"><b>🛒 Compra mínima: Gs. 150.000</b><span>Con pedidos más chicos, el envío y la gestión te salen casi tan caros como el producto.</span></div>
 
 <main class="wrap">
   <section class="intro">
@@ -136,7 +139,7 @@ $("#edadSi").onclick = () => { try { localStorage.setItem("tcc18", "si"); } catc
 let todos = [], cat = "", mostrar = POR_PAGINA;
 function pedir(k) {
   const t = ["¡Hola! Quiero pedir de la sección +18 (soy mayor de 18 años):", `🛍️ N° ${k.id} · ${k.nombre} — ${fmt(k.precio)}`,
-    "🏦 Pago por transferencia · 📦 envío discreto por transportadora", "¿Me confirmás el envío a mi zona?"].join("\n");
+    "🏦 Pago por transferencia · 📦 envío discreto por transportadora", k.precio < 150000 ? "🛒 Sé que la compra mínima es de Gs. 150.000: ¿qué más me recomendás para sumar?" : "", "¿Me confirmás el envío a mi zona?"].filter(Boolean).join("\n");
   return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(t);
 }
 function lista() {
