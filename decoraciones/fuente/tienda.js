@@ -332,11 +332,11 @@ function renderCart() {
     return `<div class="line"><div class="th">${th}</div><strong>${k.id} · ${esc(k.name)}</strong><span class="lp">${fmt(k.price * cart[id])}</span>
       <div class="qty"><button type="button" data-dec="${id}" aria-label="Quitar uno">−</button><output>${cart[id]}</output><button type="button" data-inc="${id}" aria-label="Agregar uno">+</button></div>
       <button class="rm" type="button" data-rm="${id}">Quitar</button></div>`;
-  }).join("") : `<p class="emptycart">Todavía no agregaste nada. ¡Elegí tus favoritos!</p>`;
+  }).join("") : `<p class="emptycart">Todavía no agregaste nada. ¡Elegí tus favoritos!<br><b>Compra mínima ${fmt(PEDIDO_MINIMO)}.</b></p>`;
   $("#sum").innerHTML = ids.length ? `<div><span>Productos</span><span>${fmt(subtotal())}</span></div>
     <div><span>Envío</span><span>Aparte, lo pagás al recibir</span></div>
     <div class="tot"><span>Total productos</span><span>${fmt(subtotal())}</span></div>
-    ${subtotal() < PEDIDO_MINIMO ? `<p class="falta-minimo">Pedido mínimo ${fmt(PEDIDO_MINIMO)}: te faltan <b>${fmt(PEDIDO_MINIMO - subtotal())}</b>.</p><div class="barra-minimo"><i style="width:${Math.round(100 * subtotal() / PEDIDO_MINIMO)}%"></i></div>` : `<p class="falta-minimo ok">✓ Llegaste al pedido mínimo</p>`}` : "";
+    ${subtotal() < PEDIDO_MINIMO ? `<p class="falta-minimo">Compra mínima ${fmt(PEDIDO_MINIMO)}: te faltan <b>${fmt(PEDIDO_MINIMO - subtotal())}</b>. Por menos, el envío y la gestión salen más caros que el producto.</p><div class="barra-minimo"><i style="width:${Math.round(100 * subtotal() / PEDIDO_MINIMO)}%"></i></div>` : `<p class="falta-minimo ok">✓ Llegaste al pedido mínimo</p>`}` : "";
   $("#sum").hidden = !ids.length;
   $("#send").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(message());
   $("#send").setAttribute("aria-disabled", falta() ? "true" : "false");

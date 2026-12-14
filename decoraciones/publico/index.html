@@ -1806,6 +1806,10 @@ body.tcc-modal-open { overflow: hidden; }
 .sin-uso { display: none !important; }
 .opc { font-weight: 400; color: var(--muted); }
 .main-nav a[aria-current="true"] { color: var(--yellow); text-decoration: underline; text-underline-offset: 4px; }
+.aviso-minimo { background: #b8572b; color: #fff; text-align: center; font-size: 15px; line-height: 1.35; padding: 9px 14px; }
+.aviso-minimo strong { font-size: 16px; letter-spacing: .2px; }
+.aviso-minimo small { display: block; font-size: 13px; opacity: .95; }
+.aviso-carrito { margin: 0 0 10px; padding: 9px 12px; border-radius: 10px; background: #fbefe7; border: 1px solid #e7c4ad; color: #7a3516; font-size: 13.5px; line-height: 1.35; }
 .falta-minimo { margin: 8px 0 4px; font-size: 13px; color: var(--warn); }
 .falta-minimo.ok { color: var(--green); font-weight: 600; }
 .barra-minimo { height: 7px; border-radius: 99px; background: var(--line); overflow: hidden; }
@@ -1827,6 +1831,8 @@ body.tcc-modal-open { overflow: hidden; }
 </div>
 </div>
 </div>
+
+<div class="aviso-minimo" role="note"><strong>🛒 Compra mínima: 150.000 Gs</strong><small>Por menos no conviene: el envío y la gestión salen más caros que el producto.</small></div>
 
 <header class="site-header">
 <div class="wrap header-main">
@@ -2004,6 +2010,7 @@ Consultá al 0994 508 100
 <button id="closeCart" class="x" type="button" aria-label="Cerrar">×</button>
 </div>
 <div class="dbody">
+<p class="aviso-carrito"><b>Compra mínima 150.000 Gs.</b> Por menos no conviene: el envío y la gestión salen más caros que el producto.</p>
 <div id="lines" class="lines"></div>
 <div id="sum" class="sum"></div>
 <form id="form" novalidate>
@@ -2431,11 +2438,11 @@ function renderCart() {
     return `<div class="line"><div class="th">${th}</div><strong>${k.id} · ${esc(k.name)}</strong><span class="lp">${fmt(k.price * cart[id])}</span>
       <div class="qty"><button type="button" data-dec="${id}" aria-label="Quitar uno">−</button><output>${cart[id]}</output><button type="button" data-inc="${id}" aria-label="Agregar uno">+</button></div>
       <button class="rm" type="button" data-rm="${id}">Quitar</button></div>`;
-  }).join("") : `<p class="emptycart">Todavía no agregaste nada. ¡Elegí tus favoritos!</p>`;
+  }).join("") : `<p class="emptycart">Todavía no agregaste nada. ¡Elegí tus favoritos!<br><b>Compra mínima ${fmt(PEDIDO_MINIMO)}.</b></p>`;
   $("#sum").innerHTML = ids.length ? `<div><span>Productos</span><span>${fmt(subtotal())}</span></div>
     <div><span>Envío</span><span>Aparte, lo pagás al recibir</span></div>
     <div class="tot"><span>Total productos</span><span>${fmt(subtotal())}</span></div>
-    ${subtotal() < PEDIDO_MINIMO ? `<p class="falta-minimo">Pedido mínimo ${fmt(PEDIDO_MINIMO)}: te faltan <b>${fmt(PEDIDO_MINIMO - subtotal())}</b>.</p><div class="barra-minimo"><i style="width:${Math.round(100 * subtotal() / PEDIDO_MINIMO)}%"></i></div>` : `<p class="falta-minimo ok">✓ Llegaste al pedido mínimo</p>`}` : "";
+    ${subtotal() < PEDIDO_MINIMO ? `<p class="falta-minimo">Compra mínima ${fmt(PEDIDO_MINIMO)}: te faltan <b>${fmt(PEDIDO_MINIMO - subtotal())}</b>. Por menos, el envío y la gestión salen más caros que el producto.</p><div class="barra-minimo"><i style="width:${Math.round(100 * subtotal() / PEDIDO_MINIMO)}%"></i></div>` : `<p class="falta-minimo ok">✓ Llegaste al pedido mínimo</p>`}` : "";
   $("#sum").hidden = !ids.length;
   $("#send").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(message());
   $("#send").setAttribute("aria-disabled", falta() ? "true" : "false");
