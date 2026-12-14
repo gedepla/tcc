@@ -134,6 +134,9 @@ function slides(k) {
 function fotoFalla(img) {
   const slide = img.parentElement, track = slide.parentElement;
   if (track.querySelectorAll("img").length > 1) { slide.remove(); return; }
+  // Sin ninguna foto que cargue, la tarjeta no se muestra (todos los productos tienen que verse con foto).
+  const tarjeta = track.closest("article");
+  if (tarjeta && tarjeta.closest("#grid")) { tarjeta.style.display = "none"; return; }
   const k = byId[track.closest("[data-id]")?.dataset.id] || { cat: "adornos", name: "" };
   slide.outerHTML = dibujo(k);
 }

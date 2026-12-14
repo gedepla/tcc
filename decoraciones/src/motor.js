@@ -4,6 +4,7 @@
 import { CONFIG } from "./config.js";
 import { PROVEEDORES, todasLasPaginas } from "./proveedores.js";
 import { leerShopify, leerWoo, leerRails } from "./lectores.js";
+import { candidatas, leerRotas } from "./fotos.js";
 
 const UA = "Mozilla/5.0 (compatible; DecoraStore-precios/1.0)";
 const HORA = 3600 * 1000;
@@ -143,7 +144,7 @@ export function elegirPaginas(paginas, guardadas, ahora, cuantas) {
 }
 
 // ---------- Armado del catálogo ----------
-export function armarCatalogo(paginas, guardadas, costosAnteriores, ahora) {
+export function armarCatalogo(paginas, guardadas, costosAnteriores, ahora, rotas = {}) {
   const items = new Map();
   for (const pg of paginas) {
     const g = guardadas[pg.clave];
@@ -159,14 +160,16 @@ export function armarCatalogo(paginas, guardadas, costosAnteriores, ahora) {
       if (p.costo < CONFIG.costoMinimo) motivos.push("muy barato para mandar solo");
       if (p.costo > CONFIG.costoMaximo) motivos.push("más caro que el tope");
       if (esGrande(p.nombre)) motivos.push("grande: no entra en un paquete chico");
-      if (!p.foto) motivos.push("sin foto");
+      const fotos = candidatas(p.fotos?.length ? p.fotos : p.foto);
+      if (!fotos.length) motivos.push("sin foto");
+      else if (rotas[cod]) motivos.push("sin foto: la foto de la tienda no carga");
       if (/favorito|carrito|^comprar|^agregar|^filtros?$/i.test(p.nombre.trim())) motivos.push("nombre mal leído: se espera la próxima lectura");
       const antes = costosAnteriores[cod];
       if (antes && p.costo > antes * (1 + CONFIG.alertaSubida)) motivos.push(`subió de ${antes} a ${p.costo}`);
       const precio = precioDeVenta(p.costo, pg.prov);
       items.set(cod, {
         id: cod, nombre, categoria: categorizar(nombre, pg.categoria), precio, costo: p.costo,
-        ganancia: gananciaDe(precio, p.costo, pg.prov), foto: p.foto, prov: pg.prov, link: p.link,
+        ganancia: gananciaDe(precio, p.costo, pg.prov), foto: fotos[0] || null, fotos, prov: pg.prov, link: p.link,
         desc: p.desc,
         activo: motivos.length === 0, motivos,
       });
@@ -202,7 +205,7 @@ export async function actualizar(env, fetchFn = fetch) {
     }
   });
 
-  const lista = armarCatalogo(paginas, guardadas, costos, Date.now());
+  const lista = armarCatalogo(paginas, guardadas, costos, Date.now(), await leerRotas(env));
   const nuevosCostos = { ...costos };
   for (const k of lista) if (!k.motivos.some((m) => m.startsWith("subió"))) nuevosCostos[k.id] = k.costo;
 
@@ -230,7 +233,7 @@ export async function actualizar(env, fetchFn = fetch) {
 
   await env.CATALOGO.put("publico.json", JSON.stringify({ actualizado: reporte.actualizado, categorias: CATEGORIAS, productos: paraPublico(lista) }));
   await env.CATALOGO.put("interno.json", JSON.stringify({ reporte, lista }));
-  await env.CATALOGO.put("fotos.json", JSON.stringify(Object.fromEntries(lista.filter((k) => k.activo && k.foto).map((k) => [k.id, k.foto]))));
+  await env.CATALOGO.put("fotos.json", JSON.stringify(Object.fromEntries(lista.filter((k) => k.activo && k.foto).map((k) => [k.id, k.fotos]))));
   await env.CATALOGO.put("estado", JSON.stringify({ paginas: guardadas, costos: nuevosCostos }));
   return reporte;
 }

@@ -15,6 +15,7 @@
 //    /admin  (o /codigo)       entrás con la clave, ponés un código o pegás el pedido y te dice de qué tienda es,
 //                              cuánto sale ahí y el link para comprarlo
 //    /admin/actualizar?clave=…  corre el motor ahora
+import { traerFoto, anotarRota, revisarFotos } from "./fotos.js";
 import { actualizar, CATEGORIAS } from "./motor.js";
 import { PROVEEDORES } from "./proveedores.js";
 import { CONFIG } from "./config.js";
@@ -62,10 +63,12 @@ async function foto(codigo, env, ctx, req) {
   if (Date.now() - fotosCache.ts > 5 * 60 * 1000) fotosCache = { ts: Date.now(), mapa: JSON.parse((await env.CATALOGO.get("fotos.json")) || "{}") };
   const origen = fotosCache.mapa[codigo];
   if (!origen) return new Response("No existe", { status: 404 });
-  const r = await fetch(origen, { headers: { "User-Agent": "Mozilla/5.0 (compatible; DecoraStore/1.0)", Accept: "image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8" }, cf: { cacheTtl: 604800 } });
-  const tipo = r.headers.get("Content-Type") || "";
-  if (!r.ok || !tipo.startsWith("image/")) return new Response("No se pudo traer la foto", { status: 502 });
-  const resp = new Response(r.body, { headers: { "Content-Type": tipo, "Cache-Control": "public, max-age=604800" } });
+  const f = await traerFoto(origen);
+  if (!f) {
+    ctx.waitUntil(anotarRota(env, codigo));
+    return new Response("No se pudo traer la foto", { status: 502 });
+  }
+  const resp = new Response(f.r.body, { headers: { "Content-Type": f.tipo, "Cache-Control": "public, max-age=604800" } });
   ctx.waitUntil(cache.put(req, resp.clone()));
   return resp;
 }
@@ -191,6 +194,7 @@ export default {
     }
     const d = url.pathname.match(/^\/api\/producto\/(D[0-9A-Z]{6})$/);
     if (d) return detalleProducto(d[1], env, ctx, url.origin);
+    if (url.pathname === "/api/revisar-fotos") return revisarFotos(env, url);
     const f = url.pathname.match(/^\/foto\/(D[0-9A-Z]{6})$/);
     if (f) return foto(f[1], env, ctx, new Request(url.origin + url.pathname));
 

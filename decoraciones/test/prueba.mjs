@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { leerShopify, leerWoo, leerRails } from "../src/lectores.js";
 import { precioDeVenta, gananciaDe, gestionDe, limpiarNombre, esGrande, categorizar, codigo, actualizar, paraPublico } from "../src/motor.js";
 import { CONFIG } from "../src/config.js";
+import { candidatas } from "../src/fotos.js";
 
 let ok = 0;
 const prueba = (nombre, fn) => { fn(); ok++; console.log("✓", nombre); };
@@ -62,6 +63,15 @@ prueba("Gestión de envío: +15.000 / +35.000 en tiendas de Ciudad del Este, nad
     assert.equal(p % 1000, 900);
     assert.ok(gananciaDe(p, costo, "casaamericana") >= costo * CONFIG.margen - 1, "la gestión no se cuenta como ganancia");
   }
+});
+
+prueba("Fotos: se descartan las de relleno y se guardan hasta 3", () => {
+  assert.deepEqual(candidatas("https://x.com/a.jpg"), ["https://x.com/a.jpg"]);
+  assert.deepEqual(candidatas(["https://x.com/placeholder.png", "https://x.com/b.jpg"]), ["https://x.com/b.jpg"]);
+  assert.deepEqual(candidatas("https://x.com/assets/no-image.png"), []);
+  assert.deepEqual(candidatas(null), []);
+  const r = leerShopify({ products: [{ id: 1, title: "Florero", handle: "f", variants: [{ price: "10000", available: true }], images: [{ src: "https://x/1.jpg" }, { src: "https://x/2.jpg" }, { src: "https://x/3.jpg" }, { src: "https://x/4.jpg" }] }] }, "https://t");
+  assert.deepEqual(r[0].fotos, ["https://x/1.jpg", "https://x/2.jpg", "https://x/3.jpg"]);
 });
 
 prueba("Nombres sin códigos de la tienda", () => {

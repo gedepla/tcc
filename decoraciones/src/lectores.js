@@ -39,6 +39,7 @@ export function leerShopify(datos, base, moneda = "PYG") {
       costo: aGs(parseFloat(v.price), moneda),
       stock: vars.some((x) => x.available),
       foto: (p.images || [])[0]?.src || null,
+      fotos: (p.images || []).slice(0, 3).map((i) => i?.src).filter(Boolean),
       link: `${base}/products/${p.handle}`,
       desc: aTexto(p.body_html) || undefined,
     };
@@ -56,6 +57,7 @@ export function leerWoo(lista) {
       costo: Math.round(Number(pr.price || 0) / div),
       stock: p.is_in_stock !== false && p.is_purchasable !== false,
       foto: (p.images || [])[0]?.src || null,
+      fotos: (p.images || []).slice(0, 3).map((i) => i?.src).filter(Boolean),
       link: p.permalink || null,
       desc: aTexto(p.description || p.short_description) || undefined,
     };
