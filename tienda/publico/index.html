@@ -2752,6 +2752,7 @@ function renderCart() {
   $("#combina").hidden = !ids.length;
   $("#send").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(message());
   $("#send").setAttribute("aria-disabled", falta() ? "true" : "false");
+  if (!$("#err").hidden) { const f = falta(); if (f) $("#err").textContent = "⚠️ " + f; else $("#err").hidden = true; }
 }
 function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 1800); }
 function openCart(o) { $("#cart").hidden = !o; $("#scrim").hidden = !o; document.body.classList.toggle("tcc-modal-open", o); if (o) { aplicarZona(); $("#closeCart").focus(); } }
