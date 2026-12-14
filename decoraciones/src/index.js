@@ -16,7 +16,7 @@
 //                              cuánto sale ahí y el link para comprarlo
 //    /admin/actualizar?clave=…  corre el motor ahora
 import { traerFoto, anotarRota, revisarFotos, resumenFotos } from "./fotos.js";
-import { actualizar, CATEGORIAS } from "./motor.js";
+import { actualizar, CATEGORIAS, gestionDe } from "./motor.js";
 import { PROVEEDORES } from "./proveedores.js";
 import { CONFIG } from "./config.js";
 import { responderAsistente } from "./asistente.js";
@@ -127,6 +127,30 @@ function contactoTienda(pr) {
   return `${contacto}${contacto ? " · " : ""}${donde}`;
 }
 
+// Balance del pedido (pedido de Gerardo, 14 dic): cuánto se compra, cuánto paga el cliente, IVA, gestión de envío y ganancia.
+// Se calcula al momento con los mismos números del motor; no se guarda nada.
+function balance(items) {
+  if (!items.length) return "";
+  const t = { compra: 0, venta: 0, gestion: 0, ganancia: 0 };
+  for (const { cant, k } of items) {
+    t.compra += k.costo * cant;
+    t.venta += k.precio * cant;
+    t.gestion += gestionDe(k.costo, k.prov) * cant;
+    t.ganancia += k.ganancia * cant;
+  }
+  const iva = t.venta - t.compra - t.gestion - t.ganancia;
+  const pct = (n, base) => base ? Math.round((n / base) * 100) + " %" : "";
+  const fila = (a, b, c = "") => `<tr><td>${a}</td><td style="text-align:right"><b>${b}</b></td><td>${c}</td></tr>`;
+  return `<h2 style="margin-top:22px">Balance de este pedido</h2><div class="box"><table>
+${fila("Lo que pagás en las tiendas", gs(t.compra))}
+${fila("Lo que paga el cliente (productos)", gs(t.venta))}
+${fila("Gestión de envío incluida en el precio", gs(t.gestion), "para traer de Ciudad del Este")}
+${fila("IVA incluido en el precio", gs(iva), "10 %")}
+${fila("Tu ganancia", gs(t.ganancia), pct(t.ganancia, t.compra) + " sobre lo que pagás en las tiendas")}
+${fila("Envío al cliente", "aparte", "no está en el precio: se cobra según la zona")}
+</table></div>`;
+}
+
 // "¿Dónde compro?" (pedido de Gerardo, 14 dic: que sea lo más simple posible).
 // Pega el pedido de WhatsApp o los códigos sueltos, toca un botón y ve, por producto: nombre, tienda, contacto y botón para abrirlo.
 // No se guarda nada: ni en el servidor ni en el navegador (la página va con no-store y el formulario sin autocompletar).
@@ -146,11 +170,11 @@ function paginaCompras(d, texto, clave) {
           const pr = PROVEEDORES[k.prov];
           return `<div class="item"><img src="/foto/${cod}" alt="" width="64" height="64">
 <div class="txt"><b>${esc(k.nombre)}</b>${cant > 1 ? ` <span class="cant">×${cant}</span>` : ""}<br>
-Comprar en <b>${esc(pr?.nombre || "la tienda")}</b> · ${precioTienda(k)}<br><small>${contactoTienda(pr)}</small><br>
+Comprar en <b>${esc(pr?.nombre || "la tienda")}</b> · ${precioTienda(k)} · se vende a ${gs(k.precio)}<br><small>${contactoTienda(pr)}</small><br>
 <a class="boton" href="${esc(k.link)}" target="_blank" rel="noopener">Abrir en ${esc(pr?.nombre || "la tienda")}</a>
 <button type="button" class="claro" onclick="navigator.clipboard.writeText(this.dataset.l).then(()=>this.textContent='Link copiado')" data-l="${esc(k.link)}">Copiar link</button><br>
 <small class="link"><a href="${esc(k.link)}" target="_blank" rel="noopener">${esc(k.link)}</a></small></div></div>`;
-        }).join("")
+        }).join("") + balance(items.filter((i) => i.k))
       : "<p>No encontré códigos. Los códigos empiezan con D y tienen 7 letras o números, por ejemplo D7Z4J0X.</p>";
   }
   return html(`<style>.item{display:flex;gap:12px;background:#fff;border-radius:10px;padding:10px;margin:10px 0}
