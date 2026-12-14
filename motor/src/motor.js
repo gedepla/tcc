@@ -176,15 +176,14 @@ export function redondear(n, terminacion = CONFIG.terminacion) {
 
 const fijos = () => (CONFIG.costoDelivery || 0) + (CONFIG.costoCaja || 0) + (CONFIG.costoPublicidad || 0);
 
-// Gestión escondida en el precio según el proveedor (CONFIG.gestion): monto fijo o recargo para lo barato.
+// Gestión escondida en el precio según el proveedor (CONFIG.gestion): monto que se suma al precio final con IVA.
 export function gestionDe(costo, proveedor) {
   const g = proveedor && CONFIG.gestion?.[proveedor];
-  if (!g) return { extra: 0, factor: 1 };
-  return costo >= g.desde ? { extra: g.monto, factor: 1 } : { extra: 0, factor: 1 + (g.recargoBarato || 0) };
+  if (!g) return 0;
+  return costo >= g.desde ? g.monto : g.montoBarato || 0;
 }
 
 export function precioDeVenta(costo, categoria, proveedor) {
-  const { extra, factor } = gestionDe(costo, proveedor);
   const porCat = CONFIG.margenPorCategoria[categoria];
   const mb = CONFIG.margenBarato;
   let base;
@@ -194,7 +193,7 @@ export function precioDeVenta(costo, categoria, proveedor) {
   // Piso: la ganancia limpia tiene que ser al menos CONFIG.gananciaMinima del precio final.
   const piso = (costo + fijos()) / (1 - (CONFIG.gananciaMinima || 0));
   // El IVA se suma al final: precio con IVA, listo para dar factura.
-  return redondear((Math.max(base + fijos(), piso) * factor + extra) * (1 + (CONFIG.iva || 0)));
+  return redondear(Math.max(base + fijos(), piso) * (1 + (CONFIG.iva || 0))) + gestionDe(costo, proveedor);
 }
 
 // Los kits son siempre de un solo proveedor: es de Mega si todos sus productos salen de su web.
@@ -241,7 +240,7 @@ export function calcularKits(lecturas, anteriores = {}, imagenes = {}) {
     if (esGrande(kit)) motivos.push("grande: no entra en un paquete chico, no se ofrece por ahora");
     const activo = motivos.length === 0;
     if (!activo && !motivos.every((m) => m.startsWith("suelto:") || m.startsWith("grande:"))) alertas.push({ kit: kit.id, nombre: kit.nombre, motivos });
-    const ganancia = precio ? Math.round(precio / (1 + (CONFIG.iva || 0)) - costo - fijos() - gestionDe(costo, proveedorDe(kit)).extra) : null;   // sin el IVA, que es del fisco
+    const ganancia = precio ? Math.round((precio - gestionDe(costo, proveedorDe(kit))) / (1 + (CONFIG.iva || 0)) - costo - fijos()) : null;   // sin el IVA, que es del fisco
     const misFotos = kit.fotos.length ? kit.fotos : CONFIG.fotosDeProveedores ? fotos : [];
     return {
       id: kit.id, destacado: kit.destacado, categoria: kit.categoria, nombre: kit.nombre, suelto: !!kit.suelto,

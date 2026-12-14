@@ -60,10 +60,10 @@ export const CONFIG = {
   // Un producto cuya página no se leyó en las últimas "vigenciaHoras" sale solo de la web.
   tiendas: { paginasPorCorrida: 10, vigenciaHoras: 6, topeCelular: 1000000 },   // celulares: precio final máximo (Gs)
 
-  // Gestión de Mega Eletrônicos: cada compra allá lleva 35.000 Gs de gestión y envío, que el cliente no ve aparte:
-  // va escondida en el precio. Lo que en Mega cuesta "desde" o más lleva los 35.000 (más IVA);
-  // lo más barato lleva "recargoBarato" más (10 %), para cubrirlos entre varios productos.
-  gestion: { mega: { monto: 35000, desde: 150000, recargoBarato: 0.1 } },
+  // Gestión de Mega Eletrônicos: cada compra allá lleva gestión y envío, que el cliente no ve aparte.
+  // Se suma al precio final (ya con IVA): lo que en Mega cuesta "desde" o más lleva "monto" (35.000);
+  // lo más barato lleva "montoBarato" (15.000).
+  gestion: { mega: { monto: 35000, desde: 150000, montoBarato: 15000 } },
 
   // Fotos: si un kit no tiene fotos propias, usa las fotos de los productos de cada tienda.
   fotosDeProveedores: true,

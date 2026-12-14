@@ -234,14 +234,12 @@ console.log("✓ tiendas nuevas: Cellshop, Shopping China, SAX, Atlántico Shop 
   console.log("✓ Mega: celulares hasta 1.000.000 Gs con IVA, sin accesorios");
 }
 
-// ---------- Gestión de Mega: 35.000 escondidos en el precio, o 10 % más en lo barato ----------
+// ---------- Gestión de Mega: precio final con IVA + 35.000 (o + 15.000 en lo que cuesta menos de 150.000) ----------
 {
   const { precioDeVenta } = await import("../src/motor.js");
-  const caro = 285000, barato = 63333;
-  const sinG = precioDeVenta(caro, "auto"), conG = precioDeVenta(caro, "auto", "mega");
-  assert.ok(conG - sinG >= 35000 * 1.1 - 9000 && conG - sinG <= 35000 * 1.1 + 9000, "caro: +35.000 más IVA");
-  const b0 = precioDeVenta(barato, "auto"), b1 = precioDeVenta(barato, "auto", "mega");
-  assert.ok(b1 > b0 && Math.abs(b1 / b0 - 1.1) < 0.1, "barato: 10 % más");
-  assert.equal(precioDeVenta(caro, "auto", "shopping"), sinG, "otras tiendas no cambian");
-  console.log("✓ Mega: gestión de 35.000 escondida en el precio (10 % más en lo barato)");
+  assert.equal(precioDeVenta(285000, "auto", "mega"), precioDeVenta(285000, "auto") + 35000, "caro: +35.000");
+  assert.equal(precioDeVenta(150000, "auto", "mega"), precioDeVenta(150000, "auto") + 35000, "desde 150.000: +35.000");
+  assert.equal(precioDeVenta(63333, "auto", "mega"), precioDeVenta(63333, "auto") + 15000, "barato: +15.000");
+  assert.equal(precioDeVenta(285000, "auto", "shopping"), precioDeVenta(285000, "auto"), "otras tiendas no cambian");
+  console.log("✓ Mega: precio final con IVA + 35.000 (+15.000 en lo barato)");
 }
