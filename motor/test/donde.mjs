@@ -28,6 +28,13 @@ assert.equal(d.lineas[1].compras[0].proveedor, "Angeles Sex Shop");
 assert.equal(d.lineas[2].compras[0].proveedor, "Cellshop");
 assert.equal(d.lineas[2].compras[0].link, "https://cellshop.com.py/x");
 assert.equal(d.cobro, 99000 * 2 + 60000 + 140000);
+// balance del pedido: lo que paga el cliente = compra + gestión de envío de CDE + IVA + ganancia
+const b = d.balance;
+assert.equal(b.cobro, d.cobro);
+assert.equal(b.cobro, b.costo + b.gestion + b.iva + b.ganancia);
+assert.ok(b.gestion >= 15000 * 2, "Cellshop y Angeles llevan gestión de 15.000 (cuestan menos de 150.000)");
+assert.equal(b.incompleto, false);
+assert.ok(b.porcentaje > 0);
 const cs = d.tiendas.find((g) => g.proveedor === "Cellshop");
 assert.equal(cs.ficha.whatsapp, "595994193150");
 assert.match(cs.copiar, /Auriculares X/);
@@ -75,5 +82,7 @@ assert.equal((await pedir("/gestor/api/donde", { body: { texto: "A55" }, clave: 
 assert.match((await pedir("/gestor/api/salir", { body: {} })).headers.get("Set-Cookie"), /Max-Age=0/);
 // /gestor/codigo es el mismo panel, sin indexar
 r = await pedir("/gestor/codigo");
-assert.equal(r.status, 200); assert.match(r.headers.get("X-Robots-Tag"), /noindex/); assert.match(await r.text(), /De qué tienda sale/);
+assert.equal(r.status, 200); assert.match(r.headers.get("X-Robots-Tag"), /noindex/);
+const pagina = await r.text(); assert.match(pagina, /¿Dónde compro\?/); assert.match(pagina, /No se guarda nada/);
+new Function(pagina.split("<script>")[1].split("</script>")[0]);   // el JavaScript de la página no tiene errores
 console.log("dónde comprar y sesión: todo bien");

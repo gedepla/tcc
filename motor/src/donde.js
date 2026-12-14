@@ -11,6 +11,8 @@
 import { leerPedido, proveedorDe, tiendaTexto } from "./compras.js";
 import { PRODUCTOS } from "./productos.js";
 import { TIENDAS_NUEVAS } from "./tiendas.js";
+import { gestionDe, tiendaDe } from "./motor.js";
+import { CONFIG } from "./config.js";
 
 // Ficha de cada tienda, sacada de su propia web el 14/12/2026 (fuente = página donde se leyó).
 // null = la web de la tienda no lo muestra (no se inventa).
@@ -55,7 +57,8 @@ export function dondeComprar(texto, { lecturas = {}, catalogo = [], adultos = []
       return { proveedor, producto: PRODUCTOS[clave]?.muestra || clave, ref, link, cant: n * cant, costo: l.precio ?? null, stock: l.stock !== false };
     });
     const costoUnidad = compras.every((x) => x.costo != null) ? compras.reduce((s, x) => s + x.costo * x.cant, 0) / cant : (c.costo ?? null);
-    lineas.push({ codigo: "N° " + kit.id, nombre: kit.nombre, cant, precio: c.precio ?? null, costo: costoUnidad, aLaVenta: c.activo !== false && c.precio != null, compras });
+    const t0 = tiendaDe(kit.items[0]?.[0]); const prov = t0 && kit.items.every(([cl]) => tiendaDe(cl) === t0) ? t0 : null;
+    lineas.push({ codigo: "N° " + kit.id, nombre: kit.nombre, cant, precio: c.precio ?? null, costo: costoUnidad, gestion: costoUnidad != null ? gestionDe(costoUnidad, prov) : 0, aLaVenta: c.activo !== false && c.precio != null, compras });
   }
   const vistos = new Set();
   for (const linea of t.split(/\n/)) {
@@ -65,7 +68,7 @@ export function dondeComprar(texto, { lecturas = {}, catalogo = [], adultos = []
       vistos.add("A" + a[1]);
       const k = (adultos || []).find((x) => x.id === "A" + a[1]);
       const cant = cantDe(linea);
-      lineas.push({ codigo: "N° A" + a[1], nombre: k?.nombre || "(hoy no está a la venta)", cant, precio: k?.precio ?? null, costo: k?.costo ?? null, aLaVenta: !!k,
+      lineas.push({ codigo: "N° A" + a[1], nombre: k?.nombre || "(hoy no está a la venta)", cant, precio: k?.precio ?? null, costo: k?.costo ?? null, gestion: k ? gestionDe(k.costo, "angeles") : 0, aLaVenta: !!k,
         compras: [{ proveedor: "Angeles Sex Shop", producto: k?.nombre || "Producto " + a[1], ref: "Código " + a[1], link: "https://angelescdesexshop.com.py/?p=" + a[1], cant, costo: k?.costo ?? null, stock: !!k }] });
     }
     // Tiendas nuevas (8 cifras)
@@ -75,7 +78,7 @@ export function dondeComprar(texto, { lecturas = {}, catalogo = [], adultos = []
       const k = (tiendas || []).find((x) => String(x.id) === m[1]);
       const proveedor = k ? TIENDAS_NUEVAS[k.t]?.nombre : Object.values(TIENDAS_NUEVAS).find((x) => x.digito === Math.floor(Number(m[1]) / 1e7))?.nombre || "Tienda nueva";
       const cant = cantDe(linea);
-      lineas.push({ codigo: "N° " + m[1], nombre: k?.n || "(hoy no está a la venta)", cant, precio: k?.precio ?? null, costo: k?.c ?? null, aLaVenta: !!k,
+      lineas.push({ codigo: "N° " + m[1], nombre: k?.n || "(hoy no está a la venta)", cant, precio: k?.precio ?? null, costo: k?.c ?? null, gestion: k ? gestionDe(k.c, k.t) : 0, aLaVenta: !!k,
         compras: [{ proveedor, producto: k?.n || "Código " + (Number(m[1]) % 1e7), ref: "Código " + (k?.r || String(Number(m[1]) % 1e7)), link: k?.u || "", cant, costo: k?.c ?? null, stock: !!k }] });
     }
   }
@@ -89,7 +92,15 @@ export function dondeComprar(texto, { lecturas = {}, catalogo = [], adultos = []
   }
   const tiendasGrupos = Object.values(porTienda).sort((a, b) => b.total - a.total)
     .map((g) => ({ ...g, copiar: [`Pedido para ${tiendaTexto(g.proveedor)}:`, ...g.items.map((i) => `- ${i.cant} x ${i.producto}${i.ref ? " (" + i.ref + ")" : ""}${i.link ? "\n  " + i.link : ""}`)].join("\n") }));
+  // Balance del pedido, calculado al momento (no se guarda): lo que paga el cliente se reparte en
+  // compra en las tiendas + gestión de envío de CDE (va escondida en el precio) + IVA + ganancia.
+  const iva = CONFIG.iva || 0;
   const cobro = lineas.reduce((s, l) => s + (l.precio || 0) * l.cant, 0);
   const costo = tiendasGrupos.reduce((s, g) => s + g.total, 0);
-  return { ok: true, lineas, tiendas: tiendasGrupos, cobro, costo, ganancia: Math.round(cobro / 1.1) - costo };
+  const gestion = lineas.reduce((s, l) => s + (l.precio != null ? l.gestion || 0 : 0) * l.cant, 0);
+  const impuesto = Math.round(lineas.reduce((s, l) => s + (l.precio != null ? (l.precio - (l.gestion || 0)) * (1 - 1 / (1 + iva)) : 0) * l.cant, 0));
+  const ganancia = cobro - costo - gestion - impuesto;
+  const incompleto = lineas.some((l) => l.precio == null || l.compras.some((c) => c.costo == null));
+  const balance = { cobro, costo, gestion, iva: impuesto, ganancia, porcentaje: costo ? Math.round((ganancia / costo) * 1000) / 10 : null, incompleto };
+  return { ok: true, lineas, tiendas: tiendasGrupos, cobro, costo, ganancia, balance };
 }

@@ -7,7 +7,7 @@
 //
 //  GET  /gestor                 → el panel (pide la clave; no está enlazado desde la tienda y no se indexa)
 //  POST /pedido-nuevo           → la tienda avisa que el cliente tocó "Pedir ya" (código TCC-XXXXX y texto)
-//  GET  /gestor/codigo          → el mismo panel, con el buscador de código / pedido arriba
+//  GET  /gestor/codigo          → página simple: un casillero, pegás el pedido o los códigos y dice dónde comprar (no guarda nada)
 //  POST /gestor/api/entrar      → recibe la clave y deja el navegador adentro 90 días (cookie firmada, sin guardar la clave)
 //  POST /gestor/api/salir       → cierra la sesión de este navegador
 //  POST /gestor/api/donde       → de un código o pedido: de qué tienda sale, costo, precio al cliente y ficha de la tienda
@@ -158,7 +158,8 @@ export async function rutasGestor(req, env, url, extra = {}) {
     return Response.json(r, { status: r.ok ? 200 : 400, headers: { ...cors, "Cache-Control": "no-store" } });
   }
 
-  if (p === "/gestor" || p === "/gestor/codigo") return new Response(PANEL, { headers: { ...NO_INDEX, "Content-Type": "text/html; charset=utf-8" } });
+  if (p === "/gestor/codigo") return new Response(CODIGO, { headers: { ...NO_INDEX, "Content-Type": "text/html; charset=utf-8" } });
+  if (p === "/gestor") return new Response(PANEL, { headers: { ...NO_INDEX, "Content-Type": "text/html; charset=utf-8" } });
 
   // Foto de una nota: se abre con su código secreto (así se puede ver en el panel o mandar el link al cliente).
   if (p === "/gestor/foto") {
@@ -291,9 +292,7 @@ details{margin-top:6px}summary{cursor:pointer;font-weight:700;color:#1f4fd1}
 <div id="app" class="oculto">
 <header><h1>Pedidos TCC</h1><select id="ver"><option value="abiertos">Abiertos</option><option value="cerrados">Cerrados</option><option value="todos">Todos</option></select>
 <button id="nuevoBtn">+ Pedido</button><button id="salir">Salir</button></header>
-<main><div id="codigoBox" class="card"><b>🔎 ¿De qué tienda sale? Código o pedido</b>
-<textarea id="cTexto" rows="2" placeholder="Escribí un código (176, A55, 21234567) o pegá el pedido de WhatsApp"></textarea>
-<div class="btns"><button class="sig" id="cBuscar">Buscar</button><button id="cLimpiar">Limpiar</button></div><div id="cRes"></div></div>
+<main><p><a href="/gestor/codigo" style="font-weight:800;color:#1f4fd1">🛒 ¿Dónde compro? Pegá un pedido o códigos →</a></p>
 <div id="nuevoForm" class="card oculto"><b>Cargar un pedido a mano</b><textarea id="nTexto" rows="4" placeholder="Pegá el mensaje del cliente"></textarea>
 <div class="fila"><input id="nCel" placeholder="Celular"><input id="nNom" placeholder="Nombre"></div><div class="btns"><button class="sig" id="nGuardar">Guardar</button></div></div>
 <div class="resumen" id="resumen"></div><div id="lista">Cargando…</div></main></div>
@@ -318,14 +317,10 @@ async function api(ruta, datos) {
 function mostrarLogin(e) { $("#app").classList.add("oculto"); $("#login").classList.remove("oculto"); $("#lerr").textContent = e || ""; }
 function mostrarApp() { $("#login").classList.add("oculto"); $("#app").classList.remove("oculto"); }
 const enApp = () => !$("#app").classList.contains("oculto");
-async function entrar(c) { await api("entrar", { clave: c }); mostrarApp(); await cargar(); if (location.pathname.endsWith("/codigo")) $("#cTexto").focus(); }
+async function entrar(c) { await api("entrar", { clave: c }); mostrarApp(); await cargar(); }
 $("#entrar").onclick = () => { const c = $("#clave").value.trim(); $("#clave").value = ""; entrar(c).catch(() => {}); };
 $("#clave").onkeydown = (e) => { if (e.key === "Enter") $("#entrar").click(); };
 $("#salir").onclick = async () => { await api("salir", {}).catch(() => {}); dondeCache.clear(); mostrarLogin(); };
-// Buscador de código o pedido: dice de qué tienda sale cada producto.
-$("#cBuscar").onclick = async () => { const t = $("#cTexto").value.trim(); if (!t) return; $("#cRes").innerHTML = "Buscando…"; try { $("#cRes").innerHTML = verDonde(await api("donde", { texto: t })); } catch (e) { $("#cRes").innerHTML = ""; } };
-$("#cTexto").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !/\\n/.test(e.target.value)) { e.preventDefault(); $("#cBuscar").click(); } };
-$("#cLimpiar").onclick = () => { $("#cTexto").value = ""; $("#cRes").innerHTML = ""; $("#cTexto").focus(); };
 const gs2 = (n) => n == null ? "–" : Math.round(n).toLocaleString("es-PY") + " Gs";
 const dato = (v, txt) => v ? esc(v) : '<span class="falta-dato">' + (txt || "no figura en su web") + '</span>';
 function verDonde(d) {
@@ -467,5 +462,74 @@ setInterval(() => { if (enApp() && !document.hidden && !avisoAbierto && !documen
 // Antes la clave quedaba guardada en el celular: si está, se usa una vez para entrar y se borra.
 const vieja = localStorage.getItem("tccClave");
 if (vieja) { localStorage.removeItem("tccClave"); entrar(vieja).catch(() => {}); }
-else { mostrarApp(); cargar().then(() => { if (location.pathname.endsWith("/codigo")) $("#cTexto").focus(); }).catch(() => {}); }
+else { mostrarApp(); cargar().catch(() => {}); }
 </script></body></html>`;
+
+// ------------------------------------------------------------
+//  Página simple de "dónde compro": un casillero y un botón. No guarda nada.
+// ------------------------------------------------------------
+const CODIGO = `<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer"><title>Dónde compro · TCC</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:#eef2f8;color:#14213d}
+main{max-width:640px;margin:auto;padding:14px}h1{font-size:1.25rem;margin:6px 0 10px}
+textarea,input{width:100%;border:2px solid #c9d2e3;border-radius:12px;padding:12px;font:inherit;font-size:1.05rem}
+#texto{min-height:150px}button{width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-size:1.1rem;font-weight:800;background:#1f4fd1;color:#fff;margin-top:8px;cursor:pointer}
+#borrar{background:#e6ebf5;color:#14213d;font-size:.95rem;padding:10px}.oculto{display:none}.err{color:#d62828}
+.prod{background:#fff;border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 1px 3px #0001}
+.prod .tit{font-weight:800}.item{margin-top:8px;padding-top:8px;border-top:1px solid #eef1f7}.tienda{font-size:1.05rem}
+.item a{display:inline-block;margin-top:6px;background:#16a34a;color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:8px 14px}
+.aviso{color:#b45309;font-weight:700}small{color:#6b7690}.datos{background:#fff;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:.92rem}
+.datos div{padding:4px 0}.datos a{color:#15803d;font-weight:700}
+.balance .fila{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #eef1f7}.balance .gan{font-size:1.1rem;color:#15803d;border-bottom:0}
+</style></head><body><main>
+<div id="login" class="oculto"><h1>Dónde compro</h1><p>Escribí la clave del motor.</p><input id="clave" type="password" autocomplete="current-password"><button id="entrar">Entrar</button><p id="lerr" class="err"></p></div>
+<div id="app" class="oculto"><h1>🛒 ¿Dónde compro?</h1>
+<textarea id="texto" placeholder="Pegá acá el mensaje de WhatsApp del cliente, o los códigos (por ejemplo: 176 A55 21234567)"></textarea>
+<button id="buscar">¿Dónde compro?</button><button id="borrar">Borrar</button>
+<div id="res"></div><p><small>No se guarda nada: lo que pegás acá no queda registrado.</small></p></div>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const gs = (n) => n == null ? "" : " · " + Math.round(n).toLocaleString("es-PY") + " Gs";
+const g0 = (n) => n == null ? "–" : Math.round(n).toLocaleString("es-PY") + " Gs";
+async function api(ruta, datos) {
+  const r = await fetch("/gestor/api/" + ruta, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos || {}) });
+  const j = await r.json().catch(() => ({ ok: false }));
+  if (r.status === 401) { mostrar(false, ruta === "entrar" ? "Clave incorrecta" : ""); throw new Error("clave"); }
+  if (!j.ok) throw new Error(j.error || "No se pudo");
+  return j;
+}
+function mostrar(app, err) { $("#app").classList.toggle("oculto", !app); $("#login").classList.toggle("oculto", app); $("#lerr").textContent = err || ""; if (app) $("#texto").focus(); else $("#clave").focus(); }
+$("#entrar").onclick = async () => { const c = $("#clave").value.trim(); $("#clave").value = ""; try { await api("entrar", { clave: c }); mostrar(true); } catch (e) {} };
+$("#clave").onkeydown = (e) => { if (e.key === "Enter") $("#entrar").click(); };
+$("#borrar").onclick = () => { $("#texto").value = ""; $("#res").innerHTML = ""; $("#texto").focus(); };
+$("#buscar").onclick = async () => {
+  const t = $("#texto").value.trim(); if (!t) return;
+  $("#res").innerHTML = "<p>Buscando…</p>";
+  try { $("#res").innerHTML = ver(await api("donde", { texto: t })); } catch (e) { $("#res").innerHTML = e.message === "clave" ? "" : '<p class="err">No se pudo buscar. Probá de nuevo.</p>'; }
+};
+function ver(d) {
+  if (!d.lineas.length) return '<p class="err">No encontré productos. Fijate que estén los códigos (N° 176, A55 o 21234567).</p>';
+  const prods = d.lineas.map((l) => '<div class="prod"><div class="tit">' + esc(l.codigo) + ' · ' + esc(l.nombre) + ' × ' + l.cant + '</div>' +
+    (l.aLaVenta ? "" : '<div class="aviso">Hoy no está a la venta en la web</div>') +
+    l.compras.map((c) => '<div class="item"><div class="tienda">🏪 <b>' + esc(c.proveedor) + '</b>' + gs(c.costo) + (c.costo != null && c.cant > 1 ? " c/u" : "") + '</div>' +
+      (l.compras.length > 1 || c.cant !== l.cant ? '<small>' + c.cant + ' × ' + esc(c.producto) + '</small><br>' : "") +
+      (c.ref ? '<small>' + esc(c.ref) + '</small>' : "") + (c.stock ? "" : ' <span class="aviso">⚠️ sin stock en la última lectura</span>') +
+      (c.link ? '<br><a href="' + esc(c.link) + '" target="_blank" rel="noopener noreferrer">Abrir en ' + esc(c.proveedor) + ' ↗</a>' : '<br><small>Sin link: buscalo en la tienda.</small>') + '</div>').join("") + '</div>').join("");
+  const tiendas = d.tiendas.map((g) => { const f = g.ficha;
+    const partes = [f.whatsapp ? '<a target="_blank" rel="noopener noreferrer" href="https://wa.me/' + esc(f.whatsapp) + '">WhatsApp +' + esc(f.whatsapp) + '</a>' : "",
+      f.direccion ? esc(f.direccion) + (f.ciudad ? ", " + esc(f.ciudad) : "") : ""].filter(Boolean);
+    return '<div><b>' + esc(g.proveedor) + ':</b> ' + (partes.join(" · ") || "<small>su web no muestra WhatsApp ni dirección</small>") + '</div>'; }).join("");
+  const b = d.balance, fila = (t, n, cls) => '<div class="fila' + (cls ? " " + cls : "") + '"><span>' + t + '</span><b>' + g0(n) + '</b></div>';
+  const balance = '<div class="datos balance"><b>Balance del pedido</b>' + fila("Te paga el cliente", b.cobro) + fila("Comprás en las tiendas", b.costo) +
+    fila("Gestión de envío de CDE (ya va en el precio)", b.gestion) + fila("IVA 10 %", b.iva) +
+    fila("Ganancia" + (b.porcentaje != null ? " (" + b.porcentaje.toLocaleString("es-PY") + " % sobre lo que comprás)" : ""), b.ganancia, "gan") +
+    (b.incompleto ? '<div class="aviso">Falta el precio de algún producto: el balance no está completo.</div>' : "") +
+    '<small>El envío al cliente por transportadora se cobra aparte y no entra acá.</small></div>';
+  return prods + balance + '<div class="datos"><b>Datos de las tiendas</b>' + tiendas + '</div>';
+}
+// Si el navegador ya entró (sesión de 90 días), va directo al casillero.
+fetch("/gestor/api/donde", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).then((r) => mostrar(r.status !== 401)).catch(() => mostrar(false));
+</script></main></body></html>`;
