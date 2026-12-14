@@ -12,7 +12,8 @@
 //    /foto/D123ABC           foto del producto, servida por la tienda (no se ve de qué página sale)
 //  Solo para Gerardo (con la clave que se carga como secreto CLAVE):
 //    /admin/reporte?clave=…     qué pasó en la última lectura, costo, precio y ganancia de cada producto
-//    /admin/compras?clave=…     pegás el pedido de WhatsApp y te dice qué comprar y dónde
+//    /admin  (o /codigo)       entrás con la clave, ponés un código o pegás el pedido y te dice de qué tienda es,
+//                              cuánto sale ahí y el link para comprarlo
 //    /admin/actualizar?clave=…  corre el motor ahora
 import { actualizar, CATEGORIAS } from "./motor.js";
 import { PROVEEDORES } from "./proveedores.js";
@@ -86,12 +87,21 @@ ${errores ? `<h2>Páginas que fallaron en esta corrida</h2><ul>${errores}</ul>` 
 <h2>Productos</h2><div class="box"><table><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Proveedor</th><th>Costo</th><th>Precio</th><th>Ganancia</th><th>Estado</th><th>Link</th></tr>${filas}</table></div>`);
 }
 
+// Precio en la tienda tal como lo publica (las de dólares, en U$; el costo en Gs usa la cotización de config).
+function precioTienda(k) {
+  const pr = PROVEEDORES[k.prov];
+  if (pr?.moneda === "USD") return `U$ ${(k.costo / CONFIG.cotizacionUSD).toFixed(2).replace(".", ",")} (≈ ${gs(k.costo)})`;
+  return gs(k.costo);
+}
+
+// "Buscar código": Gerardo pone uno o varios códigos (o pega el pedido de WhatsApp entero)
+// y ve de qué tienda es cada producto, cuánto sale ahí y el link para comprarlo.
 function paginaCompras(d, texto, clave) {
   let resultado = "";
   if (texto) {
     const porCodigo = new Map((d?.lista || []).map((k) => [k.id, k]));
-    const lineas = texto.split("\n").flatMap((linea) => {
-      const cant = Number((linea.match(/(\d+)\s*[x×]/i) || [])[1] || 1);
+    const lineas = texto.toUpperCase().split("\n").flatMap((linea) => {
+      const cant = Number((linea.match(/X\s*(\d+)\b/) || linea.match(/\b(\d+)\s*X\b/) || [])[1] || 1);
       return [...linea.matchAll(/\b(D[0-9A-Z]{6})\b/g)].map(([, cod]) => ({ cant, k: porCodigo.get(cod), cod }));
     });
     const grupos = {};
@@ -99,15 +109,27 @@ function paginaCompras(d, texto, clave) {
     resultado = Object.entries(grupos).map(([prov, ls]) => {
       const total = ls.reduce((s, l) => s + (l.k ? l.k.costo * l.cant : 0), 0);
       const filas = ls.map((l) => l.k
-        ? `<tr><td>${l.cant}</td><td>${l.cod}</td><td>${esc(l.k.nombre)}</td><td>${gs(l.k.costo)}</td><td>${gs(l.k.precio)}</td><td><a href="${esc(l.k.link)}" target="_blank" rel="noopener">abrir en la tienda</a></td></tr>`
-        : `<tr><td>${l.cant}</td><td>${l.cod}</td><td colspan="4">Código no encontrado</td></tr>`).join("");
-      return `<h2>${esc(PROVEEDORES[prov]?.nombre || "Sin proveedor")}${PROVEEDORES[prov] ? ` · <a href="${esc(PROVEEDORES[prov].contacto)}" target="_blank" rel="noopener">web</a>` : ""}</h2>
-<p>Costo total: <b>${gs(total)}</b></p><div class="box"><table><tr><th>Cant.</th><th>Código</th><th>Producto</th><th>Costo</th><th>Precio de venta</th><th></th></tr>${filas}</table></div>`;
-    }).join("") || "<p>No encontré códigos (empiezan con D) en el texto.</p>";
+        ? `<tr><td><img src="/foto/${l.cod}" alt="" width="56" height="56" style="object-fit:cover;border-radius:6px"></td><td><b>${l.cod}</b><br>${esc(l.k.nombre)}</td><td>${l.cant}</td><td><b>${precioTienda(l.k)}</b></td><td>${gs(l.k.precio)}</td><td><a href="${esc(l.k.link)}" target="_blank" rel="noopener"><b>Abrir en ${esc(PROVEEDORES[l.k.prov]?.nombre || "la tienda")}</b></a></td></tr>`
+        : `<tr><td></td><td><b>${l.cod}</b></td><td>${l.cant}</td><td colspan="3">No encontré este código. Puede que ya no esté en la tienda: revisá que esté bien escrito.</td></tr>`).join("");
+      return `<h2>${esc(PROVEEDORES[prov]?.nombre || "Códigos no encontrados")}${PROVEEDORES[prov] ? ` · <a href="${esc(PROVEEDORES[prov].contacto)}" target="_blank" rel="noopener">web de la tienda</a>` : ""}</h2>
+${PROVEEDORES[prov] ? `<p>Lo que pagás en esta tienda: <b>${gs(total)}</b></p>` : ""}<div class="box"><table><tr><th></th><th>Código y producto</th><th>Cant.</th><th>Precio en la tienda</th><th>Le cobrás al cliente</th><th>Dónde comprarlo</th></tr>${filas}</table></div>`;
+    }).join("") || "<p>No encontré códigos. Los códigos empiezan con D y tienen 7 letras o números, por ejemplo D7Z4J0X.</p>";
   }
-  return html(`<h1>Decora Store · qué comprar</h1>
-<form method="post" action="/admin/compras?clave=${encodeURIComponent(clave)}"><p>Pegá el pedido tal como llegó por WhatsApp:</p>
-<textarea name="texto">${esc(texto || "")}</textarea><p><button>Ver qué comprar</button></p></form>${resultado}`);
+  return html(`<h1>Decora Store · ¿de dónde es este producto?</h1>
+<form method="post" action="/admin/compras"><input type="hidden" name="clave" value="${esc(clave)}">
+<p>Escribí el código del producto (por ejemplo <b>D7Z4J0X</b>), varios códigos, o pegá el pedido entero como te llegó por WhatsApp:</p>
+<textarea name="texto" autofocus>${esc(texto || "")}</textarea><p><button>Buscar</button></p></form>${resultado}`, "Decora Store · buscar código");
+}
+
+// Entrada al panel: un solo casillero para la clave (la elige y la carga Gerardo en Cloudflare).
+function paginaEntrar(env, error) {
+  if (!env.CLAVE) return html(`<h1>Decora Store · panel</h1>
+<p>Todavía no cargaste tu clave del panel en Cloudflare. Sin clave, nadie puede ver de qué tienda son los productos (ni vos).</p>
+<ol><li>Entrá a Cloudflare con la cuenta de Decoraciones y Estructuras.</li><li>Abrí <b>Workers</b> → <b>decora-store</b> → <b>Settings</b> → <b>Variables and Secrets</b> → <b>Add</b>.</li>
+<li>Tipo <b>Secret</b>, nombre <b>CLAVE</b>, y en valor escribí la clave que quieras. Tocá <b>Deploy</b>.</li><li>Volvé a esta página y entrá con esa clave.</li></ol>`, "Decora Store · panel");
+  return html(`<h1>Decora Store · panel</h1>${error ? `<p style="color:#9a3412"><b>Clave incorrecta.</b></p>` : ""}
+<form method="post" action="/admin/compras"><p><label>Tu clave del panel<br><input name="clave" type="password" autocomplete="current-password" style="font:inherit;padding:8px;width:100%;max-width:320px"></label></p>
+<p><label>Código del producto o pedido de WhatsApp (opcional)<br><textarea name="texto"></textarea></label></p><p><button>Entrar</button></p></form>`, "Decora Store · panel");
 }
 
 export default {
@@ -144,13 +166,18 @@ export default {
     const f = url.pathname.match(/^\/foto\/(D[0-9A-Z]{6})$/);
     if (f) return foto(f[1], env, ctx, new Request(url.origin + url.pathname));
 
+    if (url.pathname === "/admin" || url.pathname === "/admin/" || url.pathname === "/codigo") return paginaEntrar(env, false);
+    if (url.pathname === "/admin/compras" && req.method === "POST") {
+      const f = await req.formData(), clave = String(f.get("clave") || url.searchParams.get("clave") || "");
+      if (!env.CLAVE || clave !== env.CLAVE) return paginaEntrar(env, true);
+      return paginaCompras(await interno(env), String(f.get("texto") || ""), clave);
+    }
     if (url.pathname.startsWith("/admin/")) {
-      if (!autorizado(url, env)) return new Response("Clave incorrecta", { status: 401 });
+      if (!autorizado(url, env)) return paginaEntrar(env, !!url.searchParams.get("clave"));
       if (url.pathname === "/admin/actualizar") return Response.json(await actualizar(env));
       if (url.pathname === "/admin/reporte") return paginaReporte(await interno(env));
       if (url.pathname === "/admin/compras") {
-        const texto = req.method === "POST" ? String((await req.formData()).get("texto") || "") : "";
-        return paginaCompras(await interno(env), texto, url.searchParams.get("clave"));
+        return paginaCompras(await interno(env), url.searchParams.get("codigo") || "", url.searchParams.get("clave"));
       }
       return new Response("No existe", { status: 404 });
     }
