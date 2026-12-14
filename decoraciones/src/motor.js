@@ -91,10 +91,18 @@ export function redondear(n) {
   const { paso, terminacion } = CONFIG.redondeo;
   return Math.ceil((Math.round(n) - terminacion) / paso) * paso + terminacion;
 }
-export function precioDeVenta(costo) {
-  return redondear(costo * (1 + CONFIG.margen) * (1 + CONFIG.iva));   // 30 % de ganancia + IVA
+// Gestión de envío según la ciudad de la tienda (CONFIG.gestion). Sin tienda o de otra ciudad: 0.
+export function gestionDe(costo, prov) {
+  const g = CONFIG.gestion;
+  const ciudad = prov && PROVEEDORES[prov]?.ciudad;
+  if (!g || !ciudad || !g.ciudades.includes(ciudad)) return 0;
+  return costo >= g.desde ? g.monto : g.montoBarato;
 }
-export const gananciaDe = (precio, costo) => Math.round(precio / (1 + CONFIG.iva) - costo);
+export function precioDeVenta(costo, prov) {
+  return redondear(costo * (1 + CONFIG.margen) * (1 + CONFIG.iva)) + gestionDe(costo, prov);   // 30 % de ganancia + IVA + gestión
+}
+// La ganancia no cuenta el IVA (es del fisco) ni la gestión (se va en el envío).
+export const gananciaDe = (precio, costo, prov) => Math.round((precio - gestionDe(costo, prov)) / (1 + CONFIG.iva) - costo);
 
 // ---------- Lectura de una página de proveedor ----------
 async function traer(fetchFn, url, accept) {
@@ -152,13 +160,13 @@ export function armarCatalogo(paginas, guardadas, costosAnteriores, ahora) {
       if (p.costo > CONFIG.costoMaximo) motivos.push("más caro que el tope");
       if (esGrande(p.nombre)) motivos.push("grande: no entra en un paquete chico");
       if (!p.foto) motivos.push("sin foto");
-      if (/favorito|carrito|^comprar|^agregar/i.test(p.nombre)) motivos.push("nombre mal leído: se espera la próxima lectura");
+      if (/favorito|carrito|^comprar|^agregar|^filtros?$/i.test(p.nombre.trim())) motivos.push("nombre mal leído: se espera la próxima lectura");
       const antes = costosAnteriores[cod];
       if (antes && p.costo > antes * (1 + CONFIG.alertaSubida)) motivos.push(`subió de ${antes} a ${p.costo}`);
-      const precio = precioDeVenta(p.costo);
+      const precio = precioDeVenta(p.costo, pg.prov);
       items.set(cod, {
         id: cod, nombre, categoria: categorizar(nombre, pg.categoria), precio, costo: p.costo,
-        ganancia: gananciaDe(precio, p.costo), foto: p.foto, prov: pg.prov, link: p.link,
+        ganancia: gananciaDe(precio, p.costo, pg.prov), foto: p.foto, prov: pg.prov, link: p.link,
         desc: p.desc,
         activo: motivos.length === 0, motivos,
       });

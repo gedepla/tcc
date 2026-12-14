@@ -2,7 +2,7 @@
 //   node test/prueba.mjs
 import assert from "node:assert/strict";
 import { leerShopify, leerWoo, leerRails } from "../src/lectores.js";
-import { precioDeVenta, gananciaDe, limpiarNombre, esGrande, categorizar, codigo, actualizar, paraPublico } from "../src/motor.js";
+import { precioDeVenta, gananciaDe, gestionDe, limpiarNombre, esGrande, categorizar, codigo, actualizar, paraPublico } from "../src/motor.js";
 import { CONFIG } from "../src/config.js";
 
 let ok = 0;
@@ -49,6 +49,19 @@ prueba("Precio: 30 % de ganancia, IVA y redondeo en 900", () => {
   }
   assert.equal(precioDeVenta(36000), 51900);   // 36.000 × 1,3 × 1,1 = 51.480 → 51.900
   assert.equal(precioDeVenta(100000), 143900); // 100.000 × 1,3 × 1,1 = 143.000 → 143.900
+});
+
+prueba("Gestión de envío: +15.000 / +35.000 en tiendas de Ciudad del Este, nada en Asunción", () => {
+  assert.equal(precioDeVenta(36000, "casaamericana"), 51900 + 15000);
+  assert.equal(precioDeVenta(149999, "shoppingchina"), precioDeVenta(149999) + 15000);
+  assert.equal(precioDeVenta(150000, "hogarcenter"), 214900 + 35000);   // 150.000 × 1,43 = 214.500 → 214.900
+  assert.equal(precioDeVenta(150000, "casaparana"), 214900);            // Asunción: sin gestión
+  assert.equal(gestionDe(150000, "casaparana"), 0);
+  for (const costo of [8000, 80000, 150000, 250000]) {
+    const p = precioDeVenta(costo, "casaamericana");
+    assert.equal(p % 1000, 900);
+    assert.ok(gananciaDe(p, costo, "casaamericana") >= costo * CONFIG.margen - 1, "la gestión no se cuenta como ganancia");
+  }
 });
 
 prueba("Nombres sin códigos de la tienda", () => {

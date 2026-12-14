@@ -16,6 +16,10 @@ export const CONFIG = {
   iva: 0.1,
   // Redondeo hacia arriba: los precios terminan en 900 (12.900, 25.900…).
   redondeo: { paso: 1000, terminacion: 900 },
+  // Gestión de envío escondida en el precio (como Mega en TCC), solo para tiendas de estas ciudades.
+  // Se suma al precio final ya con IVA: si en la tienda cuesta "desde" o más, lleva "monto";
+  // si cuesta menos, lleva "montoBarato". El cliente no la ve como cargo aparte.
+  gestion: { ciudades: ["Ciudad del Este"], monto: 35000, desde: 150000, montoBarato: 15000 },
 
   // Decoración "no muy cara": solo productos cuyo costo está entre estos montos (guaraníes).
   costoMinimo: 8000,
