@@ -15,7 +15,7 @@
 //    /admin  (o /codigo)       entrás con la clave, ponés un código o pegás el pedido y te dice de qué tienda es,
 //                              cuánto sale ahí y el link para comprarlo
 //    /admin/actualizar?clave=…  corre el motor ahora
-import { traerFoto, anotarRota, revisarFotos } from "./fotos.js";
+import { traerFoto, anotarRota, revisarFotos, resumenFotos } from "./fotos.js";
 import { actualizar, CATEGORIAS } from "./motor.js";
 import { PROVEEDORES } from "./proveedores.js";
 import { CONFIG } from "./config.js";
@@ -195,6 +195,7 @@ export default {
     const d = url.pathname.match(/^\/api\/producto\/(D[0-9A-Z]{6})$/);
     if (d) return detalleProducto(d[1], env, ctx, url.origin);
     if (url.pathname === "/api/revisar-fotos") return revisarFotos(env, url);
+    if (url.pathname === "/api/resumen-fotos") return resumenFotos(env);
     const f = url.pathname.match(/^\/foto\/(D[0-9A-Z]{6})$/);
     if (f) return foto(f[1], env, ctx, new Request(url.origin + url.pathname));
 

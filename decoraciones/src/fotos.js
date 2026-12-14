@@ -82,3 +82,19 @@ export async function anotarRota(env, codigo) {
   rotas[codigo] = { ts: Date.now() };
   await guardar(env, rotas);
 }
+
+// Diagnóstico: fotos que se repiten en varios productos (suelen ser imágenes de relleno) y fotos por tienda.
+export async function resumenFotos(env) {
+  const mapa = JSON.parse((await env.CATALOGO.get("fotos.json")) || "{}");
+  const usos = {};
+  const porHost = {};
+  for (const [c, fs] of Object.entries(mapa)) {
+    const f = (Array.isArray(fs) ? fs : [fs])[0];
+    if (!f) continue;
+    (usos[f] ||= []).push(c);
+    let h = "?"; try { h = new URL(f).host; } catch {}
+    porHost[h] = (porHost[h] || 0) + 1;
+  }
+  const repetidas = Object.entries(usos).filter(([, cs]) => cs.length > 1).map(([u, cs]) => ({ u, n: cs.length, ej: cs.slice(0, 3) })).sort((a, b) => b.n - a.n);
+  return Response.json({ productos: Object.keys(mapa).length, porHost, repetidas: repetidas.slice(0, 40), totalRepetidas: repetidas.length }, { headers: { "Cache-Control": "no-store" } });
+}
