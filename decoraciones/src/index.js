@@ -33,7 +33,9 @@ tr.off td{color:#9a3412;background:#fff7ed}.box{overflow-x:auto}.res{display:fle
 button{background:#b4532a;color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;cursor:pointer}a{color:#b4532a}
 </style></head><body>${cuerpo}</body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 
-const autorizado = (url, env) => !!env.CLAVE && url.searchParams.get("clave") === env.CLAVE;
+// Se compara sin espacios de más al principio o al final (es fácil que se cuelen al copiar o escribir en el celular).
+const claveOk = (clave, env) => !!env.CLAVE && String(clave || "").trim() === String(env.CLAVE).trim();
+const autorizado = (url, env) => claveOk(url.searchParams.get("clave"), env);
 
 // Las fotos se piden una y otra vez: el mapa código → foto queda en memoria unos minutos.
 let fotosCache = { ts: 0, mapa: {} };
@@ -169,7 +171,7 @@ export default {
     if (url.pathname === "/admin" || url.pathname === "/admin/" || url.pathname === "/codigo") return paginaEntrar(env, false);
     if (url.pathname === "/admin/compras" && req.method === "POST") {
       const f = await req.formData(), clave = String(f.get("clave") || url.searchParams.get("clave") || "");
-      if (!env.CLAVE || clave !== env.CLAVE) return paginaEntrar(env, true);
+      if (!claveOk(clave, env)) return paginaEntrar(env, true);
       return paginaCompras(await interno(env), String(f.get("texto") || ""), clave);
     }
     if (url.pathname.startsWith("/admin/")) {
