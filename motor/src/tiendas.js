@@ -347,5 +347,5 @@ export function catalogoTiendas(paginas, ahora = Date.now()) {
 // Filas para /kits.csv (mismas columnas que motor.js → aCSV), sin la cabecera
 const celda = (v) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 export function filasCSVTiendas(items) {
-  return items.map((it) => [it.id, "no", it.k, it.n, it.n, it.precio, "", it.f || "", "", "", "", "si", "producto"].map(celda).join(",")).join("\n") + (items.length ? "\n" : "");
+  return items.map((it) => [it.id, "no", it.k, it.n, it.n, it.precio, "", it.f || "", "", "", "", "si", "producto", CONFIG.gestion?.[it.t]?.minimoPedido || ""].map(celda).join(",")).join("\n") + (items.length ? "\n" : "");
 }

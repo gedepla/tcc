@@ -62,8 +62,8 @@ export const CONFIG = {
 
   // Gestión de Mega Eletrônicos: cada compra allá lleva gestión y envío, que el cliente no ve aparte.
   // Se suma al precio final (ya con IVA): lo que en Mega cuesta "desde" o más lleva "monto" (35.000);
-  // lo más barato lleva "montoBarato" (15.000).
-  gestion: { mega: { monto: 35000, desde: 150000, montoBarato: 15000 } },
+  // lo más barato lleva "montoBarato" (15.000). Un pedido con productos de Mega tiene que llegar a "minimoPedido".
+  gestion: { mega: { monto: 35000, desde: 150000, montoBarato: 15000, minimoPedido: 150000 } },
 
   // Fotos: si un kit no tiene fotos propias, usa las fotos de los productos de cada tienda.
   fotosDeProveedores: true,

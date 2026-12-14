@@ -167,8 +167,8 @@ for (const [t, v] of Object.entries(TIENDAS_NUEVAS)) assert.equal(tiendaDeId(v.d
   const filas = filasCSVTiendas(cat.items).trim().split("\n");
   const cab = aCSV([]).trim().split(",");
   assert.equal(filas.length, cat.items.length);
-  assert.ok(filas.every((f) => f.startsWith(String(f.split(",")[0])) && /,si,producto$/.test(f)));
-  assert.equal(cab.length, 13);
+  assert.ok(filas.every((f) => f.startsWith(String(f.split(",")[0])) && /,si,producto,(\d+)?$/.test(f)));
+  assert.equal(cab.length, 14);
   const textos = cat.items.map((i) => filasCSVTiendas([i]).split(",").slice(0, 7).join(",")).join("\n");   // id, categoría, nombre y precio
   assert.ok(!/cellshop|shopping ?china|\bsax\b|atl[aá]ntico|elegancia|ciudad del este/i.test(textos), "el cliente no ve de qué tienda es en los textos");
 
@@ -242,4 +242,18 @@ console.log("✓ tiendas nuevas: Cellshop, Shopping China, SAX, Atlántico Shop 
   assert.equal(precioDeVenta(63333, "auto", "mega"), precioDeVenta(63333, "auto") + 15000, "barato: +15.000");
   assert.equal(precioDeVenta(285000, "auto", "shopping"), precioDeVenta(285000, "auto"), "otras tiendas no cambian");
   console.log("✓ Mega: precio final con IVA + 35.000 (+15.000 en lo barato)");
+}
+
+// ---------- Compra mínima de Mega en el catálogo de la web (columna "minimo", sin nombrar la tienda) ----------
+{
+  const { aCSV } = await import("../src/motor.js");
+  const { filasCSVTiendas } = await import("../src/tiendas.js");
+  const cab = aCSV([]).split("\n")[0].split(",");
+  assert.equal(cab.at(-1), "minimo");
+  const fila = filasCSVTiendas([{ id: 71690309, t: "mega", k: "tecno", n: "Celular X", precio: 984000 }]).trim().split(",");
+  assert.equal(fila.length, cab.length); assert.equal(fila.at(-1), "150000");
+  const otra = filasCSVTiendas([{ id: 31, t: "shopping", k: "belleza", n: "Crema", precio: 99000 }]).trim().split(",");
+  assert.equal(otra.at(-1), "");
+  assert.ok(!/mega/i.test(cab.join(",") + fila.join(",")), "no nombra la tienda");
+  console.log("✓ Mega: compra mínima de 150.000 marcada en el catálogo");
 }
