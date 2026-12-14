@@ -23,6 +23,13 @@ export const PROVEEDORES = {
     moneda: "USD",
     nombreDesdeLink: true,   // el link trae el nombre en castellano (la lista a veces viene en portugués)
     contacto: "https://casaamericana.com.py",
+    // Dónde queda y a quién llamar (de su web, página de sucursales, 14 dic 2026)
+    ciudad: "Ciudad del Este",
+    locales: [
+      { nombre: "Shopping Americana", direccion: "Av. San Blas 146, Microcentro", horario: "07:00 a 16:00", telefono: "0972 400 375", whatsapp: "595972400375" },
+      { nombre: "Shopping París", direccion: "Av. Luis María Argaña, Microcentro", horario: "08:00 a 19:00", telefono: "0983 444 958" },
+    ],
+    correo: "ecommerce@casaamericana.com.py",
     paginas: rails("https://casaamericana.com.py/categorias/", [
       ["decoracion-y-accesorios-para-el-hogar", 16],
       ["velas-e-inciensos", 4, "velas"],
@@ -59,6 +66,11 @@ export const PROVEEDORES = {
     lector: "rails",
     moneda: "PYG",
     contacto: "https://www.shoppingchina.com.py",
+    // Dónde queda y a quién llamar (de su web, página de locales, 14 dic 2026)
+    ciudad: "Ciudad del Este",
+    locales: [
+      { nombre: "Tienda y retiro de compras online", direccion: "Av. Luis María Argaña", horario: "tienda todos los días 07:00 a 20:00 · retiro online lun a sáb 08:00 a 17:00", telefono: "061 597 7000", whatsapp: "595981701701" },
+    ],
     paginas: rails("https://www.shoppingchina.com.py/", [
       ["casa-y-decoracion/decoracion", 4],
       ["casa-y-decoracion/figura", 3],
@@ -93,6 +105,11 @@ export const PROVEEDORES = {
     lector: "woocommerce",
     moneda: "PYG",
     contacto: "https://www.hogarcenterpy.com",
+    // Dónde queda y a quién llamar (de su web, 14 dic 2026). La dirección escrita no figura en su web: solo el mapa.
+    ciudad: "Ciudad del Este",
+    locales: [
+      { nombre: "Local", direccion: "", nota: "su web no trae la dirección escrita, solo el mapa", mapa: "https://www.google.com/maps/place/Hogar+Center+Py/@-25.5122159,-54.6098681,17z", whatsapp: "595985515222", otrosWhatsapp: ["0983 207 595", "0983 208 280", "0983 320 848"] },
+    ],
     paginas: [
       [44, null], [92, "floreros"], [441, "floreros"], [440, "floreros"], [447, "navidad"], [301, "navidad"],
       [363, "velas"], [313, "velas"], [331, "velas"], [282, "velas"],
@@ -107,6 +124,11 @@ export const PROVEEDORES = {
     lector: "shopify",
     moneda: "PYG",
     contacto: "https://www.casaparana.com.py",
+    // Dónde queda y a quién llamar (de su web, 14 dic 2026)
+    ciudad: "Asunción",
+    locales: [
+      { nombre: "Casa Central", direccion: "Antequera 661 casi Herrera", telefono: "0971 182 100", whatsapp: "595971182100" },
+    ],
     paginas: [
       ["decoracion-1", null], ["navidad", "navidad"],
     ].map(([col, categoria]) => ({ url: `https://www.casaparana.com.py/collections/${col}/products.json?limit=250`, categoria })),

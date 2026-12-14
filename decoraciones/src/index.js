@@ -37,6 +37,22 @@ button{background:#b4532a;color:#fff;border:0;border-radius:8px;padding:10px 16p
 const claveOk = (clave, env) => !!env.CLAVE && String(clave || "").trim() === String(env.CLAVE).trim();
 const autorizado = (url, env) => claveOk(url.searchParams.get("clave"), env);
 
+// Sesión recordada: Gerardo entra una vez con la clave y el navegador queda adentro 90 días.
+// La cookie guarda una huella de la clave (no la clave): si la clave cambia, todas las sesiones se cierran.
+const COOKIE = "decora_panel";
+async function huella(env) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("decora-panel:" + String(env.CLAVE).trim()));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+async function sesionOk(req, env) {
+  if (!env.CLAVE) return false;
+  const c = (req.headers.get("Cookie") || "").match(new RegExp(`(?:^|;\\s*)${COOKIE}=([0-9a-f]{64})`));
+  return !!c && c[1] === (await huella(env));
+}
+const cookieEntrar = async (env) => `${COOKIE}=${await huella(env)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=7776000`;
+const cookieSalir = `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
+const conCookie = (resp, cookie) => { const r = new Response(resp.body, resp); r.headers.append("Set-Cookie", cookie); return r; };
+
 // Las fotos se piden una y otra vez: el mapa código → foto queda en memoria unos minutos.
 let fotosCache = { ts: 0, mapa: {} };
 async function foto(codigo, env, ctx, req) {
@@ -96,6 +112,15 @@ function precioTienda(k) {
   return gs(k.costo);
 }
 
+// Dónde queda la tienda y a quién llamar (los datos están en proveedores.js).
+function fichaTienda(pr) {
+  if (!pr?.locales) return "";
+  const wa = (n) => `<a href="https://wa.me/${n}" target="_blank" rel="noopener">WhatsApp ${esc(n.replace(/^595/, "0").replace(/(\d{4})(\d{3})(\d{3})/, "$1 $2 $3"))}</a>`;
+  const locs = pr.locales.map((l) => `<li><b>${esc(l.nombre)}</b>: ${l.direccion ? esc(l.direccion) + ", " : ""}${esc(pr.ciudad)}${l.nota ? ` (${esc(l.nota)})` : ""}${l.horario ? ` · ${esc(l.horario)}` : ""}
+${l.telefono ? `<br>📞 <a href="tel:${esc(l.telefono.replace(/\D/g, ""))}">${esc(l.telefono)}</a>` : ""}${l.whatsapp ? ` · ${wa(l.whatsapp)}` : ""}${l.otrosWhatsapp ? ` · otros WhatsApp: ${l.otrosWhatsapp.map(esc).join(", ")}` : ""}${l.mapa ? ` · <a href="${esc(l.mapa)}" target="_blank" rel="noopener">ver en el mapa</a>` : ""}</li>`).join("");
+  return `<div class="res"><div>📍 <b>Queda en ${esc(pr.ciudad)}</b><ul style="margin:6px 0 0;padding-left:18px">${locs}</ul>${pr.correo ? `<p style="margin:6px 0 0">✉️ ${esc(pr.correo)}</p>` : ""}</div></div>`;
+}
+
 // "Buscar código": Gerardo pone uno o varios códigos (o pega el pedido de WhatsApp entero)
 // y ve de qué tienda es cada producto, cuánto sale ahí y el link para comprarlo.
 function paginaCompras(d, texto, clave) {
@@ -114,11 +139,12 @@ function paginaCompras(d, texto, clave) {
         ? `<tr><td><img src="/foto/${l.cod}" alt="" width="56" height="56" style="object-fit:cover;border-radius:6px"></td><td><b>${l.cod}</b><br>${esc(l.k.nombre)}</td><td>${l.cant}</td><td><b>${precioTienda(l.k)}</b></td><td>${gs(l.k.precio)}</td><td><a href="${esc(l.k.link)}" target="_blank" rel="noopener"><b>Abrir en ${esc(PROVEEDORES[l.k.prov]?.nombre || "la tienda")}</b></a></td></tr>`
         : `<tr><td></td><td><b>${l.cod}</b></td><td>${l.cant}</td><td colspan="3">No encontré este código. Puede que ya no esté en la tienda: revisá que esté bien escrito.</td></tr>`).join("");
       return `<h2>${esc(PROVEEDORES[prov]?.nombre || "Códigos no encontrados")}${PROVEEDORES[prov] ? ` · <a href="${esc(PROVEEDORES[prov].contacto)}" target="_blank" rel="noopener">web de la tienda</a>` : ""}</h2>
-${PROVEEDORES[prov] ? `<p>Lo que pagás en esta tienda: <b>${gs(total)}</b></p>` : ""}<div class="box"><table><tr><th></th><th>Código y producto</th><th>Cant.</th><th>Precio en la tienda</th><th>Le cobrás al cliente</th><th>Dónde comprarlo</th></tr>${filas}</table></div>`;
+${fichaTienda(PROVEEDORES[prov])}${PROVEEDORES[prov] ? `<p>Lo que pagás en esta tienda: <b>${gs(total)}</b></p>` : ""}<div class="box"><table><tr><th></th><th>Código y producto</th><th>Cant.</th><th>Precio en la tienda</th><th>Le cobrás al cliente</th><th>Dónde comprarlo</th></tr>${filas}</table></div>`;
     }).join("") || "<p>No encontré códigos. Los códigos empiezan con D y tienen 7 letras o números, por ejemplo D7Z4J0X.</p>";
   }
   return html(`<h1>Decora Store · ¿de dónde es este producto?</h1>
-<form method="post" action="/admin/compras"><input type="hidden" name="clave" value="${esc(clave)}">
+<p style="text-align:right;margin:0"><a href="/admin/salir">Salir del panel</a></p>
+<form method="post" action="/admin/compras">
 <p>Escribí el código del producto (por ejemplo <b>D7Z4J0X</b>), varios códigos, o pegá el pedido entero como te llegó por WhatsApp:</p>
 <textarea name="texto" autofocus>${esc(texto || "")}</textarea><p><button>Buscar</button></p></form>${resultado}`, "Decora Store · buscar código");
 }
@@ -131,7 +157,7 @@ function paginaEntrar(env, error) {
 <li>Tipo <b>Secret</b>, nombre <b>CLAVE</b>, y en valor escribí la clave que quieras. Tocá <b>Deploy</b>.</li><li>Volvé a esta página y entrá con esa clave.</li></ol>`, "Decora Store · panel");
   return html(`<h1>Decora Store · panel</h1>${error ? `<p style="color:#9a3412"><b>Clave incorrecta.</b></p>` : ""}
 <form method="post" action="/admin/compras"><p><label>Tu clave del panel<br><input name="clave" type="password" autocomplete="current-password" style="font:inherit;padding:8px;width:100%;max-width:320px"></label></p>
-<p><label>Código del producto o pedido de WhatsApp (opcional)<br><textarea name="texto"></textarea></label></p><p><button>Entrar</button></p></form>`, "Decora Store · panel");
+<p><label>Código del producto o pedido de WhatsApp (opcional)<br><textarea name="texto"></textarea></label></p><p><button>Entrar</button></p><p>Entrás una sola vez: este navegador queda adentro por 90 días.</p></form>`, "Decora Store · panel");
 }
 
 export default {
@@ -168,14 +194,19 @@ export default {
     const f = url.pathname.match(/^\/foto\/(D[0-9A-Z]{6})$/);
     if (f) return foto(f[1], env, ctx, new Request(url.origin + url.pathname));
 
-    if (url.pathname === "/admin" || url.pathname === "/admin/" || url.pathname === "/codigo") return paginaEntrar(env, false);
+    if (url.pathname === "/admin/salir") return conCookie(paginaEntrar(env, false), cookieSalir);
+    if (url.pathname === "/admin" || url.pathname === "/admin/" || url.pathname === "/codigo") {
+      if (await sesionOk(req, env)) return paginaCompras(await interno(env), url.searchParams.get("codigo") || "", "");
+      return paginaEntrar(env, false);
+    }
     if (url.pathname === "/admin/compras" && req.method === "POST") {
-      const f = await req.formData(), clave = String(f.get("clave") || url.searchParams.get("clave") || "");
-      if (!claveOk(clave, env)) return paginaEntrar(env, true);
-      return paginaCompras(await interno(env), String(f.get("texto") || ""), clave);
+      const f = await req.formData(), texto = String(f.get("texto") || "");
+      if (await sesionOk(req, env)) return paginaCompras(await interno(env), texto, "");
+      if (!claveOk(f.get("clave"), env)) return paginaEntrar(env, true);
+      return conCookie(paginaCompras(await interno(env), texto, ""), await cookieEntrar(env));
     }
     if (url.pathname.startsWith("/admin/")) {
-      if (!autorizado(url, env)) return paginaEntrar(env, !!url.searchParams.get("clave"));
+      if (!autorizado(url, env) && !(await sesionOk(req, env))) return paginaEntrar(env, !!url.searchParams.get("clave"));
       if (url.pathname === "/admin/actualizar") return Response.json(await actualizar(env));
       if (url.pathname === "/admin/reporte") return paginaReporte(await interno(env));
       if (url.pathname === "/admin/compras") {
