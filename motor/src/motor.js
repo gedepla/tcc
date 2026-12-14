@@ -266,7 +266,7 @@ export function descripcionDe(clave, descripciones = {}) {
   const p = PRODUCTOS[clave] || {};
   const leida = descripciones[clave];
   if (leida && leida.length >= 80) return leida;   // la de la tienda, si es completa
-  return p.desc || leida || `${p.muestra || clave}. Producto original, comprado en tiendas de Ciudad del Este y entregado sellado.`;
+  return p.desc || leida || `${p.muestra || clave}. Producto original, entregado sellado.`;
 }
 export function detalleTienda(descripciones) {
   const usados = new Set(KITS.flatMap((k) => k.items.map(([c]) => c)));
