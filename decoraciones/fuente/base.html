@@ -8,7 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23123F30%22/%3E%3Cpath d=%22M24 14h16l-2 8c6 4 9 10 9 17 0 9-7 15-15 15s-15-6-15-15c0-7 3-13 9-17z%22 fill=%22%23B8572B%22/%3E%3Cpath d=%22M22 36h20%22 stroke=%22%23C9A24A%22 stroke-width=%223%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icono-192.png">
+<link rel="apple-touch-icon" href="/icono-180.png">
 <style>
 /* ==========================================================================
    DECORA STORE · mismo diseño y sistema que la tienda TCC, con colores tierra y verde imperial
@@ -139,7 +141,7 @@ a { color: inherit; }
   color: #ffffff;
   flex: none;
 }
-.brand-mark { width: 42px; height: 42px; display: block; flex: none; }
+.brand-mark { width: 42px; height: 42px; display: block; flex: none; border-radius: 10px; }
 .brand-words { display: flex; flex-direction: column; line-height: 1; }
 .brand-words strong {
   font: 800 24px/1 var(--display);
@@ -1874,12 +1876,7 @@ body.tcc-modal-open { overflow: hidden; }
 <header class="site-header">
 <div class="wrap header-main">
 <a class="brand-lockup" href="#inicio" aria-label="Decora Store, inicio">
-<svg class="brand-mark" viewBox="0 0 64 64" role="img" aria-label="Logo Decora Store">
-<rect width="64" height="64" rx="16" fill="#123f30"/>
-<path d="M25 12h14l-2 8c6 4 9 10 9 17 0 9-6 15-14 15s-14-6-14-15c0-7 3-13 9-17z" fill="#b8572b"/>
-<path d="M21 35h22" stroke="#c9a24a" stroke-width="3" stroke-linecap="round"/>
-<path d="M32 20c-3-5-1-9 3-11M32 20c2-4 6-5 9-4" fill="none" stroke="#7fb08f" stroke-width="2.5" stroke-linecap="round"/>
-</svg>
+<img class="brand-mark" src="/logo-icono.png" width="42" height="42" alt="Logo Decora Store">
 <span class="brand-words"><strong>Decora<span> </span>Store</strong><small>Decoración para tu <b>casa</b></small></span>
 </a>
 
