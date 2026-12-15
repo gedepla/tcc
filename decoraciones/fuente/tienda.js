@@ -93,6 +93,7 @@ function setKits(list, enVivo = false) {
   Object.keys(cart).forEach((id) => { if (!byId[id]) delete cart[id]; });
   if (cat !== "todos" && !listaDe(cat, "").length) cat = "todos";
   renderCats(); renderGrid(); renderCart();
+  if (!$("#popLista")?.children.length) { popPintar(false); popArrancar(); }
   if (!enVivo) return;
   // con los precios y fotos del momento: se actualiza el detalle abierto o se abre el del link
   if (activeKit) { const id = activeKit.id; if (byId[id]) { activeKit = null; openDetail(id); } else { closeDetail(); toast("Ese producto se agotó y ya no está a la venta"); } }
@@ -621,6 +622,52 @@ setTimeout(() => {
   $("#karritoBtn").insertAdjacentHTML("beforeend", '<span class="k-globo">¿Te ayudo a elegir?</span>');
   setTimeout(() => $(".k-globo")?.remove(), 7000);
 }, 5000);
+
+// ---------- vitrina que rota (como en TCC): productos al azar de toda la tienda, cambian solos ----------
+const POP_N = 6, POP_SEG = 6;
+let popVistos = new Set(), popPausa = 0, popTimer = null;
+function popElegir(reintento) {
+  const pool = KITS.filter((k) => k.fotos.length && k.price <= 900000 && !popVistos.has(k.id));
+  if (pool.length < POP_N) { popVistos = new Set(); return reintento ? [] : popElegir(true); }
+  // una por categoría (un popurrí de todo lo que hay), con un poco más de chance para lo destacado
+  const porCat = {}; for (const k of pool) (porCat[k.cat] ||= []).push(k);
+  const cats = Object.keys(porCat).sort(() => Math.random() - .5), res = [];
+  for (let i = 0; res.length < POP_N && i < cats.length * 3; i++) {
+    const g = porCat[cats[i % cats.length]]; if (!g.length) continue;
+    const d = g.filter((k) => k.destacado), de = d.length && Math.random() < .5 ? d : g;
+    const k = de[Math.floor(Math.random() * de.length)];
+    g.splice(g.indexOf(k), 1); res.push(k);
+  }
+  res.forEach((k) => popVistos.add(k.id));
+  return res;
+}
+function popTarjeta(k) {
+  return `<article class="pop-item" data-id="${k.id}">
+    <button type="button" class="pop-foto" data-tcc-detail="${k.id}" aria-label="Ver ${esc(k.name)}"><img src="${esc(k.fotos[0])}" alt="" onerror="this.closest('.pop-item').remove()"></button>
+    <div class="pop-txt"><span class="pop-cat">${esc(CATS[k.cat]?.[1] || "Producto")}</span>
+    <h3 class="pop-nom">${esc(k.name)}</h3><span class="pop-precio">${fmt(k.price)}</span>
+    <button type="button" class="pop-pedir" data-add="${k.id}">${cart[k.id] ? `✓ En tu pedido (${cart[k.id]})` : "Agregar"}</button></div></article>`;
+}
+function popPintar(anim) {
+  const lista = $("#popLista"); if (!lista || !KITS.length) return;
+  const elegidos = popElegir(); if (!elegidos.length) return;
+  const poner = () => { lista.innerHTML = elegidos.map(popTarjeta).join(""); lista.scrollLeft = 0; lista.classList.remove("cambiando"); };
+  if (!anim || sinMovimiento) { poner(); return; }
+  // las fotos nuevas se cargan antes de cambiar, así no queda un cuadro en blanco
+  Promise.race([Promise.all(elegidos.map((k) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = ok; i.src = k.fotos[0]; }))), new Promise((ok) => setTimeout(ok, 2500))])
+    .then(() => { lista.classList.add("cambiando"); setTimeout(poner, 350); });
+}
+function popArrancar() {
+  clearInterval(popTimer); if (sinMovimiento) return;
+  popTimer = setInterval(() => {
+    const lista = $("#popLista"); if (!lista || document.hidden || Date.now() < popPausa) return;
+    if (modal.getAttribute("aria-hidden") === "false" || !$("#cart").hidden || !$("#kchat").hidden) return;
+    const r = lista.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+    popPintar(true);
+  }, POP_SEG * 1000);
+}
+["pointerdown", "touchstart", "wheel", "mouseenter", "focusin"].forEach((ev) => $("#popLista").addEventListener(ev, () => { popPausa = Date.now() + 12000; }, { passive: true }));
+$("#popOtros").onclick = () => { popPausa = Date.now() + 8000; popPintar(true); };
 
 // ---------- arranque: primero la copia de respaldo, después los precios del momento ----------
 setKits(kitsDeCSV(RESPALDO));

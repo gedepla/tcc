@@ -1811,6 +1811,38 @@ body.tcc-modal-open { overflow: hidden; }
 .sin-uso { display: none !important; }
 .opc { font-weight: 400; color: var(--muted); }
 .main-nav a[aria-current="true"] { color: var(--yellow); text-decoration: underline; text-underline-offset: 4px; }
+/* ===== Vitrina que rota: productos al azar de toda la tienda (igual que TCC, colores Decora) ===== */
+.popurri { background: linear-gradient(180deg, var(--navy-deep) 0%, var(--navy) 100%); color: #fff; padding: 14px 0 16px; }
+.pop-cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.pop-cab h2 { margin: 0; font: 800 19px/1.15 "Plus Jakarta Sans", Inter, sans-serif; color: #fff; }
+.pop-cab h2 em { font-style: normal; color: var(--yellow); }
+.pop-cab p { margin: 3px 0 0; font-size: 12px; color: #d8c6ad; }
+.pop-otros { flex: none; border: 1.5px solid rgba(255,255,255,.35); background: rgba(255,255,255,.1); color: #fff; border-radius: 999px; padding: 7px 12px; font: 700 12.5px Inter, sans-serif; cursor: pointer; }
+.pop-otros:hover { background: rgba(255,255,255,.2); }
+.pop-lista { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 2px; transition: opacity .35s; }
+.pop-lista::-webkit-scrollbar { display: none; }
+.pop-lista.cambiando { opacity: 0; }
+.pop-item { scroll-snap-align: start; background: #fff; color: var(--ink); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; box-shadow: 0 6px 18px rgba(11, 43, 32, .3); }
+.pop-foto { display: block; width: 100%; aspect-ratio: 1; padding: 8px; background: #fff; border: 0; cursor: pointer; }
+.pop-foto img { width: 100%; height: 100%; object-fit: contain; }
+.pop-txt { padding: 0 10px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.pop-cat { font-size: 10.5px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .03em; }
+.pop-nom { margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
+.pop-precio { font: 800 17px "Plus Jakarta Sans", Inter, sans-serif; color: var(--navy); margin-top: auto; }
+.pop-pedir { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--blue); color: #fff; border: 0; border-radius: 10px; height: 38px; font: 800 13.5px Inter, sans-serif; cursor: pointer; }
+.pop-pedir:hover { background: #9c4721; }
+.pop-confianza { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 12px; color: #efe6d8; }
+.pop-confianza b { color: #fff; }
+@media (min-width: 900px) { .pop-lista { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: visible; } .pop-cab h2 { font-size: 24px; } }
+@media (max-width: 640px) {
+  .pop-lista { grid-auto-columns: 42%; }
+  /* en el celular los productos van primero: el cartel de bienvenida queda corto */
+  .hero-inner { padding-block: 16px; gap: 10px; }
+  .hero-copy h1 { font-size: 24px; }
+  .hero-copy p, .hero-badge, .hero-trust-card { display: none; }
+  .hero-actions { margin-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .pop-lista { transition: none; } }
 .aviso-minimo { background: #b8572b; color: #fff; text-align: center; font-size: 15px; line-height: 1.35; padding: 9px 14px; }
 .aviso-minimo strong { font-size: 16px; letter-spacing: .2px; }
 .aviso-minimo small { display: block; font-size: 13px; opacity: .95; }
@@ -1916,6 +1948,21 @@ Consultá al 0994 508 100
 <div><strong>Atención humana directa</strong><small>Te confirmamos stock y costo de envío por WhatsApp antes de que pagues.</small></div>
 </div>
 </div>
+</div>
+</section>
+
+<section class="popurri" id="popurri" aria-label="Productos de la tienda">
+<div class="wrap">
+<div class="pop-cab">
+<div><h2>Mirá lo que hay <em>hoy</em></h2><p>Van cambiando solos: tocá el que te guste.</p></div>
+<button type="button" class="pop-otros" id="popOtros">↻ Ver otros</button>
+</div>
+<div class="pop-lista" id="popLista" aria-live="off"></div>
+<ul class="pop-confianza">
+<li>🏠 <b>Decoración</b> para cada rincón</li>
+<li>🚚 Envíos a <b>todo el Paraguay</b></li>
+<li>💬 Pedís por <b>WhatsApp</b>, sin formularios</li>
+</ul>
 </div>
 </section>
 
