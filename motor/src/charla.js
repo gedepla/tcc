@@ -450,7 +450,7 @@ textarea:focus{border-color:#0f2544}
 </style></head><body>
 <div class="top"><h1>Consultas</h1><span class="n" id="total"></span><button class="aviso" id="btnAviso" hidden>🔔 Activar avisos</button><a href="/gestor">Pedidos →</a></div>
 <div id="entrar"><h2>Consultas de tus tiendas</h2><p>Entrá con la misma clave de tu panel de pedidos. El celular queda adentro 90 días.</p>
-<form id="fEntrar" style="display:block;padding:0;border:0"><input type="password" id="clave" placeholder="Clave" autocomplete="current-password"><button>Entrar</button><div class="err" id="errEntrar"></div></form></div>
+<form id="fEntrar" style="display:block;padding:0;border:0"><input type="password" id="clave" placeholder="Clave" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button>Entrar</button><div class="err" id="errEntrar"></div></form></div>
 <div class="filtros" id="filtros" hidden></div>
 <main id="app" hidden><div id="lista"></div>
 <section id="charla"><div class="cab" id="cab"></div><div id="msjs"></div>
@@ -471,7 +471,7 @@ async function api(ruta, datos) {
 function mostrarEntrar() { $("#entrar").style.display = "block"; $("#app").hidden = true; $("#filtros").hidden = true; clearTimeout(timer); }
 $("#fEntrar").onsubmit = async (e) => {
   e.preventDefault(); $("#errEntrar").textContent = "";
-  const r = await fetch("/gestor/api/entrar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clave: $("#clave").value }) });
+  const r = await fetch("/gestor/api/entrar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clave: $("#clave").value.trim() }) });
   if (!r.ok) { $("#errEntrar").textContent = "Clave incorrecta"; return; }
   $("#entrar").style.display = "none"; $("#clave").value = ""; iniciar();
 };
