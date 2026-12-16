@@ -42,28 +42,29 @@ export function huella(t) {
 // Traduce una descripción (varias líneas) al español. Devuelve "" si la IA no anda.
 export async function traducir(env, texto) {
   if (!env.AI || !texto) return "";
-  const lineas = String(texto).split("\n");
-  try {
-    const salida = [];
-    for (const l of lineas) {
-      if (!l.trim() || !/[a-zà-ú]{3}/i.test(l)) { salida.push(l); continue; }
-      const r = await env.AI.run(MODELO_TRADUCTOR, { text: l, source_lang: "portuguese", target_lang: "spanish" });
-      const t = String(r?.translated_text || "").trim();
-      if (!t) throw new Error("vacía");
-      salida.push(t);
-    }
-    const res = salida.join("\n").trim();
-    if (res && !esPortugues(res)) return res;
-  } catch { /* probamos con el respaldo */ }
+  // 1) modelo de texto (traduce más natural)
   try {
     const r = await env.AI.run(MODELO_RESPALDO, {
       messages: [
-        { role: "system", content: "Traducí del portugués al español de Paraguay. Respetá los saltos de línea, las medidas y los números. Devolvé solo la traducción, sin comentarios ni comillas." },
+        { role: "system", content: "Sos traductor. Traducí del portugués al español de Paraguay el texto que te pasan, con frases naturales y bien conjugadas. Respetá los saltos de línea, las medidas y los números. Devolvé solo la traducción, sin comentarios, sin títulos y sin comillas." },
         { role: "user", content: texto },
       ],
-      max_tokens: 600,
+      max_tokens: 700, temperature: 0.1,
     });
-    const res = String(r?.response || "").trim().replace(/^["“]|["”]$/g, "");
+    const res = String(r?.response || "").trim().replace(/^["“]|["”]$/g, "").replace(/^(aqu[ií] (est[aá]|tienes|ten[eé]s) la traducci[oó]n[^\n]*:)\s*/i, "");
+    if (res && !esPortugues(res) && res.length < texto.length * 1.8) return res;
+  } catch { /* probamos con el traductor */ }
+  // 2) traductor línea por línea
+  try {
+    const salida = [];
+    for (const l of String(texto).split("\n")) {
+      if (!l.trim() || !/[a-zà-ú]{3}/i.test(l)) { salida.push(l); continue; }
+      const r = await env.AI.run(MODELO_TRADUCTOR, { text: l, source_lang: "portuguese", target_lang: "spanish" });
+      const t = String(r?.translated_text || "").trim();
+      if (!t) return "";
+      salida.push(t);
+    }
+    const res = salida.join("\n").trim();
     return res && !esPortugues(res) ? res : "";
   } catch { return ""; }
 }
