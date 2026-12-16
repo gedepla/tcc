@@ -401,7 +401,7 @@ const PANEL = String.raw`<!doctype html><html lang="es"><head><meta charset="utf
 <meta name="theme-color" content="#0f2544"><link rel="manifest" href="/gestor/chat/manifest.json"><link rel="icon" href="/gestor/chat/icono.svg">
 <title>Consultas</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f3f4f6;color:#111827;height:100dvh;display:flex;flex-direction:column}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f3f4f6;color:#111827;height:100dvh;display:flex;flex-direction:column}
 .top{background:#0f2544;color:#fff;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .top h1{font-size:18px;margin:0}.top .n{background:#e11d48;border-radius:999px;padding:1px 8px;font-size:13px;font-weight:800;display:none}
 .top a{color:#ffd814;font-size:13px;margin-left:auto;text-decoration:none}
