@@ -68,41 +68,74 @@ export async function traducir(env, texto) {
   } catch { return ""; }
 }
 
+// Lo guardado: t = traducciones (código → { h, d }), rev = productos cuya página ya se miró.
 export async function leerTraducciones(env) {
-  return JSON.parse((await env.CATALOGO.get("traducciones.json")) || "{}");
+  const g = JSON.parse((await env.CATALOGO.get("traducciones.json")) || "{}");
+  return g.v === 2 ? g : { v: 2, t: {}, rev: {} };
 }
 
-// Busca la traducción guardada; si no hay, traduce en el momento (no guarda: eso lo hace la corrida).
-export async function enEspanol(env, id, d, guardadas) {
+// Busca la traducción guardada; si no hay, traduce en el momento (no guarda: eso lo hace la revisión).
+export async function enEspanol(env, id, d) {
   if (!d || !esPortugues(d)) return d;
-  const g = (guardadas || (await leerTraducciones(env)))[id];
+  const g = (await leerTraducciones(env)).t[id];
   if (g && g.h === huella(d)) return g.d;
   return (await traducir(env, d)) || d;
 }
 
-// Recorre el catálogo, traduce hasta "max" descripciones nuevas en portugués y guarda.
-// Devuelve el resumen: cuántas hay en portugués, cuántas ya están traducidas y cuántas faltan.
-export async function traducirPendientes(env, lista, max = 12) {
-  const guardadas = await leerTraducciones(env);
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+
+// Revisa el catálogo: mira las descripciones (las que vinieron con la lista y, de a poco, las páginas
+// de los productos que no la traían), traduce las que están en portugués y guarda.
+// "cupo" = cuántos pedidos a internet puede hacer esta vez (Cloudflare gratis deja 50 por vez).
+export async function traducirPendientes(env, lista, cupo = 40) {
+  const { descripcionDePagina } = await import("./descripcion.js");
+  const g = await leerTraducciones(env);
   const activos = (lista || []).filter((k) => k.activo);
-  const enPt = [];
+  let usados = 0, cambio = false;
+
+  // 1) descripciones de cada producto: las que ya vinieron, y páginas nuevas mientras alcance el cupo
+  const textos = {};
+  const porMirar = [];
   for (const k of activos) {
     const d = limpiarDescripcion(k.desc, k.nombre);
-    if (d && esPortugues(d)) enPt.push({ id: k.id, d });
+    if (d) { textos[k.id] = d; continue; }
+    if (g.rev[k.id] !== undefined) { if (g.rev[k.id]) textos[k.id] = g.rev[k.id]; continue; }
+    if (k.link && porMirar.length < Math.floor(cupo / 2)) porMirar.push(k);
   }
-  let nuevas = 0, cambio = false;
-  const vivos = new Set(enPt.map((x) => x.id));
-  for (const id of Object.keys(guardadas)) if (!vivos.has(id)) { delete guardadas[id]; cambio = true; }
-  for (const { id, d } of enPt) {
+  usados += porMirar.length;
+  await Promise.all(porMirar.map(async (k) => {
+    try {
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 8000);
+      const r = await fetch(k.link, { headers: { "User-Agent": UA, Accept: "text/html", "Accept-Language": "es-PY,es;q=0.9" }, signal: ctl.signal });
+      clearTimeout(tm);
+      if (!r.ok) return;
+      const dp = limpiarDescripcion(descripcionDePagina(await r.text()), k.nombre);
+      // se guarda el texto solo si está en portugués (para no llenar la base); si no, un 0 = "ya se miró"
+      g.rev[k.id] = dp && esPortugues(dp) ? dp : 0; cambio = true;
+      if (g.rev[k.id]) textos[k.id] = dp;
+    } catch { /* se intenta la próxima vez */ }
+  }));
+
+  // 2) las que están en portugués se traducen
+  const enPt = Object.entries(textos).filter(([, d]) => esPortugues(d));
+  const vivos = new Set(activos.map((k) => k.id));
+  for (const id of Object.keys(g.t)) if (!vivos.has(id)) { delete g.t[id]; cambio = true; }
+  for (const id of Object.keys(g.rev)) if (!vivos.has(id)) { delete g.rev[id]; cambio = true; }
+  for (const [id, d] of enPt) {
     const h = huella(d);
-    if (guardadas[id]?.h === h) continue;
-    if (nuevas >= max) continue;
+    if (g.t[id]?.h === h) continue;
+    const lineas = d.split("\n").length;
+    if (usados + lineas + 1 > cupo) break;
+    usados += lineas + 1;
     const t = await traducir(env, d);
-    nuevas++;
-    if (t) { guardadas[id] = { h, d: t }; cambio = true; }
+    if (t) { g.t[id] = { h, d: t }; cambio = true; }
   }
-  const traducidas = enPt.filter((x) => guardadas[x.id]?.h === huella(x.d)).length;
-  const resumen = { conDescripcion: activos.filter((k) => k.desc).length, enPortugues: enPt.length, traducidas, faltan: enPt.length - traducidas, ts: Date.now() };
-  if (cambio) await env.CATALOGO.put("traducciones.json", JSON.stringify(guardadas));
-  return { resumen, ejemplos: enPt.slice(0, 3).map((x) => ({ id: x.id, original: x.d.slice(0, 160), es: guardadas[x.id]?.d?.slice(0, 160) || null })) };
+  if (cambio) await env.CATALOGO.put("traducciones.json", JSON.stringify(g));
+
+  const sinMirar = activos.filter((k) => !limpiarDescripcion(k.desc, k.nombre) && g.rev[k.id] === undefined && k.link).length;
+  const traducidas = enPt.filter(([id, d]) => g.t[id]?.h === huella(d)).length;
+  return {
+    resumen: { productos: activos.length, revisados: activos.length - sinMirar, faltaRevisar: sinMirar, enPortugues: enPt.length, traducidas, faltanTraducir: enPt.length - traducidas },
+    ejemplos: enPt.slice(0, 4).map(([id, d]) => ({ id, original: d.slice(0, 150), es: g.t[id]?.d?.slice(0, 150) || null })),
+  };
 }

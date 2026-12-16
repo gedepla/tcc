@@ -235,7 +235,13 @@ export default {
     if (url.pathname === "/api/resumen-fotos") return resumenFotos(env);
     // Traduce al español las descripciones que vinieron en portugués (unas 25 por vez) y dice cuántas faltan
     if (url.pathname === "/api/traducir") {
-      const r = await traducirPendientes(env, (await interno(env))?.lista, 25);
+      const r = await traducirPendientes(env, (await interno(env))?.lista, 45);
+      const salto = Number(url.searchParams.get("salto") || 0);
+      // si falta, sigue sola unas vueltas más (cada vuelta es un pedido nuevo con su propio cupo)
+      if ((r.resumen.faltaRevisar || r.resumen.faltanTraducir) && salto < 8) {
+        const u = new URL(url); u.searchParams.set("salto", String(salto + 1));
+        return Response.redirect(u.toString(), 302);
+      }
       return Response.json(r, { headers: { "Cache-Control": "no-store" } });
     }
     const f = url.pathname.match(/^\/foto\/(D[0-9A-Z]{6})$/);
@@ -264,11 +270,9 @@ export default {
     return env.ASSETS.fetch(req);
   },
 
-  async scheduled(_evento, env, ctx) {
-    ctx.waitUntil((async () => {
-      await actualizar(env);
-      // de paso, traduce al español las descripciones nuevas que vinieron en portugués
-      try { await traducirPendientes(env, (await interno(env))?.lista, 12); } catch { /* la próxima corrida */ }
-    })());
+  async scheduled(evento, env, ctx) {
+    // La corrida de las 5, 15, 25… minutos revisa descripciones en portugués y las traduce al español.
+    if (evento.cron === "5-59/10 * * * *") ctx.waitUntil(traducirPendientes(env, (await interno(env))?.lista, 45));
+    else ctx.waitUntil(actualizar(env));
   },
 };

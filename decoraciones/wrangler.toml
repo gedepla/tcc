@@ -21,7 +21,8 @@ binding = "CATALOGO"
 # Corre cada 10 minutos: lee hasta 40 páginas de proveedores por vez, de la más vieja a la más nueva.
 # Así todo el catálogo se vuelve a leer en mucho menos de 6 horas.
 [triggers]
-crons = ["*/10 * * * *"]
+crons = ["*/10 * * * *", "5-59/10 * * * *"]
+# La segunda (5, 15, 25… minutos) revisa descripciones en portugués y las traduce al español.
 
 # IA de Cloudflare para el buscador con IA ("Modo IA"). Gratis en el plan Free, sin tarjeta:
 # si se pasa del límite diario no cobra, falla, y la tienda busca por palabras.
