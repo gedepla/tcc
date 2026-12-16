@@ -32,7 +32,32 @@ export function esPortugues(t) {
 
 const INSTRUCCION = "Sos traductor. Traducí del portugués al español (Paraguay) el texto de un producto. " +
   "Devolvé SOLO el texto traducido, sin títulos, comillas ni comentarios. Mantené los saltos de línea, las viñetas (•), " +
-  "los números, las medidas, las marcas y los modelos tal cual. Si una parte ya está en español, dejala igual.";
+  "los números, las medidas, las marcas y los modelos tal cual. Si una parte ya está en español, dejala igual. " +
+  "No dejes ninguna palabra en portugués (por ejemplo: relógio → reloj, desempenho → rendimiento, perfeito → perfecto, tela → pantalla).";
+
+// Palabras sueltas en portugués que la IA chica a veces deja sin traducir.
+// Se corrigen al mostrar, así también quedan bien las ya traducidas (sin volver a gastar IA).
+const RESTOS = {
+  "relógio": "reloj", "relógios": "relojes", "relogio": "reloj", "desempenho": "rendimiento", "perfeito": "perfecto", "perfeita": "perfecta",
+  "pedômetro": "podómetro", "pedometer": "podómetro", "você": "usted", "também": "también", "além": "además", "não": "no",
+  "então": "entonces", "melhor": "mejor", "melhores": "mejores", "qualidade": "calidad", "garantia": "garantía", "bateria": "batería",
+  "fone": "auricular", "fones": "auriculares", "ouvido": "oído", "cabelo": "cabello", "cabelos": "cabellos", "pele": "piel",
+  "fragrância": "fragancia", "sabonete": "jabón", "diário": "diario", "diária": "diaria", "durável": "duradero", "resistência": "resistencia",
+  "função": "función", "funções": "funciones", "configuração": "configuración", "conexão": "conexión", "até": "hasta", "sem": "sin",
+  "mais": "más", "muito": "muy", "potência": "potencia", "áudio": "audio", "som": "sonido", "proteção": "protección",
+  "informação": "información", "informações": "informaciones", "carregamento": "carga", "carregador": "cargador", "também,": "también,",
+  "prático": "práctico", "prática": "práctica", "confortável": "cómodo", "possui": "tiene", "ótimo": "óptimo", "ótima": "óptima",
+  "ideal para quem": "ideal para quien", "seu": "su", "sua": "su", "seus": "sus", "suas": "sus", "uma": "una", "com": "con",
+};
+const RE_RESTOS = new RegExp("(?<!\\p{L})(" + Object.keys(RESTOS).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?!\\p{L})", "giu");
+export function pulirEspanol(t) {
+  return String(t || "").replace(RE_RESTOS, (w) => {
+    const es = RESTOS[w.toLowerCase()];
+    if (!es) return w;
+    if (w === w.toUpperCase() && w.length > 1) return es.toUpperCase();
+    return w[0] === w[0].toUpperCase() ? es[0].toUpperCase() + es.slice(1) : es;
+  });
+}
 
 // Limpia lo que la IA a veces agrega antes o después de la traducción
 export function limpiarTraduccion(out) {
@@ -59,7 +84,7 @@ export async function traducirTexto(env, texto) {
 // La descripción que se muestra: la traducida si está al día con el texto original
 export function enEspanol(clave, texto, traducciones = {}) {
   const tr = (traducciones.m || {})[clave];
-  return texto && tr?.es && tr.f === firma(texto) ? tr.es : texto;
+  return texto && tr?.es && tr.f === firma(texto) ? pulirEspanol(tr.es) : texto;
 }
 
 // Una tanda: revisa qué descripciones faltan, traduce hasta `max` y guarda solo si hubo cambios.
@@ -87,7 +112,7 @@ export async function traducirTanda(env, armarDetalle, { max = 25, revisar = 600
     if (traducidas >= max || error) continue;
     try {
       const es = await traducirTexto(env, d);
-      if (traduccionValida(d, es)) { m[c] = { f, es }; traducidas++; cambios++; ultimas.push(c); }
+      if (traduccionValida(d, pulirEspanol(es))) { m[c] = { f, es }; traducidas++; cambios++; ultimas.push(c); }
       else { const n = (hay?.f === f ? hay.n || 0 : 0) + 1; m[c] = n >= 3 ? { f, no: 1, fallo: 1 } : { f, n }; cambios++; }
     } catch (e) { error = String(e?.message || e).slice(0, 160); }
   }

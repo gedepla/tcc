@@ -59,4 +59,8 @@ ok(llamadas === 0 && r.pendientes === 1, "con el tope del día alcanzado no llam
 t3.r.dia = "2000-01-01"; kv.traducciones = JSON.stringify(t3);
 r = await traducirTanda(env, detalleTienda);
 ok(llamadas === 1 && r.hoy === 1 && r.ultimas[0] === claves[0], "al día siguiente sigue, cuenta de nuevo y anota la última traducida");
+// Palabras que la IA deja en portugués se corrigen al mostrar, sin tocar el español
+const { pulirEspanol } = await import("../src/traducir.js");
+ok(pulirEspanol("El Relógio Inteligente X5. Su batería garantiza un óptimo desempenho.\nPerfeito para quien busca un smartwatch.") === "El Reloj Inteligente X5. Su batería garantiza un óptimo rendimiento.\nPerfecto para quien busca un smartwatch.", "corrige restos en portugués (relógio, desempenho, perfeito)");
+ok(pulirEspanol("Somos una tienda. Semana de ofertas, tela de algodón.") === "Somos una tienda. Semana de ofertas, tela de algodón.", "no toca palabras en español parecidas");
 process.exit(fallas ? 1 : 0);
