@@ -21,7 +21,7 @@ import { PROVEEDORES } from "./proveedores.js";
 import { CONFIG } from "./config.js";
 import { responderAsistente } from "./asistente.js";
 import { detalleProducto } from "./descripcion.js";
-import { traducirPendientes } from "./idioma.js";
+import { traducirPendientes, traducir } from "./idioma.js";
 import { kitsCSV } from "./vidriera.js";
 
 const gs = (n) => (n == null ? "–" : Number(n).toLocaleString("es-PY") + " Gs");
@@ -235,6 +235,11 @@ export default {
     if (url.pathname === "/api/resumen-fotos") return resumenFotos(env);
     // Traduce al español las descripciones que vinieron en portugués (unas 25 por vez) y dice cuántas faltan
     if (url.pathname === "/api/traducir") {
+      // prueba fija del traductor (frase de ejemplo en portugués)
+      if (url.searchParams.has("prueba")) {
+        const o = "Vaso decorativo em cerâmica, ideal para dar um toque especial na sala de estar.\nNão acompanha flores.";
+        return Response.json({ original: o, es: await traducir(env, o) }, { headers: { "Cache-Control": "no-store" } });
+      }
       const r = await traducirPendientes(env, (await interno(env))?.lista, 45);
       const salto = Number(url.searchParams.get("salto") || 0);
       // si falta, sigue sola unas vueltas más (cada vuelta es un pedido nuevo con su propio cupo)
