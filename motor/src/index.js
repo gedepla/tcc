@@ -31,6 +31,7 @@ import { CONFIG } from "./config.js";
 import { guardarPedido, paginaPedidos, avisarPorCorreo } from "./pedidos.js";
 import { rutasBuscador } from "./buscador.js";
 import { rutasGestor, crearPedido } from "./gestor.js";
+import { rutasCharla } from "./charla.js";
 import { dondeComprar } from "./donde.js";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=300" };
@@ -116,6 +117,9 @@ async function foto(url, ctx) {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    // Chat propio de las tiendas (globito en TCC, Decora y COPAVE; panel en /gestor/chat/).
+    const charla = await rutasCharla(req, env, ctx, url);
+    if (charla) return charla;
     const gestor = await rutasGestor(req, env, url, { dondeComprar: (texto) => dondeConDatos(env, texto) });
     if (gestor) return gestor;
     if (url.pathname.startsWith("/buscar") || url.pathname === "/pedido-especial") {
