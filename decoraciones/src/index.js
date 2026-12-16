@@ -21,6 +21,7 @@ import { PROVEEDORES } from "./proveedores.js";
 import { CONFIG } from "./config.js";
 import { responderAsistente } from "./asistente.js";
 import { detalleProducto } from "./descripcion.js";
+import { traducirPendientes } from "./idioma.js";
 import { kitsCSV } from "./vidriera.js";
 
 const gs = (n) => (n == null ? "–" : Number(n).toLocaleString("es-PY") + " Gs");
@@ -232,6 +233,11 @@ export default {
     if (d) return detalleProducto(d[1], env, ctx, url.origin);
     if (url.pathname === "/api/revisar-fotos") return revisarFotos(env, url);
     if (url.pathname === "/api/resumen-fotos") return resumenFotos(env);
+    // Traduce al español las descripciones que vinieron en portugués (unas 25 por vez) y dice cuántas faltan
+    if (url.pathname === "/api/traducir") {
+      const r = await traducirPendientes(env, (await interno(env))?.lista, 25);
+      return Response.json(r, { headers: { "Cache-Control": "no-store" } });
+    }
     const f = url.pathname.match(/^\/foto\/(D[0-9A-Z]{6})$/);
     if (f) return foto(f[1], env, ctx, new Request(url.origin + url.pathname));
 
@@ -259,6 +265,10 @@ export default {
   },
 
   async scheduled(_evento, env, ctx) {
-    ctx.waitUntil(actualizar(env));
+    ctx.waitUntil((async () => {
+      await actualizar(env);
+      // de paso, traduce al español las descripciones nuevas que vinieron en portugués
+      try { await traducirPendientes(env, (await interno(env))?.lista, 12); } catch { /* la próxima corrida */ }
+    })());
   },
 };

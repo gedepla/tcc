@@ -10,6 +10,7 @@
 import { CATEGORIAS } from "./motor.js";
 import { PROVEEDORES } from "./proveedores.js";
 import { aTexto } from "./lectores.js";
+import { enEspanol } from "./idioma.js";
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 const jsonTexto = (s) => { try { return JSON.parse(`"${s}"`); } catch { return s; } };
@@ -110,7 +111,7 @@ async function catalogo(env) {
 
 export async function detalleProducto(id, env, ctx, origen) {
   const cache = caches.default;
-  const clave = new Request(`${origen}/__producto/${id}`);
+  const clave = new Request(`${origen}/__producto/es/${id}`);
   const guardada = await cache.match(clave);
   if (guardada) return guardada;
 
@@ -125,6 +126,7 @@ export async function detalleProducto(id, env, ctx, origen) {
       if (r.ok) d = limpiarDescripcion(descripcionDePagina(await r.text()), k.nombre);
     } catch { /* sin descripción: va la plantilla */ }
   }
+  if (d) d = await enEspanol(env, k.id, d);   // si vino en portugués, va traducida
   const resp = Response.json(
     { id: k.id, n: k.nombre, p: k.precio, c: k.categoria, cat: CATEGORIAS[k.categoria] || "", d: d || plantilla(k.nombre, k.categoria), propia: !d },
     { headers: { "Cache-Control": "public, max-age=3600" } });
