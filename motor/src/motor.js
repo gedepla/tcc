@@ -4,6 +4,7 @@
 import { CONFIG } from "./config.js";
 import { PRODUCTOS } from "./productos.js";
 import { TODOS as KITS } from "./sueltos.js";
+import { enEspanol, firma } from "./traducir.js";
 
 const UA = "Mozilla/5.0 (compatible; TuCentroDeCompras-precios/1.0)";
 const SEIVA = "https://seiva.com.py";
@@ -262,17 +263,17 @@ export function calcularKits(lecturas, anteriores = {}, imagenes = {}) {
 
 // Para la ficha de cada kit en la tienda: qué productos lleva y la descripción completa de cada uno.
 // Si una tienda no publica descripción, se usa la que está cargada a mano en productos.js (desc).
-export function descripcionDe(clave, descripciones = {}) {
+export function descripcionDe(clave, descripciones = {}, traducciones = {}) {
   const p = PRODUCTOS[clave] || {};
-  const leida = descripciones[clave];
+  const leida = enEspanol(clave, descripciones[clave], traducciones);   // la traducida, si vino en portugués
   if (leida && leida.length >= 80) return leida;   // la de la tienda, si es completa
   return p.desc || leida || `${p.muestra || clave}. Producto original, entregado sellado.`;
 }
-export function detalleTienda(descripciones) {
+export function detalleTienda(descripciones, traducciones = {}) {
   const usados = new Set(KITS.flatMap((k) => k.items.map(([c]) => c)));
   return {
     kits: Object.fromEntries(KITS.map((k) => [k.id, k.items])),
-    productos: Object.fromEntries([...usados].map((c) => [c, { n: PRODUCTOS[c]?.muestra || c, d: descripcionDe(c, descripciones) }])),
+    productos: Object.fromEntries([...usados].map((c) => [c, { n: PRODUCTOS[c]?.muestra || c, d: descripcionDe(c, descripciones, traducciones) }])),
   };
 }
 
@@ -335,7 +336,6 @@ export async function actualizar(env, fetchFn = fetch) {
   const imagenes = { ...(estado.imagenes || {}) };
   // Las descripciones van en su propia llave y solo se leen/escriben cuando cambian (ahorra tiempo de CPU).
   const firmas = { ...(estado.firmas || {}) };
-  const firma = (t) => t.length + ":" + t.slice(0, 40);
   const cambiadas = Object.entries(nuevas).filter(([c, l]) => l.descripcion && firmas[c] !== firma(l.descripcion));
   for (const [c, l] of Object.entries(nuevas)) {
     if (l.precio && !l.aviso && !l.error && l.precio >= (CONFIG.precioMinimoProducto || 0)) precios[c] = l.precio;
@@ -362,7 +362,8 @@ export async function actualizar(env, fetchFn = fetch) {
     for (const [c, l] of cambiadas) { descripciones[c] = l.descripcion; firmas[c] = firma(l.descripcion); }
     for (const [c, d] of Object.entries(descripciones)) firmas[c] = firma(d);
     await env.CATALOGO.put("descripciones", JSON.stringify(descripciones));
-    await env.CATALOGO.put("detalle.json", JSON.stringify(detalleTienda(descripciones)));
+    const traducciones = JSON.parse((await env.CATALOGO.get("traducciones")) || "{}");   // las ya pasadas al español
+    await env.CATALOGO.put("detalle.json", JSON.stringify(detalleTienda(descripciones, traducciones)));
   }
   await env.CATALOGO.put("estado", JSON.stringify({ precios, imagenes, firmas, lecturas: lecturasGuardadas, reporte }));
   return reporte;

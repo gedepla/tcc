@@ -18,13 +18,14 @@
 //  GET /gestor       → panel privado de pedidos con estados, fotos y notas (ver gestor.js; pide la clave)
 //  GET /gestor/codigo → en el mismo panel: un código o pedido → de qué tienda sale, costo, precio y ficha (donde.js)
 //  POST /pedido-nuevo → la tienda anota cada "Pedir ya" con su código TCC-XXXXX (base D1, no KV)
-import { actualizar, aCSV } from "./motor.js";
+import { actualizar, aCSV, detalleTienda } from "./motor.js";
 import { paginaCompras, proveedorDe } from "./compras.js";
 import { PRODUCTOS } from "./productos.js";
 import { TODOS as KITS } from "./sueltos.js";
 import { filasPlanilla, paginaPlanilla, planillaCSV } from "./planilla.js";
 import { responderChat } from "./chat.js";
 import { actualizarAdultos } from "./adultos.js";
+import { traducirTanda } from "./traducir.js";
 import { actualizarTiendas, estadoAnonimo, filasCSVTiendas, leerCatalogoTiendas, TIENDAS_NUEVAS } from "./tiendas.js";
 import { CONFIG } from "./config.js";
 import { guardarPedido, paginaPedidos, avisarPorCorreo } from "./pedidos.js";
@@ -204,6 +205,11 @@ export default {
       const k = JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]");
       return new Response(paginaReporte(r, k), { headers: { "Content-Type": "text/html; charset=utf-8" } });
     }
+    // Cuántas descripciones en portugués ya están en español (sin datos privados)
+    if (url.pathname === "/traducciones-estado") {
+      const t = JSON.parse((await env.CATALOGO.get("traducciones")) || "{}");
+      return Response.json(t.r || { pendientes: "todavía no corrió" }, { headers: { ...CORS, "Cache-Control": "no-store" } });
+    }
     if (url.pathname === "/tiendas-estado") return Response.json(await estadoAnonimo(env), { headers: { "Cache-Control": "no-store" } });
     if (url.pathname === "/tiendas") {
       if (!env.CLAVE || url.searchParams.get("clave") !== env.CLAVE) return new Response("Clave incorrecta", { status: 401 });
@@ -269,8 +275,11 @@ export default {
     const T = CONFIG.tiendas || {};
     if (event.cron === "*/6 * * * *") { ctx.waitUntil(actualizar(env)); return; }
     const minuto = new Date(event.scheduledTime || Date.now()).getUTCMinutes();
+    // Minutos 9, 21, 33 y 45: además, una tanda de descripciones en portugués pasa al español (IA gratis de Cloudflare)
+    const traducir = [9, 21, 33, 45].includes(minuto);
     ctx.waitUntil(Promise.allSettled(minuto === 3 ? [actualizarAdultos(env)] : [])
-      .then(() => actualizarTiendas(env, fetch, T.paginasPorCorrida ?? 10)));
+      .then(() => actualizarTiendas(env, fetch, T.paginasPorCorrida ?? 10))
+      .finally(() => traducir ? traducirTanda(env, detalleTienda).catch((e) => console.log("traducir", String(e))) : null));
   },
 
 };
