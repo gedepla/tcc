@@ -265,7 +265,8 @@ const WIDGET = String.raw`(() => {
   '.bot{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(' + abajo + 'px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:3px solid #fff;background:' + color + ';color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.28);transition:transform .15s;padding:0}' +
   '.bot:hover{transform:scale(1.06)}.bot svg{width:28px;height:28px}' +
   '.badge{position:absolute;top:-4px;right:-4px;min-width:21px;height:21px;padding:0 5px;border-radius:999px;background:#e11d48;color:#fff;font-size:12px;font-weight:800;display:none;place-items:center;border:2px solid #fff}' +
-  '.tip{position:fixed;right:calc(84px + env(safe-area-inset-right,0px));bottom:calc(' + (abajo + 14) + 'px + env(safe-area-inset-bottom,0px));background:#fff;color:#1f2937;font-size:13px;font-weight:700;padding:8px 12px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.18);white-space:nowrap;cursor:pointer;opacity:0;transform:translateX(8px);transition:opacity .3s,transform .3s;pointer-events:none}' +
+  '.tip{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(' + (abajo + 68) + 'px + env(safe-area-inset-bottom,0px));max-width:min(230px,calc(100vw - 32px));background:#fff;color:#1f2937;font-size:13px;font-weight:700;line-height:1.3;padding:8px 12px;border-radius:12px 12px 4px 12px;box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;pointer-events:none}' +
+  '@media (min-width:700px){.tip{right:calc(84px + env(safe-area-inset-right,0px));bottom:calc(' + (abajo + 14) + 'px + env(safe-area-inset-bottom,0px));max-width:none;white-space:nowrap;border-radius:12px;transform:translateX(8px)}}' +
   '.tip.si{opacity:1;transform:none;pointer-events:auto}' +
   '.caja{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(' + (abajo + 68) + 'px + env(safe-area-inset-bottom,0px));width:360px;height:min(540px,calc(100vh - ' + (abajo + 100) + 'px));background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden;color:#1f2937}' +
   '.caja.si{display:flex}' +
@@ -289,7 +290,7 @@ const WIDGET = String.raw`(() => {
   '<div class="caja" role="dialog" aria-label="Chat de consultas"><header><div><b></b><small>Te respondemos acá mismo</small></div><button type="button" class="x" aria-label="Cerrar">×</button></header>' +
   '<div class="lista"></div><form><input class="nom" maxlength="60" placeholder="Tu nombre (opcional)" autocomplete="name"><div class="fila"><textarea rows="1" maxlength="1000" placeholder="Escribí tu consulta…"></textarea>' +
   '<button class="env" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.2 15 12 3.4 13.8z"/></svg></button></div><div class="err"></div></form></div>' +
-  '<div class="tip">¿Tenés una consulta? Escribinos</div>' +
+  '<div class="tip">Consultanos en línea todas tus dudas</div>' +
   '<button class="bot" type="button" aria-label="Abrir chat de consultas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="badge"></span></button>';
   const $ = (q) => root.querySelector(q);
   const caja = $(".caja"), lista = $(".lista"), bot = $(".bot"), badge = $(".badge"), tip = $(".tip");
@@ -336,7 +337,7 @@ const WIDGET = String.raw`(() => {
     if (ms) timer = setTimeout(traer, ms);
   }
   function abrir(si) {
-    abierto = si; caja.classList.toggle("si", si); tip.classList.remove("si");
+    abierto = si; caja.classList.toggle("si", si); tip.classList.toggle("si", !si);
     if (si) { visto = ultId(); guardar("_v", visto); pintar(); contar(); traer(); if (window.innerWidth > 520) setTimeout(() => ta.focus(), 50); }
     else { contar(); programar(); }
   }
@@ -363,7 +364,7 @@ const WIDGET = String.raw`(() => {
   const poner = () => {
     document.body.appendChild(host); contar();
     if (msjs.length) traer();
-    if (!leer("_tip", 0)) setTimeout(() => { if (!abierto) { tip.classList.add("si"); guardar("_tip", 1); setTimeout(() => tip.classList.remove("si"), 7000); } }, 4000);
+    setTimeout(() => { if (!abierto) tip.classList.add("si"); }, 600);
   };
   if (document.body) poner(); else document.addEventListener("DOMContentLoaded", poner);
 })();`;
