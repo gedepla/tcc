@@ -50,4 +50,13 @@ env.AI.run = async () => { throw new Error("límite diario"); };
 escrituras = 0;
 r = await traducirTanda(env, detalleTienda);
 ok(r.ok && r.estaTanda === 0 && r.pendientes === 1 && escrituras === 0, "si la IA no responde, queda pendiente y no escribe");
+// Tope diario: con el tope alcanzado no llama a la IA (le deja lugar al chat de Karrito)
+env.AI.run = async (modelo, { messages }) => { llamadas++; return { response: "El perfume Lattafa Yara es una fragancia femenina con notas de orquídea y heliotropo. Ideal para el día a día, deja la piel perfumada por muchas horas. No contiene parabenos. Frasco de 100 ml." }; };
+const t3 = JSON.parse(kv.traducciones); t3.r = { ...t3.r, dia: new Date().toISOString().slice(0, 10), hoy: 400 }; kv.traducciones = JSON.stringify(t3);
+llamadas = 0;
+r = await traducirTanda(env, detalleTienda);
+ok(llamadas === 0 && r.pendientes === 1, "con el tope del día alcanzado no llama a la IA");
+t3.r.dia = "2000-01-01"; kv.traducciones = JSON.stringify(t3);
+r = await traducirTanda(env, detalleTienda);
+ok(llamadas === 1 && r.hoy === 1 && r.ultimas[0] === claves[0], "al día siguiente sigue, cuenta de nuevo y anota la última traducida");
 process.exit(fallas ? 1 : 0);

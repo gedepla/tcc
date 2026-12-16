@@ -64,11 +64,19 @@ export function enEspanol(clave, texto, traducciones = {}) {
 
 // Una tanda: revisa qué descripciones faltan, traduce hasta `max` y guarda solo si hubo cambios.
 // armarDetalle(descripciones, traducciones) devuelve el detalle.json de la tienda.
-export async function traducirTanda(env, armarDetalle, { max = 25, revisar = 600 } = {}) {
+// Tope diario: la IA gratis de Cloudflare tiene un límite por día que comparte con Karrito;
+// con ~400 traducciones por día (unos 7.000 de los 10.000 "neurons" gratis) le queda lugar al chat.
+export const TOPE_DIARIO = 400;
+
+export async function traducirTanda(env, armarDetalle, { max = 25, revisar = 600, tope = TOPE_DIARIO } = {}) {
   if (!env.AI) return { ok: false, error: "sin IA" };
   const descripciones = JSON.parse((await env.CATALOGO.get("descripciones")) || "{}");
   const tr = JSON.parse((await env.CATALOGO.get("traducciones")) || "{}");
   const m = tr.m || {};
+  const dia = new Date().toISOString().slice(0, 10);
+  const hoy = tr.r?.dia === dia ? tr.r.hoy || 0 : 0;
+  max = Math.max(0, Math.min(max, tope - hoy));
+  const ultimas = [];
   let revisadas = 0, traducidas = 0, cambios = 0, error = "";
   for (const [c, d] of Object.entries(descripciones)) {
     if (!d || typeof d !== "string") continue;
@@ -79,7 +87,7 @@ export async function traducirTanda(env, armarDetalle, { max = 25, revisar = 600
     if (traducidas >= max || error) continue;
     try {
       const es = await traducirTexto(env, d);
-      if (traduccionValida(d, es)) { m[c] = { f, es }; traducidas++; cambios++; }
+      if (traduccionValida(d, es)) { m[c] = { f, es }; traducidas++; cambios++; ultimas.push(c); }
       else { const n = (hay?.f === f ? hay.n || 0 : 0) + 1; m[c] = n >= 3 ? { f, no: 1, fallo: 1 } : { f, n }; cambios++; }
     } catch (e) { error = String(e?.message || e).slice(0, 160); }
   }
@@ -90,7 +98,8 @@ export async function traducirTanda(env, armarDetalle, { max = 25, revisar = 600
     total: todas.length,
     enEspanol: todas.filter(([c, d]) => m[c]?.es && m[c].f === firma(d)).length,
     pendientes: enPt.filter(([c, d]) => !(m[c]?.es && m[c].f === firma(d))).length,
-    estaTanda: traducidas, error,
+    estaTanda: traducidas, error, dia, hoy: hoy + traducidas, tope,
+    ultimas: ultimas.length ? ultimas.slice(-5) : tr.r?.ultimas || [],
   };
   if (cambios) {
     await env.CATALOGO.put("traducciones", JSON.stringify({ m, r }));

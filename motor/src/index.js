@@ -208,7 +208,11 @@ export default {
     // Cuántas descripciones en portugués ya están en español (sin datos privados)
     if (url.pathname === "/traducciones-estado") {
       const t = JSON.parse((await env.CATALOGO.get("traducciones")) || "{}");
-      return Response.json(t.r || { pendientes: "todavía no corrió" }, { headers: { ...CORS, "Cache-Control": "no-store" } });
+      if (!t.r) return Response.json({ pendientes: "todavía no corrió" }, { headers: { ...CORS, "Cache-Control": "no-store" } });
+      // las últimas traducidas, con el N° que ve el cliente (para revisarlas en la tienda)
+      const { ultimas = [], ...r } = t.r;
+      const ejemplos = ultimas.map((c) => KITS.find((k) => k.items.length === 1 && k.items[0][0] === c)?.id).filter(Boolean);
+      return Response.json({ ...r, ejemplos }, { headers: { ...CORS, "Cache-Control": "no-store" } });
     }
     if (url.pathname === "/tiendas-estado") return Response.json(await estadoAnonimo(env), { headers: { "Cache-Control": "no-store" } });
     if (url.pathname === "/tiendas") {
