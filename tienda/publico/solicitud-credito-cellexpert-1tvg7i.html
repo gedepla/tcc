@@ -189,7 +189,7 @@ tbody tr[data-n]{cursor:pointer}tbody tr[aria-selected=true] td{background:var(-
     <div style="grid-column:1/-1"><label for="obs">Observaciones</label><textarea id="obs" rows="2"></textarea></div>
   </div>
   <div class="actions">
-    <a class="wa" id="wa" href="https://wa.me/" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+    <a class="wa" id="wa" href="https://wa.me/595992617539" target="_blank" rel="noopener">Enviar por WhatsApp</a>
     <button type="button" class="main" id="copy">Copiar solicitud</button>
     <button type="button" id="nueva">Nueva solicitud</button>
     <span id="msg" role="status"></span>
@@ -346,7 +346,7 @@ document.addEventListener('change', async e=>{
   el.value=''; drawDocs();
 });
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-quitar]'); if(b){ D[b.dataset.quitar].splice(+b.dataset.i,1); drawDocs(); } });
-const WA_NUM = ''; // WhatsApp de Cell Expert, formato 5959XXXXXXXX
+const WA_NUM = '595992617539'; // WhatsApp de Cell Expert
 function archivos(){
   const quien = (S.f.c_nom||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const out=[];
@@ -364,12 +364,12 @@ $('wa').addEventListener('click', e=>{
     e.preventDefault();
     try { navigator.clipboard?.writeText(t).catch(()=>{}); } catch(err) {}
     navigator.share({files, text:t})
-      .then(()=>{ $('msg').textContent='Listo. Si el texto no quedó en el chat, pegalo: ya está copiado.'; })
+      .then(()=>{ $('msg').textContent='Listo. Elegí el chat de Cell Expert; si el texto no quedó, pegalo: ya está copiado.'; })
       .catch(err=>{ $('msg').textContent = err && err.name==='AbortError' ? '' : 'No se pudo compartir. Probá de nuevo o usá Copiar solicitud.'; });
     return;
   }
   $('wa').href = 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(t);
-  if (files.length) $('msg').textContent='Este equipo no deja mandar archivos desde la página: adjuntá las fotos a mano en el chat.';
+  if (files.length) $('msg').textContent='Se abre el chat de Cell Expert con la solicitud. Este equipo no deja mandar archivos desde la página: adjuntá las fotos a mano.';
 });
 $('copy').onclick = () => {
   const t = texto();
