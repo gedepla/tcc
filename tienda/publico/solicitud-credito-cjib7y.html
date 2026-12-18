@@ -49,14 +49,9 @@ a.wa{display:inline-flex;align-items:center;font-weight:700;font-size:15px;min-h
 .slab .k{font-size:15px;font-weight:700}
 .slab .big{font-size:clamp(40px,7vw,64px);font-weight:800;line-height:1;margin:6px 0 4px;overflow-wrap:anywhere}
 .slab .sub{font-size:16px;font-weight:600}
-.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-top:20px}
-.figs div{border-top:1px solid #10141833;padding-top:8px}
-.figs b{display:block;font-size:20px;font-weight:800;overflow-wrap:anywhere}
-.figs span{font-size:14px}
-.bar{display:flex;height:14px;margin-top:20px;border-radius:3px;overflow:hidden;background:#10141822}
-.bar i{display:block;background:var(--yi)}
-.bar em{display:block;background:#10141855}
-.legend{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-top:6px;font-weight:600}
+.slab .com{margin-top:18px;padding-top:12px;border-top:1px solid #10141833;font-size:17px;font-weight:600}
+.slab .com b{font-weight:800}
+.vend[hidden]{display:none}
 .note{font-size:14px;color:var(--mute);margin-top:12px}
 .alt{background:var(--field)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px 16px}
@@ -113,6 +108,10 @@ tbody tr[data-n]{cursor:pointer}tbody tr[aria-selected=true] td{background:var(-
           <label><input type="checkbox" id="comision"> Venta con vendedor: suma 10 % de comisión al monto a financiar</label>
         </div>
       </div>
+      <div class="grid vend" id="vend" hidden style="margin-top:14px">
+        <div><label for="v_nom">Vendedor: nombre y apellido</label><input id="v_nom" autocomplete="off"></div>
+        <div><label for="v_cel">Celular del vendedor</label><input id="v_cel" type="tel" inputmode="tel" autocomplete="off"></div>
+      </div>
       <div class="chips" id="chips"></div>
       <p class="note">Cuota = monto a financiar × valor del cuotero para ese plan ÷ 1.000.000, redondeada hacia arriba a 1.000 Gs. El monto a financiar es el contado, más el 10 % si la venta es con vendedor.</p>
     </div>
@@ -121,14 +120,7 @@ tbody tr[data-n]{cursor:pointer}tbody tr[aria-selected=true] td{background:var(-
       <div class="k" id="kc">Cuota mensual</div>
       <div class="big" id="cuota">—</div>
       <div class="sub" id="csub"></div>
-      <div class="figs">
-        <div><b id="fcont">—</b><span id="lcont">Total contado</span></div>
-        <div><b id="fint">—</b><span>Interés total</span></div>
-        <div><b id="ftot">—</b><span>Total a pagar</span></div>
-        <div><b id="frec">—</b><span>Recargo sobre lo financiado</span></div>
-      </div>
-      <div class="bar"><i id="bc" style="width:100%"></i><em id="bi" style="width:0"></em></div>
-      <div class="legend"><span>Contado</span><span>Interés</span></div>
+      <div class="com" id="ccom" hidden>Comisión del vendedor: <b id="vcom">—</b></div>
     </aside>
   </div>
 </div></section>
@@ -194,8 +186,7 @@ tbody tr[data-n]{cursor:pointer}tbody tr[aria-selected=true] td{background:var(-
     </div>
   </div>
   <div class="grid" style="margin-top:20px">
-    <div><label for="v_nom">Vendedor</label><input id="v_nom"></div>
-    <div><label for="obs">Observaciones</label><textarea id="obs" rows="2"></textarea></div>
+    <div style="grid-column:1/-1"><label for="obs">Observaciones</label><textarea id="obs" rows="2"></textarea></div>
   </div>
   <div class="actions">
     <a class="wa" id="wa" href="https://wa.me/" target="_blank" rel="noopener">Enviar por WhatsApp</a>
@@ -247,21 +238,15 @@ function calc(){
   const com = S.f.comision ? Math.round(P*0.10) : 0, F = P + com;
   const n = +S.f.cuotas;
   $('kc').textContent = `Cuota mensual, plan de ${n} cuotas`;
-  $('lcont').textContent = com ? 'Monto a financiar' : 'Total contado';
-  $('fcont').textContent = gs(F);
+  $('vend').hidden = !S.f.comision;
+  $('ccom').hidden = !com; $('vcom').textContent = gs(com);
   if (!P || !K[n]){
     $('cuota').textContent='—'; $('csub').textContent= !P ? 'Cargá al menos un producto con su monto contado.' : 'Falta el valor de este plan en el cuotero.';
-    for(const k of ['fint','ftot','frec']) $(k).textContent='—';
-    $('bc').style.width='100%'; $('bi').style.width='0';
     return null;
   }
   const c = cuotaDe(F,n), tot = c*n, I = tot-F;
   $('cuota').textContent = gs(c);
-  $('csub').textContent = com ? `Contado ${gs(P)} + comisión del vendedor ${gs(com)}` : `${n} cuotas de ${gs(c)}`;
-  $('fint').textContent = gs(I);
-  $('ftot').textContent = gs(tot);
-  $('frec').textContent = (I/F*100).toFixed(1).replace('.',',') + '%';
-  $('bc').style.width = (F/tot*100)+'%'; $('bi').style.width = (Math.max(I,0)/tot*100)+'%';
+  $('csub').textContent = `${n} cuotas de ${gs(c)}`;
   return {P,com,F,n,c,tot,I};
 }
 
@@ -313,7 +298,7 @@ function texto(){
   const prods = S.p.filter(x=>x.d.trim()||x.m);
   sec('Productos');
   if (prods.length) prods.forEach(x=>L.push(`- ${x.d.trim()||'Producto'}: ${gs(x.m)}`)); else L.push('Sin productos cargados');
-  if (r){ sec('Plan'); L.push(`Contado: ${gs(r.P)}`); if (r.com) L.push(`Comisión vendedor (10 %): ${gs(r.com)}`, `Monto a financiar: ${gs(r.F)}`); L.push(`${r.n} cuotas de ${gs(r.c)}`, `Total a pagar: ${gs(r.tot)}`); }
+  if (r){ sec('Plan'); L.push(`Contado: ${gs(r.P)}`); if (r.com) L.push(`Comisión vendedor (10 %): ${gs(r.com)}`, `Monto a financiar: ${gs(r.F)}`); L.push(`${r.n} cuotas de ${gs(r.c)}`); }
   sec('Cliente'); add('Nombre',v('c_nom')); add('Cédula',v('c_ci')); add('Nacimiento',v('c_nac')&&v('c_nac').split('-').reverse().join('/')); add('Teléfono',v('c_tel')); add('Dirección',[v('c_dir'),v('c_ciu')].filter(Boolean).join(', ')); add('Correo',v('c_mail'));
   sec('Trabajo'); add('Empresa',v('t_emp')); add('Cargo',v('t_car')); add('Antigüedad',v('t_ant')); add('Ingreso mensual',v('t_ing')&&('Gs. '+v('t_ing'))); add('Teléfono laboral',v('t_tel')); add('Dirección laboral',v('t_dir'));
   sec('Referencias');
@@ -323,7 +308,7 @@ function texto(){
   if (D.ing.length) ok.push(D.ing.length===1?'1 comprobante':`${D.ing.length} comprobantes`); else falta.push('comprobante de ingresos');
   sec('Documentos'); if (ok.length) L.push(`Adjuntos: ${ok.join(', ')}`); if (falta.length) L.push(`Falta: ${falta.join(', ')}`);
   if (v('obs')) { sec('Observaciones'); L.push(v('obs')); }
-  if (v('v_nom')) L.push('', `Vendedor: ${v('v_nom')}`);
+  if (f.comision){ sec('Vendedor'); add('Nombre y apellido',v('v_nom')); add('Celular',v('v_cel')); }
   // saca secciones vacías
   const out=[]; for (let k=0;k<L.length;k++){ if (/^\*.*\*$/.test(L[k]) && k>0 && (k+1>=L.length || L[k+1]==='')) { out.pop(); continue; } out.push(L[k]); }
   return out.join('\n');
