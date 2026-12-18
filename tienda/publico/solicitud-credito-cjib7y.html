@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solicitud de crédito</title>
-<meta name="claude:search" content="Formulario de solicitud de crédito para vendedores. El vendedor carga los productos con su descripción y monto contado, elige la cantidad de cuotas y un plan de 2 a 24 cuotas, y la página calcula sola el valor de la cuota, el interés y el total con el cuotero de la empresa, y muestra todos los planes. También tiene datos del cliente, trabajo, referencias y requisitos, y botones para mandar la solicitud por WhatsApp o copiarla. Calculadora de cuotas, cuotero, plan de pagos en guaraníes.">
+<meta name="claude:search" content="Formulario de solicitud de crédito para vendedores. El vendedor carga los productos con su descripción y monto contado, elige un plan de 2 a 24 cuotas, y la página calcula sola el valor de la cuota, el interés y el total con el cuotero de la empresa. También tiene datos del cliente, trabajo, referencias, fotos de la cédula y comprobantes, y botones para mandar la solicitud con los documentos por WhatsApp o copiarla. Calculadora de cuotas, cuotero, plan de pagos en guaraníes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -60,8 +60,16 @@ a.wa{display:inline-flex;align-items:center;font-weight:700;font-size:15px;min-h
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
 @media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
 fieldset{border:0;padding:0;margin:0}
-.req label{display:flex;gap:10px;align-items:flex-start;font-weight:600;color:var(--ink);font-size:16px;padding:10px 0;border-bottom:1px solid var(--line);margin:0}
-.req input{width:22px;height:22px;min-height:22px;flex:none;margin-top:2px;accent-color:#1f43b8}
+.docs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:860px){.docs{grid-template-columns:minmax(0,1fr)}}
+.doc{border:2px dashed var(--line);border-radius:10px;padding:14px;background:var(--field)}
+.doc input[type=file]{background:var(--bg);padding:8px}
+.lista{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lista figure{margin:0;position:relative;width:96px}
+.lista img{width:96px;height:68px;object-fit:cover;border-radius:6px;display:block;border:1px solid var(--line)}
+.lista .pdf{width:96px;height:68px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:var(--red);color:#fff;font-weight:800}
+.lista figcaption{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lista button{position:absolute;top:-8px;right:-8px;min-height:30px;width:30px;padding:0;border-radius:50%;background:var(--ink);color:var(--bg);font-size:16px;line-height:1}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -159,31 +167,29 @@ tbody tr[data-n]{cursor:pointer}tbody tr[aria-selected=true] td{background:var(-
 </div></section>
 
 <section class="band"><div class="wrap">
-  <div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
-    <div class="req">
-      <h2>Requisitos</h2>
-      <p class="note" style="margin-top:0">Marcá lo que ya recibiste del cliente.</p>
-      <label><input type="checkbox" id="q_ci1"> Foto de cédula, frente</label>
-      <label><input type="checkbox" id="q_ci2"> Foto de cédula, dorso</label>
-      <label><input type="checkbox" id="q_tel"> Teléfono</label>
-      <label><input type="checkbox" id="q_dir"> Dirección</label>
-      <label><input type="checkbox" id="q_ing"> Comprobante de ingresos: 3 últimas IVA o 3 últimas liquidaciones de IPS</label>
-      <div style="margin-top:18px">
-        <label for="v_nom">Vendedor</label><input id="v_nom">
-      </div>
-      <div style="margin-top:12px">
-        <label for="obs">Observaciones</label><textarea id="obs" rows="3"></textarea>
-      </div>
+  <h2>Documentos</h2>
+  <p class="note" style="margin-top:0">Sacá la foto con el celular o elegí el archivo. Se mandan junto con la solicitud por WhatsApp.</p>
+  <div class="docs">
+    <div class="doc">
+      <label for="d_ci1">Cédula, frente</label>
+      <input type="file" id="d_ci1" accept="image/*" data-doc="ci1">
+      <div class="lista" id="l_ci1"></div>
     </div>
-    <div>
-      <h2>Todos los planes para este contado</h2>
-      <p class="note" style="margin-top:0">Tocá un plan para elegirlo.</p>
-      <div class="scroll"><table class="stack" id="tabla">
-        <thead><tr><th>Plan</th><th>Cuota</th><th>Total a pagar</th><th>Interés</th></tr></thead>
-        <tbody id="tb"></tbody>
-      </table></div>
-
+    <div class="doc">
+      <label for="d_ci2">Cédula, dorso</label>
+      <input type="file" id="d_ci2" accept="image/*" data-doc="ci2">
+      <div class="lista" id="l_ci2"></div>
     </div>
+    <div class="doc">
+      <label for="d_ing">Comprobante de ingresos y otros documentos</label>
+      <input type="file" id="d_ing" accept="image/*,application/pdf" multiple data-doc="ing">
+      <div class="lista" id="l_ing"></div>
+      <p class="note">Las 3 últimas IVA o las 3 últimas liquidaciones de IPS. Podés subir varios archivos juntos.</p>
+    </div>
+  </div>
+  <div class="grid" style="margin-top:20px">
+    <div><label for="v_nom">Vendedor</label><input id="v_nom"></div>
+    <div><label for="obs">Observaciones</label><textarea id="obs" rows="2"></textarea></div>
   </div>
   <div class="actions">
     <a class="wa" id="wa" href="https://wa.me/" target="_blank" rel="noopener">Enviar por WhatsApp</a>
@@ -191,7 +197,7 @@ tbody tr[data-n]{cursor:pointer}tbody tr[aria-selected=true] td{background:var(-
     <button type="button" id="nueva">Nueva solicitud</button>
     <span id="msg" role="status"></span>
   </div>
-  <p class="note">Enviar por WhatsApp abre WhatsApp con la solicitud escrita: elegí el chat y mandala. Esta página no guarda los datos del cliente.</p>
+  <p class="note">Desde el celular, Enviar por WhatsApp manda los documentos y deja la solicitud copiada: si el texto no aparece en el chat, pegalo. Esta página no guarda ni sube los datos ni las fotos del cliente: solo salen por el WhatsApp que elijas.</p>
 </div></section>
 </form>
 
@@ -206,7 +212,7 @@ const BASE = 1000000;
 const ORIG = {2:590000,3:424000,4:340000,5:290000,6:257000,7:233000,8:215000,9:202000,10:190000,11:181000,12:174000,13:167000,14:162000,15:157000,16:153000,17:149000,18:146000,19:143000,20:140000,21:138000,22:136000,23:134000,24:132000};
 const PLANES = Object.keys(ORIG).map(Number);
 const CHIPS = [3,6,10,12,18,24];
-const FIELDS = [...document.querySelectorAll('#f input[id]:not([data-p]), #f select[id], #f textarea[id]')].map(e=>e.id);
+const FIELDS = [...document.querySelectorAll('#f input[id]:not([data-p]):not([type=file]), #f select[id], #f textarea[id]')].map(e=>e.id);
 let S, K;
 
 K = {...ORIG};
@@ -248,11 +254,6 @@ function calc(){
     $('frec').textContent = (I/P*100).toFixed(1).replace('.',',') + '%';
     $('bc').style.width = (P/tot*100)+'%'; $('bi').style.width = (Math.max(I,0)/tot*100)+'%';
   }
-  $('tb').innerHTML = PLANES.map(k=>{
-    if (!P || !K[k]) return `<tr data-n="${k}" aria-selected="${k===n}"><td>${k} cuotas</td><td>—</td><td>—</td><td>—</td></tr>`;
-    const c=cuotaDe(P,k), t=c*k;
-    return `<tr data-n="${k}" aria-selected="${k===n}" tabindex="0"><td>${k} cuotas</td><td>${fmt(c)}</td><td>${fmt(t)}</td><td>${fmt(t-P)}</td></tr>`;
-  }).join('');
   if (!P || !K[n]) return null;
   const c = cuotaDe(P,n);
   return {P,n,c,tot:c*n,I:c*n-P};
@@ -265,6 +266,7 @@ function setPlan(n){ S.f.cuotas=String(n); $('cuotas').value=String(n); drawChip
 
 document.addEventListener('input', e=>{
   const el = e.target;
+  if (el.type==='file') return;
   if (el.dataset.p){
     const x = S.p[+el.dataset.i];
     if (el.dataset.p==='m'){ x.m = num(el.value); el.value = x.m ? fmt(x.m) : ''; }
@@ -280,12 +282,10 @@ document.addEventListener('change', e=>{
   if (el.type==='checkbox'||el.tagName==='SELECT'){ S.f[el.id] = el.type==='checkbox'?el.checked:el.value; if(el.id==='cuotas') drawChips(); calc(); save(); }
 });
 document.addEventListener('click', e=>{
-  const tr = e.target.closest('#tb tr[data-n]'); if (tr){ setPlan(+tr.dataset.n); return; }
   const b = e.target.closest('button'); if(!b) return;
   if (b.dataset.del!==undefined){ S.p.splice(+b.dataset.del,1); if(!S.p.length) S.p.push({d:'',m:0}); drawProds(); calc(); save(); }
   else if (b.dataset.c){ setPlan(+b.dataset.c); }
 });
-$('tb').addEventListener('keydown', e=>{ const tr=e.target.closest('tr[data-n]'); if(tr && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); setPlan(+tr.dataset.n); } });
 $('add').onclick = () => { S.p.push({d:'',m:0}); drawProds(); $('pd'+(S.p.length-1)).focus(); save(); };
 $('f').addEventListener('submit', e=>e.preventDefault());
 
@@ -294,6 +294,7 @@ $('nueva').onclick = () => {
   if (!armed){ armed=true; $('msg').textContent='Tocá otra vez para borrar todo.'; setTimeout(()=>{armed=false; if($('msg').textContent.startsWith('Tocá')) $('msg').textContent='';},4000); return; }
   armed=false; S = fresh();
   for (const id of FIELDS){ const el=$(id); if(el && el.tagName!=='SELECT'){ if(el.type==='checkbox') el.checked=false; else el.value=''; } }
+  for (const k in D) D[k]=[]; drawDocs();
   drawProds(); drawChips(); fillFields(); calc(); save(); $('msg').textContent='Listo, formulario en blanco.';
 };
 
@@ -306,28 +307,84 @@ function texto(){
   const prods = S.p.filter(x=>x.d.trim()||x.m);
   sec('Productos');
   if (prods.length) prods.forEach(x=>L.push(`- ${x.d.trim()||'Producto'}: ${gs(x.m)}`)); else L.push('Sin productos cargados');
-  if (r){ sec('Plan'); L.push(`Contado: ${gs(r.P)}`, `Plan: ${r.n} cuotas de ${gs(r.c)}`, `Interés: ${gs(r.I)}`, `Total a pagar: ${gs(r.tot)}`); }
+  if (r){ sec('Plan'); L.push(`Contado: ${gs(r.P)}`, `${r.n} cuotas de ${gs(r.c)}`, `Total a pagar: ${gs(r.tot)}`); }
   sec('Cliente'); add('Nombre',v('c_nom')); add('Cédula',v('c_ci')); add('Nacimiento',v('c_nac')&&v('c_nac').split('-').reverse().join('/')); add('Teléfono',v('c_tel')); add('Dirección',[v('c_dir'),v('c_ciu')].filter(Boolean).join(', ')); add('Correo',v('c_mail'));
   sec('Trabajo'); add('Empresa',v('t_emp')); add('Cargo',v('t_car')); add('Antigüedad',v('t_ant')); add('Ingreso mensual',v('t_ing')&&('Gs. '+v('t_ing'))); add('Teléfono laboral',v('t_tel')); add('Dirección laboral',v('t_dir'));
   sec('Referencias');
   for (const k of ['r1','r2']){ const t=[v(k+'_nom'), v(k+'_rel')&&`(${v(k+'_rel')})`, v(k+'_tel')].filter(Boolean).join(' '); if (t) L.push(`- ${t}`); }
-  const req = [['q_ci1','Cédula frente'],['q_ci2','Cédula dorso'],['q_tel','Teléfono'],['q_dir','Dirección'],['q_ing','Comprobante de ingresos']];
-  const ok = req.filter(([k])=>f[k]).map(x=>x[1]), falta = req.filter(([k])=>!f[k]).map(x=>x[1]);
-  sec('Requisitos'); if (ok.length) L.push(`Recibido: ${ok.join(', ')}`); if (falta.length) L.push(`Falta: ${falta.join(', ')}`);
+  const ok=[], falta=[];
+  (D.ci1.length?ok:falta).push('cédula frente'); (D.ci2.length?ok:falta).push('cédula dorso');
+  if (D.ing.length) ok.push(D.ing.length===1?'1 comprobante':`${D.ing.length} comprobantes`); else falta.push('comprobante de ingresos');
+  sec('Documentos'); if (ok.length) L.push(`Adjuntos: ${ok.join(', ')}`); if (falta.length) L.push(`Falta: ${falta.join(', ')}`);
   if (v('obs')) { sec('Observaciones'); L.push(v('obs')); }
   if (v('v_nom')) L.push('', `Vendedor: ${v('v_nom')}`);
   // saca secciones vacías
   const out=[]; for (let k=0;k<L.length;k++){ if (/^\*.*\*$/.test(L[k]) && k>0 && (k+1>=L.length || L[k+1]==='')) { out.pop(); continue; } out.push(L[k]); }
   return out.join('\n');
 }
-$('wa').addEventListener('click', ()=>{ $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(texto()); });
+// ---- Documentos: quedan solo en este navegador hasta que se comparten ----
+const D = {ci1:[], ci2:[], ing:[]};
+const NOMBRE = {ci1:'cedula-frente', ci2:'cedula-dorso', ing:'comprobante'};
+async function achicar(file){
+  if (!/^image\//.test(file.type) || file.size < 1500000) return file;
+  try {
+    const bm = await createImageBitmap(file), k = Math.min(1, 2000/Math.max(bm.width,bm.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bm.width*k); c.height = Math.round(bm.height*k);
+    c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+    const b = await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));
+    return b ? new File([b], file.name.replace(/\.\w+$/,'')+'.jpg', {type:'image/jpeg'}) : file;
+  } catch(e) { return file; }
+}
+function drawDocs(){
+  for (const k in D){
+    const box = $('l_'+k); box.textContent='';
+    D[k].forEach((f,i)=>{
+      const fig = document.createElement('figure');
+      if (/^image\//.test(f.type)){ const im=document.createElement('img'); im.alt=''; im.src=URL.createObjectURL(f); im.onload=()=>URL.revokeObjectURL(im.src); fig.appendChild(im); }
+      else { const p=document.createElement('div'); p.className='pdf'; p.textContent=(f.name.split('.').pop()||'archivo').toUpperCase(); fig.appendChild(p); }
+      const cap=document.createElement('figcaption'); cap.textContent=f.name; fig.appendChild(cap);
+      const x=document.createElement('button'); x.type='button'; x.textContent='×'; x.setAttribute('aria-label','Quitar '+f.name); x.dataset.quitar=k; x.dataset.i=i; fig.appendChild(x);
+      box.appendChild(fig);
+    });
+  }
+}
+document.addEventListener('change', async e=>{
+  const el=e.target, k=el.dataset.doc; if (!k || !el.files.length) return;
+  const nuevos = await Promise.all([...el.files].map(achicar));
+  D[k] = el.multiple ? D[k].concat(nuevos) : nuevos.slice(0,1);
+  el.value=''; drawDocs();
+});
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-quitar]'); if(b){ D[b.dataset.quitar].splice(+b.dataset.i,1); drawDocs(); } });
+function archivos(){
+  const quien = (S.f.c_nom||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const out=[];
+  for (const k in D) D[k].forEach((f,i)=>{
+    const ext = (f.name.match(/\.\w+$/)||[''])[0] || (f.type==='application/pdf'?'.pdf':'.jpg');
+    const n = NOMBRE[k] + (D[k].length>1?'-'+(i+1):'') + (quien?'-'+quien:'') + ext.toLowerCase();
+    out.push(new File([f], n, {type:f.type||'application/octet-stream'}));
+  });
+  return out;
+}
+$('wa').addEventListener('click', e=>{
+  const t = texto(), files = archivos();
+  let puede=false; try { puede = files.length>0 && !!navigator.canShare && navigator.canShare({files}); } catch(err) {}
+  if (puede){
+    e.preventDefault();
+    try { navigator.clipboard?.writeText(t).catch(()=>{}); } catch(err) {}
+    navigator.share({files, text:t})
+      .then(()=>{ $('msg').textContent='Listo. Si el texto no quedó en el chat, pegalo: ya está copiado.'; })
+      .catch(err=>{ $('msg').textContent = err && err.name==='AbortError' ? '' : 'No se pudo compartir. Probá de nuevo o usá Copiar solicitud.'; });
+    return;
+  }
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(t);
+  if (files.length) $('msg').textContent='Este equipo no deja mandar archivos desde la página: adjuntá las fotos a mano en el chat.';
+});
 $('copy').onclick = () => {
   const t = texto();
   navigator.clipboard.writeText(t).then(()=>{ $('msg').textContent='Copiada. Pegala donde la necesites.'; })
     .catch(()=>{ $('msg').textContent='No se pudo copiar. Mantené apretado el texto de abajo para copiarlo.'; let pre=$('pre'); if(!pre){pre=document.createElement('pre');pre.id='pre';pre.style.cssText='white-space:pre-wrap;background:var(--field);padding:12px;border-radius:8px;margin-top:12px';$('copy').closest('.wrap').appendChild(pre);} pre.textContent=t; });
 };
 
-addEventListener('claude:export', e=>e.detail.setRows('#tabla', [...document.querySelectorAll('#tb tr')].map(tr=>{const c=[...tr.cells].map(x=>x.textContent);return {'Plan':c[0],'Cuota':c[1],'Total a pagar':c[2],'Interés':c[3]};})));
 
 function start(d){
   S = (d && d.p && d.f) ? d : fresh();
