@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solicitud de crédito</title>
-<meta name="claude:search" content="Formulario de solicitud de crédito para vendedores. El vendedor carga los productos con su descripción y monto contado, elige un plan de 2 a 24 cuotas, y la página calcula sola el valor de la cuota, el interés y el total con el cuotero de la empresa. También tiene datos del cliente, trabajo, referencias, fotos de la cédula y comprobantes, y botones para mandar la solicitud con los documentos por WhatsApp o copiarla. Calculadora de cuotas, cuotero, plan de pagos en guaraníes.">
+<meta name="claude:search" content="Formulario de solicitud de crédito para vendedores. El vendedor carga los productos con su descripción y monto contado, elige un plan de 2 a 24 cuotas, y si la venta es con vendedor marca la comisión del 10 %; la página calcula sola el valor de la cuota, el interés y el total con el cuotero de la empresa. También tiene datos del cliente, trabajo, referencias, fotos de la cédula y comprobantes, y botones para mandar la solicitud con los documentos por WhatsApp o copiarla. Calculadora de cuotas, cuotero, plan de pagos en guaraníes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -38,6 +38,9 @@ a.wa{display:inline-flex;align-items:center;font-weight:700;font-size:15px;min-h
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
 @media(max-width:520px){.plan{grid-template-columns:minmax(0,1fr)}}
+.check{display:flex;align-items:flex-end}
+.check label{display:flex;gap:10px;align-items:center;min-height:44px;margin:0;font-size:16px;color:var(--ink);cursor:pointer}
+.check input{width:24px;height:24px;min-height:24px;flex:none;accent-color:#1f43b8}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chips button{min-width:48px;padding:6px 10px}
 .chips button[aria-pressed=true]{background:var(--y);color:var(--yi);border-color:var(--y)}
@@ -106,9 +109,12 @@ tbody tr[data-n]{cursor:pointer}tbody tr[aria-selected=true] td{background:var(-
           <label for="cuotas">Plan de cuotas</label>
           <select id="cuotas"></select>
         </div>
+        <div class="check" style="grid-column:span 2">
+          <label><input type="checkbox" id="comision"> Venta con vendedor: suma 10 % de comisión al monto a financiar</label>
+        </div>
       </div>
       <div class="chips" id="chips"></div>
-      <p class="note">Cuota = monto contado × valor del cuotero para ese plan ÷ 1.000.000. La cuota se redondea hacia arriba a 1.000 Gs. El interés es lo que se paga por encima del contado.</p>
+      <p class="note">Cuota = monto a financiar × valor del cuotero para ese plan ÷ 1.000.000, redondeada hacia arriba a 1.000 Gs. El monto a financiar es el contado, más el 10 % si la venta es con vendedor.</p>
     </div>
 
     <aside class="slab" aria-live="polite">
@@ -116,10 +122,10 @@ tbody tr[data-n]{cursor:pointer}tbody tr[aria-selected=true] td{background:var(-
       <div class="big" id="cuota">—</div>
       <div class="sub" id="csub"></div>
       <div class="figs">
-        <div><b id="fcont">—</b><span>Total contado</span></div>
+        <div><b id="fcont">—</b><span id="lcont">Total contado</span></div>
         <div><b id="fint">—</b><span>Interés total</span></div>
         <div><b id="ftot">—</b><span>Total a pagar</span></div>
-        <div><b id="frec">—</b><span>Recargo sobre contado</span></div>
+        <div><b id="frec">—</b><span>Recargo sobre lo financiado</span></div>
       </div>
       <div class="bar"><i id="bc" style="width:100%"></i><em id="bi" style="width:0"></em></div>
       <div class="legend"><span>Contado</span><span>Interés</span></div>
@@ -238,25 +244,25 @@ function cuotaDe(P,n){
 }
 function calc(){
   const P = S.p.reduce((a,x)=>a+(x.m||0),0);
+  const com = S.f.comision ? Math.round(P*0.10) : 0, F = P + com;
   const n = +S.f.cuotas;
   $('kc').textContent = `Cuota mensual, plan de ${n} cuotas`;
-  $('fcont').textContent = gs(P);
+  $('lcont').textContent = com ? 'Monto a financiar' : 'Total contado';
+  $('fcont').textContent = gs(F);
   if (!P || !K[n]){
     $('cuota').textContent='—'; $('csub').textContent= !P ? 'Cargá al menos un producto con su monto contado.' : 'Falta el valor de este plan en el cuotero.';
     for(const k of ['fint','ftot','frec']) $(k).textContent='—';
     $('bc').style.width='100%'; $('bi').style.width='0';
-  } else {
-    const c = cuotaDe(P,n), tot = c*n, I = tot-P;
-    $('cuota').textContent = gs(c);
-    $('csub').textContent = `${n} cuotas de ${gs(c)}`;
-    $('fint').textContent = gs(I);
-    $('ftot').textContent = gs(tot);
-    $('frec').textContent = (I/P*100).toFixed(1).replace('.',',') + '%';
-    $('bc').style.width = (P/tot*100)+'%'; $('bi').style.width = (Math.max(I,0)/tot*100)+'%';
+    return null;
   }
-  if (!P || !K[n]) return null;
-  const c = cuotaDe(P,n);
-  return {P,n,c,tot:c*n,I:c*n-P};
+  const c = cuotaDe(F,n), tot = c*n, I = tot-F;
+  $('cuota').textContent = gs(c);
+  $('csub').textContent = com ? `Contado ${gs(P)} + comisión del vendedor ${gs(com)}` : `${n} cuotas de ${gs(c)}`;
+  $('fint').textContent = gs(I);
+  $('ftot').textContent = gs(tot);
+  $('frec').textContent = (I/F*100).toFixed(1).replace('.',',') + '%';
+  $('bc').style.width = (F/tot*100)+'%'; $('bi').style.width = (Math.max(I,0)/tot*100)+'%';
+  return {P,com,F,n,c,tot,I};
 }
 
 function save(){
@@ -307,7 +313,7 @@ function texto(){
   const prods = S.p.filter(x=>x.d.trim()||x.m);
   sec('Productos');
   if (prods.length) prods.forEach(x=>L.push(`- ${x.d.trim()||'Producto'}: ${gs(x.m)}`)); else L.push('Sin productos cargados');
-  if (r){ sec('Plan'); L.push(`Contado: ${gs(r.P)}`, `${r.n} cuotas de ${gs(r.c)}`, `Total a pagar: ${gs(r.tot)}`); }
+  if (r){ sec('Plan'); L.push(`Contado: ${gs(r.P)}`); if (r.com) L.push(`Comisión vendedor (10 %): ${gs(r.com)}`, `Monto a financiar: ${gs(r.F)}`); L.push(`${r.n} cuotas de ${gs(r.c)}`, `Total a pagar: ${gs(r.tot)}`); }
   sec('Cliente'); add('Nombre',v('c_nom')); add('Cédula',v('c_ci')); add('Nacimiento',v('c_nac')&&v('c_nac').split('-').reverse().join('/')); add('Teléfono',v('c_tel')); add('Dirección',[v('c_dir'),v('c_ciu')].filter(Boolean).join(', ')); add('Correo',v('c_mail'));
   sec('Trabajo'); add('Empresa',v('t_emp')); add('Cargo',v('t_car')); add('Antigüedad',v('t_ant')); add('Ingreso mensual',v('t_ing')&&('Gs. '+v('t_ing'))); add('Teléfono laboral',v('t_tel')); add('Dirección laboral',v('t_dir'));
   sec('Referencias');
