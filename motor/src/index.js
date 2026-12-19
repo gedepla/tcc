@@ -94,6 +94,9 @@ function paginaTiendas(d) {
 // Las fotos de algunos proveedores (Seiva) no se dejan mostrar en otras páginas:
 // el motor las trae y las entrega él, guardadas una semana en la caché de Cloudflare.
 const FOTOS_PERMITIDAS = ["seiva.com.py", "tioiphonero.com.py", "resource.megaeletronicos.com", "www.megaeletronicos.com", "nissei.com", "cdn.visaovip.com", "www.visaovip.com"];
+// Fotos con la plantilla de Tío Iphonero (seminuevos: su logo va abajo a la derecha): se recortan.
+// La misma regla está en la tienda (publico/index.html y src/index.js).
+const TIO_PLANTILLA = /tioiphonero\.com\.py\/.*\/(semi)?nuevo-v\d+-[^/]*$/i;
 async function foto(url, ctx) {
   let origen;
   try { origen = new URL(url.searchParams.get("u") || ""); } catch { return new Response("Falta la foto", { status: 400 }); }
@@ -109,6 +112,18 @@ async function foto(url, ctx) {
   }, cf: { cacheTtl: 604800 } });
   const tipo = r.headers.get("Content-Type") || "";
   if (!r.ok || !tipo.startsWith("image/")) return new Response("No se pudo traer la foto", { status: 502 });
+  // ?r=0.76: se muestra solo la parte de arriba de la foto (las fotos con plantilla de un proveedor
+  // traen su logo abajo). Se arma un SVG con la foto adentro, así funciona en cualquier navegador.
+  const r0 = Number(url.searchParams.get("r"));
+  if (r0 >= 0.4 && r0 < 1) {
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    const alto = Math.round(1000 * r0), dato = `data:${tipo.split(";")[0]};base64,${btoa(bin)}`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="${alto}" viewBox="0 0 1000 ${alto}"><image width="1000" height="1000" preserveAspectRatio="xMidYMin slice" href="${dato}" xlink:href="${dato}"/></svg>`;
+    const rs = new Response(svg, { headers: { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=604800", "Access-Control-Allow-Origin": "*", "Cross-Origin-Resource-Policy": "cross-origin" } });
+    ctx.waitUntil(cache.put(clave, rs.clone()));
+    return rs;
+  }
   const resp = new Response(r.body, { headers: { "Content-Type": tipo, "Cache-Control": "public, max-age=604800", "Access-Control-Allow-Origin": "*", "Cross-Origin-Resource-Policy": "cross-origin" } });
   ctx.waitUntil(cache.put(clave, resp.clone()));
   return resp;
@@ -222,7 +237,7 @@ export default {
     if (url.pathname === "/revisar-fotos") {
       const d = Number(url.searchParams.get("d") || 0), cat = await leerCatalogoTiendas(env);
       const items = cat.items.filter((i) => Math.floor(i.id / 1e7) === d && i.f);
-      const prox = (f) => FOTOS_PERMITIDAS.includes(new URL(f).hostname) ? "/foto?u=" + encodeURIComponent(f) : f;
+      const prox = (f) => FOTOS_PERMITIDAS.includes(new URL(f).hostname) ? "/foto?" + (TIO_PLANTILLA.test(f) ? "r=0.76&" : "") + "u=" + encodeURIComponent(f) : f;
       const html = `<!doctype html><meta name="robots" content="noindex"><style>body{margin:0;font:11px sans-serif;display:grid;grid-template-columns:repeat(10,1fr);gap:2px}div{border:1px solid #ccc}img{width:100%;aspect-ratio:1;object-fit:contain;display:block}</style>`
         + items.map((i) => `<div><img src="${prox(i.f)}" loading="eager"><b>${i.id % 1e7}</b> ${String(i.f).split("/").pop().slice(0, 28).replace(/[<&"]/g, "")}</div>`).join("");
       return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });

@@ -2437,7 +2437,9 @@ const COMBINA = {
   celulares: ["celulares", "audio", "tecno"], iphone: ["iphone", "audio", "tecno"], "celulares-mas": ["celulares-mas", "audio", "tecno"],
 };
 const FOTOS_POR_MOTOR = ["seiva.com.py", "tioiphonero.com.py"];   // webs que no dejan mostrar sus fotos directo: pasan por el motor
-const fotoUrl = (f) => FOTOS_POR_MOTOR.some((b) => f.includes(b)) ? MOTOR + "/foto?u=" + encodeURIComponent(f) : f;
+// Fotos con plantilla de un proveedor (su logo abajo): el motor muestra solo la parte de arriba (sin el logo)
+const FOTO_PLANTILLA = /tioiphonero\.com\.py\/.*\/(semi)?nuevo-v\d+-[^/]*$/i;
+const fotoUrl = (f) => FOTOS_POR_MOTOR.some((b) => f.includes(b)) ? MOTOR + "/foto?" + (FOTO_PLANTILLA.test(f) ? "r=0.76&" : "") + "u=" + encodeURIComponent(f) : f;
 
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
