@@ -1927,6 +1927,8 @@ body.tcc-modal-open { overflow: hidden; }
 .menu-lat .cats-lat .cat { display: flex; width: 100%; justify-content: flex-start; border-radius: 10px; box-shadow: none; padding: 9px 10px; font-size: 14.5px; gap: 10px; border: 1px solid transparent; background: none; cursor: pointer; }
 .menu-lat .cats-lat .cat:hover { background: #f1f5f9; }
 .menu-lat .cats-lat .cat[aria-pressed="true"] { background: #eff6ff; border-color: #bfdbfe; font-weight: 700; }
+.menu-lat .cats-lat .cat[aria-pressed="true"], .menu-lat .cats-lat .cat[aria-pressed="true"] span { color: var(--navy) !important; }
+.menu-lat .cats-lat .cat[aria-pressed="true"] small { color: var(--muted) !important; }
 .menu-lat .cats-lat .cat small { margin-left: auto; color: var(--muted); font-weight: 600; }
 .menu-lat .cats-lat .cat > span:last-child { display: flex; flex: 1; gap: 8px; }
 .menu-lat .links-lat { display: grid; gap: 2px; }
@@ -2434,7 +2436,7 @@ const COMBINA = {
   movilidad: ["movilidad", "tecno"], hogar: ["hogar", "regalos"], mascotas: ["mascotas"], bebe: ["bebe", "piel"], regalos: ["regalos", "perfumes"], bebidas: ["bebidas", "regalos"], gamer: ["gamer", "consolas", "audio"], consolas: ["gamer", "consolas"], notebooks: ["notebooks", "tecno", "gamer"],
   celulares: ["celulares", "audio", "tecno"], iphone: ["iphone", "audio", "tecno"], "celulares-mas": ["celulares-mas", "audio", "tecno"],
 };
-const FOTOS_POR_MOTOR = ["seiva.com.py"];
+const FOTOS_POR_MOTOR = ["seiva.com.py", "tioiphonero.com.py"];   // webs que no dejan mostrar sus fotos directo: pasan por el motor
 const fotoUrl = (f) => FOTOS_POR_MOTOR.some((b) => f.includes(b)) ? MOTOR + "/foto?u=" + encodeURIComponent(f) : f;
 
 const $ = (s) => document.querySelector(s);
