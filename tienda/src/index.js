@@ -86,7 +86,7 @@ function origenDe(url) {
   return r || (q.has("fbclid") ? "FB" : q.has("ttclid") ? "TT" : q.has("gclid") ? "GG" : "");
 }
 
-const CATS = { longevidad: "Salud", fitness: "Fitness", gym: "Hombre", piel: "Skincare y belleza", cabello: "Cabello", perfumes: "Perfumes", audio: "Audio", tv: "TV y streaming", tecno: "Tecnología", auto: "Auto", movilidad: "Movilidad eléctrica", hogar: "Hogar y tereré", mascotas: "Mascotas", bebe: "Bebé", regalos: "Regalos", bebidas: "Bebidas (+18)", consolas: "Consolas", notebooks: "Notebooks", gamer: "Gamer" };
+const CATS = { celulares: "Celulares baratos", iphone: "iPhone", "celulares-mas": "Celulares +1 millón", longevidad: "Salud", fitness: "Fitness", gym: "Hombre", piel: "Skincare y belleza", cabello: "Cabello", perfumes: "Perfumes", audio: "Audio", tv: "TV y streaming", tecno: "Tecnología", auto: "Auto", movilidad: "Movilidad eléctrica", hogar: "Hogar y tereré", mascotas: "Mascotas", bebe: "Bebé", regalos: "Regalos", bebidas: "Bebidas (+18)", consolas: "Consolas", notebooks: "Notebooks", gamer: "Gamer" };
 const WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.3-1.3A10 10 0 1 0 12 2zm5.1 13.9c-.2.6-1.2 1.2-1.7 1.2-.4.1-1 .1-1.6-.1-.4-.1-.8-.3-1.4-.5-2.5-1.1-4.1-3.6-4.2-3.8-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.1.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.7-.1 1.3z"/></svg>';
 
 function paginaProducto(k, url, desc) {
@@ -94,7 +94,8 @@ function paginaProducto(k, url, desc) {
   const link = `${url.origin}/p/${id}`;
   const fotos = (k.fotos || []).filter((f) => /^https?:/.test(f)).map((f) => /(seiva|tioiphonero)\.com\.py/.test(f) ? `${MOTOR}/foto?u=${encodeURIComponent(f)}` : f);
   const titulo = `${k.nombre} — ${gs(k.precio)}`;
-  const resumen = k.suelto ? `N° ${id} · Original, entregado sellado. Envío a todo el Paraguay.` : `N° ${id} · Incluye: ${(k.productos || []).join(", ")}. Envío a todo el Paraguay.`;
+  const usado = /seminuevo/i.test(k.nombre || "");
+  const resumen = k.suelto ? `N° ${id} · ${usado ? "Seminuevo: usado, revisado y funcionando" : "Original, entregado sellado"}. Envío a todo el Paraguay.` : `N° ${id} · Incluye: ${(k.productos || []).join(", ")}. Envío a todo el Paraguay.`;
   const msg = [`¡Hola! Lo quiero:`, `🛍️ N° ${id} · ${k.nombre} — ${gs(k.precio)}`, `🔗 ${link}`, mas18 ? "🔞 Soy mayor de edad" : "", "¿Me confirmás el envío a mi zona?", `Ref. WEB${origen ? "-" + origen : ""}-${id}`].filter(Boolean).join("\n");
   const wa = "https://wa.me/595992500100?text=" + encodeURIComponent(msg);
   // Compra mínima de la tienda (150.000 Gs): si el producto solo no llega, "Lo quiero" lo suma al pedido en la tienda
@@ -107,7 +108,7 @@ function paginaProducto(k, url, desc) {
     : "Te abre WhatsApp con el pedido ya escrito. Te confirmamos el envío antes de que pagues.";
   const tienda = "/" + (origen ? `?r=${encodeURIComponent(origen)}` : "");
   const incluye = !k.suelto && (k.productos || []).length ? `<h2>Este kit trae</h2><ul class="inc">${k.productos.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : "";
-  const texto = desc ? `<h2>Descripción</h2><p class="desc">${esc(desc).replace(/\n/g, "<br>")}</p>` : `<p class="desc">${esc(CATS[k.categoria] || "Producto")} · original, entregado sellado.</p>`;
+  const texto = desc ? `<h2>Descripción</h2><p class="desc">${esc(desc).replace(/\n/g, "<br>")}</p>` : `<p class="desc">${esc(CATS[k.categoria] || "Producto")} · ${/seminuevo/i.test(k.nombre || "") ? "seminuevo: usado, revisado y funcionando" : "original, entregado sellado"}.</p>`;
   return `<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(titulo)} · Tu Centro de Compras</title>

@@ -2672,7 +2672,7 @@ function renderGrid() {
       <div class="body">
         <span class="stickers">${tipoSticker(k)}${k.badge && k.badge !== "Producto" ? `<span class="sticker">${esc(k.badge)}</span>` : ""}</span>
         <h3>${esc(k.name)}</h3>
-        <p class="kit-description">${k.suelto ? esc(CATS[k.cat]?.[1] || "Producto original") + " · original, entregado sellado." : "Incluye: " + esc(k.items.join(", ")) + "."}</p>
+        <p class="kit-description">${k.suelto ? esc(CATS[k.cat]?.[1] || "Producto original") + (/seminuevo/i.test(k.name) ? " · seminuevo: usado, revisado y funcionando." : " · original, entregado sellado.") : "Incluye: " + esc(k.items.join(", ")) + "."}</p>
         <button class="tcc-details-trigger" type="button" data-tcc-detail="${k.id}">${k.suelto ? "Ver descripción" : "Ver qué incluye y descripción"} <span aria-hidden="true">›</span></button>
         <div class="buy">
           <div class="tcc-price-stack">
@@ -2735,7 +2735,7 @@ function productosDe(k) {
 function pintarDetalle() {
   if (!activeKit) return;
   const k = activeKit, ps = productosDe(k);
-  $("#tccDetailIncludes").innerHTML = ps.map((p) => `<li><b>${esc(p.n)}</b>${p.d ? `<p>${esc(p.d)}</p>` : `<p class="cargando">${detalle ? "Producto original, entregado sellado." : "Cargando descripción…"}</p>`}</li>`).join("");
+  $("#tccDetailIncludes").innerHTML = ps.map((p) => `<li><b>${esc(p.n)}</b>${p.d ? `<p>${esc(p.d)}</p>` : `<p class="cargando">${detalle ? (/seminuevo/i.test(p.n) ? "Seminuevo: usado, revisado y funcionando." : "Producto original, entregado sellado.") : "Cargando descripción…"}</p>`}</li>`).join("");
 }
 function updateDetailText() {
   const count = track.querySelectorAll(".slide").length;
