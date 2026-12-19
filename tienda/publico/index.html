@@ -2496,6 +2496,7 @@ function setKits(list, enVivo = false) {
   if (cat !== "todos" && !listaDe(cat, "").length) cat = "todos";
   renderCats(); renderGrid(); renderCart();
   if (enVivo && !setKits.vivoPintado) { setKits.vivoPintado = 1; popVistos = new Set(); popPintar(false); }
+  if (enVivo && !linkAplicado) setTimeout(() => aplicarLinkAnuncio(true), 0);
   if (enVivo && agregarPendiente) setTimeout(aplicarAgregar, 0);
   if (!enVivo) return;
   // con los precios y fotos del momento: se actualiza el detalle abierto o se abre el del link
@@ -3310,10 +3311,13 @@ $("#popOtros").onclick = () => { popPausa = Date.now() + 8000; popPintar(true); 
 
 // ---------- links de anuncio a una categoría: tucentrodecompras…/?cat=perfumes (o ?modo=kits / ?modo=regalos) ----------
 let linkAplicado = false;
-function aplicarLinkAnuncio() {
-  if (linkAplicado) return; linkAplicado = true;
+// Si la categoría todavía no está en la copia de respaldo (ej. iPhone), se aplica cuando llegan los datos en vivo.
+function aplicarLinkAnuncio(enVivo) {
+  if (linkAplicado) return;
   const u = new URLSearchParams(location.search), c = u.get("cat"), m = u.get("modo");
   if (m && MODOS[m]) modo = m;
+  if (c && !enVivo && !listaDe(c, "").length) { if (m) { renderCats(); renderGrid(); } return; }
+  linkAplicado = true;
   if (c && (CATS[c] || PARA[c]) && listaDe(c, "").length) {
     pedirEdad(c === "bebidas", () => { cat = c; visibleLimit = PAGE_SIZE; renderCats(); renderGrid(); requestAnimationFrame(() => $("#modos").scrollIntoView({ block: "start" })); });
   } else if (m) { renderCats(); renderGrid(); }
