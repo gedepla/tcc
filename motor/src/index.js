@@ -218,6 +218,15 @@ export default {
       const ejemplos = ultimas.map((c) => KITS.find((k) => k.items.length === 1 && k.items[0][0] === c)?.id).filter(Boolean);
       return Response.json({ ...r, ejemplos }, { headers: { ...CORS, "Cache-Control": "no-store" } });
     }
+    // Revisión de fotos (temporal, sin nombres de tiendas): grilla de las fotos de una tienda por dígito
+    if (url.pathname === "/revisar-fotos") {
+      const d = Number(url.searchParams.get("d") || 0), cat = await leerCatalogoTiendas(env);
+      const items = cat.items.filter((i) => Math.floor(i.id / 1e7) === d && i.f);
+      const prox = (f) => FOTOS_PERMITIDAS.includes(new URL(f).hostname) ? "/foto?u=" + encodeURIComponent(f) : f;
+      const html = `<!doctype html><meta name="robots" content="noindex"><style>body{margin:0;font:11px sans-serif;display:grid;grid-template-columns:repeat(10,1fr);gap:2px}div{border:1px solid #ccc}img{width:100%;aspect-ratio:1;object-fit:contain;display:block}</style>`
+        + items.map((i) => `<div><img src="${prox(i.f)}" loading="eager"><b>${i.id % 1e7}</b> ${String(i.f).split("/").pop().slice(0, 28).replace(/[<&"]/g, "")}</div>`).join("");
+      return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+    }
     if (url.pathname === "/tiendas-estado") return Response.json(await estadoAnonimo(env), { headers: { "Cache-Control": "no-store" } });
     if (url.pathname === "/tiendas") {
       if (!env.CLAVE || url.searchParams.get("clave") !== env.CLAVE) return new Response("Clave incorrecta", { status: 401 });
