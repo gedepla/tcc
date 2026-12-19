@@ -58,7 +58,7 @@ export const CONFIG = {
   // gratis permite ~50 consultas por corrida y el motor ya usa casi todas.
   // 10 páginas por corrida = ~600 cada 6 horas para ~430 páginas de listados: todo se relee en menos de 6 horas.
   // Un producto cuya página no se leyó en las últimas "vigenciaHoras" sale solo de la web.
-  tiendas: { paginasPorCorrida: 10, vigenciaHoras: 6, topeCelular: 1000000 },   // celulares: precio final máximo (Gs)
+  tiendas: { paginasPorCorrida: 10, vigenciaHoras: 6, topeCelular: 1000000 },   // celulares: hasta este precio final (inclusive) van a "Celulares baratos"; más caros, a "Celulares +1 millón"
 
   // Gestión de las tiendas de Ciudad del Este: cada compra allá lleva gestión y envío, que el cliente no ve aparte.
   // Se suma al precio final (ya con IVA): lo que en la tienda cuesta "desde" o más lleva "monto" (35.000);

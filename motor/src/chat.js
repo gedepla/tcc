@@ -15,7 +15,7 @@ const WHATSAPP = "0992 500 100";
 const CATEGORIAS = {
   longevidad: "Salud y vitaminas", audio: "Audio (auriculares, parlantes)", tv: "TV y streaming", auto: "Auto",
   movilidad: "Scooters, motos y bicis eléctricas", fitness: "Fitness y gym (proteínas, suplementos, accesorios)", gym: "Hombre",
-  piel: "Belleza y cuidado de la piel", cabello: "Cabello", perfumes: "Perfumes", tecno: "Tecnología", celulares: "Celulares baratos",
+  piel: "Belleza y cuidado de la piel", cabello: "Cabello", perfumes: "Perfumes", tecno: "Tecnología", celulares: "Celulares baratos (hasta 1.000.000 Gs)", iphone: "iPhone", "celulares-mas": "Celulares de más de 1.000.000 Gs",
   hogar: "Hogar y tereré", mascotas: "Mascotas", bebe: "Bebé", regalos: "Regalos",
 };
 const CERCA = ["Ciudad del Este", "Presidente Franco", "Hernandarias", "Minga Guazú"];
@@ -49,7 +49,9 @@ const PISTAS = {
   fitness: ["gym", "gimnasio", "entren", "musculo", "proteina", "whey", "creatina", "fitness", "deporte", "correr", "pre entreno", "bajar de peso", "adelgaz", "dieta"],
   gym: ["hombre", "gym", "papa", "novio", "esposo", "barba", "testosterona"],
   longevidad: ["salud", "vitamina", "energia", "cansancio", "defensas", "dormir", "memoria", "articulacion", "colageno", "omega", "abuelo", "abuela"],
-  celulares: ["celular", "telefono", "smartphone", "movil"],
+  celulares: ["celular", "telefono", "smartphone", "movil", "samsung", "xiaomi", "redmi", "motorola", "honor", "hotwav", "infinix", "realme", "tecno", "itel", "blackview", "doogee"],
+  "celulares-mas": ["celular", "telefono", "smartphone", "movil", "samsung", "galaxy", "xiaomi", "redmi", "poco", "motorola", "honor", "infinix", "realme", "pixel"],
+  iphone: ["iphone", "apple", "ios"],
   tecno: ["tecno", "celular", "cargador", "auricular", "parlante", "cable", "reloj", "smart", "router", "internet", "camara", "computadora"],
   hogar: ["hogar", "casa", "cocina", "terere", "mate", "termo", "jarra", "limpieza"],
   mascotas: ["perro", "gato", "mascota", "cachorro"],

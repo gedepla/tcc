@@ -28,6 +28,8 @@ export const FICHAS = {
   "Atlántico Shop": { web: "https://www.atlanticoshop.com.py/", whatsapp: "595993439300", telefono: "(061) 502 162", direccion: "Regimiento Piribebuy casi Adrián Jara, Galería Jebai Center, 1er y 3er piso", ciudad: null,
     nota: "Su web no dice la ciudad (por la calle y el teléfono 061 sería Ciudad del Este).", fuente: "https://www.atlanticoshop.com.py/index.php?route=information/contact" },
   "Elegancia Company": { web: "https://www.eleganciacompany.com/", whatsapp: "595973668033", telefono: "+595 973 668033 (ventas online)", direccion: "Av. Adrián Jara, Edificio Victoria", ciudad: "Ciudad del Este", fuente: "https://www.eleganciacompany.com/contact" },
+  "Tío Iphonero": { web: "https://tioiphonero.com.py/", whatsapp: "595976500020", telefono: "0976 500 020 (WhatsApp central)", direccion: "Barrio Los Laureles", ciudad: "Asunción",
+    nota: "Lun a vie 9:30 a 18:30, sáb 9:30 a 16:00. Delivery propio en Asunción y Central; también retiro en tienda.", fuente: "https://tioiphonero.com.py/contacto/" },
   "Angeles Sex Shop": { web: "https://angelescdesexshop.com.py/", whatsapp: "595973432261", telefono: "(0973) 432 261", direccion: null, ciudad: "Ciudad del Este", nota: "Su web no muestra la dirección. Tiene otra sucursal en Hernandarias.", fuente: "https://angelescdesexshop.com.py/" },
 };
 export const fichaDe = (prov) => FICHAS[prov] || { web: null, whatsapp: null, telefono: null, direccion: null, ciudad: null, nota: "No tengo los datos de esta tienda." };

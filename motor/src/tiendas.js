@@ -26,6 +26,8 @@ export const TIENDAS_NUEVAS = {
   atlantico:  { digito: 5, nombre: "Atlántico Shop", web: "atlanticoshop.com.py" },
   elegancia:  { digito: 6, nombre: "Elegancia Company", web: "eleganciacompany.com" },
   mega:       { digito: 7, nombre: "Mega Eletrônicos", web: "megaeletronicos.com" },
+  // Tío Iphonero (Asunción, no CDE): WooCommerce; se lee su API pública de la tienda (JSON, 100 por página)
+  tio:        { digito: 1, nombre: "Tío Iphonero", web: "tioiphonero.com.py" },
 };
 const porDigito = Object.fromEntries(Object.entries(TIENDAS_NUEVAS).map(([t, v]) => [v.digito, t]));
 export const tiendaDeId = (id) => porDigito[Math.floor(Number(id) / 1e7)] || null;
@@ -39,6 +41,8 @@ const SX = (cat, ruta, paginas) => ({ tienda: "sax", cat, paginas, url: (n) => `
 const AT = (cat, ruta, paginas) => ({ tienda: "atlantico", cat, paginas, url: (n) => `https://atlanticoshop.com.py/${ruta}${ruta.includes("?") ? "&" : "?"}limit=100&page=${n}` });
 // Mega: 45 productos por página. Sin "order_by": su robots.txt pide no usar el orden por precio.
 const MG = (cat, ruta, paginas) => ({ tienda: "mega", cat, paginas, url: (n) => `https://megaeletronicos.com/producto/categoria/${ruta}${n > 1 ? "?page=" + n : ""}` });
+// Tío Iphonero: la categoría "celulares" incluye todas las marcas (iPhones nuevos y seminuevos también)
+const TI = (cat, ruta, paginas) => ({ tienda: "tio", cat, paginas, url: (n) => `https://tioiphonero.com.py/wp-json/wc/store/v1/products?category=${ruta}&per_page=100&page=${n}` });
 const EL = (cat, menu, paginas) => ({ tienda: "elegancia", cat, paginas, url: (n) => `https://www.eleganciacompany.com/productos?menu_id=${menu}${n > 1 ? "&page=" + n : ""}` });
 
 export const LISTADOS = {
@@ -59,8 +63,9 @@ export const LISTADOS = {
   "elegancia|nicho": EL("perfumes", "nicho", 40),
   "elegancia|cosmeticos": EL("piel", "cosmeticos", 30),
   "elegancia|maquillaje": EL("piel", "maquillaje", 30),
-  // Celulares: solo los que se venden hasta CONFIG.tiendas.topeCelular (con IVA y ganancia)
+  // Celulares: todos. Al armar el catálogo se reparten en tres secciones (ver seccionCelular)
   "mega|celulares": MG("celular", "celular/110101", 17),
+  "tio|celulares": TI("celular-todo", "celulares", 3),
 };
 
 // ---------- Filtros ----------
@@ -97,6 +102,7 @@ export function clasificar(nombre, cat) {
   if (!n || ARABES.test(n) || NO_SELLADO.test(n) || GRANDE.test(n)) return null;
   let c = cat;
   if (c === "celular") return ES_CELULAR.test(n) && !ACCESORIO_CEL.test(n) ? "celulares" : null;
+  if (c === "celular-todo") return /^\s*(funda|estuche|cargador|cable|vidrio|pel[ií]cula|auricular|capa)\b/i.test(n) ? null : "celulares";
   if (c === "auto") {
     if (ANTEOJOS.test(n)) return null;
     c = ES_PERFUME.test(n) ? "perfumes" : "piel";
@@ -219,6 +225,18 @@ export const LECTORES = {
         stock: !!costo && !/esgotado|agotado|sem estoque|sin stock|indispon/i.test(t.texto), foto: t.fotos[0] || null, url: t.url };
     });
   },
+  // Tío Iphonero (API de WooCommerce): precio de contado/transferencia en guaraníes, stock real
+  async tio(r) {
+    const lista = await r.json();
+    if (!Array.isArray(lista)) throw new Error("Tío Iphonero: respuesta inesperada");
+    return lista.map((p) => {
+      const pr = p.prices || {}, div = 10 ** (Number(pr.currency_minor_unit) || 0);
+      const gs = pr.currency_code === "PYG" ? Math.round(Number(pr.price) / div) : pr.currency_code === "USD" ? usdAGs(Number(pr.price) / div) : 0;
+      const img = (p.images || [])[0] || {};
+      return { ref: String(p.id || ""), nombre: limpio(String(p.name || "").replace(/<[^>]+>/g, " ")).replace(/\s+[–-]\s+(Nuevo|Seminuevo|Outlet)\s*$/i, " ($1)"),
+        costo: gs, stock: p.is_in_stock !== false && p.is_purchasable !== false, foto: img.src || img.thumbnail || null, url: p.permalink || "" };
+    });
+  },
   // Elegancia: "US$ 30.00 SIN IVA" (se suma el IVA al costo) o "No Disponible"
   async elegancia(r, base) {
     return tarjetas(await r.text(), base, (u) => (u.match(/eleganciacompany\.com\/productos\/[^/?#]+\/(\d+)/) || [])[1] || null).map((t) => {
@@ -238,7 +256,7 @@ export async function leerListado(fetchFn, clave, n) {
   let r;
   // redirect "manual": si una web redirige en círculo, Cloudflare cuenta cada salto como un pedido
   // y se acaba el cupo de la corrida (≈50). Así cada página gasta un solo pedido y el error dice adónde manda.
-  try { r = await fetchFn(url, { signal: ctl.signal, redirect: "manual", headers: { "User-Agent": UA, Accept: L.tienda === "cellshop" ? "application/json" : "text/html", "Accept-Language": "es-PY,es;q=0.9" } }); }
+  try { r = await fetchFn(url, { signal: ctl.signal, redirect: "manual", headers: { "User-Agent": UA, Accept: L.tienda === "cellshop" || L.tienda === "tio" ? "application/json" : "text/html", "Accept-Language": "es-PY,es;q=0.9" } }); }
   finally { clearTimeout(tm); }
   if (r.status >= 300 && r.status < 400) {
     const destino = r.headers?.get?.("location") || "";
@@ -253,7 +271,6 @@ export async function leerListado(fetchFn, clave, n) {
     if (!p.ref || !/^\d+$/.test(p.ref) || num >= 1e7) continue;
     const cat = clasificar(p.nombre, L.cat);
     if (!cat || !p.stock || !(p.costo >= (CONFIG.precioMinimoProducto || 0))) continue;
-    if (L.cat === "celular" && precioDeVenta(p.costo, cat, L.tienda) > (CONFIG.tiendas?.topeCelular || Infinity)) continue;
     items.push({ id: T.digito * 1e7 + num, t: L.tienda, r: p.ref, n: p.nombre.slice(0, 140), k: cat, c: p.costo, f: p.foto, u: p.url });
   }
   return { leidos: crudos.length, items };
@@ -328,6 +345,14 @@ export async function leerCatalogoTiendas(env, ahora = Date.now()) {
   return catalogo;
 }
 
+// Celulares en tres secciones (pedido de Gerardo, 19/12/2026): iPhone aparte; el resto según el precio
+// que ve el cliente: hasta CONFIG.tiendas.topeCelular (1.000.000 inclusive) = "Celulares baratos", más = "celulares-mas".
+export function seccionCelular(it, precio) {
+  if (!["celulares", "iphone", "celulares-mas"].includes(it.k)) return it.k;
+  if (/\biphone\b/i.test(it.n)) return "iphone";
+  return precio <= (CONFIG.tiendas?.topeCelular || 1000000) ? "celulares" : "celulares-mas";
+}
+
 // Junta lo vigente (leído en las últimas 6 horas), sin repetir, con el precio de venta.
 export function catalogoTiendas(paginas, ahora = Date.now()) {
   const porId = new Map();
@@ -339,7 +364,7 @@ export function catalogoTiendas(paginas, ahora = Date.now()) {
     r.paginasAlDia++;
     for (const it of p.items || []) { const ya = porId.get(it.id); if (!ya || ya.ts < p.ts) porId.set(it.id, { ...it, ts: p.ts }); }
   }
-  const items = [...porId.values()].map((it) => ({ ...it, precio: precioDeVenta(it.c, it.k, it.t) })).sort((a, b) => a.id - b.id);
+  const items = [...porId.values()].map((it) => { const precio = precioDeVenta(it.c, it.k, it.t); return { ...it, k: seccionCelular(it, precio), precio }; }).sort((a, b) => a.id - b.id);
   for (const it of items) resumen[it.t].productos++;
   return { actualizado: new Date(ahora).toISOString(), items, resumen };
 }

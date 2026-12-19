@@ -1906,6 +1906,86 @@ body.tcc-modal-open { overflow: hidden; }
 .edad18-caja p { margin: 0 0 18px; color: var(--ink-2); font-size: 14.5px; }
 .edad18-si { width: 100%; border: 0; border-radius: 12px; padding: 14px; background: var(--navy); color: #fff; font: 800 16px Inter, sans-serif; cursor: pointer; }
 .edad18-no { margin-top: 12px; border: 0; background: none; color: var(--muted); font: 600 14px Inter, sans-serif; text-decoration: underline; cursor: pointer; }
+
+/* ===== Menú lateral de categorías (en el celular reemplaza la grilla de botones) ===== */
+.menu-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none; border: 1.5px solid rgba(255,255,255,.3); border-radius: 10px; background: rgba(255,255,255,.08); color: #fff; cursor: pointer; padding: 0; }
+.menu-btn svg { width: 22px; height: 22px; }
+.menu-btn:hover { background: rgba(255,255,255,.16); }
+.brand-fila { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.menu-lat-fondo { position: fixed; inset: 0; z-index: 80; background: rgba(9, 23, 44, .55); }
+.menu-lat { position: fixed; top: 0; bottom: 0; left: 0; z-index: 81; width: min(86vw, 340px); background: #fff; color: var(--ink); display: flex; flex-direction: column; box-shadow: 8px 0 30px rgba(2, 8, 23, .3); transform: translateX(-102%); transition: transform .22s ease; }
+.menu-lat.abierto { transform: none; }
+.menu-lat-cab { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: var(--navy); color: #fff; }
+.menu-lat-cab b { font: 800 17px "Plus Jakarta Sans", Inter, sans-serif; }
+.menu-lat-cerrar { border: 0; background: rgba(255,255,255,.12); color: #fff; width: 36px; height: 36px; border-radius: 10px; font-size: 20px; cursor: pointer; }
+.menu-lat-cuerpo { overflow-y: auto; padding: 10px 10px 24px; flex: 1; }
+.menu-lat h4 { margin: 12px 4px 6px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.menu-lat .modo-lat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.menu-lat .modo-lat button { border: 1.5px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 4px; font: 700 12px Inter, sans-serif; color: var(--ink); cursor: pointer; }
+.menu-lat .modo-lat button[aria-selected="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.menu-lat .cats-lat { display: grid; gap: 4px; }
+.menu-lat .cats-lat .cat { display: flex; width: 100%; justify-content: flex-start; border-radius: 10px; box-shadow: none; padding: 9px 10px; font-size: 14.5px; gap: 10px; border: 1px solid transparent; background: none; cursor: pointer; }
+.menu-lat .cats-lat .cat:hover { background: #f1f5f9; }
+.menu-lat .cats-lat .cat[aria-pressed="true"] { background: #eff6ff; border-color: #bfdbfe; font-weight: 700; }
+.menu-lat .cats-lat .cat small { margin-left: auto; color: var(--muted); font-weight: 600; }
+.menu-lat .cats-lat .cat > span:last-child { display: flex; flex: 1; gap: 8px; }
+.menu-lat .links-lat { display: grid; gap: 2px; }
+.menu-lat .links-lat a { padding: 9px 10px; border-radius: 10px; color: var(--ink); text-decoration: none; font-size: 14.5px; }
+.menu-lat .links-lat a:hover { background: #f1f5f9; }
+.cats-abrir { display: none; width: 100%; align-items: center; gap: 8px; margin: 0 0 10px; padding: 9px 12px; border: 1.5px solid var(--line-strong); border-radius: 12px; background: #fff; color: var(--ink); font: 700 14px Inter, sans-serif; cursor: pointer; text-align: left; }
+.cats-abrir b { color: var(--blue); }
+.cats-abrir i { margin-left: auto; font-style: normal; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+/* Marcas de celulares */
+.marcas-cel { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 12px; padding: 2px 0; }
+.marcas-cel::-webkit-scrollbar { display: none; }
+.marcas-cel button { flex: 0 0 auto; border: 1.5px solid var(--line-strong); background: #fff; color: var(--ink); border-radius: 999px; padding: 6px 12px; font: 700 13px Inter, sans-serif; cursor: pointer; }
+.marcas-cel button small { color: var(--muted); font-weight: 600; margin-left: 3px; }
+.marcas-cel button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.marcas-cel button[aria-pressed="true"] small { color: #cbd5e1; }
+@media (max-width: 820px) {
+  .cats { display: none !important; }
+  .cats-abrir { display: flex; }
+  .header-sub { display: none; }
+}
+/* Celular: arriba solo lo justo (menú, logo, buscador y pedido en una fila) para ver productos al abrir */
+@media (max-width: 640px) {
+  .header-main { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; padding-block: 8px; }
+  .nav-search { grid-column: auto; order: 0; }
+  .brand-words { display: none; }
+  .brand-mark { width: 32px; height: 32px; }
+  .menu-btn { width: 36px; height: 36px; }
+  .brand-fila { gap: 6px; }
+  .nav-search input { height: 38px; font-size: 16px; padding-right: 40px; }
+  .nav-search .modo-ia { top: 4px; bottom: 4px; padding: 0 8px; }
+  .search-icon { transform: scale(.85); }
+  .cartbtn { height: 38px; padding: 0 10px; gap: 5px; }
+  .cartbtn span { display: none; }
+  .aviso-minimo { padding: 5px 10px; font-size: 12.5px; }
+  .aviso-minimo b { font-size: 13px; }
+  .aviso-minimo span { display: none; }
+  .premium-hero { display: none; }
+  /* Vitrina: de a tres, más chica, rota sola */
+  .popurri { padding: 8px 0 10px; }
+  .pop-cab { margin-bottom: 6px; align-items: center; }
+  .pop-cab h2 { font-size: 15px; }
+  .pop-cab p, .pop-confianza { display: none; }
+  .pop-otros { padding: 4px 10px; font-size: 11.5px; }
+  .pop-lista { grid-auto-columns: calc((100% - 12px) / 3); gap: 6px; overflow: hidden; }
+  .pop-item { border-radius: 10px; }
+  .pop-foto { padding: 4px; }
+  .pop-txt { padding: 0 6px 6px; gap: 2px; }
+  .pop-cat { display: none; }
+  .pop-nom { font-size: 11px; min-height: 2.6em; }
+  .pop-precio { font-size: 12.5px; }
+  .pop-pedir { height: 28px; font-size: 11px; border-radius: 8px; gap: 4px; }
+  .pop-pedir svg { width: 12px; height: 12px; }
+  .store-area { padding-top: 12px; }
+  .catalog-header { margin-bottom: 8px; }
+  .catalog-header span, .armar-aviso, .modo small { display: none; }
+  .catalog-header h2 { font-size: 18px; }
+  .modos { margin-bottom: 8px; }
+  .modo { padding: 7px 6px; }
+}
 </style>
 </head>
 <body>
@@ -1924,6 +2004,8 @@ body.tcc-modal-open { overflow: hidden; }
 
 <header class="site-header">
   <div class="wrap header-main">
+    <div class="brand-fila">
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="Abrir menú de categorías" aria-controls="menuLat" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <a class="brand-lockup" href="#inicio" aria-label="TCC Tu Centro de Compras, inicio">
       <svg class="brand-mark" viewBox="0 0 64 64" role="img" aria-label="Logo TCC">
         <path d="M18 24v-6a14 14 0 0 1 28 0v6" fill="none" stroke="#60a5fa" stroke-width="5" stroke-linecap="round"/>
@@ -1935,6 +2017,7 @@ body.tcc-modal-open { overflow: hidden; }
       </svg>
       <span class="brand-words"><strong>T<span>C</span>C</strong><small>Tu Centro de <b>Compras</b></small></span>
     </a>
+    </div>
 
     <div class="nav-search">
       <button type="button" class="modo-ia" id="modoIA" aria-label="Modo IA: preguntale a Karrito">✦ <span>Modo IA</span></button>
@@ -1971,6 +2054,22 @@ body.tcc-modal-open { overflow: hidden; }
     </div>
   </div>
 </header>
+<div class="menu-lat-fondo" id="menuLatFondo" hidden></div>
+<aside class="menu-lat" id="menuLat" aria-label="Menú de categorías" aria-hidden="true" inert>
+  <div class="menu-lat-cab"><b>☰ Menú</b><button type="button" class="menu-lat-cerrar" id="menuLatCerrar" aria-label="Cerrar menú">✕</button></div>
+  <div class="menu-lat-cuerpo">
+    <h4>Ver</h4><div class="modo-lat" id="modoLat"></div>
+    <h4>Categorías</h4><div class="cats-lat" id="catsLat"></div>
+    <h4>Tienda</h4>
+    <nav class="links-lat">
+      <a href="#kits" data-abrir-karrito>🛒 Preguntale a Karrito (IA)</a>
+      <a href="#how">Cómo comprar</a>
+      <a href="#shipping">Envíos y pagos</a>
+      <a href="https://wa.me/595992500100" target="_blank" rel="noopener">💬 WhatsApp 0992 500 100</a>
+      <a href="/adultos">🔞 Sección +18</a>
+    </nav>
+  </div>
+</aside>
 <div class="aviso-minimo" role="note"><b>🛒 Compra mínima: Gs. 150.000</b><span>Con pedidos más chicos, el envío y la gestión te salen casi tan caros como el producto. Sumá productos hasta llegar al mínimo.</span></div>
 
 <section class="popurri" id="popurri" aria-label="Productos de la tienda">
@@ -2034,7 +2133,9 @@ body.tcc-modal-open { overflow: hidden; }
     <div class="modos" id="modos" role="tablist" aria-label="Productos o kits"></div>
     <p class="armar-aviso">✨ <b>Armá tu propio kit:</b> elegí los productos que quieras y te recomendamos con qué combinarlos.</p>
 
+    <button type="button" class="cats-abrir" id="catsAbrir" aria-controls="menuLat">☰ Categorías: <b id="catsActual">Todos</b><i id="catsCuantos"></i></button>
     <nav class="cats" id="cats" aria-label="Categorías"></nav>
+    <div class="marcas-cel" id="marcasCel" role="group" aria-label="Marcas" hidden></div>
 
     <div id="grid" class="grid"></div>
     <div id="loadMoreWrap" class="load-more-wrap" hidden>
@@ -2278,7 +2379,7 @@ const CENTRO = { lat: -25.5097, lng: -54.6111 }, RADIO_KM = 20;   // delivery in
 const PAGE_SIZE = 24;
 
 const CATS = {
-  vendidos: ["⭐", "Más vendidos"], celulares: ["📲", "Celulares baratos"], longevidad: ["💊", "Salud"], fitness: ["🏋️", "Fitness"], gym: ["💪", "Hombre"],
+  vendidos: ["⭐", "Más vendidos"], celulares: ["📲", "Celulares baratos"], iphone: ["🍎", "iPhone"], "celulares-mas": ["📳", "Celulares +1 millón"], longevidad: ["💊", "Salud"], fitness: ["🏋️", "Fitness"], gym: ["💪", "Hombre"],
   piel: ["🧴", "Skincare y belleza"], cabello: ["💇", "Cabello"], perfumes: ["🌸", "Perfumes"], audio: ["🎧", "Audio"],
   tv: ["📺", "TV y streaming"], tecno: ["📱", "Tecnología"], auto: ["🚗", "Auto"], movilidad: ["🛴", "Movilidad eléctrica"],
   hogar: ["🧉", "Hogar y tereré"], mascotas: ["🐶", "Mascotas"], bebe: ["🍼", "Bebé"], regalos: ["🎁", "Regalos"], bebidas: ["🥃", "Bebidas (+18)"], consolas: ["🕹️", "Consolas"], notebooks: ["💻", "Notebooks"], gamer: ["🎮", "Gamer"],
@@ -2299,7 +2400,7 @@ const ELLA_RE = /mujer|para ella|femenin|novia|yara|ameerat|jouri|bellissima|ali
 const EL_RE = /hombre|para el\b|masculin|novio\b|fakhar|salem|firas|sherif|pharaoh|faraon|unbeatable|whisky|barba|afeit/;
 const PAREJA_RE = /pareja|novios/;
 const BRINDIS_RE = /brindis|whisky|espumante|licor|vodka|\bgin\b|ginebra|vino|copa/;
-const UTIL_CATS = ["celulares", "tecno", "audio", "hogar", "auto", "gamer", "notebooks"];
+const UTIL_CATS = ["celulares", "iphone", "celulares-mas", "tecno", "audio", "hogar", "auto", "gamer", "notebooks"];
 const PARA = {
   todos: ["🎁", "Todos", () => true],
   novia: ["💝", "Para tu novia", (t) => ELLA_RE.test(t) || PAREJA_RE.test(t)],
@@ -2331,6 +2432,7 @@ const COMBINA = {
   longevidad: ["longevidad", "fitness", "gym"], fitness: ["fitness", "gym", "longevidad"], gym: ["gym", "fitness", "longevidad"],
   tecno: ["tecno", "audio", "tv"], audio: ["audio", "tecno"], tv: ["tv", "tecno", "audio"], auto: ["auto", "tecno"],
   movilidad: ["movilidad", "tecno"], hogar: ["hogar", "regalos"], mascotas: ["mascotas"], bebe: ["bebe", "piel"], regalos: ["regalos", "perfumes"], bebidas: ["bebidas", "regalos"], gamer: ["gamer", "consolas", "audio"], consolas: ["gamer", "consolas"], notebooks: ["notebooks", "tecno", "gamer"],
+  celulares: ["celulares", "audio", "tecno"], iphone: ["iphone", "audio", "tecno"], "celulares-mas": ["celulares-mas", "audio", "tecno"],
 };
 const FOTOS_POR_MOTOR = ["seiva.com.py"];
 const fotoUrl = (f) => FOTOS_POR_MOTOR.some((b) => f.includes(b)) ? MOTOR + "/foto?u=" + encodeURIComponent(f) : f;
@@ -2343,6 +2445,15 @@ let KITS = [], byId = {}, detalle = null;
 let mayor18 = false;
 try { mayor18 = sessionStorage.getItem("tcc18") === "si"; } catch (e) {}
 const oculto18 = (k) => k.cat === "bebidas" && !mayor18;
+// Celulares: se filtran también por marca (sale del nombre)
+const CATS_CEL = ["celulares", "iphone", "celulares-mas"];
+const MARCA_ALIAS = { redmi: "Xiaomi", poco: "Xiaomi", mi: "Xiaomi", galaxy: "Samsung", moto: "Motorola", apple: "iPhone", iphone: "iPhone", tecno: "Tecno", zte: "ZTE", tcl: "TCL", blu: "BLU", env: "ENV", mox: "MOX", hmd: "HMD" };
+function marcaDe(nombre) {
+  const w = String(nombre || "").replace(/^\s*(celular|smartphone|tel[eé]fono( celular| m[oó]vil)?)\s+/i, "").trim().split(/[\s/(]+/)[0] || "";
+  const n = normal(w); if (!n) return "";
+  return MARCA_ALIAS[n] || (w[0].toUpperCase() + w.slice(1).toLowerCase());
+}
+let marca = "";
 let cat = "todos", query = "", visibleLimit = PAGE_SIZE, searchTimer = null, cart = {};
 let modo = "sueltos";
 let gps = null, km = null;
@@ -2379,7 +2490,7 @@ let datosEnVivo = false;
 function setKits(list, enVivo = false) {
   if (!list.length) return;
   datosEnVivo = datosEnVivo || enVivo;
-  KITS = list.map((k) => ({ ...k, _s: normal(k.id + " " + k.name + " " + k.items.join(" ") + " " + (CATS[k.cat]?.[1] || "")) }));
+  KITS = list.map((k) => { const m = CATS_CEL.includes(k.cat) ? marcaDe(k.name) : ""; return { ...k, marca: m, _s: normal(k.id + " " + k.name + " " + k.items.join(" ") + " " + (CATS[k.cat]?.[1] || "") + (m ? " " + m + " celular celulares telefono" : "")) }; });
   byId = Object.fromEntries(KITS.map((k) => [String(k.id), k]));
   Object.keys(cart).forEach((id) => { if (!byId[id]) delete cart[id]; });
   if (cat !== "todos" && !listaDe(cat, "").length) cat = "todos";
@@ -2403,6 +2514,7 @@ function listaDe(c, q, m = modo) {
   let base = q ? KITS : KITS.filter((k) => enModo(k, m));   // al buscar se busca en todo (productos y kits)
   if (c !== "bebidas") base = base.filter((k) => !oculto18(k));   // +18: solo dentro de su sección, después de confirmar
   let l = c === "todos" ? base : c === "vendidos" ? base.filter((k) => k.destacado) : base.filter((k) => k.cat === c);
+  if (marca && c === cat && CATS_CEL.includes(c) && arguments.length < 4) l = l.filter((k) => k.marca === marca);
   if (!q) return c === "todos" && m === "sueltos" ? mezclar(l) : l;
   const num = q.replace(/^#|^(kit|n°|nro\.?|numero)\s*/, "");
   if (/^\d+$/.test(num)) return l.filter((k) => k.id === num).concat(l.filter((k) => k.id !== num && k.id.startsWith(num)));
@@ -2433,6 +2545,27 @@ function mezclar(l) {
   mezcla = { de: l.length + ":" + KITS.length, res }; return res;
 }
 function renderCats() {
+  renderCats0(); renderMenuLat(); renderMarcas();
+  const n = listaDe(cat, query).length, nom = modo === "regalos" && !query.trim() && PARA[cat] ? PARA[cat][1] : cat === "todos" ? "Todos" : (CATS[cat]?.[1] || "Todos");
+  $("#catsActual").textContent = (marca && CATS_CEL.includes(cat) ? nom + " · " + marca : nom);
+  $("#catsCuantos").textContent = n + (n === 1 ? " producto" : " productos");
+}
+function renderMenuLat() {
+  $("#catsLat").innerHTML = $("#cats").innerHTML;
+  $("#modoLat").innerHTML = Object.entries(MODOS).map(([m, [ic, n]]) => `<button type="button" data-modo="${m}" aria-selected="${m === modo && !query.trim()}">${ic} ${n}</button>`).join("");
+}
+function renderMarcas() {
+  const caja = $("#marcasCel");
+  if (!CATS_CEL.includes(cat) || query.trim()) { caja.hidden = true; caja.innerHTML = ""; return; }
+  const cuenta = {}; for (const k of listaDe(cat, "", modo, true)) if (k.marca) cuenta[k.marca] = (cuenta[k.marca] || 0) + 1;
+  const lista = Object.entries(cuenta).sort((a, b) => b[1] - a[1]);
+  if (marca && !cuenta[marca]) marca = "";
+  if (lista.length < 2) { caja.hidden = true; caja.innerHTML = ""; return; }
+  caja.hidden = false;
+  caja.innerHTML = [["", "Todas las marcas", Object.values(cuenta).reduce((a, b) => a + b, 0)], ...lista.map(([m, c]) => [m, m, c])]
+    .map(([m, t, c]) => `<button type="button" data-marca="${esc(m)}" aria-pressed="${m === marca}">${esc(t)}<small>${c}</small></button>`).join("");
+}
+function renderCats0() {
   $("#modos").innerHTML = Object.entries(MODOS).map(([m, [ic, n, d]]) =>
     `<button class="modo" type="button" role="tab" data-modo="${m}" aria-selected="${m === modo && !query.trim()}"><b><span aria-hidden="true">${ic}</span> ${n} <i>${KITS.filter((k) => enModo(k, m)).length}</i></b><small>${d}</small></button>`).join("");
   if (modo === "regalos" && !query.trim()) {
@@ -2852,7 +2985,8 @@ $("#enviarCorreo").onclick = async () => {
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("button,a"); if (!b) return;
   if (b.dataset.modo) {
-    modo = b.dataset.modo; cat = "todos"; visibleLimit = PAGE_SIZE;
+    if (b.closest("#menuLat")) { cerrarMenuLat(); requestAnimationFrame(() => $("#kits").scrollIntoView({ block: "start" })); }
+    modo = b.dataset.modo; cat = "todos"; marca = ""; visibleLimit = PAGE_SIZE;
     if (query.trim()) { query = ""; $("#q").value = ""; }
     renderCats(); renderGrid();
   }
@@ -2862,7 +2996,8 @@ document.addEventListener("click", async (e) => {
     if (activeKit) closeDetail(); openCart(false);
     kpreguntar(`Quiero armar un kit con: ${nombres}. ¿Qué productos me recomendás agregar que combinen bien?`);
   }
-  else if (b.dataset.cat) { const c = b.dataset.cat; pedirEdad(c === "bebidas", () => { cat = c; visibleLimit = PAGE_SIZE; renderCats(); renderGrid(); }); }
+  else if (b.dataset.cat) { const c = b.dataset.cat; const enMenu = !!b.closest("#menuLat"); if (enMenu) cerrarMenuLat(); pedirEdad(c === "bebidas", () => { if (c !== cat) marca = ""; cat = c; visibleLimit = PAGE_SIZE; renderCats(); renderGrid(); if (enMenu) $("#kits").scrollIntoView({ block: "start" }); }); }
+  else if ("marca" in b.dataset) { marca = b.dataset.marca; visibleLimit = PAGE_SIZE; renderCats(); renderGrid(); }
   else if (b.dataset.go) { const tr = b.parentElement.querySelector(".track"); tr.scrollBy({ left: tr.clientWidth * +b.dataset.go }); }
   else if (b.dataset.add) agregar(b.dataset.add);
   else if (b.dataset.tccDetail) { if (!$("#cart").hidden) openCart(false); openDetail(b.dataset.tccDetail); }
@@ -3107,7 +3242,27 @@ function pedirEdad(hace, siguiente, siNo) {
 }
 
 // ---------- vitrina que rota: productos al azar de toda la tienda, cambian solos ----------
-const POP_N = 6, POP_SEG = 6;
+// ---------- menú lateral ----------
+function abrirMenuLat() {
+  renderMenuLat();
+  const m = $("#menuLat"); m.inert = false; m.setAttribute("aria-hidden", "false"); $("#menuLatFondo").hidden = false;
+  requestAnimationFrame(() => m.classList.add("abierto")); $("#menuBtn").setAttribute("aria-expanded", "true");
+  setTimeout(() => (m.querySelector('.cats-lat [aria-pressed="true"]') || $("#menuLatCerrar")).focus({ preventScroll: true }), 50);
+}
+function cerrarMenuLat() {
+  const m = $("#menuLat"); if (m.getAttribute("aria-hidden") === "true") return;
+  m.classList.remove("abierto"); m.setAttribute("aria-hidden", "true"); m.inert = true; $("#menuLatFondo").hidden = true; $("#menuBtn").setAttribute("aria-expanded", "false");
+}
+$("#menuBtn").onclick = abrirMenuLat; $("#catsAbrir").onclick = abrirMenuLat;
+$("#menuLatCerrar").onclick = cerrarMenuLat; $("#menuLatFondo").onclick = cerrarMenuLat;
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarMenuLat(); });
+$("#menuLat").addEventListener("click", (e) => { if (e.target.closest(".links-lat a")) cerrarMenuLat(); });
+
+// En el celular la vitrina muestra de a 3 y cambia más seguido; en la computadora, de a 6
+const POP_CEL = matchMedia("(max-width: 640px)");
+let POP_N = POP_CEL.matches ? 3 : 6, POP_SEG = POP_CEL.matches ? 4 : 6;
+if (POP_CEL.matches) $("#q").placeholder = "Buscá o preguntale a la IA ✦";
+POP_CEL.addEventListener?.("change", () => { POP_N = POP_CEL.matches ? 3 : 6; POP_SEG = POP_CEL.matches ? 4 : 6; popPintar(false); popArrancar(); });
 let popVistos = new Set(), popPausa = 0, popTimer = null;
 function popElegir() {
   const pool = KITS.filter((k) => k.fotos.length && !oculto18(k) && k.price >= Math.max(MINIMO, k.minimo || 0) && k.price <= 900000 && !popVistos.has(k.id));

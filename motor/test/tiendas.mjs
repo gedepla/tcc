@@ -1,7 +1,7 @@
 // Prueba sin internet de las tiendas nuevas (tiendas.js): cada tienda con el formato que
 // publica en su web (visto el 13/12/2026), filtros, códigos, rotación y lista de compras.
 import assert from "node:assert/strict";
-import { LISTADOS, TIENDAS_NUEVAS, leerCatalogoTiendas, leerListado, clasificar, paginasPendientes, actualizarTiendas, catalogoTiendas, filasCSVTiendas, tarjetas, tiendaDeId } from "../src/tiendas.js";
+import { LISTADOS, TIENDAS_NUEVAS, leerCatalogoTiendas, leerListado, clasificar, paginasPendientes, actualizarTiendas, catalogoTiendas, filasCSVTiendas, tarjetas, tiendaDeId, seccionCelular } from "../src/tiendas.js";
 import { precioDeVenta, aCSV } from "../src/motor.js";
 import { comprasTiendas } from "../src/compras.js";
 import { CONFIG } from "../src/config.js";
@@ -139,7 +139,7 @@ for (const [t, v] of Object.entries(TIENDAS_NUEVAS)) assert.equal(tiendaDeId(v.d
 {
   const m = new Map(); const escrituras = []; const env = { CATALOGO: { get: async (k) => m.get(k) ?? null, put: async (k, v) => { escrituras.push(k); m.set(k, v); } } };
   const mapa = [["shoppingchina", SHOPPING], ["saxdepartment", SAX], ["atlanticoshop", (u) => (/page=1$/.test(u) ? resp(ATLANTICO) : resp("<html></html>"))],
-    ["eleganciacompany", ELEGANCIA], ["cellshop", (u) => (u.includes("22526") ? resp(CELLSHOP_NB) : resp(CELLSHOP))], ["megaeletronicos", "<html></html>"]];
+    ["eleganciacompany", ELEGANCIA], ["cellshop", (u) => (u.includes("22526") ? resp(CELLSHOP_NB) : resp(CELLSHOP))], ["megaeletronicos", "<html></html>"], ["tioiphonero", "[]"]];
   let r = await actualizarTiendas(env, fetchDe(mapa), Object.keys(LISTADOS).length);
   assert.equal(r.errores.length, 0);
   assert.deepEqual(escrituras, ["tiendas"], "una sola escritura en Cloudflare por corrida");
@@ -221,17 +221,49 @@ console.log("✓ tiendas nuevas: Cellshop, Shopping China, SAX, Atlántico Shop 
   const { leidos, items } = await leerListado(async (u) => { pedida = u; return resp(MEGA); }, "mega|celulares", 2);
   assert.equal(pedida, "https://megaeletronicos.com/producto/categoria/celular/110101?page=2");
   assert.equal(leidos, 5, "el filtro de marca no es un producto");
-  assert.deepEqual(items.map((i) => i.r), ["1628623", "1690309"], "afuera: mochila, funda y el Samsung que pasa el millón");
+  assert.deepEqual(items.map((i) => i.r), ["1628623", "1690309", "1455731"], "afuera: mochila y funda; el Samsung que pasa el millón entra (va a Celulares +1 millón)");
   const tecno = items.find((i) => i.r === "1690309");
   assert.equal(tecno.c, Math.round(Math.round(99.9 * USD) * 1.1), "precio de oferta + IVA");
   assert.equal(tecno.k, "celulares", "sección Celulares baratos");
   assert.equal(tecno.id, 71690309);
   assert.match(tecno.n, /^Celular TECNO Pop 20C .* - Negro$/, "color en castellano");
   assert.equal(tecno.f, "https://resource.megaeletronicos.com/uploads/Product/new/1690309.webp");
-  for (const i of items) assert.ok(precioDeVenta(i.c, i.k) <= CONFIG.tiendas.topeCelular, "ninguno pasa el tope");
   const samsung = Math.round(Math.round(165 * USD) * 1.1);
   assert.ok(precioDeVenta(samsung, "tecno") > CONFIG.tiendas.topeCelular);
-  console.log("✓ Mega: celulares hasta 1.000.000 Gs con IVA, sin accesorios");
+  console.log("✓ Mega: todos los celulares con IVA, sin accesorios");
+}
+
+// ---------- Tres secciones de celulares + Tío Iphonero (API de WooCommerce) ----------
+{
+  const prod = (id, name, price, extra = {}) => ({ id, name, permalink: `https://tioiphonero.com.py/comprar/${id}/`, is_in_stock: true, is_purchasable: true,
+    prices: { price: String(price), regular_price: String(price), currency_code: "PYG", currency_minor_unit: 0 },
+    images: [{ src: `https://tioiphonero.com.py/wp-content/uploads/${id}.webp`, thumbnail: `https://tioiphonero.com.py/wp-content/uploads/${id}-300x300.webp` }], ...extra });
+  const TIO = JSON.stringify([
+    prod(33485, "Realme C100i 4/128GB &#8211; Nuevo", 1220000),
+    prod(31000, "Hotwav A17 Pro Max 3/128GB &#8211; Nuevo", 719000),
+    prod(32000, "iPhone 13 128GB &#8211; Seminuevo", 2990000),
+    prod(32001, "Samsung Galaxy A07 4/128GB &#8211; Nuevo", 1069000, { is_in_stock: false }),
+  ]);
+  let pedida, opciones;
+  const { leidos, items } = await leerListado(async (u, o) => { pedida = u; opciones = o; return resp(TIO); }, "tio|celulares", 2);
+  assert.equal(pedida, "https://tioiphonero.com.py/wp-json/wc/store/v1/products?category=celulares&per_page=100&page=2");
+  assert.match(opciones.headers.Accept, /json/);
+  assert.equal(leidos, 4);
+  assert.deepEqual(items.map((i) => i.r), ["33485", "31000", "32000"], "sin stock no entra");
+  const hot = items.find((i) => i.r === "31000");
+  assert.deepEqual([hot.id, hot.c, hot.t, hot.n, hot.f], [10031000, 719000, "tio", "Hotwav A17 Pro Max 3/128GB (Nuevo)", "https://tioiphonero.com.py/wp-content/uploads/31000.webp"]);
+  assert.equal(tiendaDeId(10031000), "tio");
+  const cat = catalogoTiendas({ "tio|celulares|1": { ts: Date.now(), items } });
+  const sec = Object.fromEntries(cat.items.map((i) => [i.r, i.k]));
+  assert.deepEqual(sec, { 31000: "celulares", 33485: "celulares-mas", 32000: "iphone" });
+  for (const i of cat.items) assert.equal(i.precio, precioDeVenta(i.c, "celulares", "tio"), "Asunción: sin gestión de CDE");
+  assert.equal(precioDeVenta(1000, "celulares", "tio"), precioDeVenta(1000, "celulares"));
+  // El millón es el precio que ve el cliente, y va inclusive
+  assert.equal(seccionCelular({ k: "celulares", n: "Celular X" }, 1000000), "celulares");
+  assert.equal(seccionCelular({ k: "celulares", n: "Celular X" }, 1004000), "celulares-mas");
+  assert.equal(seccionCelular({ k: "celulares-mas", n: "Apple iPhone 15" }, 900000), "iphone");
+  assert.equal(seccionCelular({ k: "perfumes", n: "iPhone perfume" }, 1), "perfumes");
+  console.log("✓ Tío Iphonero y tres secciones: baratos hasta 1.000.000 inclusive, iPhone, +1 millón");
 }
 
 // ---------- Gestión de Mega: precio final con IVA + 35.000 (o + 15.000 en lo que cuesta menos de 150.000) ----------
