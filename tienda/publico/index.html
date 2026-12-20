@@ -2442,6 +2442,9 @@ const FOTO_PLANTILLA = /tioiphonero\.com\.py\/.*\/(semi)?nuevo-v\d+-[^/]*$/i;
 const fotoUrl = (f) => FOTOS_POR_MOTOR.some((b) => f.includes(b)) ? MOTOR + "/foto?" + (FOTO_PLANTILLA.test(f) ? "r=0.76&" : "") + "u=" + encodeURIComponent(f) : f;
 
 const $ = (s) => document.querySelector(s);
+// Código visible: los productos de Tío Iphonero (N° 1xxxxxxx) llevan "TI" adelante para identificarlos
+const esTI = (id) => { const n = Number(id); return n >= 1e7 && n < 2e7; };
+const numero = (id) => (esTI(id) ? "TI · " : "") + "N° " + id;
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const fmt = (n) => Number(n).toLocaleString("es-PY") + " Gs";
 const normal = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -2624,7 +2627,7 @@ document.addEventListener("click", (e) => {
   if (a && a.getAttribute("aria-disabled") !== "true") anotarPedido(a);
 }, true);
 function waUno(k) {
-  const t = [`¡Hola! Quiero pedir ${k.suelto ? "este producto" : "este kit"}:`, `🛍️ N° ${k.id} · ${k.name} — ${fmt(k.price)}`,
+  const t = [`¡Hola! Quiero pedir ${k.suelto ? "este producto" : "este kit"}:`, `🛍️ ${numero(k.id)} · ${k.name} — ${fmt(k.price)}`,
     /^https?:/.test(location.origin) ? `🔗 ${location.origin}/p/${k.id}` : "", k.cat === "bebidas" ? "🔞 Soy mayor de edad" : "", "¿Me confirmás el envío a mi zona?", refPedido(k.id)].filter(Boolean).join("\n");
   return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(t);
 }
@@ -2665,7 +2668,7 @@ function renderGrid() {
     <article class="card" data-id="${k.id}">
       <div class="car">
         <div class="track" data-n="${n}">${sl.join("")}</div>
-        <span class="tcc-num">N° ${k.id}</span>
+        <span class="tcc-num">${numero(k.id)}</span>
         ${n > 1 ? `<span class="count">1/${n}</span>
           <button class="arr prev" type="button" data-go="-1" aria-label="Foto anterior">‹</button>
           <button class="arr next" type="button" data-go="1" aria-label="Foto siguiente">›</button>
@@ -2762,7 +2765,7 @@ function openDetail(id) {
   activeKit = k; activeIndex = 0;
   track.innerHTML = slides(k).join("");
   $("#tccDetailTitle").textContent = k.name;
-  $("#tccDetailKicker").innerHTML = `${tipoSticker(k)} N° ${k.id} · ${esc(CATS[k.cat]?.[1] || "")}`;
+  $("#tccDetailKicker").innerHTML = `${tipoSticker(k)} ${numero(k.id)} · ${esc(CATS[k.cat]?.[1] || "")}`;
   $("#tccDetailPedir").href = waUno(k); $("#tccDetailPedir").dataset.pedir = k.id;
   $("#tccDetailCombina").innerHTML = bloqueCombina([k.id], k.suelto ? "Combiná con esto y armá tu kit" : "También combina con");
   $("#tccDetailPrice").innerHTML = `${fmt(k.price)}<small>${envioTexto()}</small>`;
@@ -2845,7 +2848,7 @@ function message() {
   const l = lejos(), z = zonaConocida();
   return [
     "¡Hola! Quiero hacer este pedido:",
-    ...lineas().map((id) => `${byId[id].suelto ? "🛍️" : "🎁"} N° ${id} ${byId[id].name} x${cart[id]} = ${fmt(byId[id].price * cart[id])}`),
+    ...lineas().map((id) => `${byId[id].suelto ? "🛍️" : "🎁"} ${numero(id)} ${byId[id].name} x${cart[id]} = ${fmt(byId[id].price * cart[id])}`),
     lineas().some((id) => byId[id].cat === "bebidas") && "🔞 Incluye bebidas alcohólicas: confirmo que soy mayor de edad",
     ...(l ? [`💰 Total productos: ${fmt(subtotal())} (con IVA)`, "🏦 Pago de productos: transferencia antes del envío", "🚚 Envío por transportadora (se abona al recibir)"]
       : [`💰 Total productos: ${fmt(subtotal())} (con IVA)`, "🚚 Envío: confirmame el costo a mi zona"]),
@@ -2871,7 +2874,7 @@ function renderCart() {
   $("#lines").innerHTML = ids.length ? ids.map((id) => {
     const k = byId[id];
     const th = k.fotos[0] ? `<img src="${esc(k.fotos[0])}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${CATS[k.cat]?.[0] || "🎁"}'))">` : (CATS[k.cat]?.[0] || "🎁");
-    return `<div class="line"><div class="th">${th}</div><strong>N° ${k.id} · ${esc(k.name)}</strong><span class="lp">${fmt(k.price * cart[id])}</span>
+    return `<div class="line"><div class="th">${th}</div><strong>${numero(k.id)} · ${esc(k.name)}</strong><span class="lp">${fmt(k.price * cart[id])}</span>
       <div class="qty"><button type="button" data-dec="${id}" aria-label="Quitar uno">−</button><output>${cart[id]}</output><button type="button" data-inc="${id}" aria-label="Agregar uno">+</button></div>
       <button class="rm" type="button" data-rm="${id}">Quitar</button></div>`;
   }).join("") : `<p class="emptycart">Todavía no agregaste nada. ¡Elegí tus favoritos!</p>`;

@@ -10,6 +10,8 @@ const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const gs = (n) => Number(n).toLocaleString("es-PY") + " Gs";
 
 // Fotos que pasan por el motor; las de plantilla de Tío Iphonero (logo abajo) se recortan (?r=0.76)
+// Productos de Tío Iphonero (N° 1xxxxxxx): llevan "TI" adelante del número
+const numero = (id) => { const n = Number(id); return (n >= 1e7 && n < 2e7 ? "TI · " : "") + "N° " + id; };
 const FOTO_PLANTILLA = /tioiphonero\.com\.py\/.*\/(semi)?nuevo-v\d+-[^/]*$/i;
 const fotoMotor = (f) => `${MOTOR}/foto?${FOTO_PLANTILLA.test(f) ? "r=0.76&" : ""}u=${encodeURIComponent(f)}`;
 
@@ -99,8 +101,8 @@ function paginaProducto(k, url, desc) {
   const fotos = (k.fotos || []).filter((f) => /^https?:/.test(f)).map((f) => /(seiva|tioiphonero)\.com\.py/.test(f) ? fotoMotor(f) : f);
   const titulo = `${k.nombre} — ${gs(k.precio)}`;
   const usado = /seminuevo/i.test(k.nombre || "");
-  const resumen = k.suelto ? `N° ${id} · ${usado ? "Seminuevo: usado, revisado y funcionando" : "Original, entregado sellado"}. Envío a todo el Paraguay.` : `N° ${id} · Incluye: ${(k.productos || []).join(", ")}. Envío a todo el Paraguay.`;
-  const msg = [`¡Hola! Lo quiero:`, `🛍️ N° ${id} · ${k.nombre} — ${gs(k.precio)}`, `🔗 ${link}`, mas18 ? "🔞 Soy mayor de edad" : "", "¿Me confirmás el envío a mi zona?", `Ref. WEB${origen ? "-" + origen : ""}-${id}`].filter(Boolean).join("\n");
+  const resumen = k.suelto ? `${numero(id)} · ${usado ? "Seminuevo: usado, revisado y funcionando" : "Original, entregado sellado"}. Envío a todo el Paraguay.` : `N° ${id} · Incluye: ${(k.productos || []).join(", ")}. Envío a todo el Paraguay.`;
+  const msg = [`¡Hola! Lo quiero:`, `🛍️ ${numero(id)} · ${k.nombre} — ${gs(k.precio)}`, `🔗 ${link}`, mas18 ? "🔞 Soy mayor de edad" : "", "¿Me confirmás el envío a mi zona?", `Ref. WEB${origen ? "-" + origen : ""}-${id}`].filter(Boolean).join("\n");
   const wa = "https://wa.me/595992500100?text=" + encodeURIComponent(msg);
   // Compra mínima de la tienda (150.000 Gs): si el producto solo no llega, "Lo quiero" lo suma al pedido en la tienda
   // para que agregue otros, igual que el "Pedir ya" de la portada.
@@ -166,7 +168,7 @@ ${mas18 ? `<div class="edad" id="edad" role="dialog" aria-modal="true" aria-labe
 <header><div class="top"><a class="marca" href="${esc(tienda)}">🛍️<span>T<b>C</b>C<small>Tu Centro de Compras</small></span></a><a class="vertodo" href="${esc(tienda)}">Ver toda la tienda</a></div></header>
 <main class="wrap prod">
   <div class="fotos"><div class="pista" id="pista">${fotos.length ? fotos.map((f, i) => `<img src="${esc(f)}" alt="${esc(k.nombre)}" referrerpolicy="no-referrer"${i ? ' loading="lazy"' : ""} onerror="this.remove()">`).join("") : `<img src="${esc(link)}.jpg" alt="${esc(k.nombre)}">`}</div>
-    <span class="num">N° ${esc(id)}</span>${fotos.length > 1 ? `<div class="puntos" id="puntos">${fotos.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</div>
+    <span class="num">${esc(numero(id))}</span>${fotos.length > 1 ? `<div class="puntos" id="puntos">${fotos.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</div>
   <section class="info">
     <span class="cat">${esc(CATS[k.categoria] || (k.suelto ? "Producto" : "Kit"))}</span>
     <h1>${esc(k.nombre)}</h1>
