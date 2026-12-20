@@ -176,7 +176,7 @@ ${mas18 ? `<div class="edad" id="edad" role="dialog" aria-modal="true" aria-labe
     <a class="quiero" id="quiero" href="${esc(destino)}"${abre}>${WA} Lo quiero</a>
     <p class="nota">${esc(nota)}</p>
     <p class="minimo"><b>🛒 Compra mínima: ${gs(minimo)}</b> por pedido.</p>
-    <ul class="confia"><li>✓ <b>Original</b>, entregado sellado</li><li>🚚 Envíos a <b>todo el Paraguay</b> por transportadora</li><li>🏦 Pagás por <b>transferencia</b>, con factura si la pedís</li></ul>
+    <ul class="confia"><li>${usado ? "✓ <b>Seminuevo</b>: usado, revisado y funcionando" : "✓ <b>Original</b>, entregado sellado"}</li><li>🚚 Envíos a <b>todo el Paraguay</b> por transportadora</li><li>🏦 Pagás por <b>transferencia</b>, con factura si la pedís</li></ul>
     ${incluye}${texto}
   </section>
 </main>
