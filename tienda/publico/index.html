@@ -2444,7 +2444,12 @@ const fotoUrl = (f) => FOTOS_POR_MOTOR.some((b) => f.includes(b)) ? MOTOR + "/fo
 const $ = (s) => document.querySelector(s);
 // Código visible: los productos de Tío Iphonero (N° 1xxxxxxx) llevan "TI" adelante para identificarlos
 const esTI = (id) => { const n = Number(id); return n >= 1e7 && n < 2e7; };
-const numero = (id) => (esTI(id) ? "TI · " : "") + "N° " + id;
+// Productos que están en Asunción (tiendas de Asunción por su dígito; hoy: 1 = Tío Iphonero): el código termina en "-ASU"
+const DIGITOS_ASU = [1];
+const esASU = (id) => { const n = Number(id); return n >= 1e7 && DIGITOS_ASU.includes(Math.floor(n / 1e7)); };
+const numero = (id) => (esTI(id) ? "TI · " : "") + "N° " + id + (esASU(id) ? "-ASU" : "");
+// En el buscador, la palabra "ASU" (o "Asunción") filtra lo que está en Asunción
+const PALABRA_ASU = /(^|[\s-])(asu|asuncion)(?=\s|$)/, PALABRAS_ASU = new RegExp(PALABRA_ASU.source, "g");
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const fmt = (n) => Number(n).toLocaleString("es-PY") + " Gs";
 const normal = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -2524,6 +2529,7 @@ function listaDe(c, q, m = modo) {
   let l = c === "todos" ? base : c === "vendidos" ? base.filter((k) => k.destacado) : base.filter((k) => k.cat === c);
   if (marca && c === cat && CATS_CEL.includes(c) && arguments.length < 4) l = l.filter((k) => k.marca === marca);
   if (!q) return c === "todos" && m === "sueltos" ? mezclar(l) : l;
+  if (PALABRA_ASU.test(q)) { l = l.filter((k) => esASU(k.id)); q = q.replace(PALABRAS_ASU, " ").trim(); if (!q) return l; }
   const num = q.replace(/^#|^(kit|n°|nro\.?|numero)\s*/, "");
   if (/^\d+$/.test(num)) return l.filter((k) => k.id === num).concat(l.filter((k) => k.id !== num && k.id.startsWith(num)));
   const pal = q.split(/\s+/).filter((w) => w.length > 1).map((w) => w.length > 4 ? w.replace(/(es|s)$/, "") : w);
