@@ -2384,7 +2384,7 @@ const CATS = {
   vendidos: ["⭐", "Más vendidos"], celulares: ["📲", "Celulares baratos"], iphone: ["🍎", "iPhone"], "celulares-mas": ["📳", "Celulares +1 millón"], longevidad: ["💊", "Salud"], fitness: ["🏋️", "Fitness"], gym: ["💪", "Hombre"],
   piel: ["🧴", "Skincare y belleza"], cabello: ["💇", "Cabello"], perfumes: ["🌸", "Perfumes"], audio: ["🎧", "Audio"],
   tv: ["📺", "TV y streaming"], tecno: ["📱", "Tecnología"], auto: ["🚗", "Auto"], movilidad: ["🛴", "Movilidad eléctrica"],
-  hogar: ["🧉", "Hogar y tereré"], mascotas: ["🐶", "Mascotas"], bebe: ["🍼", "Bebé"], regalos: ["🎁", "Regalos"], bebidas: ["🥃", "Bebidas (+18)"], consolas: ["🕹️", "Consolas"], notebooks: ["💻", "Notebooks"], gamer: ["🎮", "Gamer"],
+  hogar: ["🧉", "Hogar y tereré"], electro: ["🔌", "Electrodomésticos"], mascotas: ["🐶", "Mascotas"], bebe: ["🍼", "Bebé"], regalos: ["🎁", "Regalos"], bebidas: ["🥃", "Bebidas (+18)"], consolas: ["🕹️", "Consolas"], notebooks: ["💻", "Notebooks"], gamer: ["🎮", "Gamer"],
 };
 // Tres vitrinas bien separadas: productos sueltos, kits armados y kits de regalo
 const MODOS = {
@@ -2402,7 +2402,7 @@ const ELLA_RE = /mujer|para ella|femenin|novia|yara|ameerat|jouri|bellissima|ali
 const EL_RE = /hombre|para el\b|masculin|novio\b|fakhar|salem|firas|sherif|pharaoh|faraon|unbeatable|whisky|barba|afeit/;
 const PAREJA_RE = /pareja|novios/;
 const BRINDIS_RE = /brindis|whisky|espumante|licor|vodka|\bgin\b|ginebra|vino|copa/;
-const UTIL_CATS = ["celulares", "iphone", "celulares-mas", "tecno", "audio", "hogar", "auto", "gamer", "notebooks"];
+const UTIL_CATS = ["celulares", "iphone", "celulares-mas", "tecno", "audio", "hogar", "electro", "auto", "gamer", "notebooks"];
 const PARA = {
   todos: ["🎁", "Todos", () => true],
   novia: ["💝", "Para tu novia", (t) => ELLA_RE.test(t) || PAREJA_RE.test(t)],
@@ -2433,7 +2433,7 @@ const COMBINA = {
   perfumes: ["perfumes", "piel", "regalos"], piel: ["piel", "cabello", "perfumes"], cabello: ["cabello", "piel"],
   longevidad: ["longevidad", "fitness", "gym"], fitness: ["fitness", "gym", "longevidad"], gym: ["gym", "fitness", "longevidad"],
   tecno: ["tecno", "audio", "tv"], audio: ["audio", "tecno"], tv: ["tv", "tecno", "audio"], auto: ["auto", "tecno"],
-  movilidad: ["movilidad", "tecno"], hogar: ["hogar", "regalos"], mascotas: ["mascotas"], bebe: ["bebe", "piel"], regalos: ["regalos", "perfumes"], bebidas: ["bebidas", "regalos"], gamer: ["gamer", "consolas", "audio"], consolas: ["gamer", "consolas"], notebooks: ["notebooks", "tecno", "gamer"],
+  movilidad: ["movilidad", "tecno"], hogar: ["hogar", "electro", "regalos"], electro: ["electro", "hogar"], mascotas: ["mascotas"], bebe: ["bebe", "piel"], regalos: ["regalos", "perfumes"], bebidas: ["bebidas", "regalos"], gamer: ["gamer", "consolas", "audio"], consolas: ["gamer", "consolas"], notebooks: ["notebooks", "tecno", "gamer"],
   celulares: ["celulares", "audio", "tecno"], iphone: ["iphone", "audio", "tecno"], "celulares-mas": ["celulares-mas", "audio", "tecno"],
 };
 const FOTOS_POR_MOTOR = ["seiva.com.py", "tioiphonero.com.py"];   // webs que no dejan mostrar sus fotos directo: pasan por el motor

@@ -93,7 +93,7 @@ function origenDe(url) {
   return r || (q.has("fbclid") ? "FB" : q.has("ttclid") ? "TT" : q.has("gclid") ? "GG" : "");
 }
 
-const CATS = { celulares: "Celulares baratos", iphone: "iPhone", "celulares-mas": "Celulares +1 millón", longevidad: "Salud", fitness: "Fitness", gym: "Hombre", piel: "Skincare y belleza", cabello: "Cabello", perfumes: "Perfumes", audio: "Audio", tv: "TV y streaming", tecno: "Tecnología", auto: "Auto", movilidad: "Movilidad eléctrica", hogar: "Hogar y tereré", mascotas: "Mascotas", bebe: "Bebé", regalos: "Regalos", bebidas: "Bebidas (+18)", consolas: "Consolas", notebooks: "Notebooks", gamer: "Gamer" };
+const CATS = { celulares: "Celulares baratos", iphone: "iPhone", "celulares-mas": "Celulares +1 millón", longevidad: "Salud", fitness: "Fitness", gym: "Hombre", piel: "Skincare y belleza", cabello: "Cabello", perfumes: "Perfumes", audio: "Audio", tv: "TV y streaming", tecno: "Tecnología", auto: "Auto", movilidad: "Movilidad eléctrica", hogar: "Hogar y tereré", electro: "Electrodomésticos", mascotas: "Mascotas", bebe: "Bebé", regalos: "Regalos", bebidas: "Bebidas (+18)", consolas: "Consolas", notebooks: "Notebooks", gamer: "Gamer" };
 const WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.3-1.3A10 10 0 1 0 12 2zm5.1 13.9c-.2.6-1.2 1.2-1.7 1.2-.4.1-1 .1-1.6-.1-.4-.1-.8-.3-1.4-.5-2.5-1.1-4.1-3.6-4.2-3.8-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.1.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.7-.1 1.3z"/></svg>';
 
 function paginaProducto(k, url, desc) {

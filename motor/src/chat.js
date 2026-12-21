@@ -16,7 +16,7 @@ const CATEGORIAS = {
   longevidad: "Salud y vitaminas", audio: "Audio (auriculares, parlantes)", tv: "TV y streaming", auto: "Auto",
   movilidad: "Scooters, motos y bicis eléctricas", fitness: "Fitness y gym (proteínas, suplementos, accesorios)", gym: "Hombre",
   piel: "Belleza y cuidado de la piel", cabello: "Cabello", perfumes: "Perfumes", tecno: "Tecnología", celulares: "Celulares baratos (hasta 1.000.000 Gs)", iphone: "iPhone", "celulares-mas": "Celulares de más de 1.000.000 Gs",
-  hogar: "Hogar y tereré", mascotas: "Mascotas", bebe: "Bebé", regalos: "Regalos",
+  hogar: "Hogar y tereré", electro: "Electrodomésticos (freidoras, licuadoras, pavas, planchas, secadores, aspiradoras)", mascotas: "Mascotas", bebe: "Bebé", regalos: "Regalos",
 };
 const CERCA = ["Ciudad del Este", "Presidente Franco", "Hernandarias", "Minga Guazú"];
 const LEJOS = ["Asunción", "Luque", "San Lorenzo", "Capiatá", "Lambaré", "Fernando de la Mora", "Limpio", "Ñemby",
@@ -54,6 +54,7 @@ const PISTAS = {
   iphone: ["iphone", "apple", "ios"],
   tecno: ["tecno", "celular", "cargador", "auricular", "parlante", "cable", "reloj", "smart", "router", "internet", "camara", "computadora"],
   hogar: ["hogar", "casa", "cocina", "terere", "mate", "termo", "jarra", "limpieza"],
+  electro: ["electrodomestico", "freidora", "airfryer", "licuadora", "pava", "hervidor", "jarra", "plancha", "secador", "aspiradora", "batidora", "cafetera", "sandwichera", "tostadora", "ventilador", "afeitadora", "mixer", "cocina"],
   mascotas: ["perro", "gato", "mascota", "cachorro"],
   bebe: ["bebe", "nino", "nina", "embaraz", "panal", "hijo"],
 };

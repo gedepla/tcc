@@ -53,6 +53,15 @@ export const DEFINIDOS = {
   "cellshop|salud": CS("longevidad", 1675, 2),
   "cellshop|notebooks": CS("tecno", 526, 3),
   "cellshop|auriculares": CS("audio", 355, 4),
+  // Mega: sección "Electrodomésticos" (pedido de Gerardo, 21/12/2026: freidoras, licuadoras, pavas… y variedad).
+  // Se compra de a una unidad. "electro-sel" = de esa categoría entran solo los aparatos (secadores, afeitadoras…).
+  "mega|cocina": MG("electro", "cocina/303", 9),
+  "mega|casa": MG("electro", "casa/301", 3),
+  "mega|climatizacion": MG("electro", "climatizacao/302", 3),
+  "mega|cuidado-personal": MG("electro-sel", "saude-beleza/4", 10),
+  "mega|herramientas": MG("electro", "ferramentas/803", 2),
+  "mega|iluminacion": MG("electro", "iluminacao/801", 3),
+  "mega|linternas": MG("electro", "lanternas/802", 2),
   "shopping|perfumeria": SC("perfumes", "perfumeria", 140),
   "sax|perfumes-y-cosmeticos": SX("auto", "categorias/perfumes-and-cosmeticos", 26),
   "atlantico|perfumes": AT("perfumes", "perfumes", 8),
@@ -97,12 +106,26 @@ const ES_CELULAR = /^\s*(celular|smartphone|tel[eé]fono (celular|m[oó]vil))\b/
 const ACCESORIO_CEL = /\b(capinha|capa|funda|estuche|pel[ií]cula|vidrio|cabo|cable|carregador|cargador|suporte|soporte|mochila|adaptador|fone|auricular)\b/i;
 const ES_AUDIO = /\b(auricular|aud[ií]fono|headphone|headset|earbud|earphone|airpods|buds|parlante|speaker)\b/i;
 
+// Electrodomésticos (Mega): en Paraguay la corriente es de 220 V, así que lo que es solo de 110/127 V no entra.
+// Tampoco lo grande (heladeras, lavarropas, aire acondicionado, hornos grandes, ventiladores de pie).
+const SOLO_110 = /\b(1[12]\d)(\s*[-–\/a]\s*1[23]\d)?\s*(v|volts?)\b/i, ANDA_220 = /\b(220|230|240)\s*(v|volts?|-|~)|bivolt|bi-?volt/i;
+const ELECTRO_GRANDE = /\b(ar condicionado|aire acondicionado|split|heladera|refrigerador|frigobar|frigobares|lavarropas?|lavadora|secadora de ropa|lava ?(vajillas?|lou[cç]a)|lavavajillas?|m[aá]quina de lavar|hidrolavadora|bebedero|bebedouro|purificador de agua|bomba de agua|bomba d.[aá]gua|fog[aã]o|cocina a gas|campana extractora|climatizador)\b|ventilador\s.*\b(de pie|coluna|columna|torre|pedestal)\b/i;
+const HORNO_GRANDE = /\b(horno|forno)\b.*?\b([2-9]\d|\d{3})\s*(l|lts?|litros?)\b/i;
+const APARATO_PERSONAL = /\b(secador|plancha|alisador|alisadora|modelador|modeladora|rizador|ondulador|cepillo (secador|alisador|el[eé]ctrico|modelador|de dientes el[eé]ctrico)|escova|cepillo dental el|afeitadora|barbeador|rasuradora|m[aá]quina de (cortar|afeitar|corte)|cortadora de (pelo|cabello)|corta ?pelo|recortador|trimmer|aparador|depiladora|depilador|balanza|bal[aã]n[cç]a|irrigador|masajeador|massageador|pistola de masaje|tensi[oó]metro|term[oó]metro|ox[ií]metro|nebulizador)\b/i;
+function clasificarElectro(n, c) {
+  if (SOLO_110.test(n) && !ANDA_220.test(n)) return null;
+  if (ELECTRO_GRANDE.test(n) || HORNO_GRANDE.test(n)) return null;
+  if (c === "electro-sel" && !APARATO_PERSONAL.test(n)) return null;
+  return "electro";
+}
+
 // Decide la categoría final y si el producto entra (null = no entra)
 export function clasificar(nombre, cat) {
   const n = String(nombre || "");
   if (!n || ARABES.test(n) || NO_SELLADO.test(n) || GRANDE.test(n)) return null;
   let c = cat;
   if (c === "celular") return ES_CELULAR.test(n) && !ACCESORIO_CEL.test(n) ? "celulares" : null;
+  if (c === "electro" || c === "electro-sel") return clasificarElectro(n, c);
   if (c === "celular-todo") return /^\s*(funda|estuche|cargador|cable|vidrio|pel[ií]cula|auricular|capa)\b/i.test(n) ? null : "celulares";
   if (c === "auto") {
     if (ANTEOJOS.test(n)) return null;

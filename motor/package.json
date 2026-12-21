@@ -1,1 +1,1 @@
-{ "name": "motor-kits", "private": true, "type": "module", "scripts": { "test": "node test/prueba.mjs && node test/tiendas.mjs && node test/traducir.mjs" } }
+{ "name": "motor-kits", "private": true, "type": "module", "scripts": { "test": "node test/prueba.mjs && node test/tiendas.mjs && node test/traducir.mjs && node test/mega-electro.mjs" } }
