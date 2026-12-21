@@ -67,6 +67,8 @@ h3{font-size:19px;line-height:1.25;margin:28px 0 10px;font-weight:800}
 .up{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:8px;background:var(--blue);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin:0;text-align:center;padding:8px 12px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
 .vh:focus-visible+.lista,.doc:focus-within .up{outline:3px solid #ff9f1a;outline-offset:2px}
+.ingreso{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:4px 14px 14px;background:var(--bg)}
+.ant{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ant label{margin:0}.ant input{margin-top:4px}
 .resumen{font-weight:700;margin:16px 0 0}
 .refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
 .ref{border:1px solid var(--line);border-radius:10px;padding:12px 14px 14px}
@@ -172,9 +174,13 @@ tbody tr[data-n]{cursor:pointer}tbody tr[aria-selected=true] td{background:var(-
     <div class="doc"><p class="lbl">Cédula, frente</p><label class="up" for="d_ci1">Sacar foto o subir archivo</label><input type="file" id="d_ci1" class="vh" accept="image/*,application/pdf" data-doc="ci1"><div class="lista" id="l_ci1"></div></div>
     <div class="doc"><p class="lbl">Cédula, dorso</p><label class="up" for="d_ci2">Sacar foto o subir archivo</label><input type="file" id="d_ci2" class="vh" accept="image/*,application/pdf" data-doc="ci2"><div class="lista" id="l_ci2"></div></div>
     <div class="doc"><p class="lbl">Documentos anexos</p><label class="up" for="d_an">Sacar foto o subir archivos</label><input type="file" id="d_an" class="vh" accept="image/*,application/pdf" multiple data-doc="an"><div class="lista" id="l_an"></div>
-      <label class="tick"><input type="checkbox" id="a_cert"> Certificado de trabajo o últimas 3 IVA</label>
       <label class="tick"><input type="checkbox" id="a_inf"> Autorización para consultar Inforconf</label>
     </div>
+  </div>
+  <div class="ingreso">
+    <p class="lbl">Comprobante de ingresos: elegí uno</p>
+    <div class="seg" data-k="ing_tipo"><button type="button" data-v="Certificado de trabajo">Certificado de trabajo</button><button type="button" data-v="Liquidaciones de IPS">Liquidaciones de IPS</button><button type="button" data-v="3 últimos IVA">3 últimos IVA</button></div>
+    <div class="doc" id="w_ing" hidden style="margin-top:12px"><p class="lbl" id="t_ing">Comprobante de ingresos</p><label class="up" for="d_ing">Sacar foto o subir archivos</label><input type="file" id="d_ing" class="vh" accept="image/*,application/pdf" multiple data-doc="ing"><div class="lista" id="l_ing"></div></div>
   </div>
 
   <div id="w_cony" hidden>
@@ -189,10 +195,14 @@ tbody tr[data-n]{cursor:pointer}tbody tr[aria-selected=true] td{background:var(-
       <div class="doc"><p class="lbl">Cédula del cónyuge, frente</p><label class="up" for="d_y1">Sacar foto o subir archivo</label><input type="file" id="d_y1" class="vh" accept="image/*,application/pdf" data-doc="y1"><div class="lista" id="l_y1"></div></div>
       <div class="doc"><p class="lbl">Cédula del cónyuge, dorso</p><label class="up" for="d_y2">Sacar foto o subir archivo</label><input type="file" id="d_y2" class="vh" accept="image/*,application/pdf" data-doc="y2"><div class="lista" id="l_y2"></div></div>
       <div class="doc"><p class="lbl">Anexos del cónyuge</p><label class="up" for="d_yan">Sacar foto o subir archivos</label><input type="file" id="d_yan" class="vh" accept="image/*,application/pdf" multiple data-doc="yan"><div class="lista" id="l_yan"></div>
-        <label class="tick"><input type="checkbox" id="ya_cert"> Certificado de trabajo o últimas 3 IVA</label>
         <label class="tick"><input type="checkbox" id="ya_inf"> Autorización para consultar Inforconf</label>
       </div>
     </div>
+  <div class="ingreso">
+    <p class="lbl">Comprobante de ingresos del cónyuge: elegí uno</p>
+    <div class="seg" data-k="y_ing_tipo"><button type="button" data-v="Certificado de trabajo">Certificado de trabajo</button><button type="button" data-v="Liquidaciones de IPS">Liquidaciones de IPS</button><button type="button" data-v="3 últimos IVA">3 últimos IVA</button></div>
+    <div class="doc" id="w_ying" hidden style="margin-top:12px"><p class="lbl" id="t_ying">Comprobante de ingresos</p><label class="up" for="d_ying">Sacar foto o subir archivos</label><input type="file" id="d_ying" class="vh" accept="image/*,application/pdf" multiple data-doc="ying"><div class="lista" id="l_ying"></div></div>
+  </div>
   </div>
 </div></section>
 
@@ -224,7 +234,7 @@ tbody tr[data-n]{cursor:pointer}tbody tr[aria-selected=true] td{background:var(-
     <div><label for="t_car">Cargo</label><input id="t_car"></div>
     <div><label for="t_dir">Dirección laboral</label><input id="t_dir"></div>
     <div><label for="t_tel">Teléfono</label><input id="t_tel" type="tel" inputmode="tel"></div>
-    <div><label for="t_ant">Antigüedad</label><input id="t_ant"></div>
+    <div><p class="lbl" style="margin-top:0">Antigüedad laboral: hace cuánto trabaja ahí</p><div class="ant"><label for="t_ant_a">Años<input id="t_ant_a" inputmode="numeric" maxlength="2"></label><label for="t_ant_m">Meses<input id="t_ant_m" inputmode="numeric" maxlength="2"></label></div></div>
     <div><label for="t_cob">Día de cobro</label><input id="t_cob" placeholder="Ej.: día 5"></div>
   </div>
 
@@ -308,7 +318,11 @@ function calc(){
 function drawSegs(){ for (const g of document.querySelectorAll('.seg')) for (const b of g.children) b.setAttribute('aria-pressed', String(S.f[g.dataset.k]===b.dataset.v)); }
 function casado(){ return S.f.e_civ==='Casado/a'; }
 function conConyuge(){ return casado() && S.f.sep!=='Sí'; }
-function vis(){ $('w_sep').hidden = !casado(); $('w_cony').hidden = !conConyuge(); }
+const ING_TXT = {'Certificado de trabajo':'Subí el certificado de trabajo', 'Liquidaciones de IPS':'Subí las liquidaciones de IPS', '3 últimos IVA':'Subí los 3 últimos IVA'};
+function vis(){
+  $('w_sep').hidden = !casado(); $('w_cony').hidden = !conConyuge();
+  for (const [k,t] of [['ing_tipo','ing'],['y_ing_tipo','ying']]){ const v=S.f[k]; $('w_'+t).hidden = !v; if (v) $('t_'+t).textContent = ING_TXT[v]; }
+}
 function save(){
   window.claude?.hot?.snapshot?.(()=>S);
 }
@@ -362,10 +376,14 @@ function texto(){
   const v = k => (typeof f[k]==='string' ? f[k] : '').trim();
   const add = (label,val) => { if (val) L.push(`${label}: ${val}`); };
   const sec = t => { L.push('', `*${t}*`); };
-  const docs = (frente,dorso,an,cert,inf) => {
+  const docs = (frente,dorso,an,tipo,ing,inf) => {
     const ok=[], falta=[];
     (D[frente].length?ok:falta).push('cédula frente'); (D[dorso].length?ok:falta).push('cédula dorso');
-    (f[cert]?ok:falta).push('certificado de trabajo o 3 IVA'); (f[inf]?ok:falta).push('autorización Inforconf');
+    const t = ({'Certificado de trabajo':'certificado de trabajo','Liquidaciones de IPS':'liquidaciones de IPS','3 últimos IVA':'3 últimos IVA'})[v(tipo)] || '';
+    if (!t) falta.push('comprobante de ingresos (certificado de trabajo, liquidaciones de IPS o 3 últimos IVA)');
+    else if (D[ing].length) ok.push(`${t} (${D[ing].length===1?'1 archivo':D[ing].length+' archivos'})`);
+    else falta.push(t);
+    (f[inf]?ok:falta).push('autorización Inforconf');
     if (D[an].length) ok.push(D[an].length===1?'1 archivo anexo':`${D[an].length} archivos anexos`);
     if (ok.length) L.push(`Recibido: ${ok.join(', ')}`); if (falta.length) L.push(`Falta: ${falta.join(', ')}`);
   };
@@ -377,12 +395,12 @@ function texto(){
   if (prods.length) prods.forEach(x=>L.push(`- ${x.d.trim()||'Producto'}: ${gs(x.m)}`)); else L.push('Sin productos cargados');
   if (r){ sec('Plan'); L.push(`Contado: ${gs(r.P)}`); if (r.com) L.push(`Comisión vendedor (10 %): ${gs(r.com)}`); L.push(`Monto solicitado: ${gs(r.F)}`, `${r.n} cuotas de ${gs(r.c)}`); }
   sec('Titular'); add('Nombre y apellido',v('c_nom')); add('Cédula',v('c_ci')); add('Celular',v('c_tel')); add('Estado civil',v('e_civ')); if (casado()) add('Separación de bienes',v('sep'));
-  docs('ci1','ci2','an','a_cert','a_inf');
-  if (conConyuge()){ sec('Cónyuge'); add('Nombre y apellido',v('y_nom')); add('Cédula',v('y_ci')); add('Celular',v('y_cel')); docs('y1','y2','yan','ya_cert','ya_inf'); }
+  add('Comprobante de ingresos', v('ing_tipo')); docs('ci1','ci2','an','ing_tipo','ing','a_inf');
+  if (conConyuge()){ sec('Cónyuge'); add('Nombre y apellido',v('y_nom')); add('Cédula',v('y_ci')); add('Celular',v('y_cel')); add('Comprobante de ingresos', v('y_ing_tipo')); docs('y1','y2','yan','y_ing_tipo','ying','ya_inf'); }
   sec('Domicilio'); add('Calle y número',v('d_calle')); add('Barrio',v('d_bar')); add('Ciudad',v('d_ciu')); add('Referencia',v('d_ref')); add('Vivienda',v('viv')); add('Tiempo en el domicilio',v('d_tie'));
   add('Ubicación', v('d_gps') || (f.d_gpswa ? 'la mandó por WhatsApp' : ''));
   if (D.fac.length) L.push('Foto de la fachada: adjunta'); if (D.srv.length) L.push('Factura de servicio: adjunta');
-  sec('Datos laborales'); add('Empresa o actividad',v('t_emp')); add('Cargo',v('t_car')); add('Dirección laboral',v('t_dir')); add('Teléfono',v('t_tel')); add('Antigüedad',v('t_ant')); add('Día de cobro',v('t_cob'));
+  sec('Datos laborales'); add('Empresa o actividad',v('t_emp')); add('Cargo',v('t_car')); add('Dirección laboral',v('t_dir')); add('Teléfono',v('t_tel')); { const a=num(v('t_ant_a')), m=num(v('t_ant_m')); add('Antigüedad laboral', [a?`${a} ${a===1?'año':'años'}`:'', m?`${m} ${m===1?'mes':'meses'}`:''].filter(Boolean).join(' y ') || v('t_ant')); } add('Día de cobro',v('t_cob'));
   sec('Referencias');
   ['r1','r2','r3'].forEach((k,i)=>{ const t=[v(k+'_nom'), v(k+'_tel'), v(k+'_rel'), v(k+'_ciu')].filter(Boolean).join(' · '); if (t) L.push(`${i+1}. ${t}`); });
   if (v('obs')) { sec('Observaciones'); L.push(v('obs')); }
@@ -391,9 +409,10 @@ function texto(){
   return out.join('\n');
 }
 // ---- Documentos: quedan solo en este navegador hasta que se comparten ----
-const D = {ci1:[], ci2:[], an:[], y1:[], y2:[], yan:[], fac:[], srv:[]};
-const NOMBRE = {ci1:'cedula-frente', ci2:'cedula-dorso', an:'anexo', y1:'conyuge-cedula-frente', y2:'conyuge-cedula-dorso', yan:'conyuge-anexo', fac:'fachada', srv:'factura-servicio'};
-const DEL_CONYUGE = ['y1','y2','yan'];
+const D = {ci1:[], ci2:[], ing:[], an:[], y1:[], y2:[], ying:[], yan:[], fac:[], srv:[]};
+const NOMBRE = {ci1:'cedula-frente', ci2:'cedula-dorso', ing:'comprobante-ingresos', an:'anexo', ying:'conyuge-comprobante-ingresos', y1:'conyuge-cedula-frente', y2:'conyuge-cedula-dorso', yan:'conyuge-anexo', fac:'fachada', srv:'factura-servicio'};
+const DEL_CONYUGE = ['y1','y2','ying','yan'];
+const DEL_ING = {ing:'ing_tipo', ying:'y_ing_tipo'};
 async function achicar(file){
   if (!/^image\//.test(file.type) || file.size < 1500000) return file;
   try {
@@ -427,7 +446,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-quitar]'
 function archivos(){
   const quien = (S.f.c_nom||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const out=[];
-  for (const k in D) if (conConyuge() || !DEL_CONYUGE.includes(k)) D[k].forEach((f,i)=>{
+  for (const k in D) if ((conConyuge() || !DEL_CONYUGE.includes(k)) && (!DEL_ING[k] || S.f[DEL_ING[k]])) D[k].forEach((f,i)=>{
     const ext = (f.name.match(/\.\w+$/)||[''])[0] || (f.type==='application/pdf'?'.pdf':'.jpg');
     const n = NOMBRE[k] + (D[k].length>1?'-'+(i+1):'') + (quien?'-'+quien:'') + ext.toLowerCase();
     out.push(new File([f], n, {type:f.type||'application/octet-stream'}));
