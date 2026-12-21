@@ -1,7 +1,7 @@
 // Prueba sin internet de las tiendas nuevas (tiendas.js): cada tienda con el formato que
 // publica en su web (visto el 13/12/2026), filtros, códigos, rotación y lista de compras.
 import assert from "node:assert/strict";
-import { LISTADOS, TIENDAS_NUEVAS, leerCatalogoTiendas, leerListado, clasificar, paginasPendientes, actualizarTiendas, catalogoTiendas, filasCSVTiendas, tarjetas, tiendaDeId, seccionCelular } from "../src/tiendas.js";
+import { LISTADOS, DEFINIDOS, TIENDAS_NUEVAS, leerCatalogoTiendas, leerListado, clasificar, paginasPendientes, actualizarTiendas, catalogoTiendas, filasCSVTiendas, tarjetas, tiendaDeId, seccionCelular } from "../src/tiendas.js";
 import { precioDeVenta, aCSV } from "../src/motor.js";
 import { comprasTiendas } from "../src/compras.js";
 import { CONFIG } from "../src/config.js";
@@ -61,7 +61,7 @@ const fetchDe = (mapa) => async (url) => { for (const [k, v] of mapa) if (url.in
   assert.deepEqual([items[0].id, items[0].c, items[0].k, items[0].f], [24641940, 756800, "perfumes", "https://cellshop.com.py/media/catalog/product/4/6/4641940_1.jpg"]);
   const nb = await leerListado(f, "cellshop|notebooks", 1);
   assert.deepEqual(nb.items.map((i) => i.r), ["2666168"], "solo la notebook con teclado en español");
-  assert.match(LISTADOS["cellshop|perfumes"].url(3), /currentPage%3A3/);
+  assert.match(DEFINIDOS["cellshop|perfumes"].url(3), /currentPage%3A3/);
 }
 
 // ---------- Shopping China (listado HTML, guaraníes) ----------
@@ -130,8 +130,9 @@ for (const [t, v] of Object.entries(TIENDAS_NUEVAS)) assert.equal(tiendaDeId(v.d
   assert.ok(todas.slice(0, Object.keys(LISTADOS).length).every((p) => p.n === 1), "primero la página 1 de cada listado");
   const vacia = paginasPendientes({ "elegancia|nicho|3": { ts: 5, vacia: true, items: [] } });
   // Una página que falló recién va al final de la fila, no al principio
-  const fallo = paginasPendientes({ "cellshop|perfumes|1": { ts: 0, intento: Date.now(), error: "x", items: [] } });
-  assert.notEqual(fallo[0].k, "cellshop|perfumes|1"); assert.equal(fallo.at(-1).k, "cellshop|perfumes|1");
+  const fallo = paginasPendientes({ "shopping|perfumeria|1": { ts: 0, intento: Date.now(), error: "x", items: [] } });
+  assert.notEqual(fallo[0].k, "shopping|perfumeria|1"); assert.equal(fallo.at(-1).k, "shopping|perfumeria|1");
+  assert.ok(!todas.some((p) => p.clave.startsWith("cellshop|")), "Cellshop apagada: no se lee");
   assert.ok(vacia.some((p) => p.k === "elegancia|nicho|3") && !vacia.some((p) => p.k === "elegancia|nicho|4"));
 }
 
@@ -148,7 +149,7 @@ for (const [t, v] of Object.entries(TIENDAS_NUEVAS)) assert.equal(tiendaDeId(v.d
   assert.equal(new Set(ids).size, ids.length, "sin repetidos");
   for (const i of cat.items) assert.equal(i.precio, precioDeVenta(i.c, i.k, i.t), "con la gestión de CDE");
   // Atlántico: el Dior (perfumes) y la crema corporal, que en el listado de cuidado de la piel sí entra
-  assert.ok(cat.resumen.cellshop.productos >= 2 && cat.resumen.shopping.productos === 2 && cat.resumen.sax.productos === 2 && cat.resumen.atlantico.productos === 2 && cat.resumen.elegancia.productos === 1);
+  assert.ok(!cat.resumen.cellshop && cat.resumen.shopping.productos === 2 && cat.resumen.sax.productos === 2 && cat.resumen.atlantico.productos === 2 && cat.resumen.elegancia.productos === 1);
 
   // Si una tienda deja de responder, sus productos siguen con la última lectura… hasta 6 horas
   const caida = fetchDe([["saxdepartment", () => resp("error", 503)]]);

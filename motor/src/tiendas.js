@@ -20,7 +20,8 @@ const UA = "Mozilla/5.0 (compatible; TuCentroDeCompras-precios/1.0)";
 
 // Cada tienda tiene un dígito: el código que ve el cliente es dígito × 10.000.000 + código de la tienda.
 export const TIENDAS_NUEVAS = {
-  cellshop:   { digito: 2, nombre: "Cellshop", web: "cellshop.com.py" },
+  // Cellshop: apagada el 20/12/2026 (bloquea la lectura con 403 desde el 13/12; Gerardo pidió darla de baja).
+  cellshop:   { digito: 2, nombre: "Cellshop", web: "cellshop.com.py", apagada: true },
   shopping:   { digito: 3, nombre: "Shopping China", web: "shoppingchina.com.py" },
   sax:        { digito: 4, nombre: "SAX Department Store", web: "saxdepartment.com" },
   atlantico:  { digito: 5, nombre: "Atlántico Shop", web: "atlanticoshop.com.py" },
@@ -45,7 +46,7 @@ const MG = (cat, ruta, paginas) => ({ tienda: "mega", cat, paginas, url: (n) => 
 const TI = (cat, ruta, paginas) => ({ tienda: "tio", cat, paginas, url: (n) => `https://tioiphonero.com.py/wp-json/wc/store/v1/products?category=${ruta}&per_page=100&page=${n}` });
 const EL = (cat, menu, paginas) => ({ tienda: "elegancia", cat, paginas, url: (n) => `https://www.eleganciacompany.com/productos?menu_id=${menu}${n > 1 ? "&page=" + n : ""}` });
 
-export const LISTADOS = {
+export const DEFINIDOS = {
   "cellshop|perfumes": CS("perfumes", 556, 33),
   "cellshop|skincare": CS("piel", 712, 9),
   "cellshop|vitaminas": CS("longevidad", 2476, 7),
@@ -248,9 +249,12 @@ export const LECTORES = {
   },
 };
 
+// Solo se leen las tiendas que no están apagadas.
+export const LISTADOS = Object.fromEntries(Object.entries(DEFINIDOS).filter(([k]) => !TIENDAS_NUEVAS[k.split("|")[0]]?.apagada));
+
 // Lee una página de un listado y devuelve los productos que entran a la tienda.
 export async function leerListado(fetchFn, clave, n) {
-  const L = LISTADOS[clave]; if (!L) throw new Error("listado desconocido " + clave);
+  const L = DEFINIDOS[clave]; if (!L) throw new Error("listado desconocido " + clave);
   const url = L.url(n);
   const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 20000);
   let r;
@@ -356,7 +360,7 @@ export function seccionCelular(it, precio) {
 // Junta lo vigente (leído en las últimas 6 horas), sin repetir, con el precio de venta.
 export function catalogoTiendas(paginas, ahora = Date.now()) {
   const porId = new Map();
-  const resumen = Object.fromEntries(Object.keys(TIENDAS_NUEVAS).map((t) => [t, { productos: 0, paginasAlDia: 0, paginasViejas: 0, errores: 0 }]));
+  const resumen = Object.fromEntries(Object.keys(TIENDAS_NUEVAS).filter((t) => !TIENDAS_NUEVAS[t].apagada).map((t) => [t, { productos: 0, paginasAlDia: 0, paginasViejas: 0, errores: 0 }]));
   for (const [k, p] of Object.entries(paginas)) {
     const t = k.split("|")[0]; const r = resumen[t]; if (!r) continue;
     if (p.error) r.errores++;
