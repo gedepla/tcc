@@ -35,7 +35,7 @@ assert.equal(precioDeVenta(1000000, "tecno"), redondear((1000000 * 1.2 + CONFIG.
 assert.ok(precioDeVenta(310000) >= precioDeVenta(299000), "sin salto hacia abajo en 300 mil");
 assert.equal(leerSchemaOrg(html(94144)).precio, 94144);
 const N = KITS.length;
-assert.equal(N, 265);
+assert.equal(N, 268);
 import { TODOS, SUELTOS } from "../src/sueltos.js";
 const KITS_TODOS = TODOS;
 assert.equal(new Set(TODOS.map((k) => k.id)).size, TODOS.length, "ids únicos (kits y sueltos)");

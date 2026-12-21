@@ -8,6 +8,7 @@
 
 const k = (id, categoria, nombre, items, extra = {}) => ({ id, categoria, nombre, items, destacado: false, etiqueta: "", fotos: [], ...extra });
 const MV = { destacado: true, etiqueta: "Más vendido" };
+const KIT30 = { destacado: true, etiqueta: "Con guía de 30 días" };
 
 // Kits dados de baja porque no eran coherentes: sus productos se venden sueltos.
 // (El número no se reutiliza para que los links viejos no apunten a otra cosa.)
@@ -318,6 +319,11 @@ const TODOS_LOS_KITS = [
   k(273, "fitness", "Kit Definición", [["carnitina", 1], ["compb", 1]]),
   k(274, "fitness", "Kit Bolso de Gym", [["shaker", 1], ["mochila", 1]]),
   k(275, "fitness", "Kit Corredor", [["vhaylouneo", 1], ["vjblrace", 1]]),
+  // ---------- Kits publicitados (videos): rinden 30 días y van siempre primeros en "Kits armados" ----------
+  // El orden fijo está en la tienda (KITS_FIJOS en tienda/publico/index.html). Todos de Mega.
+  k(276, "piel", "Kit Rejuvenecimiento 30 días", [["rlimp", 1], ["m1702071", 1], ["rsol", 1]], KIT30),
+  k(277, "piel", "Kit Manchas 30 días", [["m1503197", 1], ["m1604689", 1], ["rsol", 1]], KIT30),
+  k(278, "piel", "Kit Granitos 30 días", [["cxsali", 1], ["m1604689", 1], ["cxparche", 1]], KIT30),
 ];
 
 export const KITS = TODOS_LOS_KITS.filter((k) => !BAJA.has(k.id));
