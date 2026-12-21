@@ -3092,11 +3092,12 @@ function pintarSugerencias() {
   if (!q) { cerrarSug(); return; }
   const top = $("#q").getBoundingClientRect().bottom + 8; document.documentElement.style.setProperty("--sug-top", top + "px");
   const res = listaDe("todos", q);
-  const pops = populares(q);
+  const conASU = PALABRA_ASU.test(normal(q));   // "celulares ASU": no sugerir "Asus" (la marca)
+  const pops = conASU ? [] : populares(q);
   const cats = Object.keys(CATS).filter((c) => c !== "vendidos").map((c) => [c, listaDe(c, q).length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).slice(0, 4);
   const ult = normal(q).split(/\s+/).pop();
   const enRes = (m) => res.slice(0, 200).filter((k) => k.name.includes(m)).length;
-  const mrc = [...marcas().filter((m) => normal(m).startsWith(ult)), ...marcas().filter((m) => !normal(m).startsWith(ult) && enRes(m) >= 2).sort((a, b) => enRes(b) - enRes(a))].slice(0, 6);
+  const mrc = conASU ? [] : [...marcas().filter((m) => normal(m).startsWith(ult)), ...marcas().filter((m) => !normal(m).startsWith(ult) && enRes(m) >= 2).sort((a, b) => enRes(b) - enRes(a))].slice(0, 6);
   const caja = (tit, n, html) => `<div class="sug-caja"><h4>${tit}<span>${n}</span></h4>${html}</div>`;
   panel.innerHTML = `
     ${pops.length || cats.length ? `<div class="sug-cols">
@@ -3104,7 +3105,7 @@ function pintarSugerencias() {
       ${cats.length ? caja("📂 Categorías", cats.length, `<div class="sug-lista">${cats.map(([c, n]) => `<button type="button" data-sug-cat="${c}"><span><mark>${esc(q)}</mark> <small>en</small> ${esc(CATS[c][1])} <small>(${n})</small></span></button>`).join("")}</div>`) : ""}
     </div>` : ""}
     ${mrc.length ? caja("🏷️ Marcas", "", `<div class="sug-marcas">${mrc.map((m) => `<button type="button" data-sug-q="${esc(m)}">${esc(m)}</button>`).join("")}</div>`) : ""}
-    ${res.length ? caja("📦 Productos", res.length, `<div class="sug-lista">${res.slice(0, 5).map((k) => `<button type="button" data-sug-id="${k.id}">${k.fotos[0] ? `<img src="${esc(k.fotos[0])}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=sug-dib>${CATS[k.cat]?.[0] || "🎁"}</span>'">` : `<span class="sug-dib">${CATS[k.cat]?.[0] || "🎁"}</span>`}<span class="sug-prod"><b>${resaltar(k.name, q)}</b><small>N° ${k.id} · ${fmt(k.price)}</small></span></button>`).join("")}</div>`)
+    ${res.length ? caja("📦 Productos", res.length, `<div class="sug-lista">${res.slice(0, 5).map((k) => `<button type="button" data-sug-id="${k.id}">${k.fotos[0] ? `<img src="${esc(k.fotos[0])}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=sug-dib>${CATS[k.cat]?.[0] || "🎁"}</span>'">` : `<span class="sug-dib">${CATS[k.cat]?.[0] || "🎁"}</span>`}<span class="sug-prod"><b>${resaltar(k.name, q)}</b><small>${numero(k.id)} · ${fmt(k.price)}</small></span></button>`).join("")}</div>`)
       : `<p class="sug-vacio">No encontramos “${esc(q)}”. Probá con otra palabra o tocá <b>✦ Modo IA</b> y preguntale a Karrito.</p>`}
     ${res.length ? `<button type="button" class="sug-todos" data-sug-todos>Ver todos los resultados para “${esc(q)}” →</button>` : ""}`;
   panel.hidden = false; $("#q").setAttribute("aria-expanded", "true"); sugIdx = -1;
