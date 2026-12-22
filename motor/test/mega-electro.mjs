@@ -1,6 +1,6 @@
 // Sección "Electrodomésticos" con productos de Mega (21/12/2026)
 import assert from "node:assert/strict";
-import { clasificar, DEFINIDOS, LISTADOS, leerListado } from "../src/tiendas.js";
+import { clasificar, DEFINIDOS, LISTADOS, leerListado, nombreElectro } from "../src/tiendas.js";
 import { precioDeVenta } from "../src/motor.js";
 import { CONFIG } from "../src/config.js";
 
@@ -52,4 +52,10 @@ assert.equal(items[0].id, 71346039);
 assert.equal(items[0].k, "electro");
 const precio = precioDeVenta(items[0].c, items[0].k, "mega");
 console.log("Freidora Xiaomi 6,5 L (U$ 59,90) →", precio.toLocaleString("es-PY"), "Gs; páginas en total:", paginas);
+// Nombres de Mega en portugués → castellano
+assert.equal(nombreElectro("Jarra Elétrica Aiwa AW-JD1410 2.200 watts 1.7 litros 220 - 240 V ~ 50/60 Hz - Prata/Preto"), "Pava Eléctrica Aiwa AW-JD1410 2.200 watts 1.7 litros 220 - 240 V ~ 50/60 Hz - Prata/Preto");
+assert.equal(nombreElectro("Fritadeira Elétrica Aiwa AWFK45 1.350 watts 4.5 Litros"), "Freidora Eléctrica Aiwa AWFK45 1.350 watts 4.5 litros");
+assert.equal(nombreElectro("Secador de Cabelo Xiaomi Compact Hair Dryer H101"), "Secador de Pelo Xiaomi Compact Hair Dryer H101");
+assert.equal(nombreElectro("Liquidificador Mondial Turbo Glass L-1400-GI"), "Licuadora Mondial Turbo Glass L-1400-GI");
+assert.equal(nombreElectro("Celular TECNO Pop 20C K02 Dual SIM de 64GB"), "Celular TECNO Pop 20C K02 Dual SIM de 64GB");
 console.log("mega-electro ok");

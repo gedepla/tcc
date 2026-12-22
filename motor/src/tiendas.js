@@ -200,6 +200,28 @@ const sinRepetir = (s) => { const w = s.split(" "); const h = w.length / 2; retu
 // Mega publica en portugués: los colores y algunas palabras se pasan al castellano para el cliente.
 const PT_ES = { preto: "Negro", preta: "Negra", branco: "Blanco", branca: "Blanca", cinza: "Gris", roxo: "Morado", dourado: "Dorado", prata: "Plata", vermelho: "Rojo", "com": "con", "sem": "sin" };
 const castellano = (s) => String(s || "").replace(/\b(preto|preta|branco|branca|cinza|roxo|dourado|prata|vermelho|com|sem)\b/gi, (w) => PT_ES[w.toLowerCase()] || w);
+// Electrodomésticos y cuidado personal: Mega los nombra en portugués ("Jarra Elétrica", "Fritadeira"…).
+// Se pasan las palabras del tipo de producto al castellano de acá (pava, freidora, licuadora…). Marcas y modelos quedan igual.
+const PT_ES_FRASES = [
+  [/\bjarra el[eé]trica\b/gi, "Pava Eléctrica"], [/\bfritadeira el[eé]trica\b/gi, "Freidora Eléctrica"], [/\bfritadeira\b/gi, "Freidora"],
+  [/\bliquidificador(es)?\b/gi, "Licuadora"], [/\bsanduicheira\b/gi, "Sandwichera"], [/\bbatedeira\b/gi, "Batidora"],
+  [/\bcafeteira\b/gi, "Cafetera"], [/\btorradeira\b/gi, "Tostadora"], [/\bfogareiro el[eé]trico\b/gi, "Anafe Eléctrico"],
+  [/\bmini processador\b/gi, "Mini Procesadora"], [/\bprocessador\b/gi, "Procesadora"], [/\bespremedor\b/gi, "Exprimidor"], [/\bextrator de suco\b/gi, "Extractor de Jugo"],
+  [/\bferro de passar\b/gi, "Plancha"], [/\bpassadeira a vapor\b/gi, "Vaporizador de Ropa"], [/\brob[oô] aspirador\b/gi, "Robot Aspiradora"],
+  [/\baspirador de p[oó]\b/gi, "Aspiradora"], [/\baspirador\b/gi, "Aspiradora"], [/\bsecador de cabelo\b/gi, "Secador de Pelo"],
+  [/\bprancha alisadora\b/gi, "Planchita Alisadora"], [/\bprancha\b/gi, "Planchita"], [/\bbarbeador\b/gi, "Afeitadora"], [/\baparador de pelos\b/gi, "Recortadora"],
+  [/\bescova de dentes el[eé]trica\b/gi, "Cepillo de Dientes Eléctrico"], [/\bescova\b/gi, "Cepillo"], [/\bbalan[cç]a\b/gi, "Balanza"],
+  [/\bmassageador\b/gi, "Masajeador"], [/\bumidificador\b/gi, "Humidificador"], [/\baquecedor\b/gi, "Calefactor"], [/\blanterna\b/gi, "Linterna"],
+  [/\bkit de chaves de precis[aã]o\b/gi, "Kit de Destornilladores de Precisión"], [/\bparafusadeira\b/gi, "Atornillador"], [/\bferramentas\b/gi, "Herramientas"],
+  [/\bpanela el[eé]trica\b/gi, "Olla Eléctrica"], [/\bpanela de press[aã]o\b/gi, "Olla a Presión"], [/\bpipoqueira\b/gi, "Pochoclera"],
+  [/\bm[aá]quina de gelo\b/gi, "Máquina de Hielo"], [/\bm[aá]quina de sorvete\b/gi, "Máquina de Helado"], [/\bomeleteira\b/gi, "Omeletera"],
+  [/\bmoedor de caf[eé]\b/gi, "Molinillo de Café"], [/\bmoedor\b/gi, "Molinillo"], [/\bchurrasqueira el[eé]trica\b/gi, "Parrilla Eléctrica"],
+  [/\bforno el[eé]trico\b/gi, "Horno Eléctrico"], [/\bl[aâ]mpada\b/gi, "Lámpara"], [/\brecarreg[aá]vel\b/gi, "Recargable"], [/\bpe[cç]as\b/gi, "Piezas"],
+  [/\bel[eé]trica\b/gi, "Eléctrica"], [/\bel[eé]trico\b/gi, "Eléctrico"], [/\blitros\b/gi, "litros"],
+  [/\bpretas\b/gi, "Negras"], [/\bpretos\b/gi, "Negros"], [/\bazul\b/gi, "Azul"], [/\bverde\b/gi, "Verde"], [/\brosa\b/gi, "Rosa"], [/\bamarelo\b/gi, "Amarillo"], [/\blaranja\b/gi, "Naranja"],
+];
+export const nombreElectro = (s) => PT_ES_FRASES.reduce((t, [re, es]) => t.replace(re, es), String(s || ""));
+
 // Cada lector devuelve [{ref, nombre, costo (Gs), stock, foto, url}]
 export const LECTORES = {
   async cellshop(r) {
@@ -245,7 +267,7 @@ export const LECTORES = {
     return tarjetas(await r.text(), base, (u) => (u.match(/megaeletronicos\.com\/producto\/(\d+)\//) || [])[1] || null).map((t) => {
       const usd = [...t.texto.matchAll(/U\$\s*([\d.,]+)/g)].map((x) => numUsd(x[1])).filter(Boolean);
       const costo = usd.length ? Math.round(usdAGs(precioFinal(usd)) * (1 + (CONFIG.iva || 0))) : 0;
-      return { ref: t.ref, nombre: castellano(mejorNombre(t, /U\$|R\$/)), costo,
+      return { ref: t.ref, nombre: castellano(nombreElectro(mejorNombre(t, /U\$|R\$/))), costo,
         stock: !!costo && !/esgotado|agotado|sem estoque|sin stock|indispon/i.test(t.texto), foto: t.fotos[0] || null, url: t.url };
     });
   },
