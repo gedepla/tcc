@@ -180,11 +180,11 @@ ${mas18 ? `<div class="edad" id="edad" role="dialog" aria-modal="true" aria-labe
   <section class="info">
     <span class="cat">${esc(CATS[k.categoria] || (k.suelto ? "Producto" : "Kit"))}</span>
     <h1>${esc(k.nombre)}</h1>
-    <div class="precio">${gs(k.precio)}<small>IVA incluido · envío por transportadora aparte</small></div>
+    <div class="precio">${gs(k.precio)}<small>IVA incluido · delivery aparte</small></div>
     <a class="quiero" id="quiero" href="${esc(destino)}"${abre}>${WA} Lo quiero</a>
     <p class="nota">${esc(nota)}</p>
     <p class="minimo"><b>🛒 Compra mínima: ${gs(minimo)}</b> por pedido.</p>
-    <ul class="confia"><li>${usado ? "✓ <b>Seminuevo</b>: usado, revisado y funcionando" : "✓ <b>Original</b>, entregado sellado"}</li><li>🚚 Envíos a <b>todo el Paraguay</b> por transportadora</li><li>🏦 Pagás por <b>transferencia</b>, con factura si la pedís</li></ul>
+    <ul class="confia"><li>${usado ? "✓ <b>Seminuevo</b>: usado, revisado y funcionando" : "✓ <b>Original</b>, entregado sellado"}</li><li>🚚 Envíos a <b>todo el Paraguay</b> · delivery aparte</li><li>🏦 Pagás por <b>transferencia</b>, con factura si la pedís</li></ul>
     ${incluye}${texto}
   </section>
 </main>

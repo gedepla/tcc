@@ -2000,7 +2000,7 @@ body.tcc-modal-open { overflow: hidden; }
       <span>✓ Productos <strong>100% originales</strong></span>
     </div>
     <div class="topbar-items">
-      <span>Pagás por <strong>transferencia</strong> · envío por transportadora</span>
+      <span>Pagás por <strong>transferencia</strong> · delivery aparte</span>
     </div>
   </div>
 </div>
@@ -2242,7 +2242,7 @@ body.tcc-modal-open { overflow: hidden; }
       </label>
       <div class="envio" id="envioWrap" hidden>
         <span class="gps-tit">Método de envío</span>
-        <p class="envio-cde" id="envioCde">🚚 <b>Envío por transportadora.</b> Pagás tus productos por transferencia y el envío lo pagás al recibir.</p>
+        <p class="envio-cde" id="envioCde">🚚 <b>Delivery aparte.</b> Pagás tus productos por transferencia y el delivery lo pagás al recibir.</p>
         <label id="carrierWrap" for="f-carrier" hidden>Elegí la transportadora
           <select id="f-carrier"><option value="">Elegí la transportadora</option><option>AEX</option><option>TSI</option><option>Multienvíos</option><option>La que llegue a mi ciudad</option></select>
         </label>
@@ -2669,7 +2669,7 @@ function bloqueCombina(ids, titulo) {
   return `<div class="combina"><b class="cb-tit">✨ ${titulo}</b><div class="cb-lista">${recs.map(filaCombina).join("")}</div>
     <button type="button" class="cb-ia" data-ia-kit>🤖 Que Karrito me arme el kit con IA</button></div>`;
 }
-function envioTexto() { return "IVA incluido · envío por transportadora aparte"; }
+function envioTexto() { return "IVA incluido · delivery aparte"; }
 function renderGrid() {
   const list = listaDe(cat, query), page = list.slice(0, visibleLimit);
   $("#grid").innerHTML = page.map((k) => {
@@ -2886,9 +2886,9 @@ async function imagenFicha(k) {
   ctx.fillStyle = "#334155"; ctx.font = fuente(500, 34);
   for (const l of lineas) { ctx.fillText(l, M, y); y += 48; }
   y += 30;
-  // precio y aclaración del envío (sin "IVA incluido": pedido de Gerardo)
+  // precio y aclaración del envío (sin "IVA incluido"; "Delivery aparte" en vez de "transportadora": pedidos de Gerardo)
   ctx.fillStyle = "#16a34a"; ctx.font = fuente(900, 64); ctx.fillText(fmt(k.price), M, y + 56);
-  ctx.fillStyle = "#64748b"; ctx.font = fuente(600, 30); ctx.fillText("Envío por transportadora aparte", M, y + 104);
+  ctx.fillStyle = "#64748b"; ctx.font = fuente(600, 30); ctx.fillText("Delivery aparte", M, y + 104);
   return new Promise((ok) => cv.toBlob((b) => ok(b), "image/png"));
 }
 async function copiarImagen(k) {
@@ -2942,7 +2942,7 @@ function aplicarZona() {
   if (ops.includes(antes)) pay.value = antes; else if (l) pay.value = "Transferencia";
   $("#avisoZona").hidden = !l;
   $("#avisoZona").innerHTML = l
-    ? `📦 <b>Envío por transportadora.</b><br>1) Pagás tus productos por <b>transferencia</b> antes del envío.<br>2) El <b>envío</b> lo pagás al recibir. La transportadora la elegimos juntos por WhatsApp.`
+    ? `📦 <b>Delivery aparte.</b><br>1) Pagás tus productos por <b>transferencia</b> antes del envío.<br>2) El <b>delivery</b> lo pagás al recibir. Lo coordinamos juntos por WhatsApp.`
     : "";
   renderCart(); if (activeKit) $("#tccDetailPrice").innerHTML = `${fmt(activeKit.price)}<small>${envioTexto()}</small>`;
   document.querySelectorAll(".tcc-shipping-hint").forEach((e) => { e.textContent = envioTexto(); });
@@ -2955,7 +2955,7 @@ function message() {
     "¡Hola! Quiero hacer este pedido:",
     ...lineas().map((id) => `${byId[id].suelto ? "🛍️" : "🎁"} ${numero(id)} ${byId[id].name} x${cart[id]} = ${fmt(byId[id].price * cart[id])}`),
     lineas().some((id) => byId[id].cat === "bebidas") && "🔞 Incluye bebidas alcohólicas: confirmo que soy mayor de edad",
-    ...(l ? [`💰 Total productos: ${fmt(subtotal())} (con IVA)`, "🏦 Pago de productos: transferencia antes del envío", "🚚 Envío por transportadora (se abona al recibir)"]
+    ...(l ? [`💰 Total productos: ${fmt(subtotal())} (con IVA)`, "🏦 Pago de productos: transferencia antes del envío", "🚚 Delivery aparte (se abona al recibir)"]
       : [`💰 Total productos: ${fmt(subtotal())} (con IVA)`, "🚚 Envío: confirmame el costo a mi zona"]),
     ciudad() && `🏙️ Ciudad: ${ciudad()}`,
     barrio() && `🏘️ Barrio: ${barrio()}`,
@@ -3028,7 +3028,7 @@ function botonera(sel) {
 // ciudades y barrios
 $("#f-zone").innerHTML = `<option value="">Elegí tu ciudad</option>
   <optgroup label="Ciudad del Este y alrededores">${ZONAS.cerca.map((c) => `<option>${c}</option>`).join("")}</optgroup>
-  <optgroup label="Resto del país (por transportadora)">${ZONAS.pais.map((c) => `<option>${c}</option>`).join("")}<option>Otra ciudad</option></optgroup>`;
+  <optgroup label="Resto del país">${ZONAS.pais.map((c) => `<option>${c}</option>`).join("")}<option>Otra ciudad</option></optgroup>`;
 ["#f-zone", "#f-neighborhood", "#f-carrier", "#f-pay"].forEach((s) => botonera($(s)));
 $("#f-zone").addEventListener("change", () => {
   const z = $("#f-zone").value, otra = z === "Otra ciudad", bs = ZONAS.barrios[z];
