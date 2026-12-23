@@ -260,7 +260,7 @@ console.log("✓ tiendas nuevas: Cellshop, Shopping China, SAX, Atlántico Shop 
   for (const i of cat.items) assert.equal(i.precio, precioCelular(i.c, "tio"), "Asunción: sin gestión de CDE");
   // Celulares: costo + 20 % y nada más (sin IVA encima), con el redondeo de siempre (Gerardo, 23/12/2026)
   assert.equal(precioCelular(660000, "tio"), 799000, "Hotwav X100 SE: 660.000 → 799.000");
-  assert.equal(precioCelular(1000000, "mega"), 1209000 + 35000, "CDE: + gestión escondida");
+  assert.equal(precioCelular(1000000, "mega"), 1309000 + 35000, "CDE: + 30 % y la gestión escondida");
   assert.equal(precioDeVenta(1000, "celulares", "tio"), precioDeVenta(1000, "celulares"));
   // El millón es el precio que ve el cliente, y va inclusive
   assert.equal(seccionCelular({ k: "celulares", n: "Celular X" }, 1000000), "celulares");

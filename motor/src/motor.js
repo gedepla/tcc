@@ -197,10 +197,13 @@ export function precioDeVenta(costo, categoria, proveedor) {
   return redondear(Math.max(base + fijos(), piso) * (1 + (CONFIG.iva || 0))) + gestionDe(costo, proveedor);
 }
 
-// Celulares (pedido de Gerardo, 23/12/2026): costo + CONFIG.margenCelular (20 %) y nada más: sin el IVA encima
-// y sin el margen de los baratos. Se mantiene el redondeo de siempre y la gestión escondida de las tiendas de CDE.
+// Celulares (pedido de Gerardo, 23/12/2026): costo + 20 % los de Asunción (CONFIG.margenCelular) y + 30 % los de
+// Ciudad del Este (CONFIG.margenCelularCDE), sin el IVA encima ni el margen de los baratos.
+// Se mantiene el redondeo de siempre y la gestión escondida de las tiendas de CDE.
 export function precioCelular(costo, proveedor) {
-  return redondear(costo * (1 + (CONFIG.margenCelular ?? 0.2))) + gestionDe(costo, proveedor);
+  const asu = (CONFIG.tiendasAsuncion || ["tio"]).includes(proveedor);
+  const margen = asu ? CONFIG.margenCelular ?? 0.2 : CONFIG.margenCelularCDE ?? 0.3;
+  return redondear(costo * (1 + margen)) + gestionDe(costo, proveedor);
 }
 
 // De qué tienda sale un producto del motor (clave corta, la misma de CONFIG.gestion.proveedores).

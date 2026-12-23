@@ -13,8 +13,11 @@ export const CONFIG = {
   // Si una categoría no está acá, usa la de por defecto.
   margenPorCategoria: {},
 
-  // Celulares (todas las secciones y tiendas): precio = costo + este porcentaje, sin IVA encima (pedido de Gerardo, 23/12/2026).
+  // Celulares: precio = costo + este porcentaje, sin IVA encima (pedido de Gerardo, 23/12/2026).
+  // Los de Asunción (Tío Iphonero) llevan 20 %; los de Ciudad del Este, 30 %.
   margenCelular: 0.2,
+  margenCelularCDE: 0.3,
+  tiendasAsuncion: ["tio"],
 
   // Ganancia mínima garantizada: lo que queda limpio (precio − costo − delivery − caja − publicidad)
   // nunca es menos que este porcentaje del precio que paga el cliente (0.2 = 20 %).
