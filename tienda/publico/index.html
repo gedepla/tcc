@@ -1734,6 +1734,7 @@ body.tcc-modal-open { overflow: hidden; }
 .share-foto svg { width: 15px; height: 15px; }
 .card .count { right: auto; left: 10px; }
 .tcc-detail-bottom button.compartir-det { background: #16a34a; color: #fff; }
+.tcc-detail-bottom button.copiar-img { background: var(--navy); color: #fff; }
 /* ===== Ajustes TCC: catálogo en vivo, detalle, pedido y Karrito ===== */
 .cat small { font-weight: 600; opacity: .6; margin-left: 2px; }
 .cat .ic { font-size: 16px; }
@@ -2313,7 +2314,7 @@ body.tcc-modal-open { overflow: hidden; }
         <div id="tccDetailCombina"></div>
         <div class="tcc-detail-bottom">
           <strong id="tccDetailPrice"></strong>
-          <span class="tcc-detail-btns"><a id="tccDetailPedir" class="pedir" href="#" target="_blank" rel="noopener">Pedir ya por WhatsApp</a><button id="tccDetailAdd" type="button">Agregar al pedido</button><button id="tccDetailVer" type="button" class="ver-pedido">Ver mi pedido</button><button id="tccDetailShare" type="button" class="compartir-det">Compartir</button></span>
+          <span class="tcc-detail-btns"><a id="tccDetailPedir" class="pedir" href="#" target="_blank" rel="noopener">Pedir ya por WhatsApp</a><button id="tccDetailAdd" type="button">Agregar al pedido</button><button id="tccDetailVer" type="button" class="ver-pedido">Ver mi pedido</button><button id="tccDetailShare" type="button" class="compartir-det">Compartir</button><button id="tccDetailCopiar" type="button" class="copiar-img">📋 Copiar imagen</button></span>
         </div>
       </div>
     </div>
@@ -2825,6 +2826,89 @@ $("#tccDetailNext").onclick = () => { goTo(activeIndex + 1); startDetailTimer();
 track.addEventListener("scroll", () => { const i = Math.round(track.scrollLeft / Math.max(track.clientWidth, 1)); if (i !== activeIndex) { activeIndex = i; updateDetailText(); } }, { passive: true });
 $("#tccDetailAdd").onclick = () => { if (activeKit) agregar(activeKit.id); pintarBotonDetalle(); };
 $("#tccDetailShare").onclick = () => { if (activeKit) compartir(activeKit); };
+$("#tccDetailCopiar").onclick = () => { if (activeKit) copiarImagen(activeKit); };
+
+// ---------- "Copiar imagen": la ficha del producto en una imagen (foto, código, nombre, características y precio) ----------
+// Es el presupuesto que Gerardo pega en WhatsApp al cliente: sin sugerencias ni otros productos.
+// Pedido de Gerardo (23/12/2026). La foto sale de /p/N.jpg (mismo dominio, así el navegador deja armar la imagen).
+// En el celular se copia al portapapeles; si el navegador no deja, se comparte como imagen o se descarga.
+function lineasFicha(k) {
+  const ps = productosDe(k);
+  const solo = ps.length === 1 && (ps[0].celu || k.suelto);
+  let t = solo ? ps[0].d : ps.map((p) => "• " + p.n + (p.d ? ": " + p.d.split("\n")[0] : "")).join("\n");
+  if (!t) t = /seminuevo/i.test(k.name) ? "Seminuevo: usado, revisado y funcionando." : "Producto original, entregado sellado.";
+  return t.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 18);
+}
+function cortar(ctx, texto, ancho) {
+  const out = []; let r = "";
+  for (const w of String(texto).split(/\s+/)) {
+    const prueba = r ? r + " " + w : w;
+    if (ctx.measureText(prueba).width > ancho && r) { out.push(r); r = w; } else r = prueba;
+  }
+  if (r) out.push(r);
+  return out;
+}
+function cargarImg(src) {
+  return new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
+}
+async function imagenFicha(k) {
+  if (esCeluTienda(k)) await cargarDescCel(k);
+  await cargarDetalle();
+  const foto = await cargarImg(`/p/${k.id}.jpg`);
+  const W = 1080, M = 64, cv = document.createElement("canvas"), ctx = cv.getContext("2d");
+  const fuente = (peso, tam) => `${peso} ${tam}px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+  // medir el alto antes de dibujar
+  ctx.font = fuente(800, 46); const nombre = cortar(ctx, k.name, W - 2 * M).slice(0, 3);
+  ctx.font = fuente(500, 34); const lineas = lineasFicha(k).flatMap((l) => cortar(ctx, l, W - 2 * M - 10)).slice(0, 22);
+  const FOTO = foto ? 640 : 0;
+  const H = 140 + (FOTO ? FOTO + 40 : 20) + 60 + nombre.length * 58 + 30 + lineas.length * 48 + 40 + 150;
+  cv.width = W; cv.height = H;
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+  // franja de arriba con la marca
+  ctx.fillStyle = "#0f2544"; ctx.fillRect(0, 0, W, 120);
+  ctx.fillStyle = "#ffffff"; ctx.font = fuente(900, 50); ctx.fillText("TCC", M, 78);
+  ctx.font = fuente(600, 30); ctx.fillText("Tu Centro de Compras", M + 130, 76);
+  let y = 140;
+  if (foto) {
+    const esc = Math.min((W - 2 * M) / foto.width, FOTO / foto.height), fw = foto.width * esc, fh = foto.height * esc;
+    ctx.drawImage(foto, (W - fw) / 2, y + (FOTO - fh) / 2, fw, fh);
+    y += FOTO + 40;
+  } else y += 20;
+  // código
+  const cod = numero(k.id);
+  ctx.font = fuente(800, 32); const cw = ctx.measureText(cod).width + 40;
+  ctx.fillStyle = "#0f2544"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(M, y, cw, 52, 26) : ctx.rect(M, y, cw, 52); ctx.fill();
+  ctx.fillStyle = "#ffffff"; ctx.fillText(cod, M + 20, y + 37);
+  y += 52 + 50;
+  ctx.fillStyle = "#0f172a"; ctx.font = fuente(800, 46);
+  for (const l of nombre) { ctx.fillText(l, M, y); y += 58; }
+  y += 10;
+  ctx.fillStyle = "#334155"; ctx.font = fuente(500, 34);
+  for (const l of lineas) { ctx.fillText(l, M, y); y += 48; }
+  y += 30;
+  // precio y aclaración del envío (sin "IVA incluido": pedido de Gerardo)
+  ctx.fillStyle = "#16a34a"; ctx.font = fuente(900, 64); ctx.fillText(fmt(k.price), M, y + 56);
+  ctx.fillStyle = "#64748b"; ctx.font = fuente(600, 30); ctx.fillText("Envío por transportadora aparte", M, y + 104);
+  return new Promise((ok) => cv.toBlob((b) => ok(b), "image/png"));
+}
+async function copiarImagen(k) {
+  toast("Preparando la imagen…");
+  const blob = imagenFicha(k);
+  try {
+    if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined") throw new Error("sin portapapeles");
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+    toast("Imagen copiada: pegala en WhatsApp");
+    return;
+  } catch (e) {}
+  const b = await blob; if (!b) { toast("No se pudo armar la imagen"); return; }
+  const archivo = new File([b], `TCC-${k.id}.png`, { type: "image/png" });
+  try {
+    if (navigator.canShare?.({ files: [archivo] })) { await navigator.share({ files: [archivo], title: k.name }); return; }
+  } catch (e) { if (e?.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = archivo.name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("Imagen descargada");
+}
 $("#tccDetailVer").onclick = () => { closeDetail(); openCart(true); };
 
 // ---------- pedido ----------
