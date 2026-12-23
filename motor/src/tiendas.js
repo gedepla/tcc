@@ -14,7 +14,7 @@
 //  - Si un producto deja de aparecer en su tienda, a las 6 horas sale solo de la web.
 //  - El cliente nunca ve el nombre de la tienda: el código es un número de 8 cifras.
 import { CONFIG } from "./config.js";
-import { precioDeVenta } from "./motor.js";
+import { precioDeVenta, precioCelular } from "./motor.js";
 
 const UA = "Mozilla/5.0 (compatible; TuCentroDeCompras-precios/1.0)";
 
@@ -413,7 +413,7 @@ export function catalogoTiendas(paginas, ahora = Date.now()) {
     r.paginasAlDia++;
     for (const it of p.items || []) { const ya = porId.get(it.id); if (!ya || ya.ts < p.ts) porId.set(it.id, { ...it, ts: p.ts }); }
   }
-  const items = [...porId.values()].map((it) => { const precio = precioDeVenta(it.c, it.k, it.t); return { ...it, k: seccionCelular(it, precio), precio }; }).sort((a, b) => a.id - b.id);
+  const items = [...porId.values()].map((it) => { const precio = ["celulares", "iphone", "celulares-mas"].includes(it.k) ? precioCelular(it.c, it.t) : precioDeVenta(it.c, it.k, it.t); return { ...it, k: seccionCelular(it, precio), precio }; }).sort((a, b) => a.id - b.id);
   for (const it of items) resumen[it.t].productos++;
   return { actualizado: new Date(ahora).toISOString(), items, resumen };
 }

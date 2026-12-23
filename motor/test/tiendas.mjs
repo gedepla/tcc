@@ -2,7 +2,7 @@
 // publica en su web (visto el 13/12/2026), filtros, códigos, rotación y lista de compras.
 import assert from "node:assert/strict";
 import { LISTADOS, DEFINIDOS, TIENDAS_NUEVAS, leerCatalogoTiendas, leerListado, clasificar, paginasPendientes, actualizarTiendas, catalogoTiendas, filasCSVTiendas, tarjetas, tiendaDeId, seccionCelular } from "../src/tiendas.js";
-import { precioDeVenta, aCSV } from "../src/motor.js";
+import { precioDeVenta, precioCelular, aCSV } from "../src/motor.js";
 import { comprasTiendas } from "../src/compras.js";
 import { CONFIG } from "../src/config.js";
 
@@ -257,7 +257,10 @@ console.log("✓ tiendas nuevas: Cellshop, Shopping China, SAX, Atlántico Shop 
   const cat = catalogoTiendas({ "tio|celulares|1": { ts: Date.now(), items } });
   const sec = Object.fromEntries(cat.items.map((i) => [i.r, i.k]));
   assert.deepEqual(sec, { 31000: "celulares", 33485: "celulares-mas", 32000: "iphone" });
-  for (const i of cat.items) assert.equal(i.precio, precioDeVenta(i.c, "celulares", "tio"), "Asunción: sin gestión de CDE");
+  for (const i of cat.items) assert.equal(i.precio, precioCelular(i.c, "tio"), "Asunción: sin gestión de CDE");
+  // Celulares: costo + 20 % y nada más (sin IVA encima), con el redondeo de siempre (Gerardo, 23/12/2026)
+  assert.equal(precioCelular(660000, "tio"), 799000, "Hotwav X100 SE: 660.000 → 799.000");
+  assert.equal(precioCelular(1000000, "mega"), 1209000 + 35000, "CDE: + gestión escondida");
   assert.equal(precioDeVenta(1000, "celulares", "tio"), precioDeVenta(1000, "celulares"));
   // El millón es el precio que ve el cliente, y va inclusive
   assert.equal(seccionCelular({ k: "celulares", n: "Celular X" }, 1000000), "celulares");

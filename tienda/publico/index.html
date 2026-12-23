@@ -2741,7 +2741,17 @@ function arrancarCarruseles() {
 // ---------- detalle del kit: fotos en slideshow + descripción de cada producto ----------
 let activeKit = null, activeIndex = 0, detailTimer = null;
 const track = $("#tccDetailTrack"), modal = $("#tccDetailModal");
+// Celulares de las tiendas nuevas: su descripción la arma el motor al abrir la ficha (/descripcion?id=N)
+const CELU = ["celulares", "iphone", "celulares-mas"], descCel = {};
+let cargandoCel = false;
+const esCeluTienda = (k) => k && k.id >= 1e7 && CELU.includes(k.cat);
+function cargarDescCel(k) {
+  if (!esCeluTienda(k) || descCel[k.id] != null) return Promise.resolve();
+  descCel[k.id] = "";
+  return fetch(MOTOR + "/descripcion?id=" + k.id).then((r) => r.json()).then((j) => { descCel[k.id] = j?.d || ""; }).catch(() => { delete descCel[k.id]; });
+}
 function productosDe(k) {
+  if (esCeluTienda(k)) return [{ n: k.name, d: descCel[k.id] || "", celu: true }];
   const items = detalle?.kits?.[k.id];
   if (!items) return k.items.map((n) => ({ n, d: "" }));
   return items.map(([c, cant]) => ({ n: (cant > 1 ? cant + " x " : "") + (detalle.productos?.[c]?.n || c), d: detalle.productos?.[c]?.d || "" }));
@@ -2749,7 +2759,7 @@ function productosDe(k) {
 function pintarDetalle() {
   if (!activeKit) return;
   const k = activeKit, ps = productosDe(k);
-  $("#tccDetailIncludes").innerHTML = ps.map((p) => `<li><b>${esc(p.n)}</b>${p.d ? `<p>${esc(p.d)}</p>` : `<p class="cargando">${detalle ? (/seminuevo/i.test(p.n) ? "Seminuevo: usado, revisado y funcionando." : "Producto original, entregado sellado.") : "Cargando descripción…"}</p>`}</li>`).join("");
+  $("#tccDetailIncludes").innerHTML = ps.map((p) => `<li><b>${esc(p.n)}</b>${p.d ? `<p>${esc(p.d)}</p>` : `<p class="cargando">${(p.celu ? !cargandoCel : detalle) ? (/seminuevo/i.test(p.n) ? "Seminuevo: usado, revisado y funcionando." : "Producto original, entregado sellado.") : "Cargando descripción…"}</p>`}</li>`).join("");
 }
 function updateDetailText() {
   const count = track.querySelectorAll(".slide").length;
@@ -2781,12 +2791,14 @@ function openDetail(id) {
   $("#tccDetailIncTitle").textContent = k.suelto ? "Descripción" : "Este kit contiene";
   const many = track.querySelectorAll(".slide").length > 1;
   $("#tccDetailPrev").hidden = !many; $("#tccDetailNext").hidden = !many;
+  cargandoCel = esCeluTienda(k) && descCel[k.id] == null;
   pintarDetalle(); pintarBotonDetalle();
   modal.setAttribute("aria-hidden", "false"); document.body.classList.add("tcc-modal-open");
   track.scrollLeft = 0; updateDetailText(); startDetailTimer(); $("#tccDetailClose").focus();
   history.replaceState(null, "", "#k" + k.id);
   prepararFoto(k.id);
   cargarDetalle().then(() => { if (activeKit === k) pintarDetalle(); });
+  if (esCeluTienda(k)) cargarDescCel(k).finally(() => { cargandoCel = false; if (activeKit === k) pintarDetalle(); });
 }
 function pintarBotonDetalle() {
   const n = activeKit ? cart[activeKit.id] || 0 : 0;

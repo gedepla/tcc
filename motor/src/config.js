@@ -13,6 +13,9 @@ export const CONFIG = {
   // Si una categoría no está acá, usa la de por defecto.
   margenPorCategoria: {},
 
+  // Celulares (todas las secciones y tiendas): precio = costo + este porcentaje, sin IVA encima (pedido de Gerardo, 23/12/2026).
+  margenCelular: 0.2,
+
   // Ganancia mínima garantizada: lo que queda limpio (precio − costo − delivery − caja − publicidad)
   // nunca es menos que este porcentaje del precio que paga el cliente (0.2 = 20 %).
   // En 0.1 solo protege a los productos muy baratos; el resto queda con el 20 % de arriba.

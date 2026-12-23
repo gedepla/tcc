@@ -73,6 +73,13 @@ export default {
       const r = await env.MOTOR.fetch(new Request(`${MOTOR}/detalle.json`));
       if (r.ok) { const d = await r.json(); desc = descripcionDe(d, k); }
     } catch (e) {}
+    // Celulares de las tiendas nuevas: la descripción la arma el motor (/descripcion?id=N)
+    if (!desc && Number(k.id) >= 1e7 && ["celulares", "iphone", "celulares-mas"].includes(k.categoria)) {
+      try {
+        const r = await env.MOTOR.fetch(new Request(`${MOTOR}/descripcion?id=${k.id}`));
+        if (r.ok) desc = String((await r.json())?.d || "");
+      } catch (e) {}
+    }
     return new Response(paginaProducto(k, url, desc), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
   },
 };

@@ -17,6 +17,7 @@
 //  POST /pedido-especial → anota el pedido (sin datos del cliente) cuando toca "Pedir ya" y abre WhatsApp
 //  GET /gestor       → panel privado de pedidos con estados, fotos y notas (ver gestor.js; pide la clave)
 //  GET /gestor/codigo → en el mismo panel: un código o pedido → de qué tienda sale, costo, precio y ficha (donde.js)
+//  GET /descripcion?id=N → descripción de un celular de las tiendas nuevas (ver desccelulares.js)
 //  POST /pedido-nuevo → la tienda anota cada "Pedir ya" con su código TCC-XXXXX (base D1, no KV)
 import { actualizar, aCSV, detalleTienda } from "./motor.js";
 import { paginaCompras, proveedorDe } from "./compras.js";
@@ -33,6 +34,7 @@ import { rutasBuscador } from "./buscador.js";
 import { rutasGestor, crearPedido } from "./gestor.js";
 import { rutasCharla } from "./charla.js";
 import { dondeComprar } from "./donde.js";
+import { descripcionCelular, esCelular } from "./desccelulares.js";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=300" };
 const gs = (n) => (n == null ? "–" : n.toLocaleString("es-PY") + " Gs");
@@ -198,6 +200,19 @@ export default {
     if (url.pathname === "/detalle.json") {
       const j = await env.CATALOGO.get("detalle.json");
       return new Response(j || '{"kits":{},"productos":{}}', { headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" } });
+    }
+    // Descripción de un celular de las tiendas nuevas: se lee la tienda de origen la primera vez y se guarda un día en la caché.
+    if (url.pathname === "/descripcion") {
+      const id = (url.searchParams.get("id") || "").replace(/\D/g, "");
+      const clave = new Request(`${url.origin}/descripcion?id=${id}&v=1`);
+      const guardada = await caches.default.match(clave);
+      if (guardada) return guardada;
+      const it = id ? (await itemsTiendas(env)).find((x) => String(x.id) === id) : null;
+      if (!it || !esCelular(it)) return Response.json({ d: "" }, { status: it ? 200 : 404, headers: { ...CORS, "Cache-Control": "public, max-age=300" } });
+      const r = await descripcionCelular(it);
+      const resp = Response.json({ d: r.d }, { headers: { ...CORS, "Cache-Control": `public, max-age=${r.fuente === "tienda" ? 86400 : 600}` } });
+      ctx.waitUntil(caches.default.put(clave, resp.clone()));
+      return resp;
     }
     // Un solo producto o kit (para el link de "Compartir" con foto y precio)
     if (url.pathname === "/item") {
