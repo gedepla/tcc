@@ -27,4 +27,6 @@ const r = await descripcionCelular({ t: "tio", r: "33484", n: "Hotwav X100 SE 4/
 assert.equal(r.fuente, "tienda"); assert.match(r.d, /Incluye funda/);
 const caida = await descripcionCelular({ t: "mega", u: "https://megaeletronicos.com/producto/1/x", n: "Celular X Dual SIM de 128GB/4GB RAM" }, async () => { throw new Error("caída"); });
 assert.equal(caida.fuente, "nombre"); assert.match(caida.d, /Almacenamiento: 128 GB/);
+const xr = especificacionesTio({ description: '<ul><li>Pantalla: 6,1" Liquid Retina LCD</li><li>Pantalla de 6,1"</li></ul><h3>Ficha técnica</h3><table><tr><th>Modelo</th><td>iPhone XR</td></tr><tr><th>Batería</th><td>2942 mAh</td></tr></table>' });
+assert.deepEqual(xr, ['Pantalla: 6,1" Liquid Retina LCD', "Modelo: iPhone XR", "Batería: 2942 mAh"]);
 console.log("✓ Si la tienda no responde, igual hay descripción");

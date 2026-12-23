@@ -23,6 +23,7 @@ const decodificar = (s) => String(s || "")
 function renglones(html) {
   const t = decodificar(String(html || "")
     .replace(/<\s*(script|style)[^>]*>[\s\S]*?<\/\s*\1\s*>/gi, " ")
+    .replace(/<\/t[hd]>\s*<t[hd]\b[^>]*>/gi, ": ")      // tablas: "Etiqueta: valor" en un renglón
     .replace(/<\s*(br|li|\/p|\/div|\/h\d|\/li|\/tr|\/ul|p|h\d)\b[^>]*>/gi, "\n")
     .replace(/<[^>]+>/g, " "));
   return t.split("\n").map((l) => l.replace(/[ \t\r]+/g, " ").replace(/^[•·\-–*\s]+/, "").trim()).filter(Boolean);
@@ -85,8 +86,13 @@ export function especificacionesTio(p) {
     else if (/^\d{1,2}\s*GB\s*(de\s*)?RAM$/i.test(l)) l = "Memoria RAM: " + l.replace(/\s*(de\s*)?RAM$/i, "");
     else if (/^pantalla\s+[\d,.]+/i.test(l)) l = l.replace(/^pantalla\s+/i, "Pantalla: ");
     else if (/^colou?r(es)?( disponibles?)?:/i.test(l)) l = l.replace(/^colou?r(es)?( disponibles?)?:/i, "Color:");
+    if (/^(ficha t[eé]cnica|modelo|especificaciones( t[eé]cnicas)?|caracter[ií]sticas|en la caja|qu[eé] incluye)\s*:?$/i.test(l)) continue;   // títulos sueltos
     const k = sinAcentos(l).toLowerCase().replace(/[^a-z0-9]/g, "");
-    if (!k || vistas.has(k)) continue;
+    // mismo dato dicho dos veces ("Pantalla: 6,1…" y "Pantalla de 6,1"): primera palabra + primer número
+    const num = (l.match(/\d+(?:[.,]\d+)?/) || [])[0];
+    const k2 = num ? sinAcentos(l.split(/[\s:]/)[0]).toLowerCase() + "|" + num.replace(",", ".") : "";
+    if (!k || vistas.has(k) || (k2 && vistas.has(k2))) continue;
+    if (k2) vistas.add(k2);
     // Si el nombre del producto entra en la línea, es la presentación (repite el título): no va
     if (/\b(hotwav|samsung|xiaomi|motorola|redmi|iphone|honor|realme|infinix|tecno|zte|oppo|vivo|nokia|poco)\b.*\d/i.test(l) && l.split(" ").length > 4) continue;
     vistas.add(k); out.push(l);

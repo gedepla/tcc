@@ -204,7 +204,7 @@ export default {
     // Descripción de un celular de las tiendas nuevas: se lee la tienda de origen la primera vez y se guarda un día en la caché.
     if (url.pathname === "/descripcion") {
       const id = (url.searchParams.get("id") || "").replace(/\D/g, "");
-      const clave = new Request(`${url.origin}/descripcion?id=${id}&v=1`);
+      const clave = new Request(`${url.origin}/descripcion?id=${id}&v=2`);
       const guardada = await caches.default.match(clave);
       if (guardada) return guardada;
       const it = id ? (await itemsTiendas(env)).find((x) => String(x.id) === id) : null;
