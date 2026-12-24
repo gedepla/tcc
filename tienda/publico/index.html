@@ -2505,7 +2505,7 @@ function fijo(k) { const i = KITS_FIJOS.indexOf(String(k.id)); return i < 0 ? 99
 let datosEnVivo = false;
 function setKits(list, enVivo = false) {
   if (!list.length) return;
-  datosEnVivo = datosEnVivo || enVivo;
+  datosEnVivo = datosEnVivo || enVivo; MARCAS = null;
   KITS = list.map((k) => { const m = CATS_CEL.includes(k.cat) ? marcaDe(k.name) : ""; return { ...k, marca: m, _s: normal(k.id + " " + k.name + " " + k.items.join(" ") + " " + (CATS[k.cat]?.[1] || "") + (m ? " " + m + " celular celulares telefono" : "")) }; });
   byId = Object.fromEntries(KITS.map((k) => [String(k.id), k]));
   if (enVivo) Object.keys(cart).forEach((id) => { if (!byId[id]) delete cart[id]; });   // con la copia de respaldo no se borra nada del pedido
@@ -2539,9 +2539,16 @@ function listaDe(c, q, m = modo) {
   if (/^\d+$/.test(num)) return l.filter((k) => k.id === num).concat(l.filter((k) => k.id !== num && k.id.startsWith(num)));
   const pal = q.split(/\s+/).filter((w) => w.length > 1).map((w) => w.length > 4 ? w.replace(/(es|s)$/, "") : w);
   const desc = (k) => detalle?.kits?.[k.id] ? normal(detalle.kits[k.id].map(([c]) => detalle.productos?.[c]?.d || "").join(" ")) : "";
+  const palRe = Object.fromEntries(pal.map((w) => [w, new RegExp("(^|[^a-z0-9ñ])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))]));
   return l.map((k) => {
     let p = 0;
-    for (const w of pal) { if (normal(k.name).includes(w)) p += 3; else if (k._s.includes(w)) p += 2; else if (desc(k).includes(w)) p += 1; else return [0, k]; if (k.marca && normal(k.marca).startsWith(w)) p += 5; }   // marca de celular (o su comienzo: "hon"): los celulares primero
+    for (const w of pal) {
+      // se busca por el comienzo de cada palabra ("hon" → Honor, no iPhone); escrito más largo, también dentro de la palabra
+      const re = palRe[w], n = normal(k.name);
+      if (re.test(n)) p += 3; else if (re.test(k._s)) p += 2; else if (re.test(desc(k))) p += 1;
+      else if (w.length >= 4 && (n.includes(w) || k._s.includes(w))) p += 1; else return [0, k];
+      if (k.marca && normal(k.marca).startsWith(w)) p += 5;   // marca de celular (o su comienzo): los celulares primero
+    }   // marca de celular (o su comienzo: "hon"): los celulares primero
     return [p, k];
   }).filter(([p]) => p > 0).sort((a, b) => b[0] - a[0]).map(([, k]) => k);
 }
@@ -3176,6 +3183,7 @@ function marcas() {
   const c = {};
   for (const k of KITS) {
     if (!k.suelto) continue;
+    if (k.marca) { c[k.marca] = (c[k.marca] || 0) + 1; continue; }   // celulares: su marca (Honor, Samsung…)
     const m = tok(k.name).slice(0, 4).find((w) => !tipo(w) && /^[A-ZÁÉÍÓÚÑ&]/.test(w) && w.length >= 2 && !/\d{2,}/.test(w));
     if (m) c[m] = (c[m] || 0) + 1;
   }
