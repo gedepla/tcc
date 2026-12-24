@@ -191,7 +191,9 @@ export default {
       const clave = new Request(`${url.origin}/kits.csv?armado=1`);
       const guardado = await caches.default.match(clave);
       if (guardado) return guardado;
-      const csv = aCSV(JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]")) + filasCSVTiendas(await itemsTiendas(env));
+      // La lista ya viene armada y revisada por la lectura automática (cada 6 minutos): solo se entrega.
+      let csv = partirTiendas(await env.CATALOGO.get("tiendas")).csv;
+      if (!csv) csv = aCSV(JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]")) + filasCSVTiendas(await itemsTiendas(env));
       const resp = new Response(csv, { headers: { ...CORS, "Content-Type": "text/csv; charset=utf-8", "Cache-Control": "public, max-age=180" } });
       ctx.waitUntil(caches.default.put(clave, resp.clone()));
       return resp;

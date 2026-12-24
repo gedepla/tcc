@@ -14,7 +14,7 @@
 //  - Si un producto deja de aparecer en su tienda, a las 6 horas sale solo de la web.
 //  - El cliente nunca ve el nombre de la tienda: el código es un número de 8 cifras.
 import { CONFIG } from "./config.js";
-import { precioDeVenta, precioCelular } from "./motor.js";
+import { precioDeVenta, precioCelular, aCSV } from "./motor.js";
 
 const UA = "Mozilla/5.0 (compatible; TuCentroDeCompras-precios/1.0)";
 
@@ -328,6 +328,29 @@ export async function leerListado(fetchFn, clave, n) {
 // ---------- Rotación ----------
 const VIGENCIA = () => (CONFIG.tiendas?.vigenciaHoras || 6) * 3600e3;
 
+// La clave "tiendas" guarda, en un solo texto, la lista lista para la web (/kits.csv) y después el estado de lectura:
+//   "TCC-CSV <ms>\n" + csv + "\u001e" + json
+// Así la web entrega la lista sin armar nada (antes se armaba en cada visita y a veces Cloudflare cortaba el pedido
+// por tiempo: la tienda quedaba con la copia de respaldo, sin celulares). Una sola escritura por corrida.
+const SEP = "\u001e";
+export function partirTiendas(crudo) {
+  if (crudo && crudo.startsWith("TCC-CSV ")) {
+    const fin = crudo.indexOf("\n"), corte = crudo.indexOf(SEP);
+    return { csvTs: Number(crudo.slice(8, fin)) || 0, csv: crudo.slice(fin + 1, corte), json: crudo.slice(corte + 1) };
+  }
+  return { csvTs: 0, csv: "", json: crudo || "{}" };
+}
+const filasDe = (csv) => (csv.match(/\n/g) || []).length;
+const celusDe = (csv) => (csv.match(/^\d+,[^,]*,(celulares|celulares-mas|iphone),/gm) || []).length;
+// Lista nueva completa = tiene celulares y no perdió más del 10 % de los productos de la anterior (o la anterior tiene +12 h).
+export function listaNuevaSirve(nuevo, viejo, viejoTs, ahora = Date.now()) {
+  if (celusDe(nuevo) < 20) return false;
+  if (!viejo || ahora - viejoTs > 12 * 3600e3) return true;
+  return filasDe(nuevo) >= filasDe(viejo) * 0.9 && celusDe(nuevo) >= celusDe(viejo) * 0.8;
+}
+// Lo más consultado (celulares) se vuelve a leer antes: entra en la fila como si fuera 2 horas más viejo.
+const PRIORIDAD = new Set(["mega|celulares", "tio|celulares"]);
+
 // Las páginas a leer, de la más vieja a la más nueva. Después de una página vacía no se sigue.
 export function paginasPendientes(paginas, ahora = Date.now()) {
   const lista = [];
@@ -336,7 +359,8 @@ export function paginasPendientes(paginas, ahora = Date.now()) {
       const k = clave + "|" + n;
       // Se ordena por el último intento: una página que falla no se reintenta primero en cada corrida
       // (si no, una tienda caída frenaría la lectura de las demás).
-      lista.push({ clave, n, k, ts: Math.max(paginas[k]?.ts || 0, paginas[k]?.intento || 0) });
+      const ts = Math.max(paginas[k]?.ts || 0, paginas[k]?.intento || 0);
+      lista.push({ clave, n, k, ts: ts && PRIORIDAD.has(clave) ? ts - 2 * 3600e3 : ts });
       if (paginas[k]?.vacia) break;
     }
   }
@@ -344,7 +368,8 @@ export function paginasPendientes(paginas, ahora = Date.now()) {
 }
 
 export async function actualizarTiendas(env, fetchFn = fetch, cuantas = CONFIG.tiendas?.paginasPorCorrida || 6) {
-  const estado = JSON.parse((await env.CATALOGO.get("tiendas")) || "{}");
+  const anterior = partirTiendas(await env.CATALOGO.get("tiendas"));
+  const estado = JSON.parse(anterior.json || "{}");
   const paginas = estado.paginas || {};
   const ahora = Date.now();
   const tanda = paginasPendientes(paginas, ahora).slice(0, cuantas);
@@ -364,29 +389,38 @@ export async function actualizarTiendas(env, fetchFn = fetch, cuantas = CONFIG.t
   const catalogo = catalogoTiendas(paginas, ahora);
   // Una sola escritura por corrida (límite gratis de Cloudflare: 1.000 por día en toda la cuenta).
   // El catálogo visible se arma al leerlo (leerCatalogoTiendas).
-  await env.CATALOGO.put("tiendas", JSON.stringify({ paginas, corrida: { ts: ahora, leidas: tanda.length, errores: errores.length } }));
-  return { leidas: tanda.length, errores, visibles: catalogo.items.length, resumen: catalogo.resumen };
+  // La lista nueva se arma aparte y reemplaza a la anterior de una sola vez, solo si está completa.
+  let csv = anterior.csv, csvTs = anterior.csvTs, listaNueva = false;
+  try {
+    const propios = JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]");
+    const nuevo = propios.length ? aCSV(propios) + filasCSVTiendas(catalogo.items) : "";
+    if (nuevo && listaNuevaSirve(nuevo, anterior.csv, anterior.csvTs, ahora)) { csv = nuevo.split(SEP).join(" "); csvTs = ahora; listaNueva = true; }
+  } catch (e) { errores.push("lista: " + String(e.message || e).slice(0, 80)); }
+  const json = JSON.stringify({ paginas, corrida: { ts: ahora, leidas: tanda.length, errores: errores.length, listaNueva } });
+  await env.CATALOGO.put("tiendas", csv ? `TCC-CSV ${csvTs}\n${csv}${SEP}${json}` : json);
+  return { leidas: tanda.length, errores, visibles: catalogo.items.length, resumen: catalogo.resumen, listaNueva };
 }
 
 // Estado público y anónimo (sin nombres ni webs de las tiendas: el cliente nunca debe saber quién provee).
 // Sirve para ver desde afuera si la lectura anda: /tiendas-estado
 export async function estadoAnonimo(env, ahora = Date.now()) {
-  const crudo = await env.CATALOGO.get("tiendas");
-  if (!crudo) return { guardado: false };
-  const { paginas = {}, corrida = null } = JSON.parse(crudo);
+  const partes = partirTiendas(await env.CATALOGO.get("tiendas"));
+  if (partes.json === "{}") return { guardado: false };
+  const { paginas = {}, corrida = null } = JSON.parse(partes.json);
   const tapar = (t) => Object.values(TIENDAS_NUEVAS).reduce((x, v) => x.split(v.nombre).join("tienda " + v.digito).split(v.web).join("web " + v.digito), String(t || ""));
   const cat = catalogoTiendas(paginas, ahora);
   const porTienda = {};
   for (const [t, r] of Object.entries(cat.resumen)) porTienda[TIENDAS_NUEVAS[t].digito] = r;
   // Los errores más recientes primero (los viejos pueden ser de un problema ya arreglado)
   const errores = Object.values(paginas).filter((p) => p.error).sort((a, b) => (b.intento || 0) - (a.intento || 0)).slice(0, 5).map((p) => tapar(p.error));
-  return { guardado: true, corrida: corrida && { ...corrida, hace: Math.round((ahora - corrida.ts) / 60000) + " min" }, paginas: Object.keys(paginas).length, visibles: cat.items.length, porTienda, errores };
+  const lista = partes.csv ? { productos: filasDe(partes.csv) - 1, celulares: celusDe(partes.csv), hace: Math.round((ahora - partes.csvTs) / 60000) + " min" } : null;
+  return { guardado: true, corrida: corrida && { ...corrida, hace: Math.round((ahora - corrida.ts) / 60000) + " min" }, lista, paginas: Object.keys(paginas).length, visibles: cat.items.length, porTienda, errores };
 }
 
 // Catálogo de las tiendas nuevas para la web, armado desde lo guardado. Se recuerda mientras no cambie.
 let memo = { crudo: null, catalogo: null };
 export async function leerCatalogoTiendas(env, ahora = Date.now()) {
-  const crudo = (await env.CATALOGO.get("tiendas")) || "{}";
+  const crudo = partirTiendas(await env.CATALOGO.get("tiendas")).json;
   // Mismo dato y menos de 10 minutos: se reusa (las páginas vencen a las 6 horas, el margen sobra).
   if (memo.crudo === crudo && ahora - memo.ahora < 10 * 60e3) return memo.catalogo;
   const catalogo = catalogoTiendas(JSON.parse(crudo).paginas || {}, ahora);

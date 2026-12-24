@@ -297,3 +297,18 @@ console.log("✓ tiendas nuevas: Cellshop, Shopping China, SAX, Atlántico Shop 
   assert.ok(!/mega/i.test(cab.join(",") + fila.join(",")), "no nombra la tienda");
   console.log("✓ Mega: compra mínima de 150.000 marcada en el catálogo");
 }
+
+// ---------- Lista para la web: se arma aparte y reemplaza a la anterior solo si está completa ----------
+{
+  const { partirTiendas, listaNuevaSirve } = await import("../src/tiendas.js");
+  const fila = (i, c) => `${i},no,${c},X,X,100,,,,,,si,producto,\n`;
+  const viejo = "id\n" + Array.from({ length: 100 }, (_, i) => fila(i, i < 30 ? "celulares" : "perfumes")).join("");
+  const sinCelus = "id\n" + Array.from({ length: 100 }, (_, i) => fila(i, "perfumes")).join("");
+  assert.equal(listaNuevaSirve(sinCelus, viejo, Date.now()), false, "una lista sin celulares no reemplaza a la anterior");
+  assert.equal(listaNuevaSirve(viejo.slice(0, viejo.length / 2), viejo, Date.now()), false, "una lista a medias no reemplaza a la anterior");
+  assert.equal(listaNuevaSirve(viejo, viejo, Date.now()), true);
+  const kv = { d: { tiendas: "TCC-CSV 5\n" + viejo + "\u001e{\"paginas\":{}}", "catalogo.json": "[]" }, async get(k) { return this.d[k] ?? null; }, async put(k, v) { this.d[k] = v; } };
+  await actualizarTiendas({ CATALOGO: kv }, async () => { throw new Error("sin red"); }, 2);
+  assert.equal(partirTiendas(kv.d.tiendas).csv, viejo, "si la lectura falla, la web sigue con la lista anterior completa");
+  console.log("lista para la web ok");
+}
