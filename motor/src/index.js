@@ -186,8 +186,15 @@ export default {
       return Response.json(r, { headers: { ...cors, "Cache-Control": "no-store" } });
     }
     if (url.pathname === "/kits.csv") {
+      // Se arma una vez cada 3 minutos por centro de datos (caché de Cloudflare): armarlo en cada visita
+      // podía pasarse del tiempo y la tienda quedaba con la lista a medias, sin celulares.
+      const clave = new Request(`${url.origin}/kits.csv?armado=1`);
+      const guardado = await caches.default.match(clave);
+      if (guardado) return guardado;
       const csv = aCSV(JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]")) + filasCSVTiendas(await itemsTiendas(env));
-      return new Response(csv, { headers: { ...CORS, "Content-Type": "text/csv; charset=utf-8" } });
+      const resp = new Response(csv, { headers: { ...CORS, "Content-Type": "text/csv; charset=utf-8", "Cache-Control": "public, max-age=180" } });
+      ctx.waitUntil(caches.default.put(clave, resp.clone()));
+      return resp;
     }
     // Sección +18 (página aparte): productos de Angeles Sex Shop, sin costo para el público
     if (url.pathname === "/adultos.json") {

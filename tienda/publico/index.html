@@ -2508,9 +2508,10 @@ function setKits(list, enVivo = false) {
   datosEnVivo = datosEnVivo || enVivo;
   KITS = list.map((k) => { const m = CATS_CEL.includes(k.cat) ? marcaDe(k.name) : ""; return { ...k, marca: m, _s: normal(k.id + " " + k.name + " " + k.items.join(" ") + " " + (CATS[k.cat]?.[1] || "") + (m ? " " + m + " celular celulares telefono" : "")) }; });
   byId = Object.fromEntries(KITS.map((k) => [String(k.id), k]));
-  Object.keys(cart).forEach((id) => { if (!byId[id]) delete cart[id]; });
+  if (enVivo) Object.keys(cart).forEach((id) => { if (!byId[id]) delete cart[id]; });   // con la copia de respaldo no se borra nada del pedido
   if (cat !== "todos" && !listaDe(cat, "").length) cat = "todos";
   renderCats(); renderGrid(); renderCart();
+  if (enVivo && !$("#sugerencias").hidden) pintarSugerencias();   // lo que se estaba buscando, ya con todo el catálogo
   if (enVivo && !setKits.vivoPintado) { setKits.vivoPintado = 1; popVistos = new Set(); popPintar(false); }
   if (enVivo && !linkAplicado) setTimeout(() => aplicarLinkAnuncio(true), 0);
   if (enVivo && agregarPendiente) setTimeout(aplicarAgregar, 0);
@@ -2540,7 +2541,7 @@ function listaDe(c, q, m = modo) {
   const desc = (k) => detalle?.kits?.[k.id] ? normal(detalle.kits[k.id].map(([c]) => detalle.productos?.[c]?.d || "").join(" ")) : "";
   return l.map((k) => {
     let p = 0;
-    for (const w of pal) { if (normal(k.name).includes(w)) p += 3; else if (k._s.includes(w)) p += 2; else if (desc(k).includes(w)) p += 1; else return [0, k]; }
+    for (const w of pal) { if (normal(k.name).includes(w)) p += 3; else if (k._s.includes(w)) p += 2; else if (desc(k).includes(w)) p += 1; else return [0, k]; if (k.marca && normal(k.marca).startsWith(w)) p += 5; }   // marca de celular (o su comienzo: "hon"): los celulares primero
     return [p, k];
   }).filter(([p]) => p > 0).sort((a, b) => b[0] - a[0]).map(([, k]) => k);
 }
@@ -3220,7 +3221,7 @@ function pintarSugerencias() {
     </div>` : ""}
     ${mrc.length ? caja("🏷️ Marcas", "", `<div class="sug-marcas">${mrc.map((m) => `<button type="button" data-sug-q="${esc(m)}">${esc(m)}</button>`).join("")}</div>`) : ""}
     ${res.length ? caja("📦 Productos", res.length, `<div class="sug-lista">${res.slice(0, 5).map((k) => `<button type="button" data-sug-id="${k.id}">${k.fotos[0] ? `<img src="${esc(k.fotos[0])}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=sug-dib>${CATS[k.cat]?.[0] || "🎁"}</span>'">` : `<span class="sug-dib">${CATS[k.cat]?.[0] || "🎁"}</span>`}<span class="sug-prod"><b>${resaltar(k.name, q)}</b><small>${numero(k.id)} · ${fmt(k.price)}</small></span></button>`).join("")}</div>`)
-      : `<p class="sug-vacio">No encontramos “${esc(q)}”. Probá con otra palabra o tocá <b>✦ Modo IA</b> y preguntale a Karrito.</p>`}
+      : !datosEnVivo ? `<p class="sug-vacio">Cargando todos los productos… en un momento aparece “${esc(q)}”.</p>` : `<p class="sug-vacio">No encontramos “${esc(q)}”. Probá con otra palabra o tocá <b>✦ Modo IA</b> y preguntale a Karrito.</p>`}
     ${res.length ? `<button type="button" class="sug-todos" data-sug-todos>Ver todos los resultados para “${esc(q)}” →</button>` : ""}`;
   panel.hidden = false; $("#q").setAttribute("aria-expanded", "true"); sugIdx = -1;
 }
@@ -3471,7 +3472,22 @@ document.addEventListener("click", (e) => { const a = e.target.closest('a[href^=
 setKits(kitsDeCSV(RESPALDO));
 aplicarLinkAnuncio(); popPintar(false); popArrancar();
 aplicarZona();
-fetch(CATALOGO, { cache: "no-store" }).then((r) => (r.ok ? r.text() : Promise.reject())).then((t) => setKits(kitsDeCSV(t), true)).catch(() => { abrirDesdeLink(); aplicarAgregar(); });
+// La última lista completa queda guardada en el teléfono: la próxima visita arranca con celulares y todo,
+// aunque la conexión sea lenta. El catálogo del momento se pide hasta 4 veces si falla o tarda.
+try { const g = JSON.parse(localStorage.getItem("tcc-catalogo") || "null"); if (g && Date.now() - g.ts < 2 * 864e5 && g.csv) setKits(kitsDeCSV(g.csv)); } catch (e) {}
+const completo = (t) => t.length > 200000 && /,celulares(-mas)?,/.test(t);   // trae las tiendas (celulares): no es una lista a medias
+function cargarCatalogo(intento = 1) {
+  const ctl = new AbortController(), corte = setTimeout(() => ctl.abort(), 25000);
+  fetch(CATALOGO, { cache: "no-store", signal: ctl.signal }).then((r) => (r.ok ? r.text() : Promise.reject()))
+    .then((t) => {
+      if (!completo(t) && intento < 4) throw 0;
+      setKits(kitsDeCSV(t), true);
+      try { localStorage.setItem("tcc-catalogo", JSON.stringify({ ts: Date.now(), csv: t })); } catch (e) {}
+    })
+    .catch(() => { if (intento < 4) setTimeout(() => cargarCatalogo(intento + 1), intento * 3000); else { abrirDesdeLink(); aplicarAgregar(); } })
+    .finally(() => clearTimeout(corte));
+}
+cargarCatalogo();
 setTimeout(cargarDetalle, 5000);
 
 </script>
