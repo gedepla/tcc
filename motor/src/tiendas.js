@@ -219,7 +219,15 @@ export function tarjetas(html, base, refDe) {
 
 const numGs = (s) => Number(String(s).replace(/\D/g, "")) || 0;
 const numUsd = (s) => { const t = String(s).replace(/\s/g, ""); return Number(/,\d{2}$/.test(t) ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "")) || 0; };
-const usdAGs = (usd) => Math.round(usd * (CONFIG.cotizacionUSD || 6500));
+// Dólar del día que publica cada tienda (regla de Gerardo, 27/12/2026). Mega lo muestra arriba: "Guaraní 6,250".
+// Si la página no lo trae, se usa CONFIG.cotizacionUSD.
+export function cotizacionDe(html) {
+  const txt = String(html || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
+  const m = txt.match(/Guaran[ií]\s*[:=]?\s*(?:Gs\.?|₲)?\s*(\d{1,2}[.,]\d{3})(?!\d)/i) || txt.match(/cota[cç][aã]o[^0-9]{0,40}(\d{1,2}[.,]\d{3})(?!\d)/i) || txt.match(/cotizaci[oó]n[^0-9]{0,40}(\d{1,2}[.,]\d{3})(?!\d)/i);
+  const n = m ? Number(m[1].replace(/[.,]/g, "")) : 0;
+  return n >= 4000 && n <= 12000 ? n : 0;
+}
+const usdAGs = (usd, cot) => Math.round(usd * (cot || CONFIG.cotizacionUSD || 6500));
 // Nombre: el "alt" de la foto si lo tiene (suele ser el nombre completo); si no, el texto más largo del link.
 const mejorNombre = (t, cortar) => {
   const ok = (s) => s.length > 3 && !/^(ver|veja|comprar|agregar|añadir)/i.test(s) && !/\.\.\.$|…$/.test(s);
@@ -282,27 +290,30 @@ export const LECTORES = {
   },
   // SAX: "Chanel PERFUME CHANEL ALLURE … US$ 147.84 SKU: 2082035"
   async sax(r, base) {
-    return tarjetas(await r.text(), base, (u) => (u.match(/saxdepartment\.com\/produto\/([^/?#]+)/) || [])[1] || null).map((t) => {
+    const html = await r.text(), cot = cotizacionDe(html);
+    return tarjetas(html, base, (u) => (u.match(/saxdepartment\.com\/produto\/([^/?#]+)/) || [])[1] || null).map((t) => {
       const sku = (t.texto.match(/SKU:?\s*(\d+)/i) || [])[1];
       const usd = (t.texto.match(/US\$\s*([\d.,]+)/) || [])[1];
-      return { ref: sku || "", nombre: mejorNombre(t, /US\$/), costo: usd ? usdAGs(numUsd(usd)) : 0, stock: !/agotado|esgotado|sin stock|indispon/i.test(t.texto), foto: t.fotos[0] || null, url: t.url };
+      return { ref: sku || "", nombre: mejorNombre(t, /US\$/), costo: usd ? usdAGs(numUsd(usd), cot) : 0, stock: !/agotado|esgotado|sin stock|indispon/i.test(t.texto), foto: t.fotos[0] || null, url: t.url };
     });
   },
   // Atlántico Shop (OpenCart): "$15.40 Ex Imp: $14.00" → vale el primero (con impuestos)
   async atlantico(r, base) {
-    return tarjetas(await r.text(), base, (u) => (u.match(/atlanticoshop\.com\.py\/.*[?&]product_id=(\d+)/) || [])[1] || null).map((t) => {
+    const html = await r.text(), cot = cotizacionDe(html);
+    return tarjetas(html, base, (u) => (u.match(/atlanticoshop\.com\.py\/.*[?&]product_id=(\d+)/) || [])[1] || null).map((t) => {
       const usd = (t.texto.replace(/Ex\.?\s*(Imp|impuestos)[^$]*\$\s*[\d.,]+/gi, " ").match(/\$\s*([\d.,]+)/) || [])[1];
-      return { ref: t.ref, nombre: mejorNombre(t), costo: usd ? usdAGs(numUsd(usd)) : 0, stock: !/agotado|sin stock|fuera de stock|no disponible/i.test(t.texto), foto: t.fotos[0] || null,
+      return { ref: t.ref, nombre: mejorNombre(t), costo: usd ? usdAGs(numUsd(usd), cot) : 0, stock: !/agotado|sin stock|fuera de stock|no disponible/i.test(t.texto), foto: t.fotos[0] || null,
         url: "https://atlanticoshop.com.py/index.php?route=product/product&product_id=" + t.ref };
     });
   },
   // Mega: la tarjeta entera es un link a /producto/<código>/…: "Em estoque Cód: 1690309 Celular … U$ 102,00 U$ 99,90 R$ 587,41 -2%"
   // → vale el último precio en dólares (el de oferta). La web aclara que sus precios no incluyen IVA: se suma al costo.
   async mega(r, base) {
-    return tarjetas(await r.text(), base, (u) => (u.match(/megaeletronicos\.com\/producto\/(\d+)\//) || [])[1] || null).map((t) => {
+    const html = await r.text(), cot = cotizacionDe(html);
+    return tarjetas(html, base, (u) => (u.match(/megaeletronicos\.com\/producto\/(\d+)\//) || [])[1] || null).map((t) => {
       const usd = [...t.texto.matchAll(/U\$\s*([\d.,]+)/g)].map((x) => numUsd(x[1])).filter(Boolean);
-      const costo = usd.length ? Math.round(usdAGs(precioFinal(usd)) * (1 + (CONFIG.iva || 0))) : 0;
-      const antes = usd.length && precioAntes(usd) ? Math.round(usdAGs(precioAntes(usd)) * (1 + (CONFIG.iva || 0))) : 0;
+      const costo = usd.length ? Math.round(usdAGs(precioFinal(usd), cot) * (1 + (CONFIG.iva || 0))) : 0;
+      const antes = usd.length && precioAntes(usd) ? Math.round(usdAGs(precioAntes(usd), cot) * (1 + (CONFIG.iva || 0))) : 0;
       return { ref: t.ref, nombre: castellano(nombreElectro(mejorNombre(t, /U\$|R\$/))), costo, antes,
         stock: !!costo && !/esgotado|agotado|sem estoque|sin stock|indispon/i.test(t.texto), foto: t.fotos[0] || null, url: t.url };
     });
@@ -322,10 +333,11 @@ export const LECTORES = {
   },
   // Elegancia: "US$ 30.00 SIN IVA" (se suma el IVA al costo) o "No Disponible"
   async elegancia(r, base) {
-    return tarjetas(await r.text(), base, (u) => (u.match(/eleganciacompany\.com\/productos\/[^/?#]+\/(\d+)/) || [])[1] || null).map((t) => {
+    const html = await r.text(), cot = cotizacionDe(html);
+    return tarjetas(html, base, (u) => (u.match(/eleganciacompany\.com\/productos\/[^/?#]+\/(\d+)/) || [])[1] || null).map((t) => {
       const usd = (t.texto.match(/US\$\s*([\d.,]+)/) || [])[1];
       const sinIva = /sin iva/i.test(t.texto);
-      return { ref: t.ref, nombre: mejorNombre(t), costo: usd ? Math.round(usdAGs(numUsd(usd)) * (sinIva ? 1 + (CONFIG.iva || 0) : 1)) : 0,
+      return { ref: t.ref, nombre: mejorNombre(t), costo: usd ? Math.round(usdAGs(numUsd(usd), cot) * (sinIva ? 1 + (CONFIG.iva || 0) : 1)) : 0,
         stock: !!usd && !/no disponible|indisponible|agotado/i.test(t.texto), foto: t.fotos[0] || null, url: t.url };
     });
   },

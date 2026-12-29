@@ -15,7 +15,7 @@
 
 import { CONFIG } from "./config.js";
 
-const C = () => ({ gananciaMinima: 100000, debajoDe: 10000, subirSiMasBaratoQue: 0.15, quedarDebajo: 0.05,
+const C = () => ({ gananciaMinima: 100000, gananciaBuena: 150000, debajoDe: 10000, subirSiMasBaratoQue: 0.15, quedarDebajo: 0.05,
   bristolPorCorrida: 25, inverfinPaginas: 12, inverfinHoras: 6, sitemapHoras: 24, ...(CONFIG.cerebro || {}) });
 
 // ---------- Mismo modelo en dos tiendas: marca | modelo | memoria | nuevo o usado ----------
@@ -116,7 +116,11 @@ export function decidirTodo(items, refsPorClave, cfg = C()) {
     if (!ES_CEL.includes(it.k) || !it.c) continue;
     const k = claveDe(it.n);
     if (!k) continue;
-    out[it.id] = { n: it.n, k, ...decidir(it, refsPorClave[k] || [], cfg) };
+    const d = decidir(it, refsPorClave[k] || [], cfg);
+    // Oportunidad (el ejemplo del Hotwav X100 SE que le gustó a Gerardo): el proveedor lo bajó de verdad,
+    // seguimos debajo de la competencia (o nadie lo tiene) y la venta deja una ganancia buena.
+    const oportunidad = !!d.precio && it.a > it.c && d.precio - it.c >= cfg.gananciaBuena && (!d.ref || d.precio < d.ref.precio);
+    out[it.id] = { n: it.n, k, ...d, ...(oportunidad ? { oportunidad: true, bajaProveedor: it.a - it.c } : {}) };
   }
   return out;
 }
@@ -204,6 +208,8 @@ export async function paginaCerebro(env) {
 <p>Última pasada: ${esc(actualizado ? new Date(actualizado).toLocaleString("es-PY", { timeZone: "America/Asuncion" }) : "todavía no corrió")}.
 Celulares revisados: <b>${ds.length}</b> · con referencia: <b>${ds.filter(([, d]) => d.ref).length}</b> · bajan: <b>${cuenta("bajar")}</b> · suben: <b>${cuenta("subir")}</b> · fuera: <b>${cuenta("sacar")}</b>.<br>
 <small>Bristol: ${Object.keys(est.bristol || {}).length} de ${(est.bristolUrls || []).length} celulares leídos · Inverfin: ${(est.inverfin || []).length} celulares · Tupi: todavía no.${(est.errores || []).length ? " Errores: " + esc(est.errores.join(" · ")) : ""}</small></p>
+<h2>Oportunidades (como el Hotwav X100 SE: baja real del proveedor, más barato que la competencia, ganancia buena)</h2>
+<table><tr><th>Producto</th><th>Costo</th><th>Precio TCC</th><th>Ganancia</th><th>Bajó el proveedor</th><th>Competencia</th></tr>${ds.filter(([, d]) => d.oportunidad).sort((a, b) => (b[1].precio - b[1].costo) - (a[1].precio - a[1].costo)).map(([id, d]) => `<tr><td>${esc(d.n)}<br><small>${id}</small></td><td>${gs(d.costo)}</td><td>${gs(d.precio)}</td><td>${gs(d.precio - d.costo)}</td><td>${gs(d.bajaProveedor)}</td><td>${d.ref ? gs(d.ref.precio) + " " + esc(d.ref.tienda) : "nadie lo tiene"}</td></tr>`).join("")}</table>
 <h2>Con referencia en la competencia</h2>
 <table><tr><th>Producto</th><th>Costo</th><th>Precio por fórmula</th><th>Competencia más barata</th><th>Precio TCC</th><th>Qué hizo</th><th>Por qué</th></tr>${tabla}</table>
 <h2>Registro de cambios</h2>

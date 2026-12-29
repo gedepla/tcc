@@ -268,7 +268,8 @@ export default {
       const ds = Object.entries(decisiones).filter(([, d]) => d.ref);
       return Response.json({ actualizado, revisados: Object.keys(decisiones).length, conReferencia: ds.length,
         bristol: { leidos: Object.keys(est.bristol || {}).length, total: (est.bristolUrls || []).length }, inverfin: (est.inverfin || []).length, errores: est.errores || [],
-        cambios: ds.filter(([, d]) => d.accion !== "dejar").map(([id, d]) => ({ id, n: d.n, accion: d.accion, formula: d.guia, precio: d.precio, competencia: d.ref })) },
+        cambios: ds.filter(([, d]) => d.accion !== "dejar").map(([id, d]) => ({ id, n: d.n, accion: d.accion, formula: d.guia, precio: d.precio, competencia: d.ref })),
+        oportunidades: Object.entries(decisiones).filter(([, d]) => d.oportunidad).map(([id, d]) => ({ id, n: d.n, precio: d.precio, competencia: d.ref || null })) },
         { headers: { "Cache-Control": "no-store" } });
     }
     if (url.pathname === "/tiendas-estado") return Response.json(await estadoAnonimo(env), { headers: { "Cache-Control": "no-store" } });
