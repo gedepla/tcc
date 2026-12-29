@@ -2204,6 +2204,11 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
 #credAsk .ca-bot a, #credAsk .ca-bot button { padding: 12px; border-radius: 11px; font: 700 15px Inter, sans-serif; text-decoration: none; cursor: pointer; }
 #credAsk .ca-si { background: #16a34a; color: #fff; border: 0; }
 #credAsk .ca-no { background: #fff; color: #334155; border: 1.5px solid #cbd5e1; }
+#credAsk .ca-bot[hidden], #credAsk .ca-plazos[hidden] { display: none; }
+#credAsk .ca-plazos { display: grid; gap: 10px; }
+#credAsk .ca-plazo { display: block; padding: 13px; border-radius: 11px; background: #16a34a; color: #fff; font: 600 16px Inter, sans-serif; text-decoration: none; }
+#credAsk .ca-plazo b { font-weight: 800; }
+#credAsk .ca-plazos small { color: var(--muted, #64748b); font-size: 12.5px; }
 .det-cuotas { margin: 12px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #f8fafc; }
 .det-cuotas .dc-tit { font: 700 13px Inter, sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
 .det-cuotas .dc-fila { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 500 15px Inter, sans-serif; color: var(--ink); }
@@ -2760,9 +2765,10 @@ const urlCredito = (k) => "https://wa.me/595992500100?text=" + encodeURIComponen
 Contado ${fmt(k.price)}
 En cuotas: ${plazosDe(k).map((n) => `${n} de ${fmt(cuotaDe(k, n))}`).join(" o ")}
 ¿Qué necesito para solicitar el crédito?`);
-// Tocar las cuotas pregunta "¿Querés solicitar crédito?" y con Sí lleva el producto a Mi carrito en crédito:
-// ahí están todos los productos del carrito, el cliente elige las cuotas y "Pedir" abre WhatsApp (Gerardo, 29 dic).
-// La solicitud de crédito del vendedor queda solo para el vendedor.
+// Tocar las cuotas pregunta "¿Querés solicitar crédito?"; con Sí aparecen ahí mismo las cuotas de ese producto
+// (6, o 6 y 12) y al tocar una se va directo a WhatsApp (Gerardo, 29 dic). Para varios productos, Mi carrito en crédito.
+// La solicitud de crédito con datos del cliente es solo del vendedor: el cliente nunca entra ahí.
+const waCredito = (k, n) => "https://wa.me/595992500100?text=" + encodeURIComponent([`¡Hola! Quiero comprar a crédito:`, `🛍️ ${numero(k.id)} · ${k.name}`, `💰 Contado: ${fmt(k.price)}`, `💳 Quiero pagar en ${n} cuotas de ${fmt(cuotaDe(k, n))}`, `¿Qué necesito para solicitar el crédito?`, refPedido(k.id)].filter(Boolean).join("\n"));
 const atrCredito = (k) => `role="button" tabindex="0" data-credito="${esc(k.id)}" title="Comprar en cuotas"`;
 const cuotasCard = (k) => !conCuotas(k) ? "" : k.price > CUOTA_12_DESDE
   ? `<span class="cuotas" ${atrCredito(k)}><span class="c12"><b>12 cuotas</b> de <b>${fmt(cuotaDe(k, 12))}</b></span><span class="c6">o 6 cuotas de ${fmt(cuotaDe(k, 6))}</span></span>`
@@ -3564,7 +3570,7 @@ function pintarPago() {
     <div class="pm-btns"><button type="button" data-pago="contado" aria-pressed="${modoPago === "contado"}">Quiero contado<small>${fmt(subtotal())}</small></button><button type="button" data-pago="credito" aria-pressed="${modoPago === "credito"}">Quiero crédito<small>desde ${fmt(cuotaMonto(subtotal(), Math.max(...plazosCarrito())))} por mes</small></button></div>
     ${modoPago === "credito" ? `<p class="pm-sub">Elegí en cuántas cuotas:</p><div class="pm-plazos">${plazosCarrito().map((n) => `<button type="button" data-plazo="${n}" aria-pressed="${plazoCred === n}"><b>${n} cuotas</b> de ${fmt(cuotaMonto(subtotal(), n))}</button>`).join("")}</div>
     <p class="pm-nota">El crédito está sujeto a aprobación. Te pedimos los datos por WhatsApp.</p>` : ""}`;
-  $("#send").textContent = enCredito() ? "Pedir en cuotas por WhatsApp" : "Pedir ya por WhatsApp";
+  $("#send").textContent = enCredito() ? "Solicitar crédito por WhatsApp" : "Pedir ya por WhatsApp";
 }
 document.addEventListener("click", (e) => {
   const m = e.target.closest("#pagoModo [data-pago]"), p = e.target.closest("#pagoModo [data-plazo]");
@@ -4223,25 +4229,31 @@ setTimeout(cargarDetalle, 5000);
 (() => {
   const d = document.createElement("div");
   d.id = "credAsk"; d.hidden = true; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "credAskT");
-  d.innerHTML = `<div class="ca-box"><h3 id="credAskT">¿Querés solicitar crédito?</h3><p id="credAskP"></p><div class="ca-bot"><button type="button" class="ca-no">No</button><button type="button" class="ca-si">Sí</button></div></div>`;
+  d.innerHTML = `<div class="ca-box"><h3 id="credAskT">¿Querés solicitar crédito?</h3><p id="credAskP"></p><div class="ca-bot"><button type="button" class="ca-no">No</button><button type="button" class="ca-si">Sí</button></div><div class="ca-plazos" hidden></div></div>`;
   document.body.appendChild(d);
   const cerrar = () => { d.hidden = true; };
   const abrir = (id) => {
     const k = byId[id]; if (!k || !conCuotas(k)) return; anotar("q", k.id);
     d.querySelector("#credAskP").textContent = `${k.name}: ${plazosDe(k).map((n) => `${n} cuotas de ${fmt(cuotaDe(k, n))}`).join(" o ")}.`;
     d.querySelector(".ca-si").dataset.id = k.id;
+    d.querySelector("#credAskT").textContent = "¿Querés solicitar crédito?";
+    d.querySelector(".ca-bot").hidden = false; d.querySelector(".ca-plazos").hidden = true;
     d.hidden = false; d.querySelector(".ca-si").focus();
   };
   document.addEventListener("click", (e) => {
     const c = e.target.closest("[data-credito]");
     if (c) { e.preventDefault(); abrir(c.dataset.credito); return; }
     const si = e.target.closest(".ca-si");
-    if (si && !d.hidden) {
-      const id = si.dataset.id; cerrar(); if (!byId[id]) return;
-      if (!cart[id]) agregar(id);
-      modoPago = "credito"; plazoCred = plazosCarrito().includes(12) ? 12 : 6;
-      closeDetail?.(); renderCart(); openCart(true); return;
+    if (si && !d.hidden) {   // Sí: elegir la cantidad de cuotas ahí mismo
+      const k = byId[si.dataset.id]; if (!k) { cerrar(); return; }
+      d.querySelector("#credAskT").textContent = "¿En cuántas cuotas?";
+      d.querySelector("#credAskP").textContent = k.name;
+      const pl = d.querySelector(".ca-plazos");
+      pl.innerHTML = [...plazosDe(k)].sort((a, b) => a - b).map((n) => `<a class="ca-plazo" href="${waCredito(k, n)}" target="_blank" rel="noopener"><b>${n} cuotas</b> de ${fmt(cuotaDe(k, n))}</a>`).join("") + `<small>Te atendemos por WhatsApp para el crédito. Contado ${fmt(k.price)}.</small>`;
+      d.querySelector(".ca-bot").hidden = true; pl.hidden = false; pl.querySelector("a")?.focus();
+      return;
     }
+    if (e.target.closest(".ca-plazo")) { setTimeout(cerrar, 300); return; }
     if (!d.hidden && (e.target === d || e.target.closest(".ca-no"))) cerrar();
   });
   document.addEventListener("keydown", (e) => {
