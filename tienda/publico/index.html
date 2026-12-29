@@ -2805,7 +2805,9 @@ const CUOTA_CATS = new Set(["celulares", "celulares-mas", "iphone", "tv", "noteb
 const conCuotas = (k) => !!(k && k.suelto && k.price >= CUOTA_DESDE && CUOTA_CATS.has(k.cat));
 const cuotaMonto = (m, n) => Math.ceil(m * 1.1 * CUOTERO[n] / 1000000 / 1000) * 1000;
 const cuotaDe = (k, n) => cuotaMonto(k.price, n);
-const plazosDe = (k) => k.price > CUOTA_12_DESDE ? [12, 6] : [6];
+// Celulares de más de 1 millón: 6, 12 y 18 cuotas (Gerardo, 29 dic). Lo demás de más de 1 millón: 6 y 12.
+const CELU_CATS = new Set(["celulares", "celulares-mas", "iphone"]);
+const plazosDe = (k) => k.price > CUOTA_12_DESDE ? (CELU_CATS.has(k.cat) ? [18, 12, 6] : [12, 6]) : [6];
 const urlCredito = (k) => "https://wa.me/595992500100?text=" + encodeURIComponent(`¡Hola! Quiero comprar a crédito:
 🛍️ ${numero(k.id)} · ${k.name}
 Contado ${fmt(k.price)}
@@ -2816,9 +2818,11 @@ En cuotas: ${plazosDe(k).map((n) => `${n} de ${fmt(cuotaDe(k, n))}`).join(" o ")
 // La solicitud de crédito con datos del cliente es solo del vendedor: el cliente nunca entra ahí.
 const waCredito = (k, n) => "https://wa.me/595992500100?text=" + encodeURIComponent([`¡Hola! Quiero comprar a crédito:`, `🛍️ ${numero(k.id)} · ${k.name}`, `💰 Contado: ${fmt(k.price)}`, `💳 Quiero pagar en ${n} cuotas de ${fmt(cuotaDe(k, n))}`, `¿Qué necesito para solicitar el crédito?`, refPedido(k.id)].filter(Boolean).join("\n"));
 const atrCredito = (k) => `role="button" tabindex="0" data-credito="${esc(k.id)}" title="Comprar en cuotas"`;
-const cuotasCard = (k) => !conCuotas(k) ? "" : k.price > CUOTA_12_DESDE
-  ? `<span class="cuotas" ${atrCredito(k)}><span class="c12"><b>12 cuotas</b> de <b>${fmt(cuotaDe(k, 12))}</b></span><span class="c6">o 6 cuotas de ${fmt(cuotaDe(k, 6))}</span></span>`
-  : `<span class="cuotas" ${atrCredito(k)}><span class="c12"><b>6 cuotas</b> de <b>${fmt(cuotaDe(k, 6))}</b></span></span>`;
+const cuotasCard = (k) => {
+  if (!conCuotas(k)) return "";
+  const [n, ...resto] = plazosDe(k);
+  return `<span class="cuotas" ${atrCredito(k)}><span class="c12"><b>${n} cuotas</b> de <b>${fmt(cuotaDe(k, n))}</b></span>${resto.length ? `<span class="c6">o ${resto.map((m) => `${m} cuotas de ${fmt(cuotaDe(k, m))}`).join(" o ")}</span>` : ""}</span>`;
+};
 const normal = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 let KITS = [], byId = {}, detalle = null;
 let mayor18 = false;
