@@ -3407,14 +3407,14 @@ function pintarPago() {
   if (!plazosCarrito().includes(plazoCred)) plazoCred = 0;
   box.hidden = !ok;
   box.innerHTML = !ok ? "" : `<p class="pm-tit">¿Cómo querés pagar?</p>
-    <div class="pm-btns"><button type="button" data-modo="contado" aria-pressed="${modoPago === "contado"}">Quiero contado<small>${fmt(subtotal())}</small></button><button type="button" data-modo="credito" aria-pressed="${modoPago === "credito"}">Quiero crédito<small>desde ${fmt(cuotaMonto(subtotal(), Math.max(...plazosCarrito())))} por mes</small></button></div>
+    <div class="pm-btns"><button type="button" data-pago="contado" aria-pressed="${modoPago === "contado"}">Quiero contado<small>${fmt(subtotal())}</small></button><button type="button" data-pago="credito" aria-pressed="${modoPago === "credito"}">Quiero crédito<small>desde ${fmt(cuotaMonto(subtotal(), Math.max(...plazosCarrito())))} por mes</small></button></div>
     ${modoPago === "credito" ? `<p class="pm-sub">Elegí en cuántas cuotas:</p><div class="pm-plazos">${plazosCarrito().map((n) => `<button type="button" data-plazo="${n}" aria-pressed="${plazoCred === n}"><b>${n} cuotas</b> de ${fmt(cuotaMonto(subtotal(), n))}</button>`).join("")}</div>
     <p class="pm-nota">El crédito está sujeto a aprobación. Te pedimos los datos por WhatsApp.</p>` : ""}`;
   $("#send").textContent = enCredito() ? "Solicitar crédito por WhatsApp" : "Pedir ya por WhatsApp";
 }
 document.addEventListener("click", (e) => {
-  const m = e.target.closest("#pagoModo [data-modo]"), p = e.target.closest("#pagoModo [data-plazo]");
-  if (m) { modoPago = m.dataset.modo; if (modoPago === "credito" && !plazoCred) plazoCred = Math.max(...plazosCarrito()); renderCart(); }
+  const m = e.target.closest("#pagoModo [data-pago]"), p = e.target.closest("#pagoModo [data-plazo]");
+  if (m) { modoPago = m.dataset.pago; if (modoPago === "credito" && !plazoCred) plazoCred = Math.max(...plazosCarrito()); renderCart(); }
   else if (p) { plazoCred = +p.dataset.plazo; renderCart(); }
 });
 function aplicarZona() {
