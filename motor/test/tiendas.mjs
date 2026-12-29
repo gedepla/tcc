@@ -168,8 +168,8 @@ for (const [t, v] of Object.entries(TIENDAS_NUEVAS)) assert.equal(tiendaDeId(v.d
   const filas = filasCSVTiendas(cat.items).trim().split("\n");
   const cab = aCSV([]).trim().split(",");
   assert.equal(filas.length, cat.items.length);
-  assert.ok(filas.every((f) => f.startsWith(String(f.split(",")[0])) && /,si,producto,(\d+)?$/.test(f)));
-  assert.equal(cab.length, 14);
+  assert.ok(filas.every((f) => f.startsWith(String(f.split(",")[0])) && /,si,producto,(\d+)?,(\d+)?$/.test(f)));
+  assert.equal(cab.length, 15);   // la última es "antes" (precio anterior si la tienda lo tiene en oferta)
   const textos = cat.items.map((i) => filasCSVTiendas([i]).split(",").slice(0, 7).join(",")).join("\n");   // id, categoría, nombre y precio
   assert.ok(!/cellshop|shopping ?china|\bsax\b|atl[aá]ntico|elegancia|ciudad del este/i.test(textos), "el cliente no ve de qué tienda es en los textos");
 
@@ -229,6 +229,8 @@ console.log("✓ tiendas nuevas: Cellshop, Shopping China, SAX, Atlántico Shop 
   assert.equal(tecno.id, 71690309);
   assert.match(tecno.n, /^Celular TECNO Pop 20C .* - Negro$/, "color en castellano");
   assert.equal(tecno.f, "https://resource.megaeletronicos.com/uploads/Product/new/1690309.webp");
+  assert.ok(tecno.a > tecno.c, "oferta: guarda el precio anterior que Mega muestra (102,00 → 99,90)");
+  assert.ok(items.filter((i) => i.r !== "1690309").every((i) => i.a === undefined), "sin precio tachado no hay oferta");
   const samsung = Math.round(Math.round(165 * USD) * 1.1);
   assert.ok(precioDeVenta(samsung, "tecno") > CONFIG.tiendas.topeCelular);
   console.log("✓ Mega: todos los celulares con IVA, sin accesorios");
@@ -289,11 +291,12 @@ console.log("✓ tiendas nuevas: Cellshop, Shopping China, SAX, Atlántico Shop 
   const { aCSV } = await import("../src/motor.js");
   const { filasCSVTiendas } = await import("../src/tiendas.js");
   const cab = aCSV([]).split("\n")[0].split(",");
-  assert.equal(cab.at(-1), "minimo");
+  assert.equal(cab.at(-2), "minimo"); assert.equal(cab.at(-1), "antes");
   const fila = filasCSVTiendas([{ id: 71690309, t: "mega", k: "tecno", n: "Celular X", precio: 984000 }]).trim().split(",");
-  assert.equal(fila.length, cab.length); assert.equal(fila.at(-1), "150000");
-  const otra = filasCSVTiendas([{ id: 31, t: "shopping", k: "belleza", n: "Crema", precio: 99000 }]).trim().split(",");
-  assert.equal(otra.at(-1), "150000", "la compra mínima vale para todo");
+  assert.equal(fila.length, cab.length); assert.equal(fila.at(-2), "150000"); assert.equal(fila.at(-1), "");
+  const otra = filasCSVTiendas([{ id: 31, t: "shopping", k: "belleza", n: "Crema", precio: 99000, antes: 129000 }]).trim().split(",");
+  assert.equal(otra.at(-2), "150000", "la compra mínima vale para todo"); assert.equal(otra.at(-1), "129000", "precio anterior de la oferta");
   assert.ok(!/mega/i.test(cab.join(",") + fila.join(",")), "no nombra la tienda");
   console.log("✓ Mega: compra mínima de 150.000 marcada en el catálogo");
 }
+
