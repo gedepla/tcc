@@ -3704,6 +3704,7 @@ async function buscarConIA(q) {
   const permitidos = new Set(iaLista[normal(q)] || []);
   const nombrados = [...String(r?.texto || "").matchAll(/\[#?(\d{1,9})\]/g)].map((m) => m[1]).concat((r?.kits || []).map(String));
   const ids = [...new Set(nombrados)].filter((id) => byId[id] && (!permitidos.size || permitidos.has(id))).slice(0, 3);
+  if (/iadebug/.test(location.search)) { caja.hidden = false; caja.innerHTML = "<pre style='white-space:pre-wrap;font-size:12px'>" + esc(JSON.stringify({ r, permitidos: [...permitidos], ids })) + "</pre>"; return; }
   if (r?.texto) r = { ...r, texto: r.texto.replace(/\s*\[#?\d{1,9}\]/g, "").replace(/\*\*/g, "").trim() };
   if (!ids.length) {
     // sin productos para mostrar: la respuesta de la IA solo sirve si la búsqueda normal no encontró nada
