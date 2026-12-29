@@ -2760,9 +2760,9 @@ const urlCredito = (k) => "https://wa.me/595992500100?text=" + encodeURIComponen
 Contado ${fmt(k.price)}
 En cuotas: ${plazosDe(k).map((n) => `${n} de ${fmt(cuotaDe(k, n))}`).join(" o ")}
 ¿Qué necesito para solicitar el crédito?`);
-// Tocar las cuotas pregunta "¿Querés solicitar crédito?" y con Sí abre la solicitud de crédito de TCC
-// con el producto ya cargado (Gerardo, 29 dic: sin botón nuevo, y con confirmación para no entrar sin querer)
-const urlSolicitud = (k) => "/solicitud-credito-cjib7y.html?" + new URLSearchParams({ desde: "tienda", p: `${numero(k.id)} · ${k.name}`, m: String(k.price), n: String(plazosDe(k)[0]) });
+// Tocar las cuotas pregunta "¿Querés solicitar crédito?" y con Sí lleva el producto a Mi carrito en crédito:
+// ahí están todos los productos del carrito, el cliente elige las cuotas y "Pedir" abre WhatsApp (Gerardo, 29 dic).
+// La solicitud de crédito del vendedor queda solo para el vendedor.
 const atrCredito = (k) => `role="button" tabindex="0" data-credito="${esc(k.id)}" title="Comprar en cuotas"`;
 const cuotasCard = (k) => !conCuotas(k) ? "" : k.price > CUOTA_12_DESDE
   ? `<span class="cuotas" ${atrCredito(k)}><span class="c12"><b>12 cuotas</b> de <b>${fmt(cuotaDe(k, 12))}</b></span><span class="c6">o 6 cuotas de ${fmt(cuotaDe(k, 6))}</span></span>`
@@ -3564,7 +3564,7 @@ function pintarPago() {
     <div class="pm-btns"><button type="button" data-pago="contado" aria-pressed="${modoPago === "contado"}">Quiero contado<small>${fmt(subtotal())}</small></button><button type="button" data-pago="credito" aria-pressed="${modoPago === "credito"}">Quiero crédito<small>desde ${fmt(cuotaMonto(subtotal(), Math.max(...plazosCarrito())))} por mes</small></button></div>
     ${modoPago === "credito" ? `<p class="pm-sub">Elegí en cuántas cuotas:</p><div class="pm-plazos">${plazosCarrito().map((n) => `<button type="button" data-plazo="${n}" aria-pressed="${plazoCred === n}"><b>${n} cuotas</b> de ${fmt(cuotaMonto(subtotal(), n))}</button>`).join("")}</div>
     <p class="pm-nota">El crédito está sujeto a aprobación. Te pedimos los datos por WhatsApp.</p>` : ""}`;
-  $("#send").textContent = enCredito() ? "Solicitar crédito por WhatsApp" : "Pedir ya por WhatsApp";
+  $("#send").textContent = enCredito() ? "Pedir en cuotas por WhatsApp" : "Pedir ya por WhatsApp";
 }
 document.addEventListener("click", (e) => {
   const m = e.target.closest("#pagoModo [data-pago]"), p = e.target.closest("#pagoModo [data-plazo]");
@@ -4223,19 +4223,26 @@ setTimeout(cargarDetalle, 5000);
 (() => {
   const d = document.createElement("div");
   d.id = "credAsk"; d.hidden = true; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "credAskT");
-  d.innerHTML = `<div class="ca-box"><h3 id="credAskT">¿Querés solicitar crédito?</h3><p id="credAskP"></p><div class="ca-bot"><button type="button" class="ca-no">No</button><a class="ca-si" target="_blank" rel="noopener">Sí</a></div></div>`;
+  d.innerHTML = `<div class="ca-box"><h3 id="credAskT">¿Querés solicitar crédito?</h3><p id="credAskP"></p><div class="ca-bot"><button type="button" class="ca-no">No</button><button type="button" class="ca-si">Sí</button></div></div>`;
   document.body.appendChild(d);
   const cerrar = () => { d.hidden = true; };
   const abrir = (id) => {
     const k = byId[id]; if (!k || !conCuotas(k)) return; anotar("q", k.id);
     d.querySelector("#credAskP").textContent = `${k.name}: ${plazosDe(k).map((n) => `${n} cuotas de ${fmt(cuotaDe(k, n))}`).join(" o ")}.`;
-    d.querySelector(".ca-si").href = urlSolicitud(k);
+    d.querySelector(".ca-si").dataset.id = k.id;
     d.hidden = false; d.querySelector(".ca-si").focus();
   };
   document.addEventListener("click", (e) => {
     const c = e.target.closest("[data-credito]");
     if (c) { e.preventDefault(); abrir(c.dataset.credito); return; }
-    if (!d.hidden && (e.target === d || e.target.closest(".ca-no") || e.target.closest(".ca-si"))) cerrar();
+    const si = e.target.closest(".ca-si");
+    if (si && !d.hidden) {
+      const id = si.dataset.id; cerrar(); if (!byId[id]) return;
+      if (!cart[id]) agregar(id);
+      modoPago = "credito"; plazoCred = plazosCarrito().includes(12) ? 12 : 6;
+      closeDetail?.(); renderCart(); openCart(true); return;
+    }
+    if (!d.hidden && (e.target === d || e.target.closest(".ca-no"))) cerrar();
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !d.hidden) { cerrar(); return; }
