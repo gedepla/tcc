@@ -2180,6 +2180,13 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
 .det-cuotas .dc-fila { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 500 15px Inter, sans-serif; color: var(--ink); }
 .det-cuotas .dc-btn { display: inline-block; margin-top: 10px; padding: 9px 14px; border-radius: 10px; border: 1.5px solid var(--blue); color: var(--blue); font: 700 14px Inter, sans-serif; text-decoration: none; }
 .det-cuotas small { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; }
+
+/* tarjeta: Pedir ya (WhatsApp) arriba y Agregar a mi carrito (amarillo) abajo, a lo ancho */
+.grid .card .buy-actions { grid-template-columns: 1fr !important; gap: 7px !important; }
+.grid .card .buy-actions .add.add-txt { width: 100% !important; height: 40px !important; display: flex !important; align-items: center; justify-content: center; gap: 6px; padding: 0 8px !important; border: 0 !important; border-radius: 10px !important; background: var(--yellow) !important; color: var(--ink) !important; font: 700 13.5px Inter, sans-serif !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grid .card .buy-actions .add.add-txt:hover { background: var(--yellow-hover) !important; }
+.grid .card .buy-actions .add.add-txt svg { width: 18px; height: 18px; flex: 0 0 18px; }
+@media (max-width: 400px) { .grid .card .buy-actions .add.add-txt { font-size: 12.5px !important; } }
 </style>
 </head>
 <body>
@@ -2230,7 +2237,7 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
 
     <button id="openCart" class="cartbtn" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.5L22 7H6"/></svg>
-      <span>Mi pedido</span>
+      <span>Mi carrito</span>
       <b id="count">0</b>
     </button>
   </div>
@@ -3115,8 +3122,8 @@ function renderGrid() {
         <h3><button type="button" class="card-tit" data-tcc-detail="${k.id}">${esc(k.name)}</button></h3>
         <span class="price">${fmt(k.price)}</span>${cuotasCard(k)}
         <div class="buy-actions">
-          <a class="pedir" data-pedir="${k.id}" href="${waUno(k)}" target="_blank" rel="noopener">${WA_ICO} Pedir</a>
-          <button class="add" type="button" data-add="${k.id}" aria-label="${en ? "Ya está en tu pedido" : "Agregar al pedido"}" title="${en ? "En tu pedido" : "Agregar al pedido"}">${en ? `<span class="en">${en}</span>` : CARRO_ICO}</button>
+          <a class="pedir" data-pedir="${k.id}" href="${waUno(k)}" target="_blank" rel="noopener">${WA_ICO} Pedir ya</a>
+          <button class="add add-txt" type="button" data-add="${k.id}">${en ? `✓ En tu carrito (${en})` : `${CARRO_ICO} Agregar a mi carrito`}</button>
         </div>
       </div>
     </article>`;
@@ -3348,9 +3355,9 @@ $("#tccDetailVer").onclick = () => { closeDetail(); openCart(true); };
 
 // ---------- pedido ----------
 function agregar(id) {
-  cart[id] = (cart[id] || 0) + 1; save(); renderCart(); toast("✅ Agregado a tu pedido");
+  cart[id] = (cart[id] || 0) + 1; save(); renderCart(); toast("✅ Agregado a tu carrito. Tocá el carrito de arriba para verlo");
   if (byId[id]) evento("AddToCart", { content_ids: [String(id)], content_type: "product", value: byId[id].price, currency: "PYG" });
-  document.querySelectorAll(`[data-add="${id}"]`).forEach((b) => { b.textContent = b.classList.contains("cb-add") ? "✓" : `✓ En tu pedido (${cart[id]})`; });
+  document.querySelectorAll(`[data-add="${id}"]`).forEach((b) => { b.textContent = b.classList.contains("cb-add") ? "✓" : `✓ En tu carrito (${cart[id]})`; });
   if (activeKit) pintarBotonDetalle();
   const cb = $("#openCart"); cb.classList.remove("bump"); void cb.offsetWidth; cb.classList.add("bump");
 }
