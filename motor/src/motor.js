@@ -292,10 +292,10 @@ const celda = (v) => {
 };
 
 export function aCSV(kits) {
-  const cab = ["id", "destacado", "categoria", "nombre", "productos", "precio", "etiqueta", "foto1", "foto2", "foto3", "foto4", "activo", "tipo", "minimo"];
+  const cab = ["id", "destacado", "categoria", "nombre", "productos", "precio", "etiqueta", "foto1", "foto2", "foto3", "foto4", "activo", "tipo", "minimo", "antes"];
   const filas = kits.map((k) => [
     k.id, k.destacado ? "si" : "no", k.categoria, k.nombre, k.productos.join(" | "), k.precio ?? "",
-    k.etiqueta, k.fotos[0], k.fotos[1], k.fotos[2], k.fotos[3], k.activo ? "si" : "no", k.suelto ? "producto" : "kit", k.minimo || "",
+    k.etiqueta, k.fotos[0], k.fotos[1], k.fotos[2], k.fotos[3], k.activo ? "si" : "no", k.suelto ? "producto" : "kit", k.minimo || "", "",
   ]);
   return [cab, ...filas].map((f) => f.map(celda).join(",")).join("\n") + "\n";
 }

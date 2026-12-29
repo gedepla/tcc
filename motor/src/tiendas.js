@@ -227,6 +227,8 @@ const mejorNombre = (t, cortar) => {
 };
 // Precio final entre varios: el último que no sea una cuota (las cuotas son mucho más bajas que el precio)
 const precioFinal = (lista) => { const max = Math.max(0, ...lista); return lista.filter((x) => x >= max * 0.4).at(-1) || 0; };
+// Precio anterior que la tienda muestra tachado (oferta de la tienda): el mayor de la tarjeta, si supera al final
+const precioAntes = (lista) => { const f = precioFinal(lista), max = Math.max(0, ...lista); return max > f ? max : 0; };
 const sinRepetir = (s) => { const w = s.split(" "); const h = w.length / 2; return w.length % 2 === 0 && w.slice(0, h).join(" ") === w.slice(h).join(" ") ? w.slice(0, h).join(" ") : s; };
 
 // Mega publica en portugués: los colores y algunas palabras se pasan al castellano para el cliente.
@@ -274,7 +276,7 @@ export const LECTORES = {
       const enLink = t.anclas.join(" "), donde = /Gs\.?\s*\d/i.test(enLink) ? enLink : t.texto;
       const precios = [...donde.matchAll(/Gs\.?\s*([\d.]+)/gi)].map((x) => numGs(x[1])).filter(Boolean);
       const nombre = sinRepetir(limpio(mejorNombre(t, /Gs\.?\s*\d/i).replace(/-?\d+\s?%/g, " ")));
-      return { ref: t.ref, nombre, costo: precioFinal(precios), stock: !/agotado|sin stock/i.test(t.texto), foto: t.fotos[0] || null, url: t.url };
+      return { ref: t.ref, nombre, costo: precioFinal(precios), antes: precioAntes(precios), stock: !/agotado|sin stock/i.test(t.texto), foto: t.fotos[0] || null, url: t.url };
     });
   },
   // SAX: "Chanel PERFUME CHANEL ALLURE … US$ 147.84 SKU: 2082035"
@@ -299,7 +301,8 @@ export const LECTORES = {
     return tarjetas(await r.text(), base, (u) => (u.match(/megaeletronicos\.com\/producto\/(\d+)\//) || [])[1] || null).map((t) => {
       const usd = [...t.texto.matchAll(/U\$\s*([\d.,]+)/g)].map((x) => numUsd(x[1])).filter(Boolean);
       const costo = usd.length ? Math.round(usdAGs(precioFinal(usd)) * (1 + (CONFIG.iva || 0))) : 0;
-      return { ref: t.ref, nombre: castellano(nombreElectro(mejorNombre(t, /U\$|R\$/))), costo,
+      const antes = usd.length && precioAntes(usd) ? Math.round(usdAGs(precioAntes(usd)) * (1 + (CONFIG.iva || 0))) : 0;
+      return { ref: t.ref, nombre: castellano(nombreElectro(mejorNombre(t, /U\$|R\$/))), costo, antes,
         stock: !!costo && !/esgotado|agotado|sem estoque|sin stock|indispon/i.test(t.texto), foto: t.fotos[0] || null, url: t.url };
     });
   },
@@ -310,9 +313,10 @@ export const LECTORES = {
     return lista.map((p) => {
       const pr = p.prices || {}, div = 10 ** (Number(pr.currency_minor_unit) || 0);
       const gs = pr.currency_code === "PYG" ? Math.round(Number(pr.price) / div) : pr.currency_code === "USD" ? usdAGs(Number(pr.price) / div) : 0;
+      const reg = pr.currency_code === "PYG" ? Math.round(Number(pr.regular_price) / div) : pr.currency_code === "USD" ? usdAGs(Number(pr.regular_price) / div) : 0;
       const img = (p.images || [])[0] || {};
       return { ref: String(p.id || ""), nombre: limpio(String(p.name || "").replace(/<[^>]+>/g, " ")).replace(/\s+[–-]\s+(Nuevo|Seminuevo|Outlet)\s*$/i, " ($1)"),
-        costo: gs, stock: p.is_in_stock !== false && p.is_purchasable !== false, foto: img.src || img.thumbnail || null, url: p.permalink || "" };
+        costo: gs, antes: p.on_sale && reg > gs ? reg : 0, stock: p.is_in_stock !== false && p.is_purchasable !== false, foto: img.src || img.thumbnail || null, url: p.permalink || "" };
     });
   },
   // Elegancia: "US$ 30.00 SIN IVA" (se suma el IVA al costo) o "No Disponible"
@@ -352,7 +356,7 @@ export async function leerListado(fetchFn, clave, n) {
     if (!p.ref || !/^\d+$/.test(p.ref) || num >= 1e7) continue;
     const cat = L.cat === "elegido" ? elegidoDe(L.tienda, p.ref)?.k || null : clasificar(p.nombre, L.cat);
     if (!cat || !p.stock || !(p.costo >= (CONFIG.precioMinimoProducto || 0))) continue;
-    items.push({ id: T.digito * 1e7 + num, t: L.tienda, r: p.ref, n: p.nombre.slice(0, 140), k: cat, c: p.costo, f: p.foto, u: p.url });
+    items.push({ id: T.digito * 1e7 + num, t: L.tienda, r: p.ref, n: p.nombre.slice(0, 140), k: cat, c: p.costo, ...(p.antes > p.costo ? { a: p.antes } : {}), f: p.foto, u: p.url });
   }
   return { leidos: crudos.length, items };
 }
@@ -446,8 +450,12 @@ export function catalogoTiendas(paginas, ahora = Date.now()) {
     for (const it of p.items || []) { const ya = porId.get(it.id); if (!ya || ya.ts < p.ts) porId.set(it.id, { ...it, ts: p.ts }); }
   }
   const items = [...porId.values()].map((it) => {
-    if (elegidoDe(it.t, it.r)) { const precio = precioElegidoValido(it); return precio ? { ...it, precio } : null; }
-    const precio = ["celulares", "iphone", "celulares-mas"].includes(it.k) ? precioCelular(it.c, it.t) : precioDeVenta(it.c, it.k, it.t); return { ...it, k: seccionCelular(it, precio), precio };
+    // Oferta: solo si la tienda muestra un precio anterior; nuestro "antes" sale de la misma fórmula con ese precio
+    const conAntes = (precio, f) => { const antes = it.a > it.c ? f(it.a) : 0; return antes >= precio * 1.03 ? antes : 0; };
+    if (elegidoDe(it.t, it.r)) { const precio = precioElegidoValido(it); return precio ? { ...it, precio, antes: conAntes(precio, (c) => precioElegido(c, it.t)) } : null; }
+    const esCel = ["celulares", "iphone", "celulares-mas"].includes(it.k);
+    const f = (c) => esCel ? precioCelular(c, it.t) : precioDeVenta(c, it.k, it.t);
+    const precio = f(it.c); return { ...it, k: seccionCelular(it, precio), precio, antes: conAntes(precio, f) };
   }).filter(Boolean).sort((a, b) => a.id - b.id);
   for (const it of items) resumen[it.t].productos++;
   return { actualizado: new Date(ahora).toISOString(), items, resumen };
@@ -456,5 +464,5 @@ export function catalogoTiendas(paginas, ahora = Date.now()) {
 // Filas para /kits.csv (mismas columnas que motor.js → aCSV), sin la cabecera
 const celda = (v) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 export function filasCSVTiendas(items) {
-  return items.map((it) => [it.id, "no", it.k, it.n, it.n, it.precio, "", it.f || "", "", "", "", "si", "producto", CONFIG.gestion?.minimoPedido || ""].map(celda).join(",")).join("\n") + (items.length ? "\n" : "");
+  return items.map((it) => [it.id, "no", it.k, it.n, it.n, it.precio, "", it.f || "", "", "", "", "si", "producto", CONFIG.gestion?.minimoPedido || "", it.antes || ""].map(celda).join(",")).join("\n") + (items.length ? "\n" : "");
 }
