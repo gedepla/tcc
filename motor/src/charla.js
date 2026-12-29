@@ -365,6 +365,7 @@ const WIDGET = String.raw`(() => {
     document.body.appendChild(host); contar();
     if (msjs.length) traer();
     setTimeout(() => { if (!abierto) tip.classList.add("si"); }, 600);
+    if (window.innerWidth <= 520) setTimeout(() => tip.classList.remove("si"), 7000);
   };
   if (document.body) poner(); else document.addEventListener("DOMContentLoaded", poner);
 })();`;
