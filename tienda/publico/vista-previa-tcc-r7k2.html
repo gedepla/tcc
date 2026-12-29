@@ -2812,11 +2812,14 @@ function buscarEn(l, qOriginal) {
   });
   // palabras raras pesan más que las comunes ("pava eléctrica": pava manda)
   const peso = pal.map((_, i) => { const df = filas.filter(([ss]) => ss[i] > 0).length; return df ? Math.log(1 + filas.length / df) : 0; });
+  // si nombró una marca que acá no hay ("samsung" dentro de iPhone), no hay resultados
+  const marcasN = new Set(marcas().map(normal));
+  if (pal.some((w, i) => !peso[i] && marcasN.has(w))) return [];
   const puntuados = filas.map(([ss, extra, k]) => [ss.reduce((a, s, i) => a + s * peso[i], 0) + extra, ss.filter(Boolean).length, k]).filter(([p, ok]) => ok && p > 0);
   if (!puntuados.length) return [];
   const mejor = Math.max(...puntuados.map(([, ok]) => ok)), tope = Math.max(...puntuados.map(([p]) => p));
   // primero lo que tiene todas las palabras; si nada las tiene todas, lo más parecido (las palabras importantes)
-  let res = (mejor >= pal.length ? puntuados.filter(([, ok]) => ok >= pal.length) : puntuados.filter(([p]) => p >= tope * 0.55)).sort((a, b) => b[0] - a[0]);
+  let res = (mejor >= pal.length ? puntuados.filter(([, ok]) => ok >= pal.length) : puntuados.filter(([p, , k]) => p >= tope * 0.55 && (!cats.size || cats.has(k.cat)))).sort((a, b) => b[0] - a[0]);
   if (cats.size && res.some(([, , k]) => cats.has(k.cat))) res = res.filter(([, , k]) => cats.has(k.cat));   // "celular samsung": celulares, no fundas ni auriculares
   if (barato) res = res.sort((a, b) => a[2].price - b[2].price);
   return res.map(([, , k]) => k);
@@ -3609,6 +3612,7 @@ $("#empty").addEventListener("click", (e) => {
   toast("¡Aguyje! Abrimos WhatsApp con tu pedido");
 });
 function irResultados(c = "todos") {
+  clearTimeout(searchTimer);
   query = $("#q").value; cat = c; visibleLimit = PAGE_SIZE; cerrarSug(); $("#q").blur();
   renderCats(); renderGrid();
   const y = document.getElementById("kits").getBoundingClientRect().top + scrollY - 70;
@@ -3634,7 +3638,12 @@ async function buscarConIA(q) {
   }
   if (iaUltima !== q) return;
   const ids = (r?.kits || []).filter((id) => byId[String(id)]);
-  if (!ids.length) { caja.hidden = true; return; }
+  if (!ids.length) {
+    // sin productos para mostrar: la respuesta de la IA solo sirve si la búsqueda normal no encontró nada
+    if (r?.texto && !listaDe("todos", q).length) caja.innerHTML = `<div class="ia-cab">${IA_ICO}<b>La IA dice</b><button type="button" class="ia-mas" data-karrito-q="${esc(q)}">Seguir preguntando ›</button></div><p class="ia-txt">${esc(r.texto.slice(0, 400))}</p>`;
+    else caja.hidden = true;
+    return;
+  }
   caja.innerHTML = `<div class="ia-cab">${IA_ICO}<b>La IA te recomienda</b><button type="button" class="ia-mas" data-karrito-q="${esc(q)}">Seguir preguntando ›</button></div>
     ${r.texto ? `<p class="ia-txt">${esc(r.texto.split(/\n/)[0].slice(0, 220))}</p>` : ""}
     <div class="ia-lista">${ids.map((id) => { const k = byId[String(id)]; return `<button type="button" class="ia-item" data-tcc-detail="${k.id}">${k.fotos[0] ? `<img src="${esc(k.fotos[0])}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<span>${esc(k.name)}<b>${fmt(k.price)}</b></span></button>`; }).join("")}</div>`;
