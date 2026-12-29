@@ -2785,14 +2785,47 @@ function entenderBusqueda(q) {
   }
   return { pal: [...new Set(pal)], max, barato };
 }
+// "un celular con buena cámara": celulares ordenados por megapíxeles (y así con batería, memoria, potencia, pantalla)
+const RASGO_Q = { camara: /^(camara|foto|fotografia|selfie|filmar|video)$/, bateria: /^(bateria|carga|duracion|dure|aguante)$/, memoria: /^(memoria|almacenamiento|espacio|capacidad|gigas?)$/, potente: /^(potente|rapido|rapida|veloz|ram|juego|gamer|jugar)$/, pantalla: /^(pantalla|grande|grandote)$/ };
+const CALIDAD_Q = /^(buen[oa]?|mejor(es)?|excelente|lind[oa]|gran|much[oa]|bastante|alta|alto|top|super|tremend[oa]|potente)$/;
+function rasgoCel(k, r) {
+  const n = normal(k.name); let m;
+  if (r === "camara") {
+    const mp = [...n.matchAll(/(\d{1,3})(?:[.,]\d)?\s*mp/g)].map((x) => +x[1]);
+    if (mp.length) return Math.max(...mp);
+    if (/iphone\s*(1[1-9]|[2-9]\d)/.test(n) || /galaxy s\d|ultra|pixel/.test(n)) return 48;
+    return null;
+  }
+  if (r === "bateria") return (m = n.match(/(\d{4,5})\s*mah/)) ? +m[1] : null;
+  if (r === "memoria") {
+    if ((m = n.match(/(\d{1,2})\s*\/\s*(\d{2,4})\s*gb/))) return +m[2];
+    if ((m = n.match(/(\d{1,2})\s*tb/))) return +m[1] * 1024;
+    const g = [...n.matchAll(/(\d{2,4})\s*gb/g)].map((x) => +x[1]).filter((x) => x >= 32);
+    return g.length ? Math.max(...g) : null;
+  }
+  if (r === "potente") {
+    if ((m = n.match(/(\d{1,2})\s*\/\s*\d{2,4}\s*gb/))) return +m[1];
+    return (m = n.match(/(\d{1,2})\s*gb\s*(?:de\s*)?ram/)) ? +m[1] : null;
+  }
+  if (r === "pantalla") return (m = n.match(/(\d\.\d{1,2})\s*(?:"|pulg)/)) ? +m[1] : null;
+  return null;
+}
+const esBasico = (k) => /\b(nokia 1\d\d|teclado|flip|basico)\b/.test(normal(k.name)) || (k.price < 450000 && !/\d\s*gb/.test(normal(k.name)));
 const tokens = (k) => (k._t ||= new Set(k._s.split(/[^a-z0-9ñ+]+/).filter((w) => w.length > 2)));
 function buscarEn(l, qOriginal) {
   let q = normal(qOriginal).trim();
   if (PALABRA_ASU.test(q)) { l = l.filter((k) => esASU(k.id)); q = q.replace(PALABRAS_ASU, " ").trim(); if (!q) return l; }
   const num = q.replace(/^#|^(kit|n°|nro\.?|numero)\s*/, "");
   if (/^\d+$/.test(num) && num.length > 2) { const x = l.filter((k) => k.id === num).concat(l.filter((k) => k.id !== num && k.id.startsWith(num))); if (x.length) return x; }
-  const { pal, max, barato } = entenderBusqueda(q);
+  let { pal, max, barato } = entenderBusqueda(q);
   if (max) l = l.filter((k) => k.price <= max);
+  // celulares: "buena cámara", "buena batería"… no son palabras del nombre, son cómo ordenar
+  const marcasCel = new Set(marcas().map(normal));
+  let rasgo = "";
+  if (pal.some((w) => w === "celular" || marcasCel.has(w))) {
+    rasgo = Object.keys(RASGO_Q).find((r) => pal.some((w) => RASGO_Q[r].test(w))) || "";
+    if (rasgo || pal.some((w) => CALIDAD_Q.test(w))) pal = pal.filter((w) => !CALIDAD_Q.test(w) && !Object.values(RASGO_Q).some((re) => re.test(w)));
+  }
   if (!pal.length) return barato ? [...l].sort((a, b) => a.price - b.price) : l;
   const cats = new Set(pal.flatMap((w) => PISTA_CAT[w] || []));
   const desc = (k) => detalle?.kits?.[k.id] ? (k._d ||= normal(detalle.kits[k.id].map(([c]) => detalle.productos?.[c]?.d || "").join(" "))) : "";
@@ -2826,6 +2859,17 @@ function buscarEn(l, qOriginal) {
   let res = (mejor >= pal.length ? puntuados.filter(([, ok]) => ok >= pal.length) : puntuados.filter(([p, , k]) => p >= tope * 0.55 && (!cats.size || cats.has(k.cat)))).sort((a, b) => b[0] - a[0]);
   if (cats.size && res.some(([, , k]) => cats.has(k.cat))) res = res.filter(([, , k]) => cats.has(k.cat));   // "celular samsung": celulares, no fundas ni auriculares
   if (barato) res = res.sort((a, b) => a[2].price - b[2].price);
+  if (rasgo) {
+    const v = (k) => (k._r ||= {})[rasgo] !== undefined ? k._r[rasgo] : (k._r[rasgo] = rasgoCel(k, rasgo));
+    res = res.sort((a, b) => {
+      const A = a[2], B = b[2], bA = esBasico(A), bB = esBasico(B);
+      if (bA !== bB) return bA - bB;                       // los celulares a teclas, al final
+      const x = v(A), y = v(B);
+      if ((x == null) !== (y == null)) return x == null ? 1 : -1;   // primero los que dicen el dato
+      if (x != null && x !== y) return y - x;              // más megapíxeles / batería / memoria primero
+      return x == null ? B.price - A.price : A.price - B.price;   // empate: el más barato; sin dato: el de más gama
+    });
+  }
   return res.map(([, , k]) => k);
 }
 function _viejoListaDe(l, q) {
@@ -3624,7 +3668,22 @@ function irResultados(c = "todos") {
   buscarConIA(query);
 }
 // La IA lee lo que pidió la persona (como lo dijo) y elige los productos que mejor le sirven
-const iaCache = {};
+const iaCache = {}, iaLista = {};
+// Le pasamos a la IA lo mejor que encontró el buscador (sin repetir colores), así elige entre productos reales
+function pedidoIA(q) {
+  const vistos = new Set(), lista = [];
+  for (const k of listaDe("todos", q)) {
+    const modelo = normal(k.name).replace(/\s+-\s+[^-]+$/, "").replace(/\(.*?\)/g, "").trim();
+    if (vistos.has(modelo)) continue;
+    vistos.add(modelo); lista.push(k);
+    if (lista.length >= 12) break;
+  }
+  iaLista[normal(q)] = lista.map((k) => String(k.id));
+  if (!lista.length) return "Busco: " + q + ". Recomendame hasta 3 opciones de la tienda que sirvan para lo que pido, en una frase corta.";
+  return "Busco: " + q + ".\nEstas son las opciones que hay hoy en la tienda (código | nombre | precio):\n" +
+    lista.map((k) => `[#${k.id}] | ${k.name} | ${fmt(k.price)}`).join("\n") +
+    "\nElegí SOLO de esta lista las 1 a 3 que mejor sirvan para lo que pido (si pido buena cámara, las de más megapíxeles; si pido barato, las más baratas). Poné el código entre corchetes después de cada nombre, como [#123], y explicá en una sola frase corta por qué. No recomiendes kits ni accesorios si pido un producto.";
+}
 let iaUltima = "";
 async function buscarConIA(q) {
   q = q.trim(); const caja = $("#iaRes");
@@ -3636,12 +3695,16 @@ async function buscarConIA(q) {
   if (!r) {
     try {
       r = await fetch(MOTOR + "/chat", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mensajes: [{ rol: "cliente", texto: "Busco: " + q + ". Recomendame hasta 3 opciones de la tienda que sirvan para lo que pido, en una frase corta." }], ciudad: "" }) }).then((x) => x.json());
+        body: JSON.stringify({ mensajes: [{ rol: "cliente", texto: pedidoIA(q) }], ciudad: "" }) }).then((x) => x.json());
       iaCache[normal(q)] = r;
     } catch (e) { r = null; }
   }
   if (iaUltima !== q) return;
-  const ids = (r?.kits || []).filter((id) => byId[String(id)]);
+  // la IA nombra productos con su código [#123] o [#71702965]; solo valen los que le pasamos
+  const permitidos = new Set(iaLista[normal(q)] || []);
+  const nombrados = [...String(r?.texto || "").matchAll(/\[#?(\d{1,9})\]/g)].map((m) => m[1]).concat((r?.kits || []).map(String));
+  const ids = [...new Set(nombrados)].filter((id) => byId[id] && (!permitidos.size || permitidos.has(id))).slice(0, 3);
+  if (r?.texto) r = { ...r, texto: r.texto.replace(/\s*\[#?\d{1,9}\]/g, "").replace(/\*\*/g, "").trim() };
   if (!ids.length) {
     // sin productos para mostrar: la respuesta de la IA solo sirve si la búsqueda normal no encontró nada
     if (r?.texto && !listaDe("todos", q).length) caja.innerHTML = `<div class="ia-cab">${IA_ICO}<b>La IA dice</b><button type="button" class="ia-mas" data-karrito-q="${esc(q)}">Seguir preguntando ›</button></div><p class="ia-txt">${esc(r.texto.slice(0, 400))}</p>`;
