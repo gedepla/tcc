@@ -2187,6 +2187,9 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
 .grid .card .buy-actions .add.add-txt:hover { background: var(--yellow-hover) !important; }
 .grid .card .buy-actions .add.add-txt svg { width: 18px; height: 18px; flex: 0 0 18px; }
 @media (max-width: 400px) { .grid .card .buy-actions .add.add-txt { font-size: 12.5px !important; } }
+
+.card .car { position: relative; }
+.card .car .tcc-sale-badge { background: #dc2626; font-size: 11.5px; padding: 5px 8px; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
 </style>
 </head>
 <body>
@@ -3110,7 +3113,7 @@ function renderGrid() {
     const sl = slides(k), n = sl.length, en = cart[k.id] || 0;
     return `
     <article class="card" data-id="${k.id}">
-      <div class="car">
+      <div class="car">${k.badge && k.badge !== "Producto" ? `<span class="tcc-sale-badge">${esc(k.badge)}</span>` : ""}
         <div class="track" data-n="${n}">${sl.join("")}</div>
         ${n > 1 ? `<span class="count">1/${n}</span>
           <button class="arr prev" type="button" data-go="-1" aria-label="Foto anterior">‹</button>
