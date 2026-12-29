@@ -40,3 +40,6 @@ import { decidirTodo } from "../src/cerebro.js";
 const op = decidirTodo([{ id: 71694963, k: "celulares", n: "Celular Hotwav X100 SE Dual SIM de 64GB/4GB RAM", c: 549313, a: 653125, precio: 754000 }], {});
 assert.equal(op[71694963].oportunidad, true, "Hotwav X100 SE: baja real de Mega + ganancia de 200.000 → oportunidad");
 console.log("oportunidades: ok");
+assert.equal(decidir({ id: 2, c: 3250000, precio: 3579000, k: "apple|iphone 14 pro|128|u" }, [{ tienda: "Inverfin", precio: 5895000, hay: true }]).accion, "dejar", "usado: nunca sube contra un nuevo");
+assert.equal(decidir({ id: 3, c: 1000000, precio: 1109000, k: "x|y|128|n" }, [{ tienda: "Bristol", precio: 2000000, hay: true }]).precio, 1219000, "sube como mucho 10 %");
+console.log("topes al subir: ok");

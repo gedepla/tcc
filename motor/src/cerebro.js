@@ -15,7 +15,7 @@
 
 import { CONFIG } from "./config.js";
 
-const C = () => ({ gananciaMinima: 100000, gananciaBuena: 150000, debajoDe: 10000, subirSiMasBaratoQue: 0.15, quedarDebajo: 0.05,
+const C = () => ({ gananciaMinima: 100000, gananciaBuena: 150000, debajoDe: 10000, subirSiMasBaratoQue: 0.15, quedarDebajo: 0.05, subirComoMucho: 0.1,
   bristolPorCorrida: 25, inverfinPaginas: 12, inverfinHoras: 6, sitemapHoras: 24, ...(CONFIG.cerebro || {}) });
 
 // ---------- Mismo modelo en dos tiendas: marca | modelo | memoria | nuevo o usado ----------
@@ -101,9 +101,11 @@ export function decidir(it, refs, cfg = C()) {
   const tope = bajo(min.precio - cfg.debajoDe);                      // justo debajo del más barato
   if (it.precio <= tope) {
     // Ya somos más baratos. Si estamos muy abajo, se puede ganar más sin dejar de ser los más baratos.
-    if (it.precio < min.precio * (1 - cfg.subirSiMasBaratoQue)) {
-      const nuevo = bajo(min.precio * (1 - cfg.quedarDebajo));
-      if (nuevo > it.precio) return { ...base, ref, precio: nuevo, accion: "subir", motivo: `estábamos muy por debajo de ${min.tienda} (${min.precio}); subimos quedando un 5 % más baratos` };
+    // Nunca en usados (seminuevo, CPO): la competencia casi siempre es nuevo y la comparación engaña.
+    // Y como mucho un 10 % sobre el precio de la fórmula, para no dar saltos.
+    if (!/\|u$/.test(it.k || "") && it.precio < min.precio * (1 - cfg.subirSiMasBaratoQue)) {
+      const nuevo = Math.min(bajo(min.precio * (1 - cfg.quedarDebajo)), bajo(it.precio * (1 + cfg.subirComoMucho)));
+      if (nuevo > it.precio) return { ...base, ref, precio: nuevo, accion: "subir", motivo: `estábamos muy por debajo de ${min.tienda} (${min.precio}); subimos un poco y seguimos más baratos` };
     }
     return { ...base, ref, precio: it.precio, accion: "dejar", motivo: `ya somos más baratos que ${min.tienda}` };
   }
@@ -117,7 +119,7 @@ export function decidirTodo(items, refsPorClave, cfg = C()) {
     if (!ES_CEL.includes(it.k) || !it.c) continue;
     const k = claveDe(it.n);
     if (!k) continue;
-    const d = decidir(it, refsPorClave[k] || [], cfg);
+    const d = decidir({ ...it, k }, refsPorClave[k] || [], cfg);
     // Oportunidad (el ejemplo del Hotwav X100 SE que le gustó a Gerardo): el proveedor lo bajó de verdad,
     // seguimos debajo de la competencia (o nadie lo tiene) y la venta deja una ganancia buena.
     const oportunidad = !!d.precio && it.a > it.c && d.precio - it.c >= cfg.gananciaBuena && (!d.ref || d.precio < d.ref.precio);
