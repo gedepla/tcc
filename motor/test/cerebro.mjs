@@ -26,11 +26,11 @@ assert.equal(decidir(it(1000000, 1109000), [B(900000, false)]).accion, "dejar", 
 assert.equal(decidir(it(289000, 389000), []).accion, "dejar");
 // Bristol: precio de contado del texto de la página
 assert.equal(precioBristol('<div>Compra contado</div><div><strong>Gs. 1.249.000</strong></div>'), 1249000);
-// Solo se aplica si el costo y la fórmula siguen iguales
-const dec = { 7: { costo: 100, guia: 200, precio: 180, accion: "bajar" }, 8: { costo: 100, guia: 200, precio: null, accion: "sacar" } };
-assert.deepEqual(aplicarCerebro({ id: 7, c: 100 }, 200, dec), { precio: 180 });
-assert.deepEqual(aplicarCerebro({ id: 7, c: 120 }, 230, dec), { precio: 230 });
-assert.deepEqual(aplicarCerebro({ id: 8, c: 100 }, 200, dec), { sacar: true });
+// Se aplica con la competencia guardada y el costo de ahora
+const dec = { 7: { clave: "x|y|128|n", refs: [B(1220000)] }, 8: { clave: "x|y|128|n", refs: [B(1000000)] } };
+assert.deepEqual(aplicarCerebro({ id: 7, k: "celulares-mas", c: 1100000 }, 1219000, dec), { precio: 1209000 }, "baja debajo de Bristol");
+assert.deepEqual(aplicarCerebro({ id: 8, k: "celulares-mas", c: 1000000 }, 1109000, dec), { sacar: true }, "no llega a 100.000: fuera");
+assert.deepEqual(aplicarCerebro({ id: 9, k: "tv", c: 1000 }, 2000, dec), { precio: 2000 }, "sin decisión: fórmula");
 console.log("cerebro: ok");
 import { cotizacionDe } from "../src/tiendas.js";
 assert.equal(cotizacionDe('<div class="cot"><span>Real 5.81</span> <span>Guaraní 6,250</span> <span>Peso 2,000</span></div>'), 6250);
@@ -40,6 +40,14 @@ import { decidirTodo } from "../src/cerebro.js";
 const op = decidirTodo([{ id: 71694963, k: "celulares", n: "Celular Hotwav X100 SE Dual SIM de 64GB/4GB RAM", c: 549313, a: 653125, precio: 754000 }], {});
 assert.equal(op[71694963].oportunidad, true, "Hotwav X100 SE: baja real de Mega + ganancia de 200.000 → oportunidad");
 console.log("oportunidades: ok");
-assert.equal(decidir({ id: 2, c: 3250000, precio: 3579000, k: "apple|iphone 14 pro|128|u" }, [{ tienda: "Inverfin", precio: 5895000, hay: true }]).accion, "dejar", "usado: nunca sube contra un nuevo");
-assert.equal(decidir({ id: 3, c: 1000000, precio: 1109000, k: "x|y|128|n" }, [{ tienda: "Bristol", precio: 2000000, hay: true }]).precio, 1219000, "sube como mucho 10 %");
+assert.equal(decidir({ id: 2, c: 3250000, precio: 3579000, clave: "apple|iphone 14 pro|128|u" }, [{ tienda: "Inverfin", precio: 5895000, hay: true }]).accion, "dejar", "usado: nunca sube contra un nuevo");
+assert.equal(decidir({ id: 3, c: 1000000, precio: 1109000, clave: "x|y|128|n" }, [{ tienda: "Bristol", precio: 2000000, hay: true }]).precio, 1219000, "sube como mucho 10 %");
 console.log("topes al subir: ok");
+import { codigosDe, pisoDe } from "../src/cerebro.js";
+assert.deepEqual(codigosDe('Smart TV Audisat 32" AD-32Q HD 1500W 8L 128GB'), ["AD32Q"]);
+assert.equal(pisoDe({ k: "tv", c: 2000000 }), 60000, "fuera de celulares: 60.000");
+assert.equal(pisoDe({ k: "electro", c: 200000 }), 40000, "barato: 20 % del costo");
+assert.equal(pisoDe({ k: "celulares", c: 200000 }), 100000);
+const tv = decidirTodo([{ id: 31051792, k: "tv", n: "Smart TV Audisat 32 AD-32Q", c: 700000, precio: 774000 }], { "cod|AD32Q": [{ tienda: "Inverfin", precio: 760000, hay: true, url: "i" }] });
+assert.equal(tv[31051792].accion, "sacar", "TV por código: debajo de Inverfin ganaría 49.000, menos que el piso de 60.000");
+console.log("toda la tienda: ok");

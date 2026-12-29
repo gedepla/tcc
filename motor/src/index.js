@@ -259,7 +259,7 @@ export default {
     // Cerebro de precios: página completa con la clave; resumen sin costos para todos
     if (url.pathname === "/cerebro") {
       if (!env.CLAVE || url.searchParams.get("clave") !== env.CLAVE) return new Response("Clave incorrecta", { status: 401 });
-      if (url.searchParams.get("correr")) await pasoCerebro(env, async () => (await leerCatalogoTiendas(env, Date.now(), false)).items || []);
+      if (url.searchParams.get("correr")) await pasoCerebro(env, async () => (await leerCatalogoTiendas(env, Date.now(), false)).items || [], fetch, Date.now(), url.searchParams.get("correr") === "nueva");
       return new Response(await paginaCerebro(env), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
     }
     if (url.pathname === "/cerebro-estado") {
@@ -268,15 +268,15 @@ export default {
         const ult = Number(await env.CATALOGO.get("cerebro:ultimaManual")) || 0;
         if (Date.now() - ult > 10 * 60e3) {
           await env.CATALOGO.put("cerebro:ultimaManual", String(Date.now()));
-          await pasoCerebro(env, async () => (await leerCatalogoTiendas(env, Date.now(), false)).items || []);
+          await pasoCerebro(env, async () => (await leerCatalogoTiendas(env, Date.now(), false)).items || [], fetch, Date.now(), url.searchParams.get("correr") === "nueva");
         }
       }
       const { actualizado, decisiones = {} } = JSON.parse((await env.CATALOGO.get("cerebro.json")) || "{}");
       const est = JSON.parse((await env.CATALOGO.get("cerebro:estado")) || "{}");
       const ds = Object.entries(decisiones).filter(([, d]) => d.ref);
       return Response.json({ actualizado, revisados: Object.keys(decisiones).length, conReferencia: ds.length,
-        bristol: { leidos: Object.keys(est.bristol || {}).length, total: (est.bristolUrls || []).length, conPrecio: Object.values(est.bristol || {}).filter((r) => r.precio > 0).length,
-          muestra: Object.values(est.bristol || {}).slice(0, 6).map((r) => ({ n: r.n, k: r.k, precio: r.precio, hay: r.hay })) }, inverfin: (est.inverfin || []).length, errores: est.errores || [],
+        terminado: !!est.terminado, bristol: { leidos: Object.keys(est.bristol || {}).length, candidatas: est.bristolCandidatas || 0, total: (est.bristolUrls || []).length, conPrecio: Object.values(est.bristol || {}).filter((r) => r.precio > 0).length,
+          muestra: Object.values(est.bristol || {}).slice(0, 6).map((r) => ({ n: r.n, ks: r.ks, precio: r.precio, hay: r.hay })) }, inverfin: (est.inverfin || []).length, errores: est.errores || [],
         cambios: ds.filter(([, d]) => d.accion !== "dejar").map(([id, d]) => ({ id, n: d.n, accion: d.accion, formula: d.guia, precio: d.precio, competencia: d.ref })),
         oportunidades: Object.entries(decisiones).filter(([, d]) => d.oportunidad).map(([id, d]) => ({ id, n: d.n, precio: d.precio, competencia: d.ref || null })) },
         { headers: { "Cache-Control": "no-store" } });
@@ -347,8 +347,9 @@ export default {
     const minuto = new Date(event.scheduledTime || Date.now()).getUTCMinutes();
     // Minuto 0 de cada hora: el cerebro de precios (compara con Bristol e Inverfin) en lugar de esa tanda del motor
     if (event.cron === "*/6 * * * *" && minuto === 0) {
+      // Si no le toca (pasa a las 9:00 y a las 21:00 de Asunción), corre el motor de siempre
       ctx.waitUntil(pasoCerebro(env, async () => (await leerCatalogoTiendas(env, Date.now(), false)).items || [])
-        .then((r) => console.log("cerebro", JSON.stringify(r))).catch((e) => console.log("cerebro", String(e))));
+        .then((r) => (r.dormido ? actualizar(env) : console.log("cerebro", JSON.stringify(r)))).catch((e) => console.log("cerebro", String(e))));
       return;
     }
     if (event.cron === "*/6 * * * *") { ctx.waitUntil(actualizar(env)); return; }

@@ -467,12 +467,16 @@ export function catalogoTiendas(paginas, ahora = Date.now(), cerebro = null) {
   const items = [...porId.values()].map((it) => {
     // Oferta: solo si la tienda muestra un precio anterior; nuestro "antes" sale de la misma fórmula con ese precio
     const conAntes = (precio, f) => { const antes = it.a > it.c ? f(it.a) : 0; return antes >= precio * 1.03 ? antes : 0; };
-    if (elegidoDe(it.t, it.r)) { const precio = precioElegidoValido(it); return precio ? { ...it, precio, antes: conAntes(precio, (c) => precioElegido(c, it.t)) } : null; }
+    if (elegidoDe(it.t, it.r)) {
+      const valido = precioElegidoValido(it); if (!valido) return null;
+      const c = aplicarCerebro(it, valido, cerebro); if (c.sacar) return null;
+      return { ...it, precio: c.precio, antes: conAntes(c.precio, (x) => precioElegido(x, it.t)) };
+    }
     const esCel = ["celulares", "iphone", "celulares-mas"].includes(it.k);
     const f = (c) => esCel ? precioCelular(c, it.t) : precioDeVenta(c, it.k, it.t);
     const formula = f(it.c);
-    // Cerebro de precios (cerebro.js): con la competencia al lado, baja, sube o saca el celular
-    const c = esCel ? aplicarCerebro(it, formula, cerebro) : { precio: formula };
+    // Cerebro de precios (cerebro.js): con la competencia al lado, baja, sube o saca el producto
+    const c = aplicarCerebro(it, formula, cerebro);
     if (c.sacar) return null;
     const precio = c.precio; return { ...it, k: seccionCelular(it, precio), precio, antes: conAntes(precio, f) };
   }).filter(Boolean).sort((a, b) => a.id - b.id);
