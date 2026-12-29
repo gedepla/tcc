@@ -36,6 +36,7 @@ import { rutasCharla } from "./charla.js";
 import { dondeComprar } from "./donde.js";
 import { descripcionCelular, esCelular } from "./desccelulares.js";
 import { pasoCerebro, paginaCerebro } from "./cerebro.js";
+import { rutasTendencias } from "./tendencias.js";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=300" };
 const gs = (n) => (n == null ? "–" : n.toLocaleString("es-PY") + " Gs");
@@ -140,6 +141,9 @@ export default {
     if (charla) return charla;
     const gestor = await rutasGestor(req, env, url, { dondeComprar: (texto) => dondeConDatos(env, texto) });
     if (gestor) return gestor;
+    // Tendencias: contadores de búsquedas, vistas, carrito, "Pedir ya" y cuotas (sin datos del visitante)
+    const tend = await rutasTendencias(req, env, ctx, url);
+    if (tend) return tend;
     if (url.pathname.startsWith("/buscar") || url.pathname === "/pedido-especial") {
       const r = await rutasBuscador(req, env, ctx, url);
       if (r) return r;

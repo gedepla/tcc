@@ -1863,6 +1863,14 @@ body.tcc-modal-open { overflow: hidden; }
 .fuera-otra { text-align: center; margin: 12px 0 0; font-size: 14px; color: var(--muted); }
 .aviso-minimo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; padding: 10px 16px; background: #fff4d6; color: #7a4b00; border-bottom: 2px solid #f5b301; text-align: center; font-size: 14.5px; line-height: 1.35; }
 .aviso-minimo b { font-size: 16px; color: #5c3800; }
+/* Frase de compra fácil, con el conejito corriendo (Gerardo, 29 dic) */
+.sin-vueltas { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 9px 14px; background: #fff8e1; border-bottom: 1px solid #f5d77a; text-align: left; }
+.sin-vueltas p { margin: 0; font: 600 15.5px/1.3 Inter, sans-serif; color: #0f2544; }
+.sin-vueltas b { font-weight: 800; }
+.sv-conejo { flex: 0 0 auto; width: 62px; height: 38px; animation: sv-salto 1.1s ease-in-out infinite; }
+@keyframes sv-salto { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-4px) rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .sv-conejo { animation: none; } }
+@media (max-width: 640px) { .sin-vueltas { gap: 8px; padding: 7px 10px; } .sin-vueltas p { font-size: 13.5px; } .sv-conejo { width: 50px; height: 31px; } }
 .aviso-minimo.chico { display: block; margin: 0 0 10px; border: 2px solid #f5b301; border-radius: 10px; font-size: 13px; text-align: left; }
 .aviso-minimo.chico b { font-size: 14px; }
 
@@ -1871,6 +1879,9 @@ body.tcc-modal-open { overflow: hidden; }
 .pop-cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .pop-cab h2 { margin: 0; font: 800 19px/1.15 "Plus Jakarta Sans", Inter, sans-serif; color: #fff; }
 .pop-cab h2 em { font-style: normal; color: var(--yellow); }
+.pop-bloque { margin: 0 0 16px; }
+#vistoBloque, #interesBloque { margin: 16px 0 0; }
+.pop-bloque[hidden] { display: none; }
 .pop-cab p { margin: 3px 0 0; font-size: 12px; color: #cbd5e1; }
 .pop-otros { flex: none; border: 1.5px solid rgba(255,255,255,.35); background: rgba(255,255,255,.1); color: #fff; border-radius: 999px; padding: 7px 12px; font: 700 12.5px Inter, sans-serif; cursor: pointer; }
 .pop-otros:hover { background: rgba(255,255,255,.2); }
@@ -2312,6 +2323,7 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
     </nav>
   </div>
 </aside>
+<div class="sin-vueltas" role="note"><svg class="sv-conejo" viewBox="0 0 70 42" aria-hidden="true"><g stroke="#f5b301" stroke-width="3" stroke-linecap="round"><path d="M3 17h11"/><path d="M1 24h13"/><path d="M6 31h8"/></g><g fill="#0f2544"><ellipse cx="44" cy="8" rx="2.7" ry="7.5" transform="rotate(-38 44 8)"/><ellipse cx="49" cy="7.5" rx="2.5" ry="7" transform="rotate(-22 49 7.5)"/><ellipse cx="35" cy="25" rx="13.5" ry="8.5" transform="rotate(-8 35 25)"/><circle cx="49.5" cy="18" r="6.6"/></g><g stroke="#0f2544" stroke-width="3.6" stroke-linecap="round" fill="none"><path d="M45 29.5l9 4.5"/><path d="M27 30l-9 6"/><path d="M33 31.5l-3 7"/></g><circle cx="21.5" cy="22" r="3.6" fill="#fff" stroke="#0f2544" stroke-width="2"/><circle cx="52" cy="16.6" r="1.2" fill="#fff"/><circle cx="55.6" cy="19.4" r="1.1" fill="#f9a8b8"/></svg><p><b>Sin registro, sin vueltas.</b> <span>Pedí y te atendemos por WhatsApp.</span></p></div>
 <div class="aviso-minimo" role="note"><b>Envíos a todo el Paraguay</b><span>· Productos originales</span></div>
 <section class="deptos" id="deptos" aria-label="Categorías">
   <div class="wrap"><div class="deptos-lista" id="deptosLista"></div></div>
@@ -2319,11 +2331,23 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
 
 <section class="popurri" id="popurri" aria-label="Productos de la tienda">
   <div class="wrap">
+    <div class="pop-bloque" id="tendBloque" hidden>
+      <div class="pop-cab"><div><h2>🔥 En tendencia</h2><p>Lo que más está buscando y pidiendo la gente esta semana</p></div></div>
+      <div class="pop-lista" id="tendLista"></div>
+    </div>
     <div class="pop-cab">
       <div><h2>Destacados de hoy</h2></div>
       <button type="button" class="pop-otros" id="popOtros">↻ Ver otros</button>
     </div>
     <div class="pop-lista" id="popLista" aria-live="off"></div>
+    <div class="pop-bloque" id="vistoBloque" hidden>
+      <div class="pop-cab"><div><h2>Visto recientemente</h2></div></div>
+      <div class="pop-lista" id="vistoLista"></div>
+    </div>
+    <div class="pop-bloque" id="interesBloque" hidden>
+      <div class="pop-cab"><div><h2>Te puede interesar</h2></div></div>
+      <div class="pop-lista" id="interesLista"></div>
+    </div>
 
   </div>
 </section>
@@ -2793,6 +2817,67 @@ function kitsDeCSV(txt) {
 const KITS_FIJOS = ["276", "277", "278"];
 function fijo(k) { const i = KITS_FIJOS.indexOf(String(k.id)); return i < 0 ? 99 : i; }
 let datosEnVivo = false;
+// ---------- Tendencias: se anota qué busca, abre, agrega, pide y consulta en cuotas la gente ----------
+// Solo contadores por día en el motor (sin IP ni datos del visitante). Lo de cada cliente queda en su propio navegador.
+let colaEv = [], timerEv = null;
+function enviarEv() {
+  clearTimeout(timerEv); timerEv = null; if (!colaEv.length) return;
+  const datos = JSON.stringify(colaEv.splice(0, 30));
+  try { navigator.sendBeacon ? navigator.sendBeacon(MOTOR + "/ev", datos) : fetch(MOTOR + "/ev", { method: "POST", body: datos, keepalive: true }); } catch (e) {}
+}
+function anotar(t, k) {
+  if (!k) return; colaEv.push({ t, k: String(k) });
+  if (t !== "b") recordar(t, k);
+  if (colaEv.length >= 20) enviarEv(); else if (!timerEv) timerEv = setTimeout(enviarEv, 4000);
+}
+addEventListener("pagehide", enviarEv); document.addEventListener("visibilitychange", () => { if (document.hidden) enviarEv(); });
+// Lo que mira cada cliente, guardado en su navegador: últimos vistos y rubros que más consulta
+let MIO = { v: [], r: {} };
+try { MIO = { v: [], r: {}, ...JSON.parse(localStorage.getItem("tcc-mio") || "{}") }; } catch (e) {}
+function recordar(t, id) {
+  const k = byId[String(id)]; if (!k) return;
+  MIO.v = [String(id), ...MIO.v.filter((x) => x !== String(id))].slice(0, 40);
+  MIO.r[k.cat] = (MIO.r[k.cat] || 0) + (t === "v" ? 1 : 3);
+  try { localStorage.setItem("tcc-mio", JSON.stringify(MIO)); } catch (e) {}
+  clearTimeout(recordar.t); recordar.t = setTimeout(pintarPersonal, 1500);
+}
+let TEND = {};   // id -> puntos de la última semana
+function filaPop(bloque, lista, items, min) {
+  const b = $(bloque); if (!b) return;
+  if (items.length < min) { b.hidden = true; return; }
+  $(lista).innerHTML = items.map(popTarjeta).join(""); b.hidden = false;
+}
+const vendible = (k) => k && k.fotos && k.fotos[0] && !oculto18(k);
+function pintarTendencia() {
+  const ids = Object.keys(TEND).sort((a, b) => TEND[b] - TEND[a]);
+  const res = [], nombres = new Set();
+  for (const id of ids) {
+    const k = byId[id]; if (!vendible(k)) continue;
+    const n = normal(k.name).replace(/\s*-\s*[^-]*$/, "").slice(0, 40);   // un producto por modelo (sin repetir colores)
+    if (nombres.has(n)) continue; nombres.add(n); res.push(k);
+    if (res.length >= 12) break;
+  }
+  // mientras se juntan datos, se completa con lo más vendido de la tienda
+  if (res.length < 6) for (const k of KITS) { if (res.length >= 6) break; if (k.destacado && k.suelto && vendible(k) && !res.includes(k)) res.push(k); }
+  filaPop("#tendBloque", "#tendLista", res, 3);
+}
+function pintarPersonal() {
+  if (!KITS.length) return;
+  const vistos = MIO.v.map((id) => byId[id]).filter(vendible);
+  filaPop("#vistoBloque", "#vistoLista", vistos.slice(0, 12), 2);
+  const rubros = Object.keys(MIO.r).filter((c) => CATS[c] || KITS.some((k) => k.cat === c)).sort((a, b) => MIO.r[b] - MIO.r[a]).slice(0, 3);
+  if (!rubros.length) { $("#interesBloque").hidden = true; return; }
+  const ya = new Set(MIO.v), prom = vistos.length ? vistos.reduce((a, k) => a + k.price, 0) / vistos.length : 0;
+  const cand = KITS.filter((k) => rubros.includes(k.cat) && !ya.has(String(k.id)) && vendible(k))
+    .map((k) => ({ k, p: (TEND[k.id] || 0) * 2 + (k.destacado ? 3 : 0) + (3 - rubros.indexOf(k.cat)) * 2 - (prom ? Math.min(Math.abs(k.price - prom) / prom, 2) * 2 : 0) + Math.random() }))
+    .sort((a, b) => b.p - a.p).map((x) => x.k);
+  filaPop("#interesBloque", "#interesLista", cand.slice(0, 12), 3);
+}
+function cargarTendencia() {
+  fetch(MOTOR + "/tendencia.json").then((r) => (r.ok ? r.json() : Promise.reject()))
+    .then((j) => { TEND = Object.fromEntries((j.productos || []).map((x) => [String(x.id), x.pts])); }).catch(() => {})
+    .finally(() => { pintarTendencia(); pintarPersonal(); });
+}
 // Notebooks: solo con teclado en español (Gerardo, 29 dic: "todo lo que ofrecemos es en español"), con etiqueta bien visible
 const NB_RE = /\b(notebook|laptop|ultrabook|chromebook|macbook)\b/i, NB_ACC = /\b(mochila|malet[ií]n|estuche|funda|cargador|fuente|bater[ií]a|soporte|base|mesa|cooler|sleeve|bolso|mouse|teclado (inal|usb|bluetooth|gamer|mec))/i;
 const TECLADO_ES = /espa[nñ]ol|teclado (en )?esp|\besp\b|\(es\)|spanish|latam|teclado latino/i;
@@ -2810,7 +2895,7 @@ function setKits(list, enVivo = false) {
   if (cat !== "todos" && !listaDe(cat, "").length) cat = "todos";
   renderCats(); renderGrid(); renderCart();
   if (enVivo && !$("#sugerencias").hidden) pintarSugerencias();   // lo que se estaba buscando, ya con todo el catálogo
-  if (enVivo && !setKits.vivoPintado) { setKits.vivoPintado = 1; popVistos = new Set(); popPintar(false); }
+  if (enVivo && !setKits.vivoPintado) { setKits.vivoPintado = 1; popVistos = new Set(); popPintar(false); cargarTendencia(); }
   if (enVivo && !linkAplicado) setTimeout(() => aplicarLinkAnuncio(true), 0);
   if (enVivo && agregarPendiente) setTimeout(aplicarAgregar, 0);
   if (!enVivo) return;
@@ -3297,7 +3382,7 @@ function startDetailTimer() {
 function openDetail(id) {
   const k = byId[String(id)]; if (!k) return;
   if (oculto18(k)) { pedirEdad(true, () => openDetail(id), () => { if (location.hash.startsWith("#k")) history.replaceState(null, "", location.pathname); }); return; }
-  evento("ViewContent", { content_ids: [String(k.id)], content_type: "product", value: k.price, currency: "PYG" });
+  evento("ViewContent", { content_ids: [String(k.id)], content_type: "product", value: k.price, currency: "PYG" }); anotar("v", k.id);
   activeKit = k; activeIndex = 0;
   track.innerHTML = slides(k).join("");
   $("#tccDetailTitle").textContent = k.name;
@@ -3448,7 +3533,7 @@ $("#tccDetailVer").onclick = () => { closeDetail(); openCart(true); };
 
 // ---------- pedido ----------
 function agregar(id) {
-  cart[id] = (cart[id] || 0) + 1; save(); renderCart(); toast("✅ Agregado a tu carrito. Tocá el carrito de arriba para verlo");
+  cart[id] = (cart[id] || 0) + 1; save(); renderCart(); anotar("c", id); toast("✅ Agregado a tu carrito. Tocá el carrito de arriba para verlo");
   if (byId[id]) evento("AddToCart", { content_ids: [String(id)], content_type: "product", value: byId[id].price, currency: "PYG" });
   document.querySelectorAll(`[data-add="${id}"]`).forEach((b) => { b.textContent = b.classList.contains("cb-add") ? "✓" : `✓ En tu carrito (${cart[id]})`; });
   if (activeKit) pintarBotonDetalle();
@@ -3616,6 +3701,7 @@ $("#gpsBtn").onclick = () => {
 };
 $("#send").addEventListener("click", (e) => {
   const f = falta(); if (f) { e.preventDefault(); mostrarError(f); return; }
+  Object.keys(cart).forEach((id) => anotar("p", id)); enviarEv();
   cart = {}; save(); setTimeout(() => { renderCart(); renderGrid(); }, 500);
   toast("¡Aguyje! Abrimos WhatsApp con tu pedido");
 });
@@ -3844,7 +3930,7 @@ $("#empty").addEventListener("click", (e) => {
 });
 function irResultados(c = "todos") {
   clearTimeout(searchTimer);
-  query = $("#q").value; cat = c; visibleLimit = PAGE_SIZE; cerrarSug(); $("#q").blur();
+  query = $("#q").value; cat = c; visibleLimit = PAGE_SIZE; cerrarSug(); $("#q").blur(); anotar("b", query.trim());
   renderCats(); renderGrid();
   const y = document.getElementById("kits").getBoundingClientRect().top + scrollY - 70;
   scrollTo({ top: y, behavior: sinMovimiento ? "auto" : "smooth" });
@@ -3932,6 +4018,7 @@ $("#sugerencias").addEventListener("click", (e) => {
 $("#q").addEventListener("input", (e) => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(pintarSugerencias, 120);
+  clearTimeout(anotar.tb); const qq = e.target.value.trim(); if (qq.length > 2) anotar.tb = setTimeout(() => anotar("b", qq), 2500);
   if (!e.target.value.trim()) { query = ""; $("#iaRes").hidden = true; renderCats(); renderGrid(); }
   if (e.target.value.trim().length > 2) cargarDetalle();
 });
@@ -4107,7 +4194,7 @@ function aplicarAgregar() {
   });
 }
 // cada clic en un botón que abre WhatsApp cuenta como "contacto" para Meta (si el píxel está puesto)
-document.addEventListener("click", (e) => { const a = e.target.closest('a[href^="https://wa.me/"]'); if (a) evento("Contact"); }, true);
+document.addEventListener("click", (e) => { const a = e.target.closest('a[href^="https://wa.me/"]'); if (a) { evento("Contact"); const id = a.dataset.pedir || (a.closest("#modal") && activeKit?.id); if (id) { anotar("p", id); enviarEv(); } } }, true);
 
 // ---------- arranque: primero la copia de respaldo, después los precios del momento ----------
 setKits(kitsDeCSV(RESPALDO));
@@ -4140,7 +4227,7 @@ setTimeout(cargarDetalle, 5000);
   document.body.appendChild(d);
   const cerrar = () => { d.hidden = true; };
   const abrir = (id) => {
-    const k = byId[id]; if (!k || !conCuotas(k)) return;
+    const k = byId[id]; if (!k || !conCuotas(k)) return; anotar("q", k.id);
     d.querySelector("#credAskP").textContent = `${k.name}: ${plazosDe(k).map((n) => `${n} cuotas de ${fmt(cuotaDe(k, n))}`).join(" o ")}.`;
     d.querySelector(".ca-si").href = urlSolicitud(k);
     d.hidden = false; d.querySelector(".ca-si").focus();
