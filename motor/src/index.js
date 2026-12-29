@@ -324,6 +324,25 @@ export default {
       const cuando = rep ? new Date(rep.actualizado).toLocaleString("es-PY", { timeZone: "America/Asuncion" }) : "–";
       return new Response(paginaPlanilla(filas, env.CLAVE, url.origin, cuando), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
     }
+    // Panel privado de TCC (tccgo.com/panel): de qué tienda sale cada producto, su costo y su link. Solo con la clave.
+    if (url.pathname === "/panel-datos") {
+      if (!env.CLAVE || url.searchParams.get("clave") !== env.CLAVE) return new Response("Clave incorrecta", { status: 401 });
+      const catalogo = JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]");
+      const datos = {};
+      for (const k of catalogo) {
+        const items = KITS.find((x) => x.id === k.id)?.items || [];
+        const provs = items.map(([c]) => proveedorDe(c));
+        const nombres = [...new Set(provs.map((x) => x.proveedor))];
+        let web = "";
+        try { web = provs[0]?.link ? new URL(provs[0].link).hostname.replace(/^www\./, "") : ""; } catch (e) {}
+        datos[k.id] = { t: nombres.join(" + "), w: nombres.length === 1 ? web : "", c: k.costo ?? null, g: k.ganancia ?? null, u: provs.length === 1 ? provs[0].link || "" : "", r: provs.length === 1 ? provs[0].ref || "" : "" };
+      }
+      for (const it of await itemsTiendas(env)) {
+        const T = TIENDAS_NUEVAS[it.t] || {};
+        datos[it.id] = { t: T.nombre || it.t, w: T.web || "", c: it.c ?? null, g: it.precio ? Math.round(it.precio / 1.1 - it.c) : null, u: it.u || "", r: it.r || "" };
+      }
+      return Response.json({ actualizado: Date.now(), datos }, { headers: { "Cache-Control": "no-store" } });
+    }
     if (url.pathname === "/compras" || url.pathname === "/planilla.json") {
       if (!env.CLAVE || url.searchParams.get("clave") !== env.CLAVE) return new Response("Clave incorrecta", { status: 401 });
       const estado = JSON.parse((await env.CATALOGO.get("estado")) || "{}");

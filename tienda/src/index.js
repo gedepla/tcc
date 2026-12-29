@@ -44,6 +44,9 @@ export default {
       } catch (e) {}
       return env.ASSETS.fetch(new Request(`${url.origin}/logo-compartir.jpg`));
     }
+    // Panel privado (tccgo.com/panel): la misma tienda con proveedor, costo y ganancia, y el pedido a proveedores.
+    // Usuario y contraseña del navegador; la contraseña es la misma clave del panel "cerebro" y la valida el motor.
+    if (url.pathname === "/panel" || url.pathname.startsWith("/panel/")) return panel(req, env, url);
     const m = url.pathname.match(/^\/p\/(\d+)(\.jpg)?\/?$/);
     if (!m) return env.ASSETS.fetch(req);
     const id = m[1];
@@ -197,4 +200,26 @@ try{${origen ? `sessionStorage.setItem("tcc-origen",${JSON.stringify(origen)})` 
 (function(){var p=document.getElementById("pista"),d=document.getElementById("puntos");if(!p||!d)return;p.addEventListener("scroll",function(){var i=Math.round(p.scrollLeft/Math.max(p.clientWidth,1));[].forEach.call(d.children,function(x,j){x.className=j===i?"on":""})},{passive:true})})();
 </script>
 </body></html>`;
+}
+
+// ---------- Panel privado ----------
+const PEDIR_CLAVE = () => new Response("Panel privado de TCC: entrá con tu usuario y contraseña.", { status: 401, headers: { "WWW-Authenticate": 'Basic realm="Panel TCC", charset="UTF-8"', "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } });
+async function datosPanel(req, env) {
+  const h = req.headers.get("Authorization") || "";
+  if (!h.startsWith("Basic ")) return null;
+  let clave = "";
+  try { const t = new TextDecoder().decode(Uint8Array.from(atob(h.slice(6)), (c) => c.charCodeAt(0))); clave = t.slice(t.indexOf(":") + 1); } catch (e) { return null; }
+  if (!clave) return null;
+  const r = await env.MOTOR.fetch(new Request(`${MOTOR}/panel-datos?clave=${encodeURIComponent(clave)}`));
+  return r.ok ? r : null;
+}
+async function panel(req, env, url) {
+  const datos = await datosPanel(req, env);
+  if (!datos) return PEDIR_CLAVE();
+  const priv = { "Cache-Control": "no-store, private", "X-Robots-Tag": "noindex, nofollow" };
+  if (url.pathname === "/panel/datos.json") return new Response(datos.body, { headers: { ...priv, "Content-Type": "application/json; charset=utf-8" } });
+  if (url.pathname !== "/panel" && url.pathname !== "/panel/") return Response.redirect(`${url.origin}/panel`, 302);
+  const html = await (await env.ASSETS.fetch(new Request(`${url.origin}/`))).text();
+  const marca = '<meta name="robots" content="noindex, nofollow"><script>window.TCC_PANEL = 1;</script>';
+  return new Response(html.replace("<head>", "<head>" + marca).replace(/<title>[^<]*<\/title>/, "<title>Panel TCC · privado</title>"), { headers: { ...priv, "Content-Type": "text/html; charset=utf-8" } });
 }

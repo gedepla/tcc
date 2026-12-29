@@ -1864,13 +1864,14 @@ body.tcc-modal-open { overflow: hidden; }
 .aviso-minimo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; padding: 10px 16px; background: #fff4d6; color: #7a4b00; border-bottom: 2px solid #f5b301; text-align: center; font-size: 14.5px; line-height: 1.35; }
 .aviso-minimo b { font-size: 16px; color: #5c3800; }
 /* Frase de compra fácil, con el conejito corriendo (Gerardo, 29 dic) */
-.sin-vueltas { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 9px 14px; background: #fff8e1; border-bottom: 1px solid #f5d77a; text-align: left; }
-.sin-vueltas p { margin: 0; font: 600 15.5px/1.3 Inter, sans-serif; color: #0f2544; }
-.sin-vueltas b { font-weight: 800; }
-.sv-conejo { flex: 0 0 auto; width: 62px; height: 38px; animation: sv-salto 1.1s ease-in-out infinite; }
-@keyframes sv-salto { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-4px) rotate(-3deg); } }
+.sin-vueltas { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.sin-vueltas p { margin: 0; font: 500 13.5px/1.2 Inter, sans-serif; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sin-vueltas b { color: #facc15; font-weight: 800; }
+.sv-conejo { flex: 0 0 auto; width: 44px; height: 27px; animation: sv-salto 1.1s ease-in-out infinite; }
+.sv-conejo g[fill="#0f2544"] { fill: #fff; } .sv-conejo g[stroke="#0f2544"] { stroke: #fff; } .sv-conejo circle[stroke="#0f2544"] { stroke: #fff; } .sv-conejo circle[fill="#fff"]:not([stroke]) { fill: #0f2544; }
+@keyframes sv-salto { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-3px) rotate(-3deg); } }
 @media (prefers-reduced-motion: reduce) { .sv-conejo { animation: none; } }
-@media (max-width: 640px) { .sin-vueltas { gap: 8px; padding: 7px 10px; } .sin-vueltas p { font-size: 13.5px; } .sv-conejo { width: 50px; height: 31px; } }
+@media (max-width: 640px) { .sin-vueltas { justify-content: flex-start; gap: 6px; } .sin-vueltas p { font-size: 12.5px; } .sin-vueltas p span { display: none; } .sv-conejo { width: 38px; height: 23px; } }
 .aviso-minimo.chico { display: block; margin: 0 0 10px; border: 2px solid #f5b301; border-radius: 10px; font-size: 13px; text-align: left; }
 .aviso-minimo.chico b { font-size: 14px; }
 
@@ -1895,6 +1896,8 @@ body.tcc-modal-open { overflow: hidden; }
 .pop-cat { font-size: 10.5px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .03em; }
 .pop-nom { margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
 .pop-precio { font: 800 17px "Plus Jakarta Sans", Inter, sans-serif; color: var(--navy); margin-top: auto; }
+.pop-add { display: block; width: 100%; margin-top: 6px; height: 36px; border: 0; border-radius: 10px; background: var(--yellow); color: var(--navy); font: 800 13px Inter, sans-serif; cursor: pointer; }
+@media (max-width: 640px) { .pop-add { height: 28px; font-size: 10.5px; border-radius: 8px; margin-top: 4px; } }
 .pop-pedir { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--wa); color: #fff; text-decoration: none; border-radius: 10px; height: 38px; font-weight: 800; font-size: 13.5px; }
 .pop-pedir:hover { background: var(--wa-hover); }
 .pop-pedir svg { width: 16px; height: 16px; }
@@ -2249,6 +2252,27 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
 .ofertas-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #fef2f2; border: 1px solid #fecaca; font: 500 14px Inter, sans-serif; color: #7f1d1d; }
 .ofertas-bar[hidden] { display: none; }
 .ofertas-bar button { padding: 9px 14px; border-radius: 10px; border: 0; background: var(--navy, #0f2747); color: #fff; font: 800 14px Inter, sans-serif; cursor: pointer; }
+
+/* Panel privado */
+body.modo-panel .pedir, body.modo-panel .pop-pedir, body.modo-panel .pop-add, body.modo-panel .add, body.modo-panel #openCart, body.modo-panel .sin-vueltas,
+body.modo-panel .aviso-minimo, body.modo-panel .cuotas, body.modo-panel #tccDetailCuotas, body.modo-panel .kadd, body.modo-panel .karrito-btn, body.modo-panel [data-credito] { display: none !important; }
+.pnl-barra { position: sticky; top: 0; z-index: 60; padding: 6px 12px; background: #7f1d1d; color: #fff; font: 700 13px Inter, sans-serif; text-align: center; }
+.pnl { display: grid; gap: 3px; margin: 6px 0 4px; padding: 8px; border: 1.5px solid #0f2544; border-radius: 10px; background: #f8fafc; font: 500 12.5px/1.3 Inter, sans-serif; color: #0f172a; text-align: left; }
+.pnl-t { display: flex; align-items: center; gap: 6px; } .pnl-t img { width: 18px; height: 18px; border-radius: 4px; } .pnl-t b { font-weight: 800; }
+.pnl-f { display: flex; justify-content: space-between; gap: 6px; } .pnl-f span { color: #64748b; }
+.pnl-g b { color: #047857; } .pnl-g.bajo b { color: #b91c1c; }
+.pnl-ver { color: #1d4ed8; font-weight: 700; text-decoration: underline; }
+.pnl-add { margin-top: 4px; height: 32px; border: 0; border-radius: 8px; background: #0f2544; color: #fff; font: 800 12.5px Inter, sans-serif; cursor: pointer; }
+.ped-btn { position: fixed; left: 14px; bottom: 14px; z-index: 70; height: 48px; padding: 0 16px; border: 0; border-radius: 999px; background: #0f2544; color: #fff; font: 800 14px Inter, sans-serif; box-shadow: 0 8px 22px rgba(0,0,0,.3); cursor: pointer; }
+.ped-btn b { display: inline-block; min-width: 22px; margin-left: 6px; padding: 2px 6px; border-radius: 999px; background: #facc15; color: #0f2544; }
+.ped { position: fixed; inset: 0 0 0 auto; z-index: 210; width: min(480px, 100%); display: flex; flex-direction: column; background: #fff; box-shadow: -10px 0 40px rgba(0,0,0,.3); font-family: Inter, sans-serif; }
+.ped[hidden] { display: none; }
+.ped-cab { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: #0f2544; color: #fff; } .ped-cab h2 { margin: 0; font-size: 18px; } .ped-cab button { background: none; border: 0; color: #fff; font-size: 26px; cursor: pointer; }
+.ped-lista { flex: 1; overflow: auto; padding: 12px 14px; } .ped-vacio { color: #64748b; }
+.ped-g { margin-bottom: 14px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; } .ped-g h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 15px; } .ped-g h3 img { width: 20px; height: 20px; } .ped-g h3 small { margin-left: auto; color: #047857; font-size: 14px; }
+.ped-i { display: flex; gap: 8px; justify-content: space-between; padding: 8px 0; border-top: 1px solid #f1f5f9; } .ped-n { font-size: 13.5px; } .ped-n small { display: block; color: #64748b; } .ped-n a { color: #1d4ed8; font-size: 12.5px; font-weight: 700; }
+.ped-q { display: flex; align-items: center; gap: 6px; } .ped-q button { width: 28px; height: 28px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; cursor: pointer; }
+.ped-pie { display: grid; gap: 8px; padding: 12px 14px; border-top: 1px solid #e2e8f0; } .ped-total { font-size: 15px; } .ped-pie button { height: 44px; border: 0; border-radius: 10px; background: #16a34a; color: #fff; font: 800 15px Inter, sans-serif; cursor: pointer; } .ped-pie .ped-vaciar { background: #fff; color: #b91c1c; border: 1px solid #fecaca; height: 36px; }
 </style>
 </head>
 <body>
@@ -2308,6 +2332,7 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
     <div class="wrap header-sub-inner">
       <nav class="main-nav deptos-nav" id="deptosNav" aria-label="Departamentos"></nav>
       <div class="sub-location"><a href="#how">Cómo comprar</a><a href="#shipping">Envíos y pagos</a></div>
+      <div class="sin-vueltas" role="note"><svg class="sv-conejo" viewBox="0 0 70 42" aria-hidden="true"><g stroke="#f5b301" stroke-width="3" stroke-linecap="round"><path d="M3 17h11"/><path d="M1 24h13"/><path d="M6 31h8"/></g><g fill="#0f2544"><ellipse cx="44" cy="8" rx="2.7" ry="7.5" transform="rotate(-38 44 8)"/><ellipse cx="49" cy="7.5" rx="2.5" ry="7" transform="rotate(-22 49 7.5)"/><ellipse cx="35" cy="25" rx="13.5" ry="8.5" transform="rotate(-8 35 25)"/><circle cx="49.5" cy="18" r="6.6"/></g><g stroke="#0f2544" stroke-width="3.6" stroke-linecap="round" fill="none"><path d="M45 29.5l9 4.5"/><path d="M27 30l-9 6"/><path d="M33 31.5l-3 7"/></g><circle cx="21.5" cy="22" r="3.6" fill="#fff" stroke="#0f2544" stroke-width="2"/><circle cx="52" cy="16.6" r="1.2" fill="#fff"/><circle cx="55.6" cy="19.4" r="1.1" fill="#f9a8b8"/></svg><p><b>Sin registro, sin vueltas.</b><span> Pedí y te atendemos por WhatsApp.</span></p></div>
       <button id="ofertasBtn" class="ofertas-btn" type="button" aria-pressed="false">🏷️ Ofertas</button>
     </div>
   </div>
@@ -2328,8 +2353,6 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
     </nav>
   </div>
 </aside>
-<div class="sin-vueltas" role="note"><svg class="sv-conejo" viewBox="0 0 70 42" aria-hidden="true"><g stroke="#f5b301" stroke-width="3" stroke-linecap="round"><path d="M3 17h11"/><path d="M1 24h13"/><path d="M6 31h8"/></g><g fill="#0f2544"><ellipse cx="44" cy="8" rx="2.7" ry="7.5" transform="rotate(-38 44 8)"/><ellipse cx="49" cy="7.5" rx="2.5" ry="7" transform="rotate(-22 49 7.5)"/><ellipse cx="35" cy="25" rx="13.5" ry="8.5" transform="rotate(-8 35 25)"/><circle cx="49.5" cy="18" r="6.6"/></g><g stroke="#0f2544" stroke-width="3.6" stroke-linecap="round" fill="none"><path d="M45 29.5l9 4.5"/><path d="M27 30l-9 6"/><path d="M33 31.5l-3 7"/></g><circle cx="21.5" cy="22" r="3.6" fill="#fff" stroke="#0f2544" stroke-width="2"/><circle cx="52" cy="16.6" r="1.2" fill="#fff"/><circle cx="55.6" cy="19.4" r="1.1" fill="#f9a8b8"/></svg><p><b>Sin registro, sin vueltas.</b> <span>Pedí y te atendemos por WhatsApp.</span></p></div>
-<div class="aviso-minimo" role="note"><b>Envíos a todo el Paraguay</b><span>· Productos originales</span></div>
 <section class="deptos" id="deptos" aria-label="Categorías">
   <div class="wrap"><div class="deptos-lista" id="deptosLista"></div></div>
 </section>
@@ -2832,7 +2855,7 @@ function enviarEv() {
   try { navigator.sendBeacon ? navigator.sendBeacon(MOTOR + "/ev", datos) : fetch(MOTOR + "/ev", { method: "POST", body: datos, keepalive: true }); } catch (e) {}
 }
 function anotar(t, k) {
-  if (!k) return; colaEv.push({ t, k: String(k) });
+  if (!k || window.TCC_PANEL) return; colaEv.push({ t, k: String(k) });
   if (t !== "b") recordar(t, k);
   if (colaEv.length >= 20) enviarEv(); else if (!timerEv) timerEv = setTimeout(enviarEv, 4000);
 }
@@ -3541,7 +3564,7 @@ $("#tccDetailVer").onclick = () => { closeDetail(); openCart(true); };
 function agregar(id) {
   cart[id] = (cart[id] || 0) + 1; save(); renderCart(); anotar("c", id); toast("✅ Agregado a tu carrito. Tocá el carrito de arriba para verlo");
   if (byId[id]) evento("AddToCart", { content_ids: [String(id)], content_type: "product", value: byId[id].price, currency: "PYG" });
-  document.querySelectorAll(`[data-add="${id}"]`).forEach((b) => { b.textContent = b.classList.contains("cb-add") ? "✓" : `✓ En tu carrito (${cart[id]})`; });
+  document.querySelectorAll(`[data-add="${id}"]`).forEach((b) => { b.textContent = b.classList.contains("cb-add") ? "✓" : b.classList.contains("pop-add") ? "✓ En tu carrito" : `✓ En tu carrito (${cart[id]})`; });
   if (activeKit) pintarBotonDetalle();
   const cb = $("#openCart"); cb.classList.remove("bump"); void cb.offsetWidth; cb.classList.add("bump");
 }
@@ -4149,7 +4172,8 @@ function popTarjeta(k) {
     <button type="button" class="pop-foto" data-tcc-detail="${k.id}" aria-label="Ver ${esc(k.name)}"><img src="${esc(k.fotos[0])}" alt="" referrerpolicy="no-referrer" onerror="this.closest('.pop-item').remove()"></button>
     <div class="pop-txt"><span class="pop-cat">${esc(CATS[k.cat]?.[1] || (k.suelto ? "Producto" : "Kit"))}</span>
     <h3 class="pop-nom">${esc(k.name)}</h3><span class="pop-precio">${fmt(k.price)}</span>
-    <a class="pop-pedir" data-pedir="${k.id}" href="${waUno(k)}" target="_blank" rel="noopener">${WA_ICO} Pedir ya</a></div></article>`;
+    <a class="pop-pedir" data-pedir="${k.id}" href="${waUno(k)}" target="_blank" rel="noopener">${WA_ICO} Pedir ya</a>
+    <button type="button" class="pop-add" data-add="${k.id}">${cart[k.id] ? "✓ En tu carrito" : "Agregar a mi carrito"}</button></div></article>`;
 }
 function popPintar(anim) {
   const lista = $("#popLista"); if (!lista || !KITS.length) return;
@@ -4261,6 +4285,72 @@ setTimeout(cargarDetalle, 5000);
     const c = (e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest("[data-credito]");
     if (c) { e.preventDefault(); abrir(c.dataset.credito); }
   });
+})();
+
+// ================== PANEL PRIVADO (tccgo.com/panel): proveedor, costo, ganancia y pedido a proveedores ==================
+if (window.TCC_PANEL) (() => {
+  document.body.classList.add("modo-panel");
+  let PD = {}, PED = {};
+  try { PED = JSON.parse(localStorage.getItem("tcc-pedido-prov") || "{}"); } catch (e) {}
+  const guardar = () => { try { localStorage.setItem("tcc-pedido-prov", JSON.stringify(PED)); } catch (e) {} pintarPedido(); };
+  const logo = (d) => d.w ? `<img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(d.w)}&sz=64" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
+  const info = (id) => {
+    const d = PD[id], k = byId[id]; if (!d || !k) return `<div class="pnl"><span class="pnl-t">Sin dato de proveedor</span></div>`;
+    const g = d.g ?? (d.c != null ? Math.round(k.price / 1.1 - d.c) : null);
+    const pc = g != null && d.c ? Math.round(g / d.c * 100) : null;
+    return `<div class="pnl"><span class="pnl-t">${logo(d)}<b>${esc(d.t || "–")}</b></span>
+      <span class="pnl-f"><span>Costo</span><b>${d.c != null ? fmt(d.c) : "–"}</b></span>
+      <span class="pnl-f"><span>Venta</span><b>${fmt(k.price)}</b></span>
+      <span class="pnl-f pnl-g${g != null && g < 100000 ? " bajo" : ""}"><span>Ganancia sin IVA</span><b>${g != null ? fmt(g) : "–"}${pc != null ? ` · ${pc}%` : ""}</b></span>
+      ${d.u ? `<a class="pnl-ver" href="${esc(d.u)}" target="_blank" rel="noopener noreferrer">Ver en ${esc(d.t)}</a>` : ""}
+      <button type="button" class="pnl-add" data-pedido="${esc(id)}">${PED[id] ? `✓ En el pedido (${PED[id]})` : "Agregar al pedido"}</button></div>`;
+  };
+  const marcar = (root) => {
+    (root.matches?.("article[data-id]") ? [root] : [...root.querySelectorAll?.("article[data-id]") || []]).forEach((a) => {
+      if (a.querySelector(".pnl")) return;
+      const p = a.querySelector(".price, .pop-precio"); if (p) p.insertAdjacentHTML("afterend", info(a.dataset.id));
+    });
+  };
+  const detalle = () => { const p = $("#tccDetailPrice"); if (!p || !activeKit) return; p.parentElement.querySelector(".pnl")?.remove(); p.insertAdjacentHTML("afterend", info(String(activeKit.id))); };
+  new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) marcar(n); if (ms.some((m) => m.target.id === "tccDetailPrice" || m.target.closest?.("#tccDetailPrice"))) detalle(); })
+    .observe(document.body, { childList: true, subtree: true });
+  const repintar = () => { document.querySelectorAll(".pnl").forEach((x) => x.remove()); marcar(document.body); detalle(); };
+  fetch("/panel/datos.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : Promise.reject()).then((j) => { PD = j.datos || {}; repintar(); })
+    .catch(() => toast("No se pudieron leer los costos. Recargá la página."));
+  // Pedido a proveedores
+  document.body.insertAdjacentHTML("beforeend", `<div class="pnl-barra">🔒 Panel privado · costos y ganancia</div>
+    <button type="button" id="pedBtn" class="ped-btn">📦 Pedido a proveedores <b id="pedN">0</b></button>
+    <aside id="ped" class="ped" hidden><div class="ped-cab"><h2>Pedido a proveedores</h2><button type="button" id="pedCerrar" aria-label="Cerrar">×</button></div><div id="pedLista" class="ped-lista"></div>
+    <div class="ped-pie"><div class="ped-total">Total costo: <b id="pedTotal">0 Gs</b></div><button type="button" id="pedCopiar">Copiar pedido</button><button type="button" id="pedVaciar" class="ped-vaciar">Vaciar</button></div></aside>`);
+  function grupos() {
+    const g = {};
+    for (const [id, n] of Object.entries(PED)) { const d = PD[id] || {}, k = byId[id]; if (!k) continue; const t = d.t || "Sin proveedor"; (g[t] ||= { t, w: d.w, items: [], total: 0 }).items.push({ id, n, k, d }); g[t].total += (d.c || 0) * n; }
+    return Object.values(g).sort((a, b) => b.total - a.total);
+  }
+  function pintarPedido() {
+    const gs = grupos(), tot = gs.reduce((a, g) => a + g.total, 0);
+    $("#pedN").textContent = Object.values(PED).reduce((a, n) => a + n, 0);
+    $("#pedTotal").textContent = fmt(tot);
+    $("#pedLista").innerHTML = gs.length ? gs.map((g) => `<section class="ped-g"><h3>${logo(g)}${esc(g.t)} <small>${fmt(g.total)}</small></h3>
+      ${g.items.map(({ id, n, k, d }) => `<div class="ped-i"><div class="ped-n">${esc(k.name)}<small>${d.r ? "Código " + esc(d.r) + " · " : ""}Costo ${d.c != null ? fmt(d.c) : "–"} c/u</small>${d.u ? `<a href="${esc(d.u)}" target="_blank" rel="noopener noreferrer">Abrir en ${esc(g.t)}</a>` : ""}</div>
+        <div class="ped-q"><button type="button" data-ped-menos="${id}">−</button><b>${n}</b><button type="button" data-ped-mas="${id}">+</button></div></div>`).join("")}</section>`).join("")
+      : `<p class="ped-vacio">Tocá "Agregar al pedido" en los productos que querés comprar.</p>`;
+    document.querySelectorAll("[data-pedido]").forEach((b) => { const id = b.dataset.pedido; b.textContent = PED[id] ? `✓ En el pedido (${PED[id]})` : "Agregar al pedido"; });
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.pedido) { e.stopPropagation(); PED[b.dataset.pedido] = (PED[b.dataset.pedido] || 0) + 1; guardar(); toast("Agregado al pedido a proveedores"); }
+    else if (b.dataset.pedMas) { PED[b.dataset.pedMas]++; guardar(); }
+    else if (b.dataset.pedMenos) { if (--PED[b.dataset.pedMenos] <= 0) delete PED[b.dataset.pedMenos]; guardar(); }
+    else if (b.id === "pedBtn") { pintarPedido(); $("#ped").hidden = false; }
+    else if (b.id === "pedCerrar") $("#ped").hidden = true;
+    else if (b.id === "pedVaciar") { PED = {}; guardar(); }
+    else if (b.id === "pedCopiar") {
+      const t = ["Pedido a proveedores TCC", ...grupos().flatMap((g) => ["", `▶ ${g.t} · total ${fmt(g.total)}`, ...g.items.map(({ n, k, d }) => `- ${n} x ${k.name}${d.r ? ` (código ${d.r})` : ""} · ${d.c != null ? fmt(d.c) : "–"} c/u${d.u ? `\n  ${d.u}` : ""}`)])].join("\n");
+      navigator.clipboard?.writeText(t).then(() => toast("Pedido copiado"), () => toast("No se pudo copiar"));
+    }
+  }, true);
+  pintarPedido();
 })();
 </script>
 <script src="https://motor-kits.gedepla.workers.dev/charla/widget.js" data-tienda="tcc" data-color="#0f2544" data-abajo="16" defer></script>
