@@ -2171,6 +2171,15 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
 .filtro-fila { justify-content: space-between; }
 .cats-abrir svg { width: 18px; height: 18px; flex: 0 0 18px; }
 @media (min-width: 641px) { .filtro-fila { width: auto !important; margin: 0 0 16px !important; } .modos { margin-bottom: 12px !important; } }
+
+/* cuotas a crédito */
+.card .cuotas { display: block; margin: 2px 0 8px; font: 600 12.5px/1.35 Inter, sans-serif; color: var(--muted); }
+.card .cuotas b { color: var(--ink); font-weight: 700; }
+.det-cuotas { margin: 12px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #f8fafc; }
+.det-cuotas .dc-tit { font: 700 13px Inter, sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+.det-cuotas .dc-fila { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 500 15px Inter, sans-serif; color: var(--ink); }
+.det-cuotas .dc-btn { display: inline-block; margin-top: 10px; padding: 9px 14px; border-radius: 10px; border: 1.5px solid var(--blue); color: var(--blue); font: 700 14px Inter, sans-serif; text-decoration: none; }
+.det-cuotas small { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; }
 </style>
 </head>
 <body>
@@ -2496,6 +2505,7 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
         <span class="tcc-detail-kicker" id="tccDetailKicker"></span>
         <div class="tcc-detail-includes"><b id="tccDetailIncTitle">Este kit contiene</b><ul id="tccDetailIncludes"></ul></div>
         <div id="tccDetailCombina"></div>
+        <div class="det-cuotas" id="tccDetailCuotas" hidden></div>
         <div class="tcc-detail-bottom">
           <strong id="tccDetailPrice"></strong>
           <span class="tcc-detail-btns"><a id="tccDetailPedir" class="pedir" href="#" target="_blank" rel="noopener">Pedir ya por WhatsApp</a><button id="tccDetailAdd" type="button">Agregar al pedido</button><button id="tccDetailVer" type="button" class="ver-pedido">Ver mi pedido</button><button id="tccDetailShare" type="button" class="compartir-det">Compartir</button><button id="tccDetailCopiar" type="button" class="copiar-img">📋 Copiar imagen</button></span>
@@ -2657,6 +2667,14 @@ const numero = (id) => (esTI(id) ? "TI · " : "") + "N° " + id + (esASU(id) ? "
 const PALABRA_ASU = /(^|[\s-])(asu|asuncion)(?=\s|$)/, PALABRAS_ASU = new RegExp(PALABRA_ASU.source, "g");
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const fmt = (n) => Number(n).toLocaleString("es-PY") + " Gs";
+// Precio a crédito: contado + 10 % del vendedor, por el valor del cuotero (igual que la solicitud de crédito), redondeado hacia arriba a 1.000 Gs
+const CUOTERO = { 6: 257000, 12: 174000 };
+const CUOTA_DESDE = 800000;
+const CUOTA_CATS = new Set(["celulares-mas", "iphone", "tv", "notebooks", "electro", "consolas", "gamer", "tecno", "audio"]);
+const conCuotas = (k) => !!(k && k.suelto && k.price >= CUOTA_DESDE && CUOTA_CATS.has(k.cat));
+const cuotaDe = (k, n) => Math.ceil(k.price * 1.1 * CUOTERO[n] / 1000000 / 1000) * 1000;
+const urlCredito = (k) => "solicitud-credito-cjib7y.html?producto=" + encodeURIComponent(k.name) + "&monto=" + k.price + "&cuotas=12";
+const cuotasCard = (k) => conCuotas(k) ? `<span class="cuotas">o a crédito: <b>6</b> × ${fmt(cuotaDe(k, 6))}<br><b>12</b> × ${fmt(cuotaDe(k, 12))}</span>` : "";
 const normal = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 let KITS = [], byId = {}, detalle = null;
 let mayor18 = false;
@@ -3091,7 +3109,7 @@ function renderGrid() {
       <div class="body">
         ${k.suelto ? (/seminuevo/i.test(k.name) ? `<span class="etiq">Seminuevo</span>` : "") : `<span class="etiq kit">${esRegalo(k) ? "Kit de regalo" : "Kit"}${k.items.length > 1 ? " · " + k.items.length + " productos" : ""}</span>`}
         <h3><button type="button" class="card-tit" data-tcc-detail="${k.id}">${esc(k.name)}</button></h3>
-        <span class="price">${fmt(k.price)}</span>
+        <span class="price">${fmt(k.price)}</span>${cuotasCard(k)}
         <div class="buy-actions">
           <a class="pedir" data-pedir="${k.id}" href="${waUno(k)}" target="_blank" rel="noopener">${WA_ICO} Pedir</a>
           <button class="add" type="button" data-add="${k.id}" aria-label="${en ? "Ya está en tu pedido" : "Agregar al pedido"}" title="${en ? "En tu pedido" : "Agregar al pedido"}">${en ? `<span class="en">${en}</span>` : CARRO_ICO}</button>
@@ -3185,6 +3203,8 @@ function openDetail(id) {
   $("#tccDetailPedir").href = waUno(k); $("#tccDetailPedir").dataset.pedir = k.id;
   $("#tccDetailCombina").innerHTML = bloqueCombina([k.id], k.suelto ? "Combiná con esto y armá tu kit" : "También combina con");
   $("#tccDetailPrice").innerHTML = `${fmt(k.price)}<small>${envioTexto()}</small>`;
+  { const dc = $("#tccDetailCuotas"); dc.hidden = !conCuotas(k);
+    dc.innerHTML = conCuotas(k) ? `<div class="dc-tit">También a crédito</div><div class="dc-fila"><span><b>6 cuotas</b> de ${fmt(cuotaDe(k, 6))}</span><span><b>12 cuotas</b> de ${fmt(cuotaDe(k, 12))}</span></div><a class="dc-btn" href="${urlCredito(k)}" target="_blank" rel="noopener">Solicitar crédito</a><small>El precio contado es ${fmt(k.price)}. A crédito se paga en cuotas, sujeto a aprobación.</small>` : ""; }
   $("#tccDetailIncTitle").textContent = k.suelto ? "Descripción" : "Este kit contiene";
   const many = track.querySelectorAll(".slide").length > 1;
   $("#tccDetailPrev").hidden = !many; $("#tccDetailNext").hidden = !many;
