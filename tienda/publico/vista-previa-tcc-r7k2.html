@@ -2193,6 +2193,18 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
 
 .card .car { position: relative; }
 .card .car .tcc-sale-badge { background: #dc2626; font-size: 11.5px; padding: 5px 8px; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+
+.pago-modo { margin: 12px 0 4px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #f8fafc; }
+.pago-modo .pm-tit { margin: 0 0 8px; font: 800 14px Inter, sans-serif; color: var(--ink); }
+.pago-modo .pm-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pago-modo .pm-btns button { display: grid; gap: 2px; padding: 10px 8px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font: 800 14px Inter, sans-serif; color: var(--ink); cursor: pointer; }
+.pago-modo .pm-btns button small { font-weight: 500; font-size: 12px; color: var(--muted); }
+.pago-modo .pm-btns button[aria-pressed="true"] { border-color: #047857; background: #ecfdf5; color: #065f46; }
+.pago-modo .pm-sub { margin: 10px 0 6px; font: 600 13px Inter, sans-serif; color: var(--muted); }
+.pago-modo .pm-plazos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pago-modo .pm-plazos button { padding: 9px 6px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font: 500 13px Inter, sans-serif; color: var(--ink); cursor: pointer; }
+.pago-modo .pm-plazos button[aria-pressed="true"] { border-color: #047857; background: #ecfdf5; color: #065f46; }
+.pago-modo .pm-nota { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -2426,6 +2438,7 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
     <p class="aviso-minimo chico"><b>🛒 Compra mínima: Gs. 150.000.</b> Con pedidos más chicos, el envío y la gestión salen casi tan caros como el producto.</p>
     <div id="lines" class="lines"></div>
     <div id="sum" class="sum"></div>
+    <div id="pagoModo" class="pago-modo" hidden></div>
     <div id="combina" hidden></div>
     <form id="form" novalidate>
       <label for="f-name" hidden>Nombre<input id="f-name" type="text" autocomplete="name"></label>
@@ -2681,17 +2694,22 @@ const PALABRA_ASU = /(^|[\s-])(asu|asuncion)(?=\s|$)/, PALABRAS_ASU = new RegExp
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const fmt = (n) => Number(n).toLocaleString("es-PY") + " Gs";
 // Precio a crédito: contado + 10 % del vendedor, por el valor del cuotero (igual que la solicitud de crédito), redondeado hacia arriba a 1.000 Gs
-const CUOTERO = { 6: 257000, 12: 174000 };
-const CUOTA_DESDE = 800000;
-const CUOTA_CATS = new Set(["celulares-mas", "iphone", "tv", "notebooks", "electro", "consolas", "gamer", "tecno", "audio"]);
+// Cuotero de la solicitud de crédito de TCC (por cada millón financiado). Se financia el contado + 10%.
+const CUOTERO = { 6: 257000, 12: 174000, 18: 146000, 24: 132000 };
+const CUOTA_DESDE = 500000, CUOTA_12_DESDE = 1000000;
+const CUOTA_CATS = new Set(["celulares", "celulares-mas", "iphone", "tv", "notebooks", "electro", "consolas", "gamer", "tecno", "audio"]);
 const conCuotas = (k) => !!(k && k.suelto && k.price >= CUOTA_DESDE && CUOTA_CATS.has(k.cat));
-const cuotaDe = (k, n) => Math.ceil(k.price * 1.1 * CUOTERO[n] / 1000000 / 1000) * 1000;
+const cuotaMonto = (m, n) => Math.ceil(m * 1.1 * CUOTERO[n] / 1000000 / 1000) * 1000;
+const cuotaDe = (k, n) => cuotaMonto(k.price, n);
+const plazosDe = (k) => k.price > CUOTA_12_DESDE ? [12, 6] : [6];
 const urlCredito = (k) => "https://wa.me/595992500100?text=" + encodeURIComponent(`¡Hola! Quiero comprar a crédito:
 🛍️ ${numero(k.id)} · ${k.name}
 Contado ${fmt(k.price)}
-En cuotas: 12 de ${fmt(cuotaDe(k, 12))} o 6 de ${fmt(cuotaDe(k, 6))}
+En cuotas: ${plazosDe(k).map((n) => `${n} de ${fmt(cuotaDe(k, n))}`).join(" o ")}
 ¿Qué necesito para solicitar el crédito?`);
-const cuotasCard = (k) => conCuotas(k) ? `<span class="cuotas"><span class="c12"><b>12 cuotas</b> de <b>${fmt(cuotaDe(k, 12))}</b></span><span class="c6">o 6 cuotas de ${fmt(cuotaDe(k, 6))}</span></span>` : "";
+const cuotasCard = (k) => !conCuotas(k) ? "" : k.price > CUOTA_12_DESDE
+  ? `<span class="cuotas"><span class="c12"><b>12 cuotas</b> de <b>${fmt(cuotaDe(k, 12))}</b></span><span class="c6">o 6 cuotas de ${fmt(cuotaDe(k, 6))}</span></span>`
+  : `<span class="cuotas"><span class="c12"><b>6 cuotas</b> de <b>${fmt(cuotaDe(k, 6))}</b></span></span>`;
 const normal = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 let KITS = [], byId = {}, detalle = null;
 let mayor18 = false;
@@ -3221,7 +3239,7 @@ function openDetail(id) {
   $("#tccDetailCombina").innerHTML = bloqueCombina([k.id], k.suelto ? "Combiná con esto y armá tu kit" : "También combina con");
   $("#tccDetailPrice").innerHTML = `${fmt(k.price)}<small>${envioTexto()}</small>`;
   { const dc = $("#tccDetailCuotas"); dc.hidden = !conCuotas(k);
-    dc.innerHTML = conCuotas(k) ? `<div class="dc-tit">También a crédito</div><div class="dc-fila"><span><b>12 cuotas</b> de ${fmt(cuotaDe(k, 12))}</span><span><b>6 cuotas</b> de ${fmt(cuotaDe(k, 6))}</span></div><a class="dc-btn" href="${urlCredito(k)}" target="_blank" rel="noopener">Solicitar crédito por WhatsApp</a><small>El precio contado es ${fmt(k.price)}. A crédito se paga en cuotas, sujeto a aprobación.</small>` : ""; }
+    dc.innerHTML = conCuotas(k) ? `<div class="dc-tit">También a crédito</div><div class="dc-fila">${plazosDe(k).map((n) => `<span><b>${n} cuotas</b> de ${fmt(cuotaDe(k, n))}</span>`).join("")}</div><a class="dc-btn" href="${urlCredito(k)}" target="_blank" rel="noopener">Solicitar crédito por WhatsApp</a><small>El precio contado es ${fmt(k.price)}. A crédito se paga en cuotas, sujeto a aprobación.</small>` : ""; }
   $("#tccDetailIncTitle").textContent = k.suelto ? "Descripción" : "Este kit contiene";
   const many = track.querySelectorAll(".slide").length > 1;
   $("#tccDetailPrev").hidden = !many; $("#tccDetailNext").hidden = !many;
@@ -3378,6 +3396,27 @@ function kmDesdeCDE(lat, lng) {
 }
 function lineas() { return Object.keys(cart).filter((id) => byId[id] && cart[id] > 0); }
 const subtotal = () => lineas().reduce((s, id) => s + byId[id].price * cart[id], 0);
+// Contado o crédito: el crédito se ofrece si hay algún producto con cuotas y el total llega a 500.000
+let modoPago = "contado", plazoCred = 0;
+const credOk = () => subtotal() >= CUOTA_DESDE && lineas().some((id) => conCuotas(byId[id]));
+const plazosCarrito = () => subtotal() > CUOTA_12_DESDE ? [6, 12, 18, 24] : [6];
+const enCredito = () => modoPago === "credito" && credOk();
+function pintarPago() {
+  const box = $("#pagoModo"), ok = credOk();
+  if (!ok) { modoPago = "contado"; plazoCred = 0; }
+  if (!plazosCarrito().includes(plazoCred)) plazoCred = 0;
+  box.hidden = !ok;
+  box.innerHTML = !ok ? "" : `<p class="pm-tit">¿Cómo querés pagar?</p>
+    <div class="pm-btns"><button type="button" data-modo="contado" aria-pressed="${modoPago === "contado"}">Quiero contado<small>${fmt(subtotal())}</small></button><button type="button" data-modo="credito" aria-pressed="${modoPago === "credito"}">Quiero crédito<small>desde ${fmt(cuotaMonto(subtotal(), Math.max(...plazosCarrito())))} por mes</small></button></div>
+    ${modoPago === "credito" ? `<p class="pm-sub">Elegí en cuántas cuotas:</p><div class="pm-plazos">${plazosCarrito().map((n) => `<button type="button" data-plazo="${n}" aria-pressed="${plazoCred === n}"><b>${n} cuotas</b> de ${fmt(cuotaMonto(subtotal(), n))}</button>`).join("")}</div>
+    <p class="pm-nota">El crédito está sujeto a aprobación. Te pedimos los datos por WhatsApp.</p>` : ""}`;
+  $("#send").textContent = enCredito() ? "Solicitar crédito por WhatsApp" : "Pedir ya por WhatsApp";
+}
+document.addEventListener("click", (e) => {
+  const m = e.target.closest("#pagoModo [data-modo]"), p = e.target.closest("#pagoModo [data-plazo]");
+  if (m) { modoPago = m.dataset.modo; if (modoPago === "credito" && !plazoCred) plazoCred = Math.max(...plazosCarrito()); renderCart(); }
+  else if (p) { plazoCred = +p.dataset.plazo; renderCart(); }
+});
 function aplicarZona() {
   const l = lejos();
   const hayZona = !!$("#f-zone").value;
@@ -3400,10 +3439,11 @@ const zonaConocida = () => !!$("#f-zone").value || km != null;
 function message() {
   const l = lejos(), z = zonaConocida();
   return [
-    "¡Hola! Quiero hacer este pedido:",
+    enCredito() ? "¡Hola! Quiero solicitar crédito para este pedido:" : "¡Hola! Quiero hacer este pedido (contado):",
     ...lineas().map((id) => `${byId[id].suelto ? "🛍️" : "🎁"} ${numero(id)} ${byId[id].name} x${cart[id]} = ${fmt(byId[id].price * cart[id])}`),
     lineas().some((id) => byId[id].cat === "bebidas") && "🔞 Incluye bebidas alcohólicas: confirmo que soy mayor de edad",
-    ...(l ? [`💰 Total productos: ${fmt(subtotal())} (con IVA)`, "🏦 Pago de productos: transferencia antes del envío", "🚚 Delivery aparte (se abona al recibir)"]
+    ...(enCredito() ? [`💰 Total contado: ${fmt(subtotal())} (con IVA)`, `💳 Quiero pagar en ${plazoCred} cuotas de ${fmt(cuotaMonto(subtotal(), plazoCred))}`, "¿Qué necesito para solicitar el crédito?", "🚚 Envío: confirmame el costo a mi zona"]
+      : l ? [`💰 Total productos: ${fmt(subtotal())} (con IVA)`, "🏦 Pago de productos: transferencia antes del envío", "🚚 Delivery aparte (se abona al recibir)"]
       : [`💰 Total productos: ${fmt(subtotal())} (con IVA)`, "🚚 Envío: confirmame el costo a mi zona"]),
     ciudad() && `🏙️ Ciudad: ${ciudad()}`,
     barrio() && `🏘️ Barrio: ${barrio()}`,
@@ -3437,6 +3477,7 @@ function renderCart() {
     <div class="tot"><span>Total productos (con IVA)</span><span>${fmt(subtotal())}</span></div>${minimoPedido() > subtotal() ? `
     <div style="color:#b45309;font-weight:700"><span>Compra mínima ${fmt(minimoPedido())}: te faltan ${fmt(minimoPedido() - subtotal())}</span></div>` : ""}` : "";
   $("#sum").hidden = !ids.length;
+  pintarPago();
   $("#combina").innerHTML = ids.length ? bloqueCombina(ids, ids.length > 1 ? "Completá tu kit: combina con lo que elegiste" : "Armá tu kit: combina con lo que elegiste") : "";
   $("#combina").hidden = !ids.length;
   $("#send").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(message());
