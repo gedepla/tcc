@@ -2673,7 +2673,11 @@ const CUOTA_DESDE = 800000;
 const CUOTA_CATS = new Set(["celulares-mas", "iphone", "tv", "notebooks", "electro", "consolas", "gamer", "tecno", "audio"]);
 const conCuotas = (k) => !!(k && k.suelto && k.price >= CUOTA_DESDE && CUOTA_CATS.has(k.cat));
 const cuotaDe = (k, n) => Math.ceil(k.price * 1.1 * CUOTERO[n] / 1000000 / 1000) * 1000;
-const urlCredito = (k) => "solicitud-credito-cjib7y.html?producto=" + encodeURIComponent(k.name) + "&monto=" + k.price + "&cuotas=12";
+const urlCredito = (k) => "https://wa.me/595992500100?text=" + encodeURIComponent(`¡Hola! Quiero comprar a crédito:
+🛍️ ${numero(k.id)} · ${k.name}
+Contado ${fmt(k.price)}
+En cuotas: 6 de ${fmt(cuotaDe(k, 6))} o 12 de ${fmt(cuotaDe(k, 12))}
+¿Qué necesito para solicitar el crédito?`);
 const cuotasCard = (k) => conCuotas(k) ? `<span class="cuotas">o a crédito: <b>6</b> × ${fmt(cuotaDe(k, 6))}<br><b>12</b> × ${fmt(cuotaDe(k, 12))}</span>` : "";
 const normal = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 let KITS = [], byId = {}, detalle = null;
@@ -3204,7 +3208,7 @@ function openDetail(id) {
   $("#tccDetailCombina").innerHTML = bloqueCombina([k.id], k.suelto ? "Combiná con esto y armá tu kit" : "También combina con");
   $("#tccDetailPrice").innerHTML = `${fmt(k.price)}<small>${envioTexto()}</small>`;
   { const dc = $("#tccDetailCuotas"); dc.hidden = !conCuotas(k);
-    dc.innerHTML = conCuotas(k) ? `<div class="dc-tit">También a crédito</div><div class="dc-fila"><span><b>6 cuotas</b> de ${fmt(cuotaDe(k, 6))}</span><span><b>12 cuotas</b> de ${fmt(cuotaDe(k, 12))}</span></div><a class="dc-btn" href="${urlCredito(k)}" target="_blank" rel="noopener">Solicitar crédito</a><small>El precio contado es ${fmt(k.price)}. A crédito se paga en cuotas, sujeto a aprobación.</small>` : ""; }
+    dc.innerHTML = conCuotas(k) ? `<div class="dc-tit">También a crédito</div><div class="dc-fila"><span><b>6 cuotas</b> de ${fmt(cuotaDe(k, 6))}</span><span><b>12 cuotas</b> de ${fmt(cuotaDe(k, 12))}</span></div><a class="dc-btn" href="${urlCredito(k)}" target="_blank" rel="noopener">Solicitar crédito por WhatsApp</a><small>El precio contado es ${fmt(k.price)}. A crédito se paga en cuotas, sujeto a aprobación.</small>` : ""; }
   $("#tccDetailIncTitle").textContent = k.suelto ? "Descripción" : "Este kit contiene";
   const many = track.querySelectorAll(".slide").length > 1;
   $("#tccDetailPrev").hidden = !many; $("#tccDetailNext").hidden = !many;
