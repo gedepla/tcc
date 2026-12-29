@@ -1989,6 +1989,187 @@ body.tcc-modal-open { overflow: hidden; }
   .modos { margin-bottom: 8px; }
   .modo { padding: 7px 6px; }
 }
+/* ==========================================================================
+   VISTA PREVIA 2026-12: más simple y profesional
+   - un solo buscador (con IA y voz), departamentos claros, tarjetas limpias
+   ========================================================================== */
+body { background: #f3f4f6; }
+.topbar, .premium-hero, .karrito-btn, .nav-search .modo-ia, .k-globo, .steps-strip { display: none !important; }
+.nav-search input { padding-left: 16px !important; padding-right: 92px !important; }
+body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
+.nav-search .mic { position: absolute; right: 46px; top: 4px; bottom: 4px; width: 38px; border: 0; border-radius: 8px; background: transparent; color: var(--navy); display: grid; place-items: center; cursor: pointer; z-index: 2; }
+.nav-search .mic svg { width: 21px; height: 21px; }
+.nav-search .mic:hover { background: #eef2f7; }
+.search-icon { z-index: 2; }
+/* barra de departamentos (compu) */
+.header-sub { background: var(--navy-light); }
+.header-sub-inner { justify-content: space-between; flex-wrap: nowrap !important; gap: 16px; }
+.deptos-nav { display: flex; gap: 2px; flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }
+.deptos-nav::-webkit-scrollbar { display: none; }
+.deptos-nav button { flex: 0 0 auto; border: 1px solid transparent; background: none; color: #e2e8f0; font: 600 13.5px Inter, sans-serif; padding: 7px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.deptos-nav button:hover { border-color: rgba(255,255,255,.35); color: #fff; }
+.deptos-nav button[aria-pressed="true"] { background: rgba(255,255,255,.14); color: #fff; }
+.sub-location { display: flex; gap: 16px; white-space: nowrap; }
+.sub-location a { color: #cbd5e1; text-decoration: none; font-size: 13px; font-weight: 600; }
+.sub-location a:hover { color: #fff; }
+/* aviso de compra mínima: una línea fina */
+.aviso-minimo { background: #fff !important; color: var(--ink-2) !important; border-bottom: 1px solid var(--line) !important; padding: 7px 16px !important; font-size: 13px !important; gap: 6px !important; }
+.aviso-minimo b { font-size: 13px !important; color: var(--ink) !important; }
+.aviso-minimo span { color: var(--muted); }
+/* departamentos con foto */
+.deptos { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 0 12px; }
+.deptos-lista { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 10px; }
+.depto { display: flex; flex-direction: column; align-items: center; gap: 7px; border: 0; background: none; padding: 0; cursor: pointer; color: var(--ink); font: 600 12.5px/1.25 Inter, sans-serif; text-align: center; min-width: 0; }
+.depto-foto { width: 100%; max-width: 96px; aspect-ratio: 1; border-radius: 16px; background: #f1f5f9; display: grid; place-items: center; overflow: hidden; border: 2px solid transparent; transition: border-color .15s; }
+.depto-foto img { width: 82%; height: 82%; object-fit: contain; mix-blend-mode: multiply; }
+.depto:hover .depto-foto, .depto[aria-pressed="true"] .depto-foto { border-color: var(--navy); }
+.depto[aria-pressed="true"] .depto-n { color: var(--navy); font-weight: 800; }
+/* vitrina: sobria */
+.popurri { background: #fff !important; color: var(--ink) !important; padding: 16px 0 18px !important; border-bottom: 1px solid var(--line); }
+.pop-cab h2 { color: var(--ink) !important; font-size: 19px !important; }
+.pop-otros { border-color: var(--line-strong) !important; background: #fff !important; color: var(--ink) !important; }
+.pop-item { box-shadow: none !important; border: 1px solid var(--line); }
+.pop-cat { color: var(--muted) !important; }
+/* catálogo */
+.store-area { padding-top: 18px !important; }
+.catalog-header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px !important; }
+.catalog-header h2 { margin: 0; font: 800 22px/1.2 "Plus Jakarta Sans", Inter, sans-serif; color: var(--ink); }
+.catalogo-cuenta { color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.modos { display: inline-grid !important; grid-template-columns: repeat(3, auto) !important; gap: 0 !important; padding: 3px; margin: 0 0 12px !important; background: #e5e7eb; border-radius: 10px; }
+.modo { display: block !important; border: 0 !important; border-radius: 8px !important; padding: 8px 16px !important; background: none !important; box-shadow: none !important; font: 700 13.5px Inter, sans-serif !important; color: var(--ink-2) !important; white-space: nowrap; }
+.modo[aria-selected="true"] { background: #fff !important; color: var(--ink) !important; box-shadow: 0 1px 3px rgba(15,23,42,.15) !important; }
+.cats { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; scrollbar-width: none; gap: 8px !important; padding: 2px 0 12px !important; grid-template-columns: none !important; }
+.cats::-webkit-scrollbar { display: none; }
+.cats .cat { flex: 0 0 auto; display: inline-flex !important; align-items: center; height: 36px; padding: 0 14px !important; border: 1px solid var(--line-strong) !important; border-radius: 999px !important; background: #fff !important; color: var(--ink) !important; font: 600 13.5px Inter, sans-serif !important; box-shadow: none !important; white-space: nowrap; }
+.cats .cat:hover { border-color: var(--navy) !important; }
+.cats .cat[aria-pressed="true"] { background: var(--navy) !important; border-color: var(--navy) !important; color: #fff !important; }
+.cats .cat.volver { color: var(--blue) !important; border-color: transparent !important; padding-left: 4px !important; }
+.filtro-fila { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin: -4px 0 12px; }
+.filtro-fila .cats-abrir { display: none !important; }
+.orden { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.orden select { height: 36px; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; color: var(--ink); font: 600 13.5px Inter, sans-serif; padding: 0 10px; }
+/* tarjeta limpia: foto, nombre, precio y un botón */
+.grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) !important; gap: 14px !important; }
+.grid .card { border-radius: 12px !important; box-shadow: none !important; border: 1px solid var(--line) !important; }
+.grid .card:hover { transform: none !important; box-shadow: 0 6px 18px rgba(15,23,42,.08) !important; }
+.grid .card .car { border-bottom: 0 !important; cursor: pointer; }
+.grid .card .body { padding: 4px 12px 12px !important; gap: 6px !important; display: flex; flex-direction: column; flex: 1; }
+.etiq { align-self: flex-start; font-size: 11px; font-weight: 700; color: var(--ink-2); background: #f1f5f9; border-radius: 4px; padding: 2px 6px; }
+.etiq.kit { color: #1e40af; background: #eff6ff; }
+.grid .card h3 { margin: 0; }
+.card-tit { all: unset; cursor: pointer; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 500 14px/1.38 Inter, sans-serif; color: var(--ink); min-height: 2.76em; }
+.card-tit:hover { color: var(--blue); text-decoration: underline; }
+.card-tit:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.grid .card .price { font: 800 19px/1.2 "Plus Jakarta Sans", Inter, sans-serif !important; color: var(--ink) !important; margin-top: auto; }
+.grid .card .buy-actions { display: grid !important; grid-template-columns: 1fr 42px !important; gap: 8px !important; }
+.grid .card .pedir { height: 40px !important; border-radius: 10px !important; font-size: 14px !important; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.grid .card .add { width: 42px !important; height: 40px !important; padding: 0 !important; display: grid !important; place-items: center; border: 1.5px solid var(--line-strong) !important; border-radius: 10px !important; background: #fff !important; color: var(--navy) !important; }
+.grid .card .add svg { width: 21px; height: 21px; }
+.grid .card .add .en { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--green); color: #fff; font-size: 12px; font-weight: 800; }
+.grid .card .dots, .grid .card .count { display: none !important; }
+/* carga sola al bajar */
+.load-more-wrap { text-align: center; padding: 18px 0 6px; }
+.load-more-btn { display: none !important; }
+.load-more-wrap .catalog-count { color: var(--muted, #64748b); font-size: 14px; text-align: center; padding: 18px 0 8px; }
+.catalog-count { font-size: 12.5px; color: var(--muted); }
+/* lo que elige la IA */
+.ia-res { border: 1px solid #c7d2fe; background: linear-gradient(180deg, #eef2ff, #fff); border-radius: 14px; padding: 12px; margin: 0 0 14px; }
+.ia-cab { display: flex; align-items: center; gap: 8px; font-size: 14.5px; color: #312e81; }
+.ia-ico { width: 18px; height: 18px; color: #4f46e5; flex: none; }
+.ia-mas { margin-left: auto; border: 0; background: none; color: #4338ca; font: 700 13px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
+.ia-txt { margin: 6px 0 0; font-size: 13.5px; color: var(--ink-2); }
+.ia-lista { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.ia-item { display: flex; align-items: center; gap: 8px; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 6px; cursor: pointer; font: 500 12.5px/1.3 Inter, sans-serif; color: var(--ink); min-width: 0; }
+.ia-item img { width: 52px; height: 52px; object-fit: contain; flex: none; }
+.ia-item span { display: flex; flex-direction: column; gap: 3px; min-width: 0; overflow: hidden; }
+.ia-item b { font-size: 13.5px; }
+.ia-cargando { display: flex; gap: 6px; padding: 12px 2px 4px; }
+.ia-cargando i { width: 8px; height: 8px; border-radius: 50%; background: #818cf8; animation: iaPunto 1s infinite ease-in-out; }
+.ia-cargando i:nth-child(2) { animation-delay: .15s; } .ia-cargando i:nth-child(3) { animation-delay: .3s; }
+@keyframes iaPunto { 0%, 100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+/* sugerencias: primera fila, buscar con IA */
+.sug-ia { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 1px solid #c7d2fe; background: #eef2ff; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; font: 500 14px Inter, sans-serif; color: var(--ink); }
+.sug-ia span { display: flex; flex-direction: column; gap: 2px; }
+.sug-ia small { color: #4f46e5; font-size: 12px; font-weight: 600; }
+/* escucha por voz */
+.voz { position: fixed; inset: 0; z-index: 120; background: rgba(9, 23, 44, .72); display: grid; place-items: center; padding: 20px; }
+.voz[hidden] { display: none; }
+.voz-caja { background: #fff; border-radius: 22px; padding: 28px 24px 20px; width: min(92vw, 380px); text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.voz-caja h2 { margin: 14px 0 6px; font: 800 22px "Plus Jakarta Sans", Inter, sans-serif; color: var(--ink); }
+.voz-caja p { margin: 0 0 18px; color: var(--ink-2); font-size: 15px; min-height: 2.6em; }
+.voz-onda { display: inline-flex; gap: 6px; align-items: center; height: 48px; }
+.voz-onda i { width: 8px; height: 18px; border-radius: 4px; background: var(--blue); animation: vozOnda 1s infinite ease-in-out; }
+.voz-onda i:nth-child(2) { animation-delay: .15s; background: var(--navy); } .voz-onda i:nth-child(3) { animation-delay: .3s; }
+@keyframes vozOnda { 0%, 100% { height: 14px; } 50% { height: 46px; } }
+.voz-cerrar { border: 1px solid var(--line-strong); background: #fff; border-radius: 999px; padding: 10px 22px; font: 700 14px Inter, sans-serif; color: var(--ink); cursor: pointer; }
+/* menú lateral: departamentos y sus categorías */
+.menu-lat .modo-lat { margin-top: 4px; }
+.cats-lat .cat-lat { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; padding: 11px 10px; border-radius: 10px; font: 600 15px Inter, sans-serif; color: var(--ink); cursor: pointer; text-align: left; }
+.cats-lat .cat-lat svg { width: 21px; height: 21px; color: var(--navy); flex: none; }
+.cats-lat .cat-lat span { flex: 1; }
+.cats-lat .cat-lat small, .sub-lat small { color: var(--muted); font-weight: 600; font-size: 12px; }
+.cats-lat .cat-lat:hover, .sub-lat button:hover { background: #f1f5f9; }
+.cats-lat .cat-lat[aria-pressed="true"] { background: #eff6ff; color: var(--navy); font-weight: 800; }
+.sub-lat { display: none; padding: 0 0 4px 41px; }
+.grupo-lat.abierto .sub-lat { display: grid; }
+.sub-lat button { display: flex; justify-content: space-between; border: 0; background: none; padding: 8px 10px; border-radius: 8px; font: 500 14px Inter, sans-serif; color: var(--ink-2); cursor: pointer; text-align: left; }
+.sub-lat button[aria-pressed="true"] { color: var(--navy); font-weight: 800; background: #eff6ff; }
+.menu-lat .links-lat a { font-weight: 600; }
+@media (max-width: 1080px) { .deptos-lista { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 820px) {
+  .deptos-lista { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 78px; overflow-x: auto; scrollbar-width: none; gap: 10px; padding-bottom: 2px; }
+  .deptos-lista::-webkit-scrollbar { display: none; }
+  .depto { font-size: 11.5px; }
+  .depto-foto { border-radius: 50%; width: 66px; height: 66px; }
+  .ia-lista { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .header-main { grid-template-columns: auto 1fr auto !important; gap: 8px 10px !important; padding-block: 8px 10px !important; }
+  .brand-words { display: flex !important; }
+  .brand-words strong { font-size: 19px !important; }
+  .brand-words small { font-size: 10px !important; }
+  .nav-search { grid-column: 1 / -1 !important; order: 3 !important; }
+  .nav-search input { height: 44px !important; }
+  .search-icon { transform: none !important; }
+  .aviso-minimo { padding: 5px 10px !important; font-size: 12px !important; }
+  .aviso-minimo span { display: none !important; }
+  .deptos { padding: 10px 0 8px; }
+  .popurri { padding: 10px 0 12px !important; }
+  .pop-cab h2 { font-size: 16px !important; }
+  .store-area { padding-top: 14px !important; }
+  .catalog-header h2 { font-size: 18px; }
+  .modos { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; width: 100%; }
+  .modo { padding: 8px 4px !important; font-size: 13px !important; text-align: center; }
+  .filtro-fila { margin-top: -2px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .grid .card .body { padding: 2px 9px 10px !important; }
+  .card-tit { font-size: 13px; }
+  .grid .card .price { font-size: 16.5px !important; }
+  .grid .card .buy-actions { grid-template-columns: 1fr 40px !important; gap: 6px !important; }
+  .grid .card .add { width: 40px !important; }
+  .grid .card .pedir { font-size: 13.5px !important; }
+}
+@media (prefers-reduced-motion: reduce) { .voz-onda i, .ia-cargando i { animation: none; } }
+/* arreglos de la vista previa */
+.grid .card .buy-actions > * { grid-column: auto !important; grid-row: auto !important; width: auto; }
+.grid .card .buy-actions .add { width: 42px !important; }
+@media (min-width: 641px) { .modos { margin-bottom: 0 !important; } .filtro-fila { margin: -44px 0 16px auto; width: max-content; } .cats { padding-top: 14px !important; } }
+
+.depto-foto { position: relative; color: #94a3b8; }
+.depto-foto > svg { position: absolute; width: 34%; height: 34%; }
+.depto-foto img { position: relative; z-index: 1; background: #f1f5f9; }
+@media (max-width: 640px) {
+  .header-main { grid-template-columns: minmax(0, 1fr) auto !important; }
+  .cartbtn { justify-self: end; width: auto !important; }
+}
+
+
+/* sin botoncitos: las categorías se eligen en el menú lateral */
+.deptos, #deptosNav, #cats { display: none !important; }
+.filtro-fila .cats-abrir { display: flex !important; width: auto; margin: 0; flex: 1 1 auto; max-width: 340px; }
+.filtro-fila { justify-content: space-between; }
+.cats-abrir svg { width: 18px; height: 18px; flex: 0 0 18px; }
+@media (min-width: 641px) { .filtro-fila { width: auto !important; margin: 0 0 16px !important; } .modos { margin-bottom: 12px !important; } }
 </style>
 </head>
 <body>
@@ -2023,9 +2204,10 @@ body.tcc-modal-open { overflow: hidden; }
     </div>
 
     <div class="nav-search">
-      <button type="button" class="modo-ia" id="modoIA" aria-label="Modo IA: preguntale a Karrito">✦ <span>Modo IA</span></button>
-      <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Buscá por nombre o N°: perfume Lattafa, auriculares, 176…" aria-label="Buscar productos y kits" aria-controls="sugerencias" aria-expanded="false">
+      <button type="button" class="modo-ia" id="modoIA" aria-label="Preguntale a la IA" hidden>✦ <span>Modo IA</span></button>
+      <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="¿Qué buscás? Escribí o tocá el micrófono" aria-label="Buscar productos y kits" aria-controls="sugerencias" aria-expanded="false">
       <div class="sugerencias" id="sugerencias" hidden></div>
+      <button type="button" class="mic" id="micBtn" aria-label="Buscar hablando" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <span class="search-icon" id="buscarYa" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       </span>
@@ -2045,48 +2227,40 @@ body.tcc-modal-open { overflow: hidden; }
 
   <div class="header-sub">
     <div class="wrap header-sub-inner">
-      <nav class="main-nav" aria-label="Navegación principal">
-        <a href="#inicio">Inicio</a>
-        <a href="#kits" class="nav-gift-link" data-abrir-karrito>🛒 Preguntale a Karrito</a>
-        <a href="#kits">Kits y ofertas</a>
-        <a href="#how">Cómo comprar</a>
-        <a href="#shipping">Envíos y pagos</a>
-        <a href="/adultos">🔞 Sección +18</a>
-      </nav>
-      <div class="sub-location">Despacho desde <strong>Ciudad del Este</strong> a todo el país</div>
+      <nav class="main-nav deptos-nav" id="deptosNav" aria-label="Departamentos"></nav>
+      <div class="sub-location"><a href="#how">Cómo comprar</a><a href="#shipping">Envíos y pagos</a></div>
     </div>
   </div>
 </header>
 <div class="menu-lat-fondo" id="menuLatFondo" hidden></div>
 <aside class="menu-lat" id="menuLat" aria-label="Menú de categorías" aria-hidden="true" inert>
-  <div class="menu-lat-cab"><b>☰ Menú</b><button type="button" class="menu-lat-cerrar" id="menuLatCerrar" aria-label="Cerrar menú">✕</button></div>
+  <div class="menu-lat-cab"><b>Menú</b><button type="button" class="menu-lat-cerrar" id="menuLatCerrar" aria-label="Cerrar menú">✕</button></div>
   <div class="menu-lat-cuerpo">
-    <h4>Ver</h4><div class="modo-lat" id="modoLat"></div>
+    <div class="modo-lat" id="modoLat"></div>
     <h4>Categorías</h4><div class="cats-lat" id="catsLat"></div>
-    <h4>Tienda</h4>
+    <h4>Ayuda</h4>
     <nav class="links-lat">
-      <a href="#kits" data-abrir-karrito>🛒 Preguntale a Karrito (IA)</a>
+      <a href="#kits" data-abrir-karrito>Preguntale a la IA</a>
       <a href="#how">Cómo comprar</a>
       <a href="#shipping">Envíos y pagos</a>
-      <a href="https://wa.me/595992500100" target="_blank" rel="noopener">💬 WhatsApp 0992 500 100</a>
-      <a href="/adultos">🔞 Sección +18</a>
+      <a href="https://wa.me/595992500100" target="_blank" rel="noopener">WhatsApp 0992 500 100</a>
+      <a href="/adultos">Sección +18</a>
     </nav>
   </div>
 </aside>
-<div class="aviso-minimo" role="note"><b>🛒 Compra mínima: Gs. 150.000</b><span>Con pedidos más chicos, el envío y la gestión te salen casi tan caros como el producto. Sumá productos hasta llegar al mínimo.</span></div>
+<div class="aviso-minimo" role="note"><b>Compra mínima Gs. 150.000</b><span>· Envíos a todo el Paraguay · Productos originales</span></div>
+<section class="deptos" id="deptos" aria-label="Categorías">
+  <div class="wrap"><div class="deptos-lista" id="deptosLista"></div></div>
+</section>
 
 <section class="popurri" id="popurri" aria-label="Productos de la tienda">
   <div class="wrap">
     <div class="pop-cab">
-      <div><h2>Mirá lo que hay <em>hoy</em></h2><p>Van cambiando solos: tocá el que te guste.</p></div>
+      <div><h2>Destacados de hoy</h2></div>
       <button type="button" class="pop-otros" id="popOtros">↻ Ver otros</button>
     </div>
     <div class="pop-lista" id="popLista" aria-live="off"></div>
-    <ul class="pop-confianza">
-      <li>✓ <b>Originales</b>, entregados sellados</li>
-      <li>🚚 Envíos a <b>todo el Paraguay</b></li>
-      <li>💬 Pedís por <b>WhatsApp</b>, sin formularios</li>
-    </ul>
+
   </div>
 </section>
 
@@ -2129,21 +2303,22 @@ body.tcc-modal-open { overflow: hidden; }
   <div class="wrap">
     <div class="catalog-header">
       <div>
-        <h2>¿Qué querés ver?</h2>
-        <span>Precios del momento y stock confirmado</span>
+        <h2 id="catalogoTit">Todos los productos</h2>
+        <span class="catalogo-cuenta" id="catalogoCuenta"></span>
       </div>
     </div>
     <div class="modos" id="modos" role="tablist" aria-label="Productos o kits"></div>
-    <p class="armar-aviso">✨ <b>Armá tu propio kit:</b> elegí los productos que quieras y te recomendamos con qué combinarlos.</p>
+    <div class="ia-res" id="iaRes" hidden></div>
 
-    <button type="button" class="cats-abrir" id="catsAbrir" aria-controls="menuLat">☰ Categorías: <b id="catsActual">Todos</b><i id="catsCuantos"></i></button>
+    <div class="filtro-fila"><button type="button" class="cats-abrir" id="catsAbrir" aria-controls="menuLat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg> Categorías: <b id="catsActual">Todos</b><i id="catsCuantos"></i></button>
+    <label class="orden"><span>Ordenar</span><select id="orden"><option value="">Recomendados</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option></select></label></div>
     <nav class="cats" id="cats" aria-label="Categorías"></nav>
     <div class="marcas-cel" id="marcasCel" role="group" aria-label="Marcas" hidden></div>
 
     <div id="grid" class="grid"></div>
     <div id="loadMoreWrap" class="load-more-wrap" hidden>
       <p id="catalogCount" class="catalog-count"></p>
-      <button id="loadMoreBtn" class="load-more-btn" type="button">Ver más productos</button>
+      <button id="loadMoreBtn" class="load-more-btn" type="button">Ver más productos</button><span class="cargando-mas" aria-hidden="true"></span>
     </div>
     <div id="empty" class="empty" hidden></div>
   </div>
@@ -2272,7 +2447,7 @@ body.tcc-modal-open { overflow: hidden; }
   </div>
 </aside>
 
-<button type="button" class="karrito-btn" id="karritoBtn" aria-label="Preguntale a Karrito: te ayuda a elegir"><span class="kico"></span><span class="ktxt"><small>Karrito</small>¿Te ayudo?</span></button>
+<button type="button" class="karrito-btn" id="karritoBtn" aria-label="Preguntale a la IA" hidden><span class="kico"></span><span class="ktxt"><small>Karrito</small>¿Te ayudo?</span></button>
 <section class="kchat" id="kchat" hidden aria-label="Chat con Karrito">
   <header><span class="cara kico"></span><div><b>Karrito</b><small>Te ayudo a elegir</small></div><button type="button" id="kcerrar" aria-label="Cerrar chat">×</button></header>
   <div class="kmsgs" id="kmsgs" aria-live="polite"></div>
@@ -2289,6 +2464,14 @@ body.tcc-modal-open { overflow: hidden; }
   </div>
 </div>
 <div id="toast" class="toast" hidden></div>
+<div class="voz" id="voz" role="dialog" aria-modal="true" aria-labelledby="vozTit" hidden>
+  <div class="voz-caja">
+    <span class="voz-onda" aria-hidden="true"><i></i><i></i><i></i></span>
+    <h2 id="vozTit">Te escucho…</h2>
+    <p id="vozTxt">Decí qué buscás, por ejemplo: <b>“un celular Samsung barato”</b></p>
+    <button type="button" class="voz-cerrar" id="vozCerrar">Cancelar</button>
+  </div>
+</div>
 
 <div class="tcc-detail-modal" id="tccDetailModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="tccDetailTitle">
   <button class="tcc-detail-backdrop" type="button" data-tcc-close aria-label="Cerrar detalle"></button>
@@ -2387,6 +2570,26 @@ const CATS = {
   tv: ["📺", "TV y streaming"], tecno: ["📱", "Tecnología"], auto: ["🚗", "Auto"], movilidad: ["🛴", "Movilidad eléctrica"],
   hogar: ["🧉", "Hogar y tereré"], electro: ["🔌", "Electrodomésticos"], mascotas: ["🐶", "Mascotas"], bebe: ["🍼", "Bebé"], regalos: ["🎁", "Regalos"], bebidas: ["🥃", "Bebidas (+18)"], consolas: ["🕹️", "Consolas"], notebooks: ["💻", "Notebooks"], gamer: ["🎮", "Gamer"],
 };
+// Departamentos: las categorías juntas en pocos grupos, como en las tiendas grandes
+const ICO = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const GRUPOS = [
+  ["celulares", "Celulares", ["celulares", "celulares-mas", "iphone"], ICO('<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>')],
+  ["perfumes", "Perfumes", ["perfumes"], ICO('<path d="M9 3h6v3H9zM10 6v2M14 6v2"/><rect x="5" y="8" width="14" height="13" rx="3"/>')],
+  ["belleza", "Belleza y cuidado", ["piel", "cabello", "gym"], ICO('<path d="M10 2h4v4h-4zM8 6h8l1 3v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9z"/>')],
+  ["electro", "Electrodomésticos y hogar", ["electro", "hogar"], ICO('<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 9h14M8 5v1M8 12v3"/>')],
+  ["tecno", "Tecnología y audio", ["tecno", "audio", "tv", "notebooks"], ICO('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>')],
+  ["gamer", "Gamer y consolas", ["consolas", "gamer"], ICO('<path d="M6 9h12a4 4 0 0 1 4 4v1a3 3 0 0 1-5.4 1.8L15 14H9l-1.6 1.8A3 3 0 0 1 2 14v-1a4 4 0 0 1 4-4z"/><path d="M7 11v3M5.5 12.5h3M16 12h.01M18 13h.01"/>')],
+  ["salud", "Salud y fitness", ["longevidad", "fitness"], ICO('<path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 1 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z"/>')],
+  ["familia", "Bebé, mascotas y regalos", ["bebe", "mascotas", "regalos"], ICO('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>')],
+  ["auto", "Auto y movilidad", ["auto", "movilidad"], ICO('<path d="M5 17h14M3 17v-4l2-6h14l2 6v4M7 17v2M17 17v2"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/>')],
+  ["bebidas", "Bebidas (+18)", ["bebidas"], ICO('<path d="M8 2h8l-1 7a3 3 0 0 1-6 0zM12 12v8M8 22h8"/>')],
+];
+const GRUPO = Object.fromEntries(GRUPOS.map(([g, n, cs, ic]) => [g, { n, cs, ic }]));
+const grupoDeCat = (c) => GRUPOS.find(([, , cs]) => cs.includes(c))?.[0] || "";
+const esGrupo = (c) => String(c).startsWith("g:");
+const catsDe = (c) => esGrupo(c) ? (GRUPO[c.slice(2)]?.cs || []) : [c];
+const nombreDe = (c) => c === "todos" ? "Todos" : esGrupo(c) ? (GRUPO[c.slice(2)]?.n || "Todos") : (CATS[c]?.[1] || "Todos");
+let orden = "";
 // Tres vitrinas bien separadas: productos sueltos, kits armados y kits de regalo
 const MODOS = {
   sueltos: ["🛍️", "Productos", "Elegí de a uno y armá tu kit"],
@@ -2531,9 +2734,152 @@ function listaDe(c, q, m = modo) {
   if (m === "regalos" && !q.trim() && PARA[c]) return regalosPara(c);
   let base = q ? KITS : KITS.filter((k) => enModo(k, m));   // al buscar se busca en todo (productos y kits)
   if (c !== "bebidas") base = base.filter((k) => !oculto18(k));   // +18: solo dentro de su sección, después de confirmar
-  let l = c === "todos" ? base : c === "vendidos" ? base.filter((k) => k.destacado) : base.filter((k) => k.cat === c);
-  if (marca && c === cat && CATS_CEL.includes(c) && arguments.length < 4) l = l.filter((k) => k.marca === marca);
-  if (!q) return c === "todos" && m === "sueltos" ? mezclar(l) : l;
+  let l = c === "todos" ? base : c === "vendidos" ? base.filter((k) => k.destacado) : esGrupo(c) ? base.filter((k) => catsDe(c).includes(k.cat)) : base.filter((k) => k.cat === c);
+  if (marca && c === cat && (CATS_CEL.includes(c) || c === "g:celulares") && arguments.length < 4) l = l.filter((k) => k.marca === marca);
+  if (!q) return ordenar(c === "todos" && m === "sueltos" ? mezclar(l) : l);
+  return ordenar(buscarEn(l, q));
+}
+const ordenar = (l) => orden === "asc" ? [...l].sort((a, b) => a.price - b.price) : orden === "desc" ? [...l].sort((a, b) => b.price - a.price) : l;
+// ---------- buscador que entiende cómo habla la gente ----------
+// "buscame un celu samsung barato", "perfume pa hombre", "auriculares hasta 200 mil", con errores de tipeo
+const VACIAS_Q = new Set("busco buscame buscar quiero queria quisiera necesito necesitaria tenes tienen tendras hay venden vendes me mi mis un una unos unas el la los las lo de del al a y o e u en con sin por para pa pal que q algo alguno alguna favor porfa hola buenas mostrame mostra ver dame decime ese esa este esta uno tipo bien muy mas cosa cosas producto productos regalar".split(" "));
+const BARATO_Q = /^(barat[oa]s?|economic[oa]s?|accesibles?|baratit[oa]s?)$/;
+const SINON = {
+  celu: "celular", celus: "celular", cel: "celular", telefono: "celular", telefonos: "celular", movil: "celular", smartphone: "celular", smartphones: "celular", celulares: "celular",
+  auris: "auricular", audifono: "auricular", audifonos: "auricular", cascos: "auricular", earbuds: "auricular", buds: "auricular", auriculares: "auricular",
+  tele: "tv", televisor: "tv", televisores: "tv", television: "tv", smarttv: "tv",
+  compu: "notebook", computadora: "notebook", laptop: "notebook", portatil: "notebook", notebooks: "notebook",
+  perfu: "perfume", perfumes: "perfume", fragancia: "perfume", colonia: "perfume",
+  hombre: "masculino", hombres: "masculino", varon: "masculino", caballero: "masculino", el: "masculino",
+  mujer: "femenino", mujeres: "femenino", dama: "femenino", damas: "femenino", ella: "femenino",
+  nene: "infantil", nena: "infantil", nino: "infantil", nina: "infantil", ninos: "infantil", chicos: "infantil", bebe: "bebe",
+  heladera: "refrigerador", licuadora: "licuadora", freidora: "freidora", airfryer: "freidora", pava: "pava", termo: "termo",
+  play: "playstation", ps5: "playstation", joystick: "control", mando: "control", jueguito: "juego",
+  crema: "crema", cremas: "crema", serum: "serum", protector: "protector", bloqueador: "protector", solar: "solar",
+};
+// palabras que eligen el departamento
+const PISTA_CAT = { celular: ["celulares", "iphone", "celulares-mas"], iphone: ["iphone"], perfume: ["perfumes"], tv: ["tv"], notebook: ["notebooks"], playstation: ["consolas", "gamer"] };
+const MASC_FEM = { masculino: /masculin|hombre|\bmen\b|homme|for him|pour homme/, femenino: /femenin|mujer|women|femme|for her|pour femme/ };
+function distancia1(a, b) {   // ¿se escribió con un error? (una letra de más, de menos o cambiada)
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, e = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++e > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return e + (a.length - i) + (b.length - j) <= 1;
+}
+function entenderBusqueda(q) {
+  q = normal(q).replace(/(\d)\.(\d{3})/g, "$1$2");
+  let max = 0, barato = false;
+  const plata = q.match(/(?:hasta|menos de|maximo|max|no mas de|por)\s*(?:gs\.?\s*)?(\d+(?:[.,]\d+)?)\s*(mil|millon(?:es)?|palo|k)?/);
+  if (plata) {
+    let n = parseFloat(plata[1].replace(",", ".")); const u = plata[2] || "";
+    if (/millon|palo/.test(u)) n *= 1e6; else if (/mil|k/.test(u) || n < 1000) n *= (n < 100 ? 1e6 : 1e3);
+    max = n; q = q.replace(plata[0], " ");
+  }
+  if (/\b(un )?millon\b/.test(q) && !max) { max = 1e6; q = q.replace(/\b(un )?millon\b/, " "); }
+  const pal = [];
+  for (let w of q.split(/[^a-z0-9ñ+]+/)) {
+    if (!w) continue;
+    if (BARATO_Q.test(w)) { barato = true; continue; }
+    if (VACIAS_Q.has(w) && !(w === "el" || w === "ella")) continue;
+    if (w === "el" ) continue;
+    w = SINON[w] || w;
+    if (w.length > 4 && !SINON[w]) w = w.replace(/(es|s)$/, "");
+    if (w.length > 1 || /\d/.test(w)) pal.push(w);
+  }
+  return { pal: [...new Set(pal)], max, barato };
+}
+// "un celular con buena cámara": celulares ordenados por megapíxeles (y así con batería, memoria, potencia, pantalla)
+const RASGO_Q = { camara: /^(camara|foto|fotografia|selfie|filmar|video)$/, bateria: /^(bateria|carga|duracion|dure|aguante)$/, memoria: /^(memoria|almacenamiento|espacio|capacidad|gigas?)$/, potente: /^(potente|rapido|rapida|veloz|ram|juego|gamer|jugar)$/, pantalla: /^(pantalla|grande|grandote)$/ };
+const CALIDAD_Q = /^(buen[oa]?|mejor(es)?|excelente|lind[oa]|gran|much[oa]|bastante|alta|alto|top|super|tremend[oa]|potente)$/;
+function rasgoCel(k, r) {
+  const n = normal(k.name); let m;
+  if (r === "camara") {
+    const mp = [...n.replace(/(\d+)(?:\s*\+\s*\d+)+\s*mp/g, "$1mp").matchAll(/(\d{1,3})(?:[.,]\d)?\s*mp/g)].map((x) => +x[1]);
+    if (mp.length) return Math.max(...mp);
+    if (/iphone\s*(1[1-9]|[2-9]\d)/.test(n) || /galaxy s\d|ultra|pixel/.test(n)) return 48;
+    return null;
+  }
+  if (r === "bateria") return (m = n.match(/(\d{4,5})\s*mah/)) ? +m[1] : null;
+  if (r === "memoria") {
+    if ((m = n.match(/(\d{1,2})\s*\/\s*(\d{2,4})\s*gb/))) return +m[2];
+    if ((m = n.match(/(\d{1,2})\s*tb/))) return +m[1] * 1024;
+    const g = [...n.matchAll(/(\d{2,4})\s*gb/g)].map((x) => +x[1]).filter((x) => x >= 32);
+    return g.length ? Math.max(...g) : null;
+  }
+  if (r === "potente") {
+    if ((m = n.match(/(\d{1,2})\s*\/\s*\d{2,4}\s*gb/))) return +m[1];
+    return (m = n.match(/(\d{1,2})\s*gb\s*(?:de\s*)?ram/)) ? +m[1] : null;
+  }
+  if (r === "pantalla") return (m = n.match(/(\d\.\d{1,2})\s*(?:"|pulg)/)) ? +m[1] : null;
+  return null;
+}
+const esBasico = (k) => /\b(nokia 1\d\d|teclado|flip|basico)\b/.test(normal(k.name)) || (k.price < 450000 && !/\d\s*gb/.test(normal(k.name)));
+const tokens = (k) => (k._t ||= new Set(k._s.split(/[^a-z0-9ñ+]+/).filter((w) => w.length > 2)));
+function buscarEn(l, qOriginal) {
+  let q = normal(qOriginal).trim();
+  if (PALABRA_ASU.test(q)) { l = l.filter((k) => esASU(k.id)); q = q.replace(PALABRAS_ASU, " ").trim(); if (!q) return l; }
+  const num = q.replace(/^#|^(kit|n°|nro\.?|numero)\s*/, "");
+  if (/^\d+$/.test(num) && num.length > 2) { const x = l.filter((k) => k.id === num).concat(l.filter((k) => k.id !== num && k.id.startsWith(num))); if (x.length) return x; }
+  let { pal, max, barato } = entenderBusqueda(q);
+  if (max) l = l.filter((k) => k.price <= max);
+  // celulares: "buena cámara", "buena batería"… no son palabras del nombre, son cómo ordenar
+  const marcasCel = new Set(marcas().map(normal));
+  let rasgo = "";
+  if (pal.some((w) => w === "celular" || marcasCel.has(w))) {
+    rasgo = Object.keys(RASGO_Q).find((r) => pal.some((w) => RASGO_Q[r].test(w))) || "";
+    if (rasgo || pal.some((w) => CALIDAD_Q.test(w))) pal = pal.filter((w) => !CALIDAD_Q.test(w) && !Object.values(RASGO_Q).some((re) => re.test(w)));
+  }
+  if (!pal.length) return barato ? [...l].sort((a, b) => a.price - b.price) : l;
+  const cats = new Set(pal.flatMap((w) => PISTA_CAT[w] || []));
+  const desc = (k) => detalle?.kits?.[k.id] ? (k._d ||= normal(detalle.kits[k.id].map(([c]) => detalle.productos?.[c]?.d || "").join(" "))) : "";
+  const palRe = Object.fromEntries(pal.map((w) => [w, new RegExp("(^|[^a-z0-9ñ])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))]));
+  const filas = l.map((k) => {
+    const n = normal(k.name), ss = [];
+    let extra = 0;
+    for (const w of pal) {
+      let s = 0;
+      if (MASC_FEM[w]) { if (MASC_FEM[w].test(n)) s = 3; else if (MASC_FEM[w].test(k._s)) s = 1.5; }
+      else if (PISTA_CAT[w] && PISTA_CAT[w].includes(k.cat)) s = 3;
+      else if (palRe[w].test(n)) s = 3; else if (palRe[w].test(k._s)) s = 2; else if (w.length >= 4 && (n.includes(w) || k._s.includes(w))) s = 1.2;
+      else if (w.length >= 5 && [...tokens(k)].some((t) => distancia1(w, t))) s = 1.5;   // error de tipeo
+      else if (desc(k) && palRe[w].test(desc(k))) s = 0.8;
+      if (k.marca && normal(k.marca).startsWith(w)) { s = Math.max(s, 3); extra += 4; }
+      ss.push(s);
+    }
+    if (cats.size) extra += cats.has(k.cat) ? 4 : -3;
+    if (/infantil|nin[oa]s?\b|kids/.test(n) && !pal.includes("infantil")) extra -= 2;   // "perfume para hombre" no trae perfumes de chicos
+    return [ss, extra, k];
+  });
+  // palabras raras pesan más que las comunes ("pava eléctrica": pava manda)
+  const peso = pal.map((_, i) => { const df = filas.filter(([ss]) => ss[i] > 0).length; return df ? Math.log(1 + filas.length / df) : 0; });
+  // si nombró una marca que acá no hay ("samsung" dentro de iPhone), no hay resultados
+  const marcasN = new Set(marcas().map(normal));
+  if (pal.some((w, i) => !peso[i] && marcasN.has(w))) return [];
+  const puntuados = filas.map(([ss, extra, k]) => [ss.reduce((a, s, i) => a + s * peso[i], 0) + extra, ss.filter(Boolean).length, k]).filter(([p, ok]) => ok && p > 0);
+  if (!puntuados.length) return [];
+  const mejor = Math.max(...puntuados.map(([, ok]) => ok)), tope = Math.max(...puntuados.map(([p]) => p));
+  // primero lo que tiene todas las palabras; si nada las tiene todas, lo más parecido (las palabras importantes)
+  let res = (mejor >= pal.length ? puntuados.filter(([, ok]) => ok >= pal.length) : puntuados.filter(([p, , k]) => p >= tope * 0.55 && (!cats.size || cats.has(k.cat)))).sort((a, b) => b[0] - a[0]);
+  if (cats.size && res.some(([, , k]) => cats.has(k.cat))) res = res.filter(([, , k]) => cats.has(k.cat));   // "celular samsung": celulares, no fundas ni auriculares
+  if (barato) res = res.sort((a, b) => a[2].price - b[2].price);
+  if (rasgo) {
+    const v = (k) => (k._r ||= {})[rasgo] !== undefined ? k._r[rasgo] : (k._r[rasgo] = rasgoCel(k, rasgo));
+    res = res.sort((a, b) => {
+      const A = a[2], B = b[2], bA = esBasico(A), bB = esBasico(B);
+      if (bA !== bB) return bA - bB;                       // los celulares a teclas, al final
+      const x = v(A), y = v(B);
+      if ((x == null) !== (y == null)) return x == null ? 1 : -1;   // primero los que dicen el dato
+      if (x != null && x !== y) return y - x;              // más megapíxeles / batería / memoria primero
+      return x == null ? B.price - A.price : A.price - B.price;   // empate: el más barato; sin dato: el de más gama
+    });
+  }
+  return res.map(([, , k]) => k);
+}
+function _viejoListaDe(l, q) {
   if (PALABRA_ASU.test(q)) { l = l.filter((k) => esASU(k.id)); q = q.replace(PALABRAS_ASU, " ").trim(); if (!q) return l; }
   const num = q.replace(/^#|^(kit|n°|nro\.?|numero)\s*/, "");
   if (/^\d+$/.test(num)) return l.filter((k) => k.id === num).concat(l.filter((k) => k.id !== num && k.id.startsWith(num)));
@@ -2572,17 +2918,59 @@ function mezclar(l) {
 }
 function renderCats() {
   renderCats0(); renderMenuLat(); renderMarcas();
-  const n = listaDe(cat, query).length, nom = modo === "regalos" && !query.trim() && PARA[cat] ? PARA[cat][1] : cat === "todos" ? "Todos" : (CATS[cat]?.[1] || "Todos");
-  $("#catsActual").textContent = (marca && CATS_CEL.includes(cat) ? nom + " · " + marca : nom);
+  const n = listaDe(cat, query).length, nom = modo === "regalos" && !query.trim() && PARA[cat] ? PARA[cat][1] : nombreDe(cat);
+  const nomMarca = marca && (CATS_CEL.includes(cat) || cat === "g:celulares") ? nom + " · " + marca : nom;
+  $("#catsActual").textContent = nomMarca;
   $("#catsCuantos").textContent = n + (n === 1 ? " producto" : " productos");
+  $("#catalogoCuenta").textContent = n.toLocaleString("es-PY") + (n === 1 ? " producto" : " productos");
+  $("#catalogoTit").textContent = query.trim() ? `Resultados para “${query.trim()}”` : cat === "todos" ? (modo === "kits" ? "Kits armados" : modo === "regalos" ? "Kits de regalo" : "Todos los productos") : nomMarca;
+  renderDeptos();
 }
 function renderMenuLat() {
-  $("#catsLat").innerHTML = $("#cats").innerHTML;
-  $("#modoLat").innerHTML = Object.entries(MODOS).map(([m, [ic, n]]) => `<button type="button" data-modo="${m}" aria-selected="${m === modo && !query.trim()}">${ic} ${n}</button>`).join("");
+  $("#modoLat").innerHTML = Object.entries(MODOS).map(([m, [, n]]) => `<button type="button" data-modo="${m}" aria-selected="${m === modo && !query.trim()}">${n}</button>`).join("");
+  if (modo === "regalos" && !query.trim()) { $("#catsLat").innerHTML = $("#cats").innerHTML; return; }
+  const cuenta = (c) => listaDe(c, "").length;
+  $("#catsLat").innerHTML = `<button class="cat-lat" type="button" data-cat="todos" aria-pressed="${cat === "todos"}"><span>Todos</span><small>${cuenta("todos")}</small></button>` +
+    GRUPOS.map(([g, n, cs, ic]) => {
+      const sub = cs.filter((c) => cuenta(c)); if (!sub.length) return "";
+      const abierto = g === "celulares" || cat === "g:" + g || cs.includes(cat);
+      return `<div class="grupo-lat${abierto ? " abierto" : ""}"><button class="cat-lat" type="button" data-cat="g:${g}" aria-pressed="${cat === "g:" + g}">${ic}<span>${n}</span><small>${cuenta("g:" + g)}</small></button>
+        ${sub.length > 1 ? `<div class="sub-lat">${sub.map((c) => `<button type="button" data-cat="${c}" aria-pressed="${c === cat}">${esc(CATS[c][1])}<small>${cuenta(c)}</small></button>`).join("")}</div>` : ""}</div>`;
+    }).join("");
+}
+// Tarjetas de departamentos arriba (con la foto de un producto) y barra de departamentos en compu
+// foto de cada departamento: la de un producto conocido del grupo (si no carga, queda el ícono)
+const FOTO_PREF = { iphone: /iphone/i, "celulares-mas": /samsung|redmi|motorola/i, celulares: /samsung|redmi|motorola/i, perfumes: /lattafa|perfume/i, belleza: /serum|sérum|crema/i, electro: /freidora|licuadora|pava/i, tecno: /auricular|parlante|jbl/i, gamer: /playstation|ps5/i, salud: /creatina|magnesio/i, familia: /munchkin|bebe|bebé/i, auto: /radio automotriz|auto/i };
+function fotoDeGrupo(cs, g) {
+  const de = KITS.filter((k) => cs.includes(k.cat) && k.fotos[0] && !k.fotos[0].includes("/foto?"));
+  const k = de.find((k) => k.suelto && FOTO_PREF[g]?.test(k.name)) || de.find((k) => k.suelto && k.destacado) || de[0];
+  return k ? k.fotos[0] : "";
+}
+let deptosFotos = {};
+// Celulares no va como un solo botón: van sus 3 secciones, cada una con su botón (como siempre tuvo TCC)
+const SECC_CEL = ["celulares", "celulares-mas", "iphone"];
+function entradasDeptos() {
+  const visibles = GRUPOS.filter(([g, , cs]) => g !== "bebidas" && cs.some((c) => KITS.some((k) => k.cat === c)));
+  const res = [];
+  for (const [g, n, cs] of visibles) {
+    if (g === "celulares") for (const c of SECC_CEL) { if (KITS.some((k) => k.cat === c)) res.push({ clave: c, cat: c, n: CATS[c][1], ic: GRUPO[g].ic, cs: [c] }); }
+    else res.push({ clave: g, cat: "g:" + g, n, ic: GRUPO[g].ic, cs });
+  }
+  return res;
+}
+function renderDeptos() {
+  const visibles = entradasDeptos();
+  if (!deptosFotos._n || deptosFotos._n !== KITS.length) { deptosFotos = { _n: KITS.length }; for (const e of visibles) deptosFotos[e.clave] = fotoDeGrupo(e.cs, e.clave); }
+  $("#deptosLista").innerHTML = visibles.map((e) => `<button type="button" class="depto" data-cat="${e.cat}" aria-pressed="${cat === e.cat}">
+      <span class="depto-foto">${e.ic}${deptosFotos[e.clave] ? `<img src="${esc(deptosFotos[e.clave])}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span><span class="depto-n">${esc(e.n)}</span></button>`).join("") +
+    `<button type="button" class="depto" data-modo="kits"><span class="depto-foto">${(() => { const k = byId["276"] || KITS.find((k) => !k.suelto && k.fotos[0]); return k?.fotos[0] ? `<img src="${esc(k.fotos[0])}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""; })()}</span><span class="depto-n">Kits armados</span></button>`;
+  $("#deptosNav").innerHTML = `<button type="button" data-cat="todos" aria-pressed="${cat === "todos" && modo === "sueltos"}">Todo</button>` +
+    visibles.map((e) => `<button type="button" data-cat="${e.cat}" aria-pressed="${cat === e.cat || (esGrupo(e.cat) && GRUPO[e.cat.slice(2)].cs.includes(cat))}">${esc(e.n.replace(/ y .*/, ""))}</button>`).join("") +
+    `<button type="button" data-modo="kits" aria-pressed="${modo === "kits"}">Kits</button><button type="button" data-modo="regalos" aria-pressed="${modo === "regalos"}">Regalos</button>`;
 }
 function renderMarcas() {
   const caja = $("#marcasCel");
-  if (!CATS_CEL.includes(cat) || query.trim()) { caja.hidden = true; caja.innerHTML = ""; return; }
+  if (!(CATS_CEL.includes(cat) || cat === "g:celulares") || query.trim()) { caja.hidden = true; caja.innerHTML = ""; return; }
   const cuenta = {}; for (const k of listaDe(cat, "", modo, true)) if (k.marca) cuenta[k.marca] = (cuenta[k.marca] || 0) + 1;
   const lista = Object.entries(cuenta).sort((a, b) => b[1] - a[1]);
   if (marca && !cuenta[marca]) marca = "";
@@ -2592,16 +2980,23 @@ function renderMarcas() {
     .map(([m, t, c]) => `<button type="button" data-marca="${esc(m)}" aria-pressed="${m === marca}">${esc(t)}<small>${c}</small></button>`).join("");
 }
 function renderCats0() {
-  $("#modos").innerHTML = Object.entries(MODOS).map(([m, [ic, n, d]]) =>
-    `<button class="modo" type="button" role="tab" data-modo="${m}" aria-selected="${m === modo && !query.trim()}"><b><span aria-hidden="true">${ic}</span> ${n} <i>${KITS.filter((k) => enModo(k, m)).length}</i></b><small>${d}</small></button>`).join("");
+  $("#modos").innerHTML = Object.entries(MODOS).map(([m, [, n]]) =>
+    `<button class="modo" type="button" role="tab" data-modo="${m}" aria-selected="${m === modo && !query.trim()}">${n}</button>`).join("");
   if (modo === "regalos" && !query.trim()) {
-    $("#cats").innerHTML = Object.entries(PARA).map(([k, [ic, n]]) => [k, ic, n, regalosPara(k).length]).filter(([, , , n]) => n)
-      .map(([k, ic, n, c]) => `<button class="cat" type="button" data-cat="${k}" aria-pressed="${k === cat}"><span class="ic" aria-hidden="true">${ic}</span><span>${n} <small>${c}</small></span></button>`).join("");
+    $("#cats").innerHTML = Object.entries(PARA).map(([k, [, n]]) => [k, n, regalosPara(k).length]).filter(([, , n]) => n)
+      .map(([k, n, c]) => `<button class="cat" type="button" data-cat="${k}" aria-pressed="${k === cat}">${n}</button>`).join("");
     return;
   }
-  const usadas = Object.keys(CATS).filter((c) => listaDe(c, "").length);
-  $("#cats").innerHTML = [["todos", ["▦", "Todos"]], ...usadas.map((c) => [c, CATS[c]])].map(([k, [ic, n]]) =>
-    `<button class="cat" type="button" data-cat="${k}" aria-pressed="${k === cat}"><span class="ic" aria-hidden="true">${ic}</span><span>${n} <small>${listaDe(k, "").length}</small></span></button>`).join("");
+  // chips: dentro de un departamento, sus categorías; si no, los departamentos
+  const g = esGrupo(cat) ? cat.slice(2) : grupoDeCat(cat);
+  if (g && g !== "celulares" && GRUPO[g] && GRUPO[g].cs.filter((c) => listaDe(c, "").length).length > 1) {
+    const sub = GRUPO[g].cs.filter((c) => listaDe(c, "").length);
+    $("#cats").innerHTML = `<button class="cat volver" type="button" data-cat="todos" aria-label="Volver a todos">‹ Todo</button>` +
+      [["g:" + g, "Todo " + GRUPO[g].n.toLowerCase()], ...sub.map((c) => [c, CATS[c][1]])].map(([k, n]) => `<button class="cat" type="button" data-cat="${k}" aria-pressed="${k === cat}">${esc(n)}</button>`).join("");
+  } else {
+    $("#cats").innerHTML = [["todos", "Todo"], ...GRUPOS.filter(([gg, , cs]) => cs.some((c) => listaDe(c, "").length)).flatMap(([gg, n]) => gg === "celulares" ? SECC_CEL.filter((c) => listaDe(c, "").length).map((c) => [c, CATS[c][1]]) : [["g:" + gg, n]])]
+      .map(([k, n]) => `<button class="cat" type="button" data-cat="${k}" aria-pressed="${k === cat || (esGrupo(k) && GRUPO[k.slice(2)].cs.includes(cat))}">${esc(n)}</button>`).join("");
+  }
 }
 function dibujo(k) {
   const [ic] = CATS[k.cat] || ["🎁"];
@@ -2618,6 +3013,7 @@ function fotoFalla(img) {
 }
 const WA_ICO = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.3-1.3A10 10 0 1 0 12 2zm5.1 13.9c-.2.6-1.2 1.2-1.7 1.2-.4.1-1 .1-1.6-.1-.4-.1-.8-.3-1.4-.5-2.5-1.1-4.1-3.6-4.2-3.8-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.1.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.7-.1 1.3z"/></svg>';
 const SHARE_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
+const CARRO_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.5L22 7H6"/><path d="M14 9v4M12 11h4"/></svg>';
 function tipoSticker(k) {
   return k.suelto ? `<span class="sticker es-prod">Producto</span>` : `<span class="sticker es-kit">${esRegalo(k) ? "🎁 Kit de regalo" : "📦 Kit"}${k.items.length > 1 ? " · " + k.items.length + " productos" : ""}</span>`;
 }
@@ -2686,27 +3082,18 @@ function renderGrid() {
     <article class="card" data-id="${k.id}">
       <div class="car">
         <div class="track" data-n="${n}">${sl.join("")}</div>
-        <span class="tcc-num">${numero(k.id)}</span>
         ${n > 1 ? `<span class="count">1/${n}</span>
           <button class="arr prev" type="button" data-go="-1" aria-label="Foto anterior">‹</button>
           <button class="arr next" type="button" data-go="1" aria-label="Foto siguiente">›</button>
           <div class="dots">${sl.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}
       </div>
       <div class="body">
-        <span class="stickers">${tipoSticker(k)}${k.badge && k.badge !== "Producto" ? `<span class="sticker">${esc(k.badge)}</span>` : ""}</span>
-        <h3>${esc(k.name)}</h3>
-        <p class="kit-description">${k.suelto ? esc(CATS[k.cat]?.[1] || "Producto original") + (/seminuevo/i.test(k.name) ? " · seminuevo: usado, revisado y funcionando." : " · original, entregado sellado.") : "Incluye: " + esc(k.items.join(", ")) + "."}</p>
-        <button class="tcc-details-trigger" type="button" data-tcc-detail="${k.id}">${k.suelto ? "Ver descripción" : "Ver qué incluye y descripción"} <span aria-hidden="true">›</span></button>
-        <div class="buy">
-          <div class="tcc-price-stack">
-            <span class="price">${fmt(k.price)}</span>
-            <span class="tcc-shipping-hint">${envioTexto()}</span>
-          </div>
-          <div class="buy-actions">
-            <a class="pedir" data-pedir="${k.id}" href="${waUno(k)}" target="_blank" rel="noopener">${WA_ICO} Pedir ya</a>
-            <button class="add" type="button" data-add="${k.id}">${en ? `✓ En tu pedido (${en})` : (k.suelto ? "+ Armar mi kit" : "+ Agregar")}</button>
-            <button class="share-kit" type="button" data-share="${k.id}" aria-label="Compartir ${esc(k.name)}">${SHARE_ICO}</button>
-          </div>
+        ${k.suelto ? (/seminuevo/i.test(k.name) ? `<span class="etiq">Seminuevo</span>` : "") : `<span class="etiq kit">${esRegalo(k) ? "Kit de regalo" : "Kit"}${k.items.length > 1 ? " · " + k.items.length + " productos" : ""}</span>`}
+        <h3><button type="button" class="card-tit" data-tcc-detail="${k.id}">${esc(k.name)}</button></h3>
+        <span class="price">${fmt(k.price)}</span>
+        <div class="buy-actions">
+          <a class="pedir" data-pedir="${k.id}" href="${waUno(k)}" target="_blank" rel="noopener">${WA_ICO} Pedir</a>
+          <button class="add" type="button" data-add="${k.id}" aria-label="${en ? "Ya está en tu pedido" : "Agregar al pedido"}" title="${en ? "En tu pedido" : "Agregar al pedido"}">${en ? `<span class="en">${en}</span>` : CARRO_ICO}</button>
         </div>
       </div>
     </article>`;
@@ -2718,7 +3105,7 @@ function renderGrid() {
   }
   const more = $("#loadMoreWrap");
   more.hidden = !list.length;
-  $("#catalogCount").textContent = `Mostrando ${page.length} de ${list.length}`;
+  $("#catalogCount").textContent = list.length > page.length ? "Cargando más productos…" : (list.length > PAGE_SIZE ? `Estos son los ${list.length.toLocaleString("es-PY")}` : "");
   $("#loadMoreBtn").hidden = list.length <= page.length;
   $("#loadMoreBtn").textContent = `Ver más (faltan ${list.length - page.length})`;
   document.querySelectorAll("#grid .track").forEach((tr) => {
@@ -3123,8 +3510,9 @@ document.addEventListener("click", async (e) => {
   if (b.dataset.modo) {
     if (b.closest("#menuLat")) { cerrarMenuLat(); requestAnimationFrame(() => $("#kits").scrollIntoView({ block: "start" })); }
     modo = b.dataset.modo; cat = "todos"; marca = ""; visibleLimit = PAGE_SIZE;
-    if (query.trim()) { query = ""; $("#q").value = ""; }
+    if (query.trim()) { query = ""; $("#q").value = ""; $("#iaRes").hidden = true; }
     renderCats(); renderGrid();
+    if (b.closest("#deptos, #deptosNav")) $("#kits").scrollIntoView({ block: "start", behavior: sinMovimiento ? "auto" : "smooth" });
   }
   else if ("iaKit" in b.dataset) {
     const elegidos = activeKit && !lineas().includes(String(activeKit.id)) ? [String(activeKit.id), ...lineas()] : lineas();
@@ -3132,7 +3520,10 @@ document.addEventListener("click", async (e) => {
     if (activeKit) closeDetail(); openCart(false);
     kpreguntar(`Quiero armar un kit con: ${nombres}. ¿Qué productos me recomendás agregar que combinen bien?`);
   }
-  else if (b.dataset.cat) { const c = b.dataset.cat; const enMenu = !!b.closest("#menuLat"); if (enMenu) cerrarMenuLat(); pedirEdad(c === "bebidas", () => { if (c !== cat) marca = ""; cat = c; visibleLimit = PAGE_SIZE; renderCats(); renderGrid(); if (enMenu) $("#kits").scrollIntoView({ block: "start" }); }); }
+  else if (b.dataset.cat) { const c = b.dataset.cat; const enMenu = !!b.closest("#menuLat"), arriba = !!b.closest("#deptos, #deptosNav"); if (enMenu) cerrarMenuLat();
+    if (arriba && modo !== "sueltos") modo = "sueltos";
+    if (arriba && query.trim()) { query = ""; $("#q").value = ""; $("#iaRes").hidden = true; }
+    pedirEdad(c === "bebidas" || c === "g:bebidas", () => { if (c !== cat) marca = ""; cat = c; visibleLimit = PAGE_SIZE; renderCats(); renderGrid(); if (enMenu || arriba) $("#kits").scrollIntoView({ block: "start", behavior: sinMovimiento ? "auto" : "smooth" }); }); }
   else if ("marca" in b.dataset) { marca = b.dataset.marca; visibleLimit = PAGE_SIZE; renderCats(); renderGrid(); }
   else if (b.dataset.go) { const tr = b.parentElement.querySelector(".track"); tr.scrollBy({ left: tr.clientWidth * +b.dataset.go }); }
   else if (b.dataset.add) agregar(b.dataset.add);
@@ -3169,6 +3560,19 @@ document.addEventListener("click", (e) => { if (e.target.closest("button")) retu
 $("#openCart").onclick = () => openCart(true);
 $("#closeCart").onclick = $("#scrim").onclick = () => openCart(false);
 $("#loadMoreBtn").onclick = () => { visibleLimit += PAGE_SIZE; renderGrid(); };
+let cargandoMas = false;
+function cargarMas() {
+  if (cargandoMas) return;
+  const wrap = $("#loadMoreWrap");
+  if (wrap.hidden || $("#loadMoreBtn").hidden) return;
+  if (wrap.getBoundingClientRect().top > innerHeight + 1400) return;
+  cargandoMas = true; visibleLimit += PAGE_SIZE; renderGrid();
+  requestAnimationFrame(() => { cargandoMas = false; cargarMas(); });   // si sigue cerca del final, carga otra tanda
+}
+if ("IntersectionObserver" in window) new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) cargarMas(); }, { rootMargin: "1400px 0px" }).observe($("#loadMoreWrap"));
+let scrollMasT = 0;
+addEventListener("scroll", () => { if (!scrollMasT) scrollMasT = setTimeout(() => { scrollMasT = 0; cargarMas(); }, 120); }, { passive: true });
+$("#orden").onchange = (e) => { orden = e.target.value; mezcla.de = null; visibleLimit = PAGE_SIZE; renderGrid(); };
 // ---------- buscador con sugerencias ----------
 const NO_MARCA = new Set("kit set gift perfume perfumes femenino masculino unisex crema facial corporal para con de del la el los las y en mini body splash edp edt eau parfum ml gr kg unidades unidad negro negra blanco blanca azul rojo rosa gris verde dorado plateado plata pro max ultra plus mini smart auricular auriculares inalambrico inalámbrico inalámbricos speaker parlante cable cargador funda reloj serum sérum mascarilla shampoo acondicionador tónico tonico protector solar loción locion desodorante aceite gel cámara camara drone scooter moto monopatín monopatin bicicleta eléctrica eléctrico electrica electrico portátil portatil digital nuevo nueva original combo pack caja de sonido kit sérum hidratante al limpieza solapa maca acción accion led auto contorno voz sound feminino premium electric aaa aa alcalina retroceso nocturna box cuidado streaming inteligente remoto limpiadora articulado beauty black masajeador charge neo go flip tune buds xtreme endurance brand madagascar".split(" "));
 let MARCAS = null;
@@ -3222,14 +3626,16 @@ function pintarSugerencias() {
   const enRes = (m) => res.slice(0, 200).filter((k) => k.name.includes(m)).length;
   const mrc = conASU ? [] : [...marcas().filter((m) => normal(m).startsWith(ult)), ...marcas().filter((m) => !normal(m).startsWith(ult) && enRes(m) >= 2).sort((a, b) => enRes(b) - enRes(a))].slice(0, 6);
   const caja = (tit, n, html) => `<div class="sug-caja"><h4>${tit}<span>${n}</span></h4>${html}</div>`;
-  panel.innerHTML = `
+  const cats2 = Object.keys(CATS).filter((c) => c !== "vendidos").map((c) => [c, listaDe(c, q).length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  panel.innerHTML = `<button type="button" class="sug-ia" data-sug-todos>${IA_ICO}<span>Buscar <b>“${esc(q)}”</b><small>La IA entiende cómo lo pedís</small></span></button>`;
+  panel.innerHTML += `
     ${pops.length || cats.length ? `<div class="sug-cols">
-      ${pops.length ? caja("🔥 Populares", pops.length, `<div class="sug-lista">${pops.map((p) => `<button type="button" data-sug-q="${esc(p)}"><span>${resaltar(p, q)}</span></button>`).join("")}</div>`) : ""}
-      ${cats.length ? caja("📂 Categorías", cats.length, `<div class="sug-lista">${cats.map(([c, n]) => `<button type="button" data-sug-cat="${c}"><span><mark>${esc(q)}</mark> <small>en</small> ${esc(CATS[c][1])} <small>(${n})</small></span></button>`).join("")}</div>`) : ""}
+      ${pops.length ? caja("Búsquedas populares", pops.length, `<div class="sug-lista">${pops.map((p) => `<button type="button" data-sug-q="${esc(p)}"><span>${resaltar(p, q)}</span></button>`).join("")}</div>`) : ""}
+      ${cats.length ? caja("Categorías", cats.length, `<div class="sug-lista">${cats.map(([c, n]) => `<button type="button" data-sug-cat="${c}"><span><mark>${esc(q)}</mark> <small>en</small> ${esc(CATS[c][1])} <small>(${n})</small></span></button>`).join("")}</div>`) : ""}
     </div>` : ""}
-    ${mrc.length ? caja("🏷️ Marcas", "", `<div class="sug-marcas">${mrc.map((m) => `<button type="button" data-sug-q="${esc(m)}">${esc(m)}</button>`).join("")}</div>`) : ""}
-    ${res.length ? caja("📦 Productos", res.length, `<div class="sug-lista">${res.slice(0, 5).map((k) => `<button type="button" data-sug-id="${k.id}">${k.fotos[0] ? `<img src="${esc(k.fotos[0])}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=sug-dib>${CATS[k.cat]?.[0] || "🎁"}</span>'">` : `<span class="sug-dib">${CATS[k.cat]?.[0] || "🎁"}</span>`}<span class="sug-prod"><b>${resaltar(k.name, q)}</b><small>${numero(k.id)} · ${fmt(k.price)}</small></span></button>`).join("")}</div>`)
-      : !datosEnVivo ? `<p class="sug-vacio">Cargando todos los productos… en un momento aparece “${esc(q)}”.</p>` : `<p class="sug-vacio">No encontramos “${esc(q)}”. Probá con otra palabra o tocá <b>✦ Modo IA</b> y preguntale a Karrito.</p>`}
+    ${mrc.length ? caja("Marcas", "", `<div class="sug-marcas">${mrc.map((m) => `<button type="button" data-sug-q="${esc(m)}">${esc(m)}</button>`).join("")}</div>`) : ""}
+    ${res.length ? caja("Productos", res.length, `<div class="sug-lista">${res.slice(0, 5).map((k) => `<button type="button" data-sug-id="${k.id}">${k.fotos[0] ? `<img src="${esc(k.fotos[0])}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=sug-dib>${CATS[k.cat]?.[0] || "🎁"}</span>'">` : `<span class="sug-dib">${CATS[k.cat]?.[0] || "🎁"}</span>`}<span class="sug-prod"><b>${resaltar(k.name, q)}</b><small>${numero(k.id)} · ${fmt(k.price)}</small></span></button>`).join("")}</div>`)
+      : !datosEnVivo ? `<p class="sug-vacio">Cargando todos los productos… en un momento aparece “${esc(q)}”.</p>` : `<p class="sug-vacio">No lo encontramos escrito así. Tocá <b>Buscar</b> y la IA lo busca por vos.</p>`}
     ${res.length ? `<button type="button" class="sug-todos" data-sug-todos>Ver todos los resultados para “${esc(q)}” →</button>` : ""}`;
   panel.hidden = false; $("#q").setAttribute("aria-expanded", "true"); sugIdx = -1;
 }
@@ -3265,7 +3671,7 @@ function pintarNoEncontrado(q) {
     ${f.estado === "buscando" ? `<p class="fuera-sub">Buscando “${esc(q)}” para vos…</p><div class="fuera-cargando" aria-hidden="true"><i></i><i></i><i></i></div>`
       : f.opciones.length ? `<p class="fuera-sub">Encontramos estas opciones de “${esc(q)}”. Tocá “Pedir ya” y te lo enviamos.</p><div class="fuera-ops">${f.opciones.map(op).join("")}</div>`
       : `<p class="fuera-sub">Pedilo por WhatsApp y te lo enviamos.</p><p class="fuera-solo"><a class="fuera-pedir" href="${esc(waFuera(f))}" target="_blank" rel="noopener" data-fuera-pedir="">Pedir ya por WhatsApp</a></p>`}
-    <p class="fuera-otra">O <button type="button" class="link-karrito" data-karrito-q="${esc(q)}">preguntale a Karrito</button>.</p>
+    <p class="fuera-otra">O <button type="button" class="link-karrito" data-karrito-q="${esc(q)}">preguntale a la IA</button>.</p>
   </div>`;
 }
 function buscarFueraDeTienda(f) {
@@ -3283,11 +3689,84 @@ $("#empty").addEventListener("click", (e) => {
   toast("¡Aguyje! Abrimos WhatsApp con tu pedido");
 });
 function irResultados(c = "todos") {
+  clearTimeout(searchTimer);
   query = $("#q").value; cat = c; visibleLimit = PAGE_SIZE; cerrarSug(); $("#q").blur();
   renderCats(); renderGrid();
-  const y = document.getElementById("cats").getBoundingClientRect().top + scrollY - 120;
+  const y = document.getElementById("kits").getBoundingClientRect().top + scrollY - 70;
   scrollTo({ top: y, behavior: sinMovimiento ? "auto" : "smooth" });
+  buscarConIA(query);
 }
+// La IA lee lo que pidió la persona (como lo dijo) y elige los productos que mejor le sirven
+const iaCache = {}, iaLista = {};
+// Le pasamos a la IA lo mejor que encontró el buscador (sin repetir colores), así elige entre productos reales
+function pedidoIA(q) {
+  const vistos = new Set(), lista = [];
+  for (const k of listaDe("todos", q)) {
+    const modelo = normal(k.name).replace(/\s+-\s+[^-]+$/, "").replace(/\(.*?\)/g, "").trim();
+    if (vistos.has(modelo)) continue;
+    vistos.add(modelo); lista.push(k);
+    if (lista.length >= 12) break;
+  }
+  iaLista[normal(q)] = lista.map((k) => String(k.id));
+  if (!lista.length) return "Busco: " + q + ". Recomendame hasta 3 opciones de la tienda que sirvan para lo que pido, en una frase corta.";
+  return "Busco: " + q + ".\nEstas son las opciones que hay hoy en la tienda (código | nombre | precio):\n" +
+    lista.map((k) => `[#${k.id}] | ${k.name} | ${fmt(k.price)}`).join("\n") +
+    "\nElegí SOLO de esta lista las 1 a 3 que mejor sirvan para lo que pido (si pido buena cámara, las de más megapíxeles; si pido barato, las más baratas). Poné el código entre corchetes después de cada nombre, como [#123], y explicá en una sola frase corta por qué. No recomiendes kits ni accesorios si pido un producto.";
+}
+let iaUltima = "";
+async function buscarConIA(q) {
+  q = q.trim(); const caja = $("#iaRes");
+  if (!q || /^\d+$/.test(q) || q.split(/\s+/).length < 2 && listaDe("todos", q).length > 3) { caja.hidden = true; return; }
+  iaUltima = q;
+  caja.hidden = false;
+  caja.innerHTML = `<div class="ia-cab">${IA_ICO}<b>La IA está buscando “${esc(q)}”…</b></div><div class="ia-cargando"><i></i><i></i><i></i></div>`;
+  let r = iaCache[normal(q)];
+  if (!r) {
+    try {
+      r = await fetch(MOTOR + "/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mensajes: [{ rol: "cliente", texto: pedidoIA(q) }], ciudad: "" }) }).then((x) => x.json());
+      iaCache[normal(q)] = r;
+    } catch (e) { r = null; }
+  }
+  if (iaUltima !== q) return;
+  // la IA nombra productos con su código [#123] o [#71702965]; solo valen los que le pasamos
+  const permitidos = new Set(iaLista[normal(q)] || []);
+  const nombrados = [...String(r?.texto || "").matchAll(/\[#?(\d{1,9})\]/g)].map((m) => m[1]).concat((r?.kits || []).map(String));
+  const ids = [...new Set(nombrados)].filter((id) => byId[id] && (!permitidos.size || permitidos.has(id))).slice(0, 3);
+  if (r?.texto) r = { ...r, texto: r.texto.replace(/\s*\[#?\d{1,9}\]/g, "").replace(/\*\*/g, "").replace(/^\s*[¡!]?\s*(mba'?[eé]ichapa|hola)[^.!?]*[.!?]\s*/i, "").replace(/\s*¿[^?]*\?\s*$/, "").trim() };
+  if (!ids.length) {
+    // sin productos para mostrar: la respuesta de la IA solo sirve si la búsqueda normal no encontró nada
+    if (r?.texto && !listaDe("todos", q).length) caja.innerHTML = `<div class="ia-cab">${IA_ICO}<b>La IA dice</b><button type="button" class="ia-mas" data-karrito-q="${esc(q)}">Seguir preguntando ›</button></div><p class="ia-txt">${esc(r.texto.slice(0, 400))}</p>`;
+    else caja.hidden = true;
+    return;
+  }
+  caja.innerHTML = `<div class="ia-cab">${IA_ICO}<b>La IA te recomienda</b><button type="button" class="ia-mas" data-karrito-q="${esc(q)}">Seguir preguntando ›</button></div>
+    ${r.texto ? `<p class="ia-txt">${esc(r.texto.split(/\n/)[0].slice(0, 220))}</p>` : ""}
+    <div class="ia-lista">${ids.map((id) => { const k = byId[String(id)]; return `<button type="button" class="ia-item" data-tcc-detail="${k.id}">${k.fotos[0] ? `<img src="${esc(k.fotos[0])}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<span>${esc(k.name)}<b>${fmt(k.price)}</b></span></button>`; }).join("")}</div>`;
+}
+const IA_ICO = '<svg class="ia-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>';
+// ---------- Buscar hablando: el cliente dice "buscame un celular Samsung barato" ----------
+const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+let reco = null;
+if (Reco) {
+  $("#micBtn").hidden = false; document.body.classList.add("con-mic");
+  $("#micBtn").onclick = () => {
+    try { reco?.abort(); } catch (e) {}
+    reco = new Reco(); reco.lang = "es-PY"; reco.interimResults = true; reco.maxAlternatives = 1;
+    let dicho = "";
+    $("#vozTxt").innerHTML = 'Decí qué buscás, por ejemplo: <b>“un celular Samsung barato”</b>';
+    $("#voz").hidden = false; document.body.classList.add("tcc-modal-open");
+    reco.onresult = (e) => { dicho = [...e.results].map((x) => x[0].transcript).join(" "); $("#vozTxt").innerHTML = `<b>“${esc(dicho)}”</b>`; };
+    reco.onerror = (e) => { $("#vozTxt").textContent = e.error === "not-allowed" ? "Para buscar hablando, permití el micrófono en tu navegador." : "No te escuché bien. Probá de nuevo."; };
+    reco.onend = () => {
+      if (!dicho.trim()) { setTimeout(cerrarVoz, $("#vozTxt").textContent.startsWith("Para") ? 2600 : 1400); return; }
+      cerrarVoz(); $("#q").value = dicho.trim().replace(/[.?!]+$/, ""); irResultados();
+    };
+    try { reco.start(); } catch (e) { cerrarVoz(); }
+  };
+}
+function cerrarVoz() { $("#voz").hidden = true; document.body.classList.remove("tcc-modal-open"); }
+$("#vozCerrar").onclick = () => { try { reco?.abort(); } catch (e) {} cerrarVoz(); };
 $("#sugerencias").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   e.stopPropagation();
@@ -3299,7 +3778,7 @@ $("#sugerencias").addEventListener("click", (e) => {
 $("#q").addEventListener("input", (e) => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(pintarSugerencias, 120);
-  if (!e.target.value.trim()) { query = ""; renderCats(); renderGrid(); }
+  if (!e.target.value.trim()) { query = ""; $("#iaRes").hidden = true; renderCats(); renderGrid(); }
   if (e.target.value.trim().length > 2) cargarDetalle();
 });
 $("#q").addEventListener("focus", () => { if ($("#q").value.trim()) pintarSugerencias(); });
