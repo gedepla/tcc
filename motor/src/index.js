@@ -274,7 +274,8 @@ export default {
       const { actualizado, decisiones = {} } = JSON.parse((await env.CATALOGO.get("cerebro.json")) || "{}");
       const est = JSON.parse((await env.CATALOGO.get("cerebro:estado")) || "{}");
       const ds = Object.entries(decisiones).filter(([, d]) => d.ref);
-      return Response.json({ actualizado, revisados: Object.keys(decisiones).length, conReferencia: ds.length,
+      const dup = (await leerCatalogoTiendas(env)).duplicados || [];
+      return Response.json({ actualizado, duplicadosFuera: dup.length, duplicados: dup.slice(0, 40), revisados: Object.keys(decisiones).length, conReferencia: ds.length,
         terminado: !!est.terminado, bristol: { leidos: Object.keys(est.bristol || {}).length, candidatas: est.bristolCandidatas || 0, total: (est.bristolUrls || []).length, conPrecio: Object.values(est.bristol || {}).filter((r) => r.precio > 0).length,
           muestra: Object.values(est.bristol || {}).slice(0, 6).map((r) => ({ n: r.n, ks: r.ks, precio: r.precio, hay: r.hay })) }, inverfin: (est.inverfin || []).length, errores: est.errores || [],
         cambios: ds.filter(([, d]) => d.accion !== "dejar").map(([id, d]) => ({ id, n: d.n, accion: d.accion, formula: d.guia, precio: d.precio, competencia: d.ref })),

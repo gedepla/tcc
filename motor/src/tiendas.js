@@ -15,7 +15,7 @@
 //  - El cliente nunca ve el nombre de la tienda: el código es un número de 8 cifras.
 import { CONFIG } from "./config.js";
 import { precioDeVenta, precioCelular, redondear, gestionDe } from "./motor.js";
-import { aplicarCerebro } from "./cerebro.js";
+import { aplicarCerebro, claveDe, codigosDe } from "./cerebro.js";
 
 const UA = "Mozilla/5.0 (compatible; TuCentroDeCompras-precios/1.0)";
 
@@ -480,8 +480,26 @@ export function catalogoTiendas(paginas, ahora = Date.now(), cerebro = null) {
     if (c.sacar) return null;
     const precio = c.precio; return { ...it, k: seccionCelular(it, precio), precio, antes: conAntes(precio, f) };
   }).filter(Boolean).sort((a, b) => a.id - b.id);
-  for (const it of items) resumen[it.t].productos++;
-  return { actualizado: new Date(ahora).toISOString(), items, resumen };
+  const { quedan, duplicados } = sinDuplicados(items);
+  for (const it of quedan) resumen[it.t].productos++;
+  return { actualizado: new Date(ahora).toISOString(), items: quedan, resumen, duplicados };
+}
+
+// Mismo producto en dos tiendas (regla de Gerardo, 27/12/2026): se muestra una sola vez, el más barato.
+// Mismo producto = celular con la misma marca, modelo, memoria y estado (nuevo o usado); lo demás, mismo código de modelo.
+// Solo entre tiendas distintas: los colores y memorias de una misma tienda quedan todos.
+export function sinDuplicados(items) {
+  const CEL = ["celulares", "iphone", "celulares-mas"];
+  const claveDup = (it) => (CEL.includes(it.k) ? claveDe(it.n) : (codigosDe(it.n)[0] ? "cod|" + codigosDe(it.n)[0] : null));
+  const grupos = new Map();
+  for (const it of items) { const k = claveDup(it); if (k) (grupos.get(k) || grupos.set(k, []).get(k)).push(it); }
+  const fuera = new Set();
+  for (const g of grupos.values()) {
+    if (new Set(g.map((x) => x.t)).size < 2) continue;
+    const barato = g.reduce((a, b) => (b.precio < a.precio ? b : a));
+    for (const x of g) if (x.t !== barato.t) fuera.add(x.id);
+  }
+  return { quedan: items.filter((x) => !fuera.has(x.id)), duplicados: items.filter((x) => fuera.has(x.id)).map((x) => ({ id: x.id, n: x.n, precio: x.precio, tienda: x.t })) };
 }
 
 // Filas para /kits.csv (mismas columnas que motor.js → aCSV), sin la cabecera

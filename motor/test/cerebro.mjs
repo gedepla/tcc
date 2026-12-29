@@ -51,3 +51,15 @@ assert.equal(pisoDe({ k: "celulares", c: 200000 }), 100000);
 const tv = decidirTodo([{ id: 31051792, k: "tv", n: "Smart TV Audisat 32 AD-32Q", c: 700000, precio: 774000 }], { "cod|AD32Q": [{ tienda: "Inverfin", precio: 760000, hay: true, url: "i" }] });
 assert.equal(tv[31051792].accion, "sacar", "TV por código: debajo de Inverfin ganaría 49.000, menos que el piso de 60.000");
 console.log("toda la tienda: ok");
+import { sinDuplicados } from "../src/tiendas.js";
+const L = [
+  { id: 1, t: "tio", k: "celulares", n: "Hotwav X100 SE 4/64GB – Nuevo", precio: 799000 },
+  { id: 2, t: "mega", k: "celulares", n: "Celular Hotwav X100 SE Dual SIM de 64GB/4GB RAM - Stealth Gray", precio: 754000 },
+  { id: 3, t: "mega", k: "celulares", n: "Celular Hotwav X100 SE Dual SIM de 64GB/4GB RAM - Pearl White", precio: 754000 },
+  { id: 4, t: "tio", k: "celulares-mas", n: "Samsung Galaxy S25 12/256GB – Nuevo", precio: 4909000 },
+  { id: 5, t: "tio", k: "celulares-mas", n: "Samsung Galaxy S25 12/512GB – Nuevo", precio: 5849000 },
+];
+const sd = sinDuplicados(L);
+assert.deepEqual(sd.quedan.map((x) => x.id), [2, 3, 4, 5], "queda el de Mega (más barato), con sus dos colores; las dos memorias del S25 quedan");
+assert.deepEqual(sd.duplicados.map((x) => x.id), [1]);
+console.log("sin duplicados: ok");
