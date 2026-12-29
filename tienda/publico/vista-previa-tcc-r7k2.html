@@ -2164,6 +2164,12 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
   .cartbtn { justify-self: end; width: auto !important; }
 }
 
+
+/* sin botoncitos: las categorías se eligen en el menú lateral */
+.deptos, #deptosNav, #cats { display: none !important; }
+.filtro-fila .cats-abrir { display: flex !important; width: auto; margin: 0; flex: 1 1 auto; max-width: 340px; }
+.filtro-fila { justify-content: space-between; }
+@media (min-width: 641px) { .filtro-fila { width: auto !important; margin: 0 0 16px !important; } .modos { margin-bottom: 12px !important; } }
 </style>
 </head>
 <body>
@@ -2304,7 +2310,7 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
     <div class="modos" id="modos" role="tablist" aria-label="Productos o kits"></div>
     <div class="ia-res" id="iaRes" hidden></div>
 
-    <div class="filtro-fila"><button type="button" class="cats-abrir" id="catsAbrir" aria-controls="menuLat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg> <b id="catsActual">Todos</b><i id="catsCuantos"></i></button>
+    <div class="filtro-fila"><button type="button" class="cats-abrir" id="catsAbrir" aria-controls="menuLat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg> Categorías: <b id="catsActual">Todos</b><i id="catsCuantos"></i></button>
     <label class="orden"><span>Ordenar</span><select id="orden"><option value="">Recomendados</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option></select></label></div>
     <nav class="cats" id="cats" aria-label="Categorías"></nav>
     <div class="marcas-cel" id="marcasCel" role="group" aria-label="Marcas" hidden></div>
