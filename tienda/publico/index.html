@@ -2213,6 +2213,10 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
   .header-sub-inner { justify-content: flex-end !important; padding-top: 4px; padding-bottom: 6px; }
   .header-sub .sub-location, .header-sub .deptos-nav { display: none !important; }
 }
+
+.ofertas-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #fef2f2; border: 1px solid #fecaca; font: 500 14px Inter, sans-serif; color: #7f1d1d; }
+.ofertas-bar[hidden] { display: none; }
+.ofertas-bar button { padding: 9px 14px; border-radius: 10px; border: 0; background: var(--navy, #0f2747); color: #fff; font: 800 14px Inter, sans-serif; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -2359,6 +2363,7 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
     <nav class="cats" id="cats" aria-label="Categorías"></nav>
     <div class="marcas-cel" id="marcasCel" role="group" aria-label="Marcas" hidden></div>
 
+    <div id="ofertasBar" class="ofertas-bar" hidden></div>
     <div id="grid" class="grid"></div>
     <div id="loadMoreWrap" class="load-more-wrap" hidden>
       <p id="catalogCount" class="catalog-count"></p>
@@ -3146,6 +3151,10 @@ document.addEventListener("click", (e) => {
     soloOfertas = !soloOfertas; $("#ofertasBtn").setAttribute("aria-pressed", soloOfertas);
     query = ""; $("#q").value = ""; visibleLimit = PAGE_SIZE; renderGrid();
     $("#grid").scrollIntoView({ behavior: "smooth", block: "start" });
+  } else if (e.target.closest("#verTodosBtn")) {
+    soloOfertas = false; $("#ofertasBtn").setAttribute("aria-pressed", "false");
+    visibleLimit = PAGE_SIZE; renderGrid(); $("#catalogoTit").textContent = "Todos los productos";
+    $("#catalogoTit").scrollIntoView({ behavior: "smooth", block: "start" });
   } else if (soloOfertas && e.target.closest("[data-cat], [data-modo]")) {
     soloOfertas = false; $("#ofertasBtn").setAttribute("aria-pressed", "false");
   }
@@ -3175,6 +3184,9 @@ function renderGrid() {
     </article>`;
   }).join("");
   $("#empty").hidden = list.length > 0;
+  { const ver = soloOfertas && !query.trim(), bar = $("#ofertasBar"); bar.hidden = !ver;
+    bar.innerHTML = ver ? `<span>🏷️ Estás viendo <b>${list.length} ${list.length === 1 ? "oferta" : "ofertas"}</b></span><button type="button" id="verTodosBtn">Ver todos los productos</button>` : "";
+    if (ver) $("#catalogoTit").textContent = "Ofertas"; }
   if (!list.length && soloOfertas && !query.trim()) $("#empty").innerHTML = `Hoy no hay ofertas marcadas por las tiendas. <button type="button" class="link-karrito" data-cat="todos">Ver todos los productos</button>`;
   if (!list.length && query.trim()) {
     if (listaDe("todos", query).length) $("#empty").innerHTML = `No hay “${esc(query.trim())}” en esta categoría. <button type="button" class="link-karrito" data-cat="todos">Ver en todas</button>`;
