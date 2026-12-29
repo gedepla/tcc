@@ -464,7 +464,7 @@ $('wa').addEventListener('click', e=>{
       .catch(err=>{ $('msg').textContent = err && err.name==='AbortError' ? '' : 'No se pudo compartir. Probá de nuevo o usá Copiar solicitud.'; });
     return;
   }
-  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(t);
+  $('wa').href = 'https://wa.me/' + (DESDE_TIENDA ? '595992500100' : '') + '?text=' + encodeURIComponent(t);
   if (files.length) $('msg').textContent='Este equipo no deja mandar archivos desde la página: adjuntá las fotos a mano en el chat.';
 });
 $('copy').onclick = () => {
@@ -474,11 +474,21 @@ $('copy').onclick = () => {
 };
 
 
+let DESDE_TIENDA = false;
 function start(d){
   S = (d && d.p && d.f) ? d : fresh();
   if (!K[+S.f.cuotas]) S.f.cuotas='12';
   for (const g of document.querySelectorAll('.seg')) S.f[g.dataset.k] ??= '';
   delete S.f.tasa; delete S.f.metodo; delete S.f.redondeo; if (S.ej) S.p=[{d:'',m:0}]; delete S.ej;
+  // Desde la tienda TCC ("Comprar en cuotas"): el producto, su contado y el plan ya vienen cargados,
+  // con el 10 % del crédito (igual que las cuotas que muestra la tienda), y se envía al WhatsApp de TCC.
+  const u = new URLSearchParams(location.search);
+  if (u.get('desde')==='tienda' && num(u.get('m'))){
+    DESDE_TIENDA = true;
+    S.p = [{d:String(u.get('p')||'').slice(0,200), m:num(u.get('m'))}];
+    if (K[+u.get('n')]) S.f.cuotas = String(+u.get('n'));
+    S.f.comision = true;
+  }
   drawProds(); drawChips(); fillFields(); calc();
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
