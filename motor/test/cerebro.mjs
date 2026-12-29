@@ -21,7 +21,7 @@ const B = (precio, hay = true) => ({ tienda: "Bristol", precio, hay, url: "u" })
 assert.equal(decidir(it(3140000, 3459000), [B(3326000)]).precio, 3309000, "baja justo debajo de la competencia");
 assert.equal(decidir(it(909000, 1009000), [B(699000)]).accion, "sacar", "costo más alto que la competencia: fuera");
 assert.equal(decidir(it(1529000, 1689000), [B(1854000)]).accion, "dejar", "ya más baratos");
-assert.equal(decidir(it(1000000, 1109000), [B(1500000)]).precio, 1419000, "muy por debajo: sube quedando 5 % abajo");
+assert.equal(decidir(it(1000000, 1109000), [B(1500000)]).precio, 1219000, "muy por debajo: sube, como mucho 10 %");
 assert.equal(decidir(it(1000000, 1109000), [B(900000, false)]).accion, "dejar", "agotado en la competencia no cuenta");
 assert.equal(decidir(it(289000, 389000), []).accion, "dejar");
 // Bristol: precio de contado del texto de la página
