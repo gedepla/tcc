@@ -490,7 +490,9 @@ export function catalogoTiendas(paginas, ahora = Date.now(), cerebro = null) {
 // Solo entre tiendas distintas: los colores y memorias de una misma tienda quedan todos.
 export function sinDuplicados(items) {
   const CEL = ["celulares", "iphone", "celulares-mas"];
-  const claveDup = (it) => (CEL.includes(it.k) ? claveDe(it.n) : (codigosDe(it.n)[0] ? "cod|" + codigosDe(it.n)[0] : null));
+  // Perfumes y cosméticos no: "L.12.12" es la línea, no el producto (Silver Rose y Silver Grey son distintos)
+  const CON_CODIGO = ["tv", "electro", "audio", "tecno", "consolas", "notebooks", "gamer", "hogar", "auto"];
+  const claveDup = (it) => (CEL.includes(it.k) ? claveDe(it.n) : CON_CODIGO.includes(it.k) && codigosDe(it.n)[0] ? "cod|" + codigosDe(it.n)[0] : null);
   const grupos = new Map();
   for (const it of items) { const k = claveDup(it); if (k) (grupos.get(k) || grupos.set(k, []).get(k)).push(it); }
   const fuera = new Set();
