@@ -2071,6 +2071,7 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
 /* carga sola al bajar */
 .load-more-wrap { text-align: center; padding: 18px 0 6px; }
 .load-more-btn { display: none !important; }
+.load-more-wrap .catalog-count { color: var(--muted, #64748b); font-size: 14px; text-align: center; padding: 18px 0 8px; }
 .catalog-count { font-size: 12.5px; color: var(--muted); }
 /* lo que elige la IA */
 .ia-res { border: 1px solid #c7d2fe; background: linear-gradient(180deg, #eef2ff, #fff); border-radius: 14px; padding: 12px; margin: 0 0 14px; }
@@ -3098,7 +3099,7 @@ function renderGrid() {
   }
   const more = $("#loadMoreWrap");
   more.hidden = !list.length;
-  $("#catalogCount").textContent = `Mostrando ${page.length} de ${list.length}`;
+  $("#catalogCount").textContent = list.length > page.length ? "Cargando más productos…" : (list.length > PAGE_SIZE ? `Estos son los ${list.length.toLocaleString("es-PY")}` : "");
   $("#loadMoreBtn").hidden = list.length <= page.length;
   $("#loadMoreBtn").textContent = `Ver más (faltan ${list.length - page.length})`;
   document.querySelectorAll("#grid .track").forEach((tr) => {
@@ -3553,7 +3554,18 @@ document.addEventListener("click", (e) => { if (e.target.closest("button")) retu
 $("#openCart").onclick = () => openCart(true);
 $("#closeCart").onclick = $("#scrim").onclick = () => openCart(false);
 $("#loadMoreBtn").onclick = () => { visibleLimit += PAGE_SIZE; renderGrid(); };
-if ("IntersectionObserver" in window) new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && !$("#loadMoreBtn").hidden) { visibleLimit += PAGE_SIZE; renderGrid(); } }, { rootMargin: "900px 0px" }).observe($("#loadMoreWrap"));
+let cargandoMas = false;
+function cargarMas() {
+  if (cargandoMas) return;
+  const wrap = $("#loadMoreWrap");
+  if (wrap.hidden || $("#loadMoreBtn").hidden) return;
+  if (wrap.getBoundingClientRect().top > innerHeight + 1400) return;
+  cargandoMas = true; visibleLimit += PAGE_SIZE; renderGrid();
+  requestAnimationFrame(() => { cargandoMas = false; cargarMas(); });   // si sigue cerca del final, carga otra tanda
+}
+if ("IntersectionObserver" in window) new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) cargarMas(); }, { rootMargin: "1400px 0px" }).observe($("#loadMoreWrap"));
+let scrollMasT = 0;
+addEventListener("scroll", () => { if (!scrollMasT) scrollMasT = setTimeout(() => { scrollMasT = 0; cargarMas(); }, 120); }, { passive: true });
 $("#orden").onchange = (e) => { orden = e.target.value; mezcla.de = null; visibleLimit = PAGE_SIZE; renderGrid(); };
 // ---------- buscador con sugerencias ----------
 const NO_MARCA = new Set("kit set gift perfume perfumes femenino masculino unisex crema facial corporal para con de del la el los las y en mini body splash edp edt eau parfum ml gr kg unidades unidad negro negra blanco blanca azul rojo rosa gris verde dorado plateado plata pro max ultra plus mini smart auricular auriculares inalambrico inalámbrico inalámbricos speaker parlante cable cargador funda reloj serum sérum mascarilla shampoo acondicionador tónico tonico protector solar loción locion desodorante aceite gel cámara camara drone scooter moto monopatín monopatin bicicleta eléctrica eléctrico electrica electrico portátil portatil digital nuevo nueva original combo pack caja de sonido kit sérum hidratante al limpieza solapa maca acción accion led auto contorno voz sound feminino premium electric aaa aa alcalina retroceso nocturna box cuidado streaming inteligente remoto limpiadora articulado beauty black masajeador charge neo go flip tune buds xtreme endurance brand madagascar".split(" "));
