@@ -2791,7 +2791,7 @@ const CALIDAD_Q = /^(buen[oa]?|mejor(es)?|excelente|lind[oa]|gran|much[oa]|basta
 function rasgoCel(k, r) {
   const n = normal(k.name); let m;
   if (r === "camara") {
-    const mp = [...n.matchAll(/(\d{1,3})(?:[.,]\d)?\s*mp/g)].map((x) => +x[1]);
+    const mp = [...n.replace(/(\d+)(?:\s*\+\s*\d+)+\s*mp/g, "$1mp").matchAll(/(\d{1,3})(?:[.,]\d)?\s*mp/g)].map((x) => +x[1]);
     if (mp.length) return Math.max(...mp);
     if (/iphone\s*(1[1-9]|[2-9]\d)/.test(n) || /galaxy s\d|ultra|pixel/.test(n)) return 48;
     return null;
