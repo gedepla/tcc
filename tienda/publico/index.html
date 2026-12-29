@@ -3618,6 +3618,21 @@ $("#enviarCorreo").onclick = async () => {
   toast("✅ Pedido enviado");
 };
 
+// ---------- al navegar (logo, menú, categorías, Ofertas) la búsqueda se borra sola ----------
+const limpiarBusqueda = () => { if (!query.trim() && !$("#q").value) return; query = ""; $("#q").value = ""; $("#iaRes").hidden = true; const s = $("#sugerencias"); if (s) s.hidden = true; };
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("a,button"); if (!b || b.closest("#empty, #sugerencias, #iaRes, #cart, #tccDetailModal")) return;
+  if (b.closest(".brand-lockup")) {   // logo: vuelve al inicio limpio
+    e.preventDefault(); limpiarBusqueda();
+    soloOfertas = false; $("#ofertasBtn")?.setAttribute("aria-pressed", "false");
+    modo = "sueltos"; cat = "todos"; marca = ""; visibleLimit = PAGE_SIZE; renderCats(); renderGrid();
+    $("#catalogoTit").textContent = "Todos los productos";
+    scrollTo({ top: 0, behavior: sinMovimiento ? "auto" : "smooth" });
+    return;
+  }
+  if (b.matches("[data-cat], [data-modo], [data-marca], #ofertasBtn, #verTodosBtn, .cats-abrir, #menuLat a")) limpiarBusqueda();
+}, true);
+
 // ---------- clics generales ----------
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("button,a"); if (!b) return;
