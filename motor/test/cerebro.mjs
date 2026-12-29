@@ -15,6 +15,8 @@ assert.equal(claveDe("iPhone 13 Pro 128GB – Seminuevo"), "apple|iphone 13 pro|
 assert.equal(claveDe("celular iphone 13 pro 128gb cpo negro"), "apple|iphone 13 pro|128|u");
 assert.equal(claveDe("CELULAR HONOR X5B 4GB+128GB"), "honor|x5b|128|n");
 assert.equal(claveDe("Funda para Samsung"), null);
+assert.equal(claveDe('Celular Samsung Galaxy S25 Ultra SM-S938B NFC Dual SIM de 256GB/12GB RAM de 6.9" - Titanium Black'), "samsung|s25 ultra|256|n");
+assert.equal(claveDe("Samsung Galaxy S25 Ultra 12/256GB – Nuevo"), "samsung|s25 ultra|256|n");
 // Decisiones
 const it = (c, precio) => ({ id: 1, c, precio });
 const B = (precio, hay = true) => ({ tienda: "Bristol", precio, hay, url: "u" });

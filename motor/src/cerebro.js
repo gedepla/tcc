@@ -43,7 +43,8 @@ export function claveDe(nombre) {
   const gb = Math.max(0, ...gbs.filter((n) => n >= 32));
   if (!gb) return null;
   const i = s.search(MEMORIA);
-  const antes = (i >= 0 ? s.slice(0, i) : s).replace(/\(.*?\)/g, " ").replace(COLOR, " ");
+  // Códigos de fábrica que una tienda pone y otra no: Samsung "SM-S938B", Motorola "XT2513-1"
+  const antes = (i >= 0 ? s.slice(0, i) : s).replace(/\(.*?\)/g, " ").replace(/\bsm-?[a-z]\d{3,4}[a-z0-9/]*/g, " ").replace(/\bxt\d{4}[-\d]*/g, " ").replace(COLOR, " ");
   const modelo = antes.split(/[^a-z0-9+]+/).filter((w) => w && !FUERA.has(w));
   if (!modelo.length) return null;
   return `${marca}|${modelo.join(" ")}|${gb}|${usado ? "u" : "n"}`;
