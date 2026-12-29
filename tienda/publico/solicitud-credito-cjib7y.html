@@ -127,11 +127,11 @@ tbody tr[data-n]{cursor:pointer}tbody tr[aria-selected=true] td{background:var(-
           <select id="cuotas"></select>
         </div>
         <div class="check" style="grid-column:span 2">
-          <label><input type="checkbox" id="comision"> Venta con vendedor: suma 10 % de comisión al monto a financiar</label>
+          <label><input type="checkbox" id="comision"> Venta con vendedor: suma la comisión al monto a financiar (10 %; más de 2 millones, 6 %; más de 3 millones, 5 %)</label>
         </div>
       </div>
       <div class="chips" id="chips"></div>
-      <p class="note">Cuota = monto a financiar × valor del cuotero para ese plan ÷ 1.000.000, redondeada hacia arriba a 1.000 Gs. El monto a financiar es el contado, más el 10 % si la venta es con vendedor.</p>
+      <p class="note">Cuota = monto a financiar × valor del cuotero para ese plan ÷ 1.000.000, redondeada hacia arriba a 1.000 Gs. El monto a financiar es el contado, más la comisión si la venta es con vendedor (10 %; más de 2 millones, 6 %; más de 3 millones, 5 %).</p>
     </div>
 
     <aside class="slab" aria-live="polite">
@@ -298,7 +298,7 @@ function cuotaDe(P,n){
 }
 function calc(){
   const P = S.p.reduce((a,x)=>a+(x.m||0),0);
-  const com = S.f.comision ? Math.round(P*0.10) : 0, F = P + com;
+  const com = S.f.comision ? Math.round(P*(P > 3000000 ? 0.05 : P > 2000000 ? 0.06 : 0.10)) : 0, F = P + com;
   const n = +S.f.cuotas;
   $('kc').textContent = `Cuota mensual, plan de ${n} cuotas`;
   drawSegs(); vis();
@@ -393,7 +393,7 @@ function texto(){
   const prods = S.p.filter(x=>x.d.trim()||x.m);
   sec('Productos');
   if (prods.length) prods.forEach(x=>L.push(`- ${x.d.trim()||'Producto'}: ${gs(x.m)}`)); else L.push('Sin productos cargados');
-  if (r){ sec('Plan'); L.push(`Contado: ${gs(r.P)}`); if (r.com) L.push(`Comisión vendedor (10 %): ${gs(r.com)}`); L.push(`Monto solicitado: ${gs(r.F)}`, `${r.n} cuotas de ${gs(r.c)}`); }
+  if (r){ sec('Plan'); L.push(`Contado: ${gs(r.P)}`); if (r.com) L.push(`Comisión vendedor (${Math.round(r.com/r.P*100)} %): ${gs(r.com)}`); L.push(`Monto solicitado: ${gs(r.F)}`, `${r.n} cuotas de ${gs(r.c)}`); }
   sec('Titular'); add('Nombre y apellido',v('c_nom')); add('Cédula',v('c_ci')); add('Celular',v('c_tel')); add('Estado civil',v('e_civ')); if (casado()) add('Separación de bienes',v('sep'));
   add('Comprobante de ingresos', v('ing_tipo')); docs('ci1','ci2','an','ing_tipo','ing','a_inf');
   if (conConyuge()){ sec('Cónyuge'); add('Nombre y apellido',v('y_nom')); add('Cédula',v('y_ci')); add('Celular',v('y_cel')); add('Comprobante de ingresos', v('y_ing_tipo')); docs('y1','y2','yan','y_ing_tipo','ying','ya_inf'); }
@@ -481,7 +481,7 @@ function start(d){
   for (const g of document.querySelectorAll('.seg')) S.f[g.dataset.k] ??= '';
   delete S.f.tasa; delete S.f.metodo; delete S.f.redondeo; if (S.ej) S.p=[{d:'',m:0}]; delete S.ej;
   // Desde la tienda TCC ("Comprar en cuotas"): el producto, su contado y el plan ya vienen cargados,
-  // con el 10 % del crédito (igual que las cuotas que muestra la tienda), y se envía al WhatsApp de TCC.
+  // con la comisión del crédito (igual que las cuotas que muestra la tienda), y se envía al WhatsApp de TCC.
   const u = new URLSearchParams(location.search);
   if (u.get('desde')==='tienda' && num(u.get('m'))){
     DESDE_TIENDA = true;
