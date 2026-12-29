@@ -2864,7 +2864,7 @@ function pintarTendencia() {
     if (res.length >= 12) break;
   }
   // mientras se juntan datos, se completa con lo más vendido de la tienda
-  if (res.length < 6) for (const k of KITS) { if (res.length >= 6) break; if (k.destacado && k.suelto && vendible(k) && !res.includes(k)) res.push(k); }
+  if (res.length < 6) for (const k of [...KITS].sort((a, b) => fijo(a) - fijo(b))) { if (res.length >= 6) break; if (k.destacado && vendible(k) && !res.includes(k)) res.push(k); }
   filaPop("#tendBloque", "#tendLista", res, 3);
 }
 function pintarPersonal() {
