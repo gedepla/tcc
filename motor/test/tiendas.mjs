@@ -260,9 +260,11 @@ console.log("✓ tiendas nuevas: Cellshop, Shopping China, SAX, Atlántico Shop 
   const sec = Object.fromEntries(cat.items.map((i) => [i.r, i.k]));
   assert.deepEqual(sec, { 31000: "celulares", 33485: "celulares-mas", 32000: "iphone" });
   for (const i of cat.items) assert.equal(i.precio, precioCelular(i.c, "tio"), "Asunción: sin gestión de CDE");
-  // Celulares de Asunción: costo + 10 % con piso de 100.000 de ganancia, sin IVA encima, redondeo de siempre (Gerardo, 29/12/2026)
+  // Celulares de Asunción (Gerardo, 29/12/2026): baratos + 20 %; más de 1.000.000, + 10 % con piso de 100.000; sin IVA encima
   assert.equal(precioCelular(3080000, "tio"), 3389000, "iPhone 13 Pro 256 seminuevo: 3.080.000 → 3.389.000");
-  assert.equal(precioCelular(660000, "tio"), 769000, "Hotwav X100 SE: 660.000 → piso de 100.000 → 769.000");
+  assert.equal(precioCelular(660000, "tio"), 799000, "Hotwav X100 SE (barato): 660.000 + 20 % → 799.000");
+  assert.equal(precioCelular(289000, "tio"), 349000, "Nokia 110 4G (barato): 289.000 + 20 % → 349.000");
+  assert.equal(precioCelular(900000, "tio"), 1009000, "900.000: + 20 % pasa el millón → + 10 % con piso de 100.000 → 1.009.000");
   assert.equal(precioCelular(1500000, "tio"), 1659000, "1.500.000 + 10 % → 1.659.000");
   assert.equal(precioCelular(1000000, "mega"), 1309000 + 35000, "CDE: + 30 % y la gestión escondida");
   assert.equal(precioDeVenta(1000, "celulares", "tio"), precioDeVenta(1000, "celulares"));

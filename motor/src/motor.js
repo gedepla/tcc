@@ -197,14 +197,19 @@ export function precioDeVenta(costo, categoria, proveedor) {
   return redondear(Math.max(base + fijos(), piso) * (1 + (CONFIG.iva || 0))) + gestionDe(costo, proveedor);
 }
 
-// Celulares (pedido de Gerardo, 23/12/2026; Asunción cambiado a 10 % con piso de 100.000 el 29/12/2026): costo + margen los de Asunción (CONFIG.margenCelular) y + 30 % los de
+// Celulares (pedido de Gerardo, 23/12/2026; Asunción cambiado el 29/12/2026: baratos + 20 %, el resto + 10 % con piso de 100.000): costo + margen los de Asunción (CONFIG.margenCelular) y + 30 % los de
 // Ciudad del Este (CONFIG.margenCelularCDE), sin el IVA encima ni el margen de los baratos.
 // Se mantiene el redondeo de siempre y la gestión escondida de las tiendas de CDE.
 export function precioCelular(costo, proveedor) {
   const asu = (CONFIG.tiendasAsuncion || ["tio"]).includes(proveedor);
-  const margen = asu ? CONFIG.margenCelular ?? 0.1 : CONFIG.margenCelularCDE ?? 0.3;
-  // Asunción (29/12/2026): + 10 %, con un piso de CONFIG.gananciaMinimaCelular (100.000 Gs) de ganancia.
-  const base = asu ? Math.max(costo * (1 + margen), costo + (CONFIG.gananciaMinimaCelular ?? 100000)) : costo * (1 + margen);
+  if (!asu) return redondear(costo * (1 + (CONFIG.margenCelularCDE ?? 0.3))) + gestionDe(costo, proveedor);
+  // Asunción (29/12/2026): los baratos (con + 20 % quedan en 1.000.000 o menos) van a + 20 %;
+  // los demás, + 10 % con un piso de CONFIG.gananciaMinimaCelular (100.000 Gs) de ganancia.
+  const barato = redondear(costo * (1 + (CONFIG.margenCelularBarato ?? 0.2)));
+  const tope = CONFIG.tiendas?.topeCelular || 1000000;
+  if (barato <= tope) return barato + gestionDe(costo, proveedor);
+  // Sin bajar del millón: así uno que cuesta más nunca queda más barato que uno de la lista de baratos.
+  const base = Math.max(costo * (1 + (CONFIG.margenCelular ?? 0.1)), costo + (CONFIG.gananciaMinimaCelular ?? 100000), tope + 1);
   return redondear(base) + gestionDe(costo, proveedor);
 }
 

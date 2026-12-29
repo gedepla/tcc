@@ -15,8 +15,9 @@ export const CONFIG = {
 
   // Celulares: precio = costo + este porcentaje, sin IVA encima (pedido de Gerardo, 23/12/2026).
   // Los de Asunción (Tío Iphonero) llevan 20 %; los de Ciudad del Este, 30 %.
-  margenCelular: 0.1,                // Asunción (Tío Iphonero): + 10 % sobre el costo (Gerardo, 29/12/2026: "Ponele ahí un 10%")
-  gananciaMinimaCelular: 100000,     // ...pero nunca menos de 100.000 Gs de ganancia ("menos que eso no es venta")
+  margenCelular: 0.1,                // Asunción (Tío Iphonero), celulares de más de 1.000.000: + 10 % sobre el costo (Gerardo, 29/12/2026)
+  gananciaMinimaCelular: 100000,     // ...y en esos, nunca menos de 100.000 Gs de ganancia
+  margenCelularBarato: 0.2,          // Asunción, celulares baratos (hasta 1.000.000 de venta): + 20 %, sin piso ("con los celulares baratos, un 20%")
   margenCelularCDE: 0.3,
   tiendasAsuncion: ["tio"],
 
