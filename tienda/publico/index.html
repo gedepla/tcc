@@ -3152,7 +3152,7 @@ const irA = (el) => { if (!el) return; const h = document.querySelector(".site-h
 document.addEventListener("click", (e) => {
   if (e.target.closest("#ofertasBtn")) {
     soloOfertas = !soloOfertas; $("#ofertasBtn").setAttribute("aria-pressed", soloOfertas);
-    query = ""; $("#q").value = ""; visibleLimit = PAGE_SIZE; renderGrid();
+    query = ""; $("#q").value = ""; visibleLimit = PAGE_SIZE; renderCats(); renderGrid();
     irA(soloOfertas ? $("#ofertasBar") : $("#catalogoTit"));
   } else if (e.target.closest("#verTodosBtn")) {
     soloOfertas = false; $("#ofertasBtn").setAttribute("aria-pressed", "false");
@@ -3189,7 +3189,7 @@ function renderGrid() {
   $("#empty").hidden = list.length > 0;
   { const ver = soloOfertas && !query.trim(), bar = $("#ofertasBar"); bar.hidden = !ver;
     bar.innerHTML = ver ? `<span>🏷️ Estás viendo <b>${list.length} ${list.length === 1 ? "oferta" : "ofertas"}</b></span><button type="button" id="verTodosBtn">Ver todos los productos</button>` : "";
-    if (ver) $("#catalogoTit").textContent = "Ofertas"; }
+    if (ver) { $("#catalogoTit").textContent = "Ofertas"; $("#catalogoCuenta").textContent = list.length + (list.length === 1 ? " oferta" : " ofertas"); } }
   if (!list.length && soloOfertas && !query.trim()) $("#empty").innerHTML = `Hoy no hay ofertas marcadas por las tiendas. <button type="button" class="link-karrito" data-cat="todos">Ver todos los productos</button>`;
   if (!list.length && query.trim()) {
     if (listaDe("todos", query).length) $("#empty").innerHTML = `No hay “${esc(query.trim())}” en esta categoría. <button type="button" class="link-karrito" data-cat="todos">Ver en todas</button>`;
