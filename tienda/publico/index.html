@@ -1896,6 +1896,13 @@ body.tcc-modal-open { overflow: hidden; }
 .pop-cat { font-size: 10.5px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .03em; }
 .pop-nom { margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
 .pop-precio { font: 800 17px "Plus Jakarta Sans", Inter, sans-serif; color: var(--navy); margin-top: auto; }
+.pop-item .cuotas { display: block; margin: 2px 0 4px; font-family: Inter, sans-serif; }
+.pop-item .cuotas .c12 { display: block; font-size: 13px; line-height: 1.25; font-weight: 500; color: #047857; } .pop-item .cuotas .c12 b { font-weight: 800; }
+.pop-item .cuotas .c6 { display: block; font-size: 11.5px; line-height: 1.25; color: var(--muted); }
+@media (max-width: 640px) { .pop-item .cuotas .c12 { font-size: 11px; } .pop-item .cuotas .c6 { font-size: 10px; } }
+/* En tendencia: una sola fila que avanza sola y se puede deslizar */
+#tendLista { grid-auto-flow: column !important; grid-template-columns: none !important; grid-auto-columns: calc((100% - 50px) / 6) !important; overflow-x: auto !important; scroll-behavior: smooth; }
+@media (max-width: 899px) { #tendLista { grid-auto-columns: calc((100% - 20px) / 3) !important; } }
 .pop-add { display: block; width: 100%; margin-top: 6px; height: 36px; border: 0; border-radius: 10px; background: var(--yellow); color: var(--navy); font: 800 13px Inter, sans-serif; cursor: pointer; }
 @media (max-width: 640px) { .pop-add { height: 28px; font-size: 10.5px; border-radius: 8px; margin-top: 4px; } }
 .pop-pedir { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--wa); color: #fff; text-decoration: none; border-radius: 10px; height: 38px; font-weight: 800; font-size: 13.5px; }
@@ -2769,7 +2776,8 @@ const esTI = (id) => { const n = Number(id); return n >= 1e7 && n < 2e7; };
 // Productos que están en Asunción (tiendas de Asunción por su dígito; hoy: 1 = Tío Iphonero): el código termina en "-ASU"
 const DIGITOS_ASU = [1];
 const esASU = (id) => { const n = Number(id); return n >= 1e7 && DIGITOS_ASU.includes(Math.floor(n / 1e7)); };
-const numero = (id) => (esTI(id) ? "TI · " : "") + "N° " + id + (esASU(id) ? "-ASU" : "");
+// El cliente nunca ve de qué tienda sale un producto (Gerardo, 29 dic): solo el número. El origen queda en el panel privado.
+const numero = (id) => "N° " + id;
 // En el buscador, la palabra "ASU" (o "Asunción") filtra lo que está en Asunción
 const PALABRA_ASU = /(^|[\s-])(asu|asuncion)(?=\s|$)/, PALABRAS_ASU = new RegExp(PALABRA_ASU.source, "g");
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -2890,6 +2898,14 @@ function pintarTendencia() {
   if (res.length < 6) for (const k of [...KITS].sort((a, b) => fijo(a) - fijo(b))) { if (res.length >= 6) break; if (k.destacado && vendible(k) && !res.includes(k)) res.push(k); }
   filaPop("#tendBloque", "#tendLista", res, 3);
 }
+let tendPausa = 0;
+setInterval(() => {
+  const l = $("#tendLista"); if (!l || $("#tendBloque").hidden || document.hidden || Date.now() < tendPausa || sinMovimiento) return;
+  const r = l.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+  const paso = (l.firstElementChild?.getBoundingClientRect().width || 150) + 10;
+  if (l.scrollLeft + l.clientWidth >= l.scrollWidth - 5) l.scrollTo({ left: 0 }); else l.scrollBy({ left: paso });
+}, 3000);
+["pointerdown", "touchstart", "wheel", "mouseenter", "focusin"].forEach((ev) => $("#tendLista")?.addEventListener(ev, () => { tendPausa = Date.now() + 8000; }, { passive: true }));
 function pintarPersonal() {
   if (!KITS.length) return;
   const vistos = MIO.v.map((id) => byId[id]).filter(vendible);
@@ -4171,7 +4187,7 @@ function popTarjeta(k) {
   return `<article class="pop-item" data-id="${k.id}">
     <button type="button" class="pop-foto" data-tcc-detail="${k.id}" aria-label="Ver ${esc(k.name)}"><img src="${esc(k.fotos[0])}" alt="" referrerpolicy="no-referrer" onerror="this.closest('.pop-item').remove()"></button>
     <div class="pop-txt"><span class="pop-cat">${esc(CATS[k.cat]?.[1] || (k.suelto ? "Producto" : "Kit"))}</span>
-    <h3 class="pop-nom">${esc(k.name)}</h3><span class="pop-precio">${fmt(k.price)}</span>
+    <h3 class="pop-nom">${esc(k.name)}</h3><span class="pop-precio">${fmt(k.price)}</span>${cuotasCard(k)}
     <a class="pop-pedir" data-pedir="${k.id}" href="${waUno(k)}" target="_blank" rel="noopener">${WA_ICO} Pedir ya</a>
     <button type="button" class="pop-add" data-add="${k.id}">${cart[k.id] ? "✓ En tu carrito" : "Agregar a mi carrito"}</button></div></article>`;
 }

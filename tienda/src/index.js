@@ -12,7 +12,7 @@ const gs = (n) => Number(n).toLocaleString("es-PY") + " Gs";
 // Fotos que pasan por el motor; las de plantilla de Tío Iphonero (logo abajo) se recortan (?r=0.76)
 // Productos de Tío Iphonero (N° 1xxxxxxx): llevan "TI" adelante del número
 // Productos que están en Asunción (dígito 1 = Tío Iphonero): el código termina en "-ASU"
-const numero = (id) => { const n = Number(id); return (n >= 1e7 && n < 2e7 ? "TI · " : "") + "N° " + id + (n >= 1e7 && [1].includes(Math.floor(n / 1e7)) ? "-ASU" : ""); };
+const numero = (id) => "N° " + id;   // el cliente no ve de qué tienda sale (el origen queda en el panel)
 const FOTO_PLANTILLA = /tioiphonero\.com\.py\/.*\/(semi)?nuevo-v\d+-[^/]*$/i;
 const fotoMotor = (f) => `${MOTOR}/foto?${FOTO_PLANTILLA.test(f) ? "r=0.76&" : ""}u=${encodeURIComponent(f)}`;
 
