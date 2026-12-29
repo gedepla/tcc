@@ -35,6 +35,7 @@ import { rutasGestor, crearPedido } from "./gestor.js";
 import { rutasCharla } from "./charla.js";
 import { dondeComprar } from "./donde.js";
 import { descripcionCelular, esCelular } from "./desccelulares.js";
+import { pasoCerebro, paginaCerebro } from "./cerebro.js";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=300" };
 const gs = (n) => (n == null ? "–" : n.toLocaleString("es-PY") + " Gs");
@@ -255,6 +256,21 @@ export default {
       const ejemplos = ultimas.map((c) => KITS.find((k) => k.items.length === 1 && k.items[0][0] === c)?.id).filter(Boolean);
       return Response.json({ ...r, ejemplos }, { headers: { ...CORS, "Cache-Control": "no-store" } });
     }
+    // Cerebro de precios: página completa con la clave; resumen sin costos para todos
+    if (url.pathname === "/cerebro") {
+      if (!env.CLAVE || url.searchParams.get("clave") !== env.CLAVE) return new Response("Clave incorrecta", { status: 401 });
+      if (url.searchParams.get("correr")) await pasoCerebro(env, async () => (await leerCatalogoTiendas(env, Date.now(), false)).items || []);
+      return new Response(await paginaCerebro(env), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+    }
+    if (url.pathname === "/cerebro-estado") {
+      const { actualizado, decisiones = {} } = JSON.parse((await env.CATALOGO.get("cerebro.json")) || "{}");
+      const est = JSON.parse((await env.CATALOGO.get("cerebro:estado")) || "{}");
+      const ds = Object.entries(decisiones).filter(([, d]) => d.ref);
+      return Response.json({ actualizado, revisados: Object.keys(decisiones).length, conReferencia: ds.length,
+        bristol: { leidos: Object.keys(est.bristol || {}).length, total: (est.bristolUrls || []).length }, inverfin: (est.inverfin || []).length, errores: est.errores || [],
+        cambios: ds.filter(([, d]) => d.accion !== "dejar").map(([id, d]) => ({ id, n: d.n, accion: d.accion, formula: d.guia, precio: d.precio, competencia: d.ref })) },
+        { headers: { "Cache-Control": "no-store" } });
+    }
     if (url.pathname === "/tiendas-estado") return Response.json(await estadoAnonimo(env), { headers: { "Cache-Control": "no-store" } });
     if (url.pathname === "/tiendas") {
       if (!env.CLAVE || url.searchParams.get("clave") !== env.CLAVE) return new Response("Clave incorrecta", { status: 401 });
@@ -318,8 +334,14 @@ export default {
     // "*/6 * * * *": el motor (tienda de siempre). La otra corrida (minutos 3, 9, 15…): las tiendas nuevas,
     // y en el minuto 3 además la sección +18. Van separadas porque cada corrida tiene un límite de consultas.
     const T = CONFIG.tiendas || {};
-    if (event.cron === "*/6 * * * *") { ctx.waitUntil(actualizar(env)); return; }
     const minuto = new Date(event.scheduledTime || Date.now()).getUTCMinutes();
+    // Minuto 0 de cada hora: el cerebro de precios (compara con Bristol e Inverfin) en lugar de esa tanda del motor
+    if (event.cron === "*/6 * * * *" && minuto === 0) {
+      ctx.waitUntil(pasoCerebro(env, async () => (await leerCatalogoTiendas(env, Date.now(), false)).items || [])
+        .then((r) => console.log("cerebro", JSON.stringify(r))).catch((e) => console.log("cerebro", String(e))));
+      return;
+    }
+    if (event.cron === "*/6 * * * *") { ctx.waitUntil(actualizar(env)); return; }
     // Minutos 9, 21, 33 y 45: además, una tanda de descripciones en portugués pasa al español (IA gratis de Cloudflare)
     const traducir = [9, 21, 33, 45].includes(minuto);
     ctx.waitUntil(Promise.allSettled(minuto === 3 ? [actualizarAdultos(env)] : [])

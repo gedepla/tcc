@@ -15,6 +15,7 @@
 //  - El cliente nunca ve el nombre de la tienda: el código es un número de 8 cifras.
 import { CONFIG } from "./config.js";
 import { precioDeVenta, precioCelular, redondear, gestionDe } from "./motor.js";
+import { aplicarCerebro } from "./cerebro.js";
 
 const UA = "Mozilla/5.0 (compatible; TuCentroDeCompras-precios/1.0)";
 
@@ -421,12 +422,14 @@ export async function estadoAnonimo(env, ahora = Date.now()) {
 
 // Catálogo de las tiendas nuevas para la web, armado desde lo guardado. Se recuerda mientras no cambie.
 let memo = { crudo: null, catalogo: null };
-export async function leerCatalogoTiendas(env, ahora = Date.now()) {
+export async function leerCatalogoTiendas(env, ahora = Date.now(), conCerebro = true) {
   const crudo = (await env.CATALOGO.get("tiendas")) || "{}";
+  if (!conCerebro) return catalogoTiendas(JSON.parse(crudo).paginas || {}, ahora);
+  const cerebro = (await env.CATALOGO.get("cerebro.json")) || "{}";
   // Mismo dato y menos de 10 minutos: se reusa (las páginas vencen a las 6 horas, el margen sobra).
-  if (memo.crudo === crudo && ahora - memo.ahora < 10 * 60e3) return memo.catalogo;
-  const catalogo = catalogoTiendas(JSON.parse(crudo).paginas || {}, ahora);
-  memo = { crudo, catalogo, ahora };
+  if (memo.crudo === crudo && memo.cerebro === cerebro && ahora - memo.ahora < 10 * 60e3) return memo.catalogo;
+  const catalogo = catalogoTiendas(JSON.parse(crudo).paginas || {}, ahora, JSON.parse(cerebro).decisiones || null);
+  memo = { crudo, cerebro, catalogo, ahora };
   return catalogo;
 }
 
@@ -439,7 +442,7 @@ export function seccionCelular(it, precio) {
 }
 
 // Junta lo vigente (leído en las últimas 6 horas), sin repetir, con el precio de venta.
-export function catalogoTiendas(paginas, ahora = Date.now()) {
+export function catalogoTiendas(paginas, ahora = Date.now(), cerebro = null) {
   const porId = new Map();
   const resumen = Object.fromEntries(Object.keys(TIENDAS_NUEVAS).filter((t) => !TIENDAS_NUEVAS[t].apagada).map((t) => [t, { productos: 0, paginasAlDia: 0, paginasViejas: 0, errores: 0 }]));
   for (const [k, p] of Object.entries(paginas)) {
@@ -455,7 +458,11 @@ export function catalogoTiendas(paginas, ahora = Date.now()) {
     if (elegidoDe(it.t, it.r)) { const precio = precioElegidoValido(it); return precio ? { ...it, precio, antes: conAntes(precio, (c) => precioElegido(c, it.t)) } : null; }
     const esCel = ["celulares", "iphone", "celulares-mas"].includes(it.k);
     const f = (c) => esCel ? precioCelular(c, it.t) : precioDeVenta(c, it.k, it.t);
-    const precio = f(it.c); return { ...it, k: seccionCelular(it, precio), precio, antes: conAntes(precio, f) };
+    const formula = f(it.c);
+    // Cerebro de precios (cerebro.js): con la competencia al lado, baja, sube o saca el celular
+    const c = esCel ? aplicarCerebro(it, formula, cerebro) : { precio: formula };
+    if (c.sacar) return null;
+    const precio = c.precio; return { ...it, k: seccionCelular(it, precio), precio, antes: conAntes(precio, f) };
   }).filter(Boolean).sort((a, b) => a.id - b.id);
   for (const it of items) resumen[it.t].productos++;
   return { actualizado: new Date(ahora).toISOString(), items, resumen };
