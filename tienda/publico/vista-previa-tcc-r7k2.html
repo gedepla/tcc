@@ -2566,7 +2566,7 @@ const CATS = {
 // Departamentos: las categorías juntas en pocos grupos, como en las tiendas grandes
 const ICO = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const GRUPOS = [
-  ["celulares", "Celulares", ["celulares", "iphone", "celulares-mas"], ICO('<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>')],
+  ["celulares", "Celulares", ["celulares", "celulares-mas", "iphone"], ICO('<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>')],
   ["perfumes", "Perfumes", ["perfumes"], ICO('<path d="M9 3h6v3H9zM10 6v2M14 6v2"/><rect x="5" y="8" width="14" height="13" rx="3"/>')],
   ["belleza", "Belleza y cuidado", ["piel", "cabello", "gym"], ICO('<path d="M10 2h4v4h-4zM8 6h8l1 3v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9z"/>')],
   ["electro", "Electrodomésticos y hogar", ["electro", "hogar"], ICO('<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 9h14M8 5v1M8 12v3"/>')],
@@ -2941,7 +2941,7 @@ function fotoDeGrupo(cs, g) {
 }
 let deptosFotos = {};
 // Celulares no va como un solo botón: van sus 3 secciones, cada una con su botón (como siempre tuvo TCC)
-const SECC_CEL = ["celulares", "iphone", "celulares-mas"];
+const SECC_CEL = ["celulares", "celulares-mas", "iphone"];
 function entradasDeptos() {
   const visibles = GRUPOS.filter(([g, , cs]) => g !== "bebidas" && cs.some((c) => KITS.some((k) => k.cat === c)));
   const res = [];
