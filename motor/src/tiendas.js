@@ -14,7 +14,7 @@
 //  - Si un producto deja de aparecer en su tienda, a las 6 horas sale solo de la web.
 //  - El cliente nunca ve el nombre de la tienda: el código es un número de 8 cifras.
 import { CONFIG } from "./config.js";
-import { precioDeVenta, precioCelular } from "./motor.js";
+import { precioDeVenta, precioCelular, redondear, gestionDe } from "./motor.js";
 
 const UA = "Mozilla/5.0 (compatible; TuCentroDeCompras-precios/1.0)";
 
@@ -44,6 +44,8 @@ const AT = (cat, ruta, paginas) => ({ tienda: "atlantico", cat, paginas, url: (n
 const MG = (cat, ruta, paginas) => ({ tienda: "mega", cat, paginas, url: (n) => `https://megaeletronicos.com/producto/categoria/${ruta}${n > 1 ? "?page=" + n : ""}` });
 // Tío Iphonero: la categoría "celulares" incluye todas las marcas (iPhones nuevos y seminuevos también)
 const TI = (cat, ruta, paginas) => ({ tienda: "tio", cat, paginas, url: (n) => `https://tioiphonero.com.py/wp-json/wc/store/v1/products?category=${ruta}&per_page=100&page=${n}` });
+// Shopping China: búsqueda por modelo (para los productos elegidos uno por uno)
+const SQ = (cat, consulta, paginas) => ({ tienda: "shopping", cat, paginas, url: (n) => `https://www.shoppingchina.com.py/site/search?query=${encodeURIComponent(consulta)}${n > 1 ? "&page=" + n : ""}` });
 const EL = (cat, menu, paginas) => ({ tienda: "elegancia", cat, paginas, url: (n) => `https://www.eleganciacompany.com/productos?menu_id=${menu}${n > 1 ? "&page=" + n : ""}` });
 
 export const DEFINIDOS = {
@@ -76,7 +78,37 @@ export const DEFINIDOS = {
   // Celulares: todos. Al armar el catálogo se reparten en tres secciones (ver seccionCelular)
   "mega|celulares": MG("celular", "celular/110101", 17),
   "tio|celulares": TI("celular-todo", "celulares", 3),
+  // Elegidos uno por uno (ver ELEGIDOS): se busca cada modelo en su tienda.
+  "shopping|elegido-tv-audisat-32": SQ("elegido", "AD-32Q", 1),
+  "shopping|elegido-tv-hye-32": SQ("elegido", "HYE32ATHW", 1),
+  "shopping|elegido-tv-ecopower-55": SQ("elegido", "Ep-Tv55", 1),
+  "shopping|elegido-freidora-coby-8l": SQ("elegido", "CY-AIRF-8LDH", 1),
 };
+
+// ---------- Productos elegidos uno por uno (pedido de Gerardo, 29/12/2026) ----------
+// Televisores y electrodomésticos que la tienda no lee enteros (son grandes) pero que convienen:
+// se publican a costo + 20 % + gestión, solo si el precio queda por debajo de la referencia de
+// Bristol, Tupi o Inverfin ("tope", precio contado leído el 29/12/2026) y la venta deja 100.000 Gs
+// o más (CONFIG.elegidos). Si el costo sube y deja de cumplir, el producto sale solo de la web.
+export const ELEGIDOS = {
+  "shopping:1051792": { k: "tv", tope: 869000 },        // TV Smart Audisat AD-32Q 32" — Bristol: Tokyo 32" 869.000
+  "shopping:1103780": { k: "tv", tope: 869000 },        // Smart TV HYE HYE32ATHW 32" — Bristol: Tokyo 32" 869.000
+  "shopping:808660": { k: "tv", tope: 2380000 },        // Ecopower EP-TV55 55" — Tupi: Jam 55" 4K 2.380.000
+  "shopping:1015665": { k: "electro", tope: 749000 },   // Freidora Coby 8 L negra — Inverfin: Fama 8 L 749.000
+};
+const elegidoDe = (t, ref) => ELEGIDOS[t + ":" + ref] || null;
+export function precioElegido(costo, tienda) {
+  const E = CONFIG.elegidos || {};
+  return redondear(costo * (1 + (E.margen ?? 0.2))) + gestionDe(costo, tienda);
+}
+// null = no se publica (más caro que la referencia o deja menos de la ganancia mínima)
+export function precioElegidoValido(it) {
+  const e = elegidoDe(it.t, it.r); if (!e) return null;
+  const precio = precioElegido(it.c, it.t);
+  if (!(precio < e.tope)) return null;
+  if (precio - it.c < ((CONFIG.elegidos || {}).gananciaMinima ?? 100000)) return null;
+  return precio;
+}
 
 // ---------- Filtros ----------
 // Perfumes: solo marcas de diseñador o de nicho (alta gama), nunca marcas árabes.
@@ -318,7 +350,7 @@ export async function leerListado(fetchFn, clave, n) {
   for (const p of crudos) {
     const num = Number(p.ref);
     if (!p.ref || !/^\d+$/.test(p.ref) || num >= 1e7) continue;
-    const cat = clasificar(p.nombre, L.cat);
+    const cat = L.cat === "elegido" ? elegidoDe(L.tienda, p.ref)?.k || null : clasificar(p.nombre, L.cat);
     if (!cat || !p.stock || !(p.costo >= (CONFIG.precioMinimoProducto || 0))) continue;
     items.push({ id: T.digito * 1e7 + num, t: L.tienda, r: p.ref, n: p.nombre.slice(0, 140), k: cat, c: p.costo, f: p.foto, u: p.url });
   }
@@ -413,7 +445,10 @@ export function catalogoTiendas(paginas, ahora = Date.now()) {
     r.paginasAlDia++;
     for (const it of p.items || []) { const ya = porId.get(it.id); if (!ya || ya.ts < p.ts) porId.set(it.id, { ...it, ts: p.ts }); }
   }
-  const items = [...porId.values()].map((it) => { const precio = ["celulares", "iphone", "celulares-mas"].includes(it.k) ? precioCelular(it.c, it.t) : precioDeVenta(it.c, it.k, it.t); return { ...it, k: seccionCelular(it, precio), precio }; }).sort((a, b) => a.id - b.id);
+  const items = [...porId.values()].map((it) => {
+    if (elegidoDe(it.t, it.r)) { const precio = precioElegidoValido(it); return precio ? { ...it, precio } : null; }
+    const precio = ["celulares", "iphone", "celulares-mas"].includes(it.k) ? precioCelular(it.c, it.t) : precioDeVenta(it.c, it.k, it.t); return { ...it, k: seccionCelular(it, precio), precio };
+  }).filter(Boolean).sort((a, b) => a.id - b.id);
   for (const it of items) resumen[it.t].productos++;
   return { actualizado: new Date(ahora).toISOString(), items, resumen };
 }
