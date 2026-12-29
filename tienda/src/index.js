@@ -114,7 +114,7 @@ function paginaProducto(k, url, desc) {
   const wa = "https://wa.me/595992500100?text=" + encodeURIComponent(msg);
   // Compra mínima de la tienda (150.000 Gs): si el producto solo no llega, "Lo quiero" lo suma al pedido en la tienda
   // para que agregue otros, igual que el "Pedir ya" de la portada.
-  const minimo = Math.max(MINIMO_PEDIDO, Number(k.minimo) || 0), chico = Number(k.precio) < minimo;
+  const minimo = 0, chico = false;   // sin compra mínima (29 dic): "Lo quiero" siempre abre WhatsApp
   const destino = chico ? `/?add=${encodeURIComponent(id)}${origen ? "&r=" + encodeURIComponent(origen) : ""}` : wa;
   const abre = chico ? "" : ' target="_blank" rel="noopener"';
   const nota = chico
@@ -183,7 +183,6 @@ ${mas18 ? `<div class="edad" id="edad" role="dialog" aria-modal="true" aria-labe
     <div class="precio">${gs(k.precio)}<small>IVA incluido · delivery aparte</small></div>
     <a class="quiero" id="quiero" href="${esc(destino)}"${abre}>${WA} Lo quiero</a>
     <p class="nota">${esc(nota)}</p>
-    <p class="minimo"><b>🛒 Compra mínima: ${gs(minimo)}</b> por pedido.</p>
     <ul class="confia"><li>${usado ? "✓ <b>Seminuevo</b>: usado, revisado y funcionando" : "✓ <b>Original</b>, entregado sellado"}</li><li>🚚 Envíos a <b>todo el Paraguay</b> · delivery aparte</li><li>🏦 Pagás por <b>transferencia</b>, con factura si la pedís</li></ul>
     ${incluye}${texto}
   </section>

@@ -2217,11 +2217,6 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
 .ofertas-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #fef2f2; border: 1px solid #fecaca; font: 500 14px Inter, sans-serif; color: #7f1d1d; }
 .ofertas-bar[hidden] { display: none; }
 .ofertas-bar button { padding: 9px 14px; border-radius: 10px; border: 0; background: var(--navy, #0f2747); color: #fff; font: 800 14px Inter, sans-serif; cursor: pointer; }
-.min-nota { display: block; margin: 2px 0 6px; font-size: 12px; line-height: 1.3; color: #9a5b00; font-weight: 600; }
-#minAviso { text-align: left !important; display: block !important; background: #fff4d6 !important; color: #7a4b00 !important; border: 2px solid #f5b301 !important; border-radius: 10px !important; padding: 10px 12px !important; font-size: 13.5px !important; line-height: 1.4 !important; }
-#minAviso b { color: inherit !important; font-size: 14px !important; }
-#minAviso.ok { background: #ecfdf3 !important; border-color: #16a34a !important; color: #14532d !important; }
-#minAviso .min-llevar { display: block; width: 100%; margin-top: 8px; padding: 10px 12px; border: 0; border-radius: 10px; background: #f5b301; color: #1f1300; font-weight: 800; font-size: 14px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -2301,7 +2296,7 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
     </nav>
   </div>
 </aside>
-<div class="aviso-minimo" role="note"><b>Compra mínima Gs. 150.000</b><span>· Envíos a todo el Paraguay · Productos originales</span></div>
+<div class="aviso-minimo" role="note"><b>Envíos a todo el Paraguay</b><span>· Productos originales</span></div>
 <section class="deptos" id="deptos" aria-label="Categorías">
   <div class="wrap"><div class="deptos-lista" id="deptosLista"></div></div>
 </section>
@@ -2454,7 +2449,6 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
     <button id="closeCart" class="x" type="button" aria-label="Cerrar">×</button>
   </div>
   <div class="dbody">
-    <div id="minAviso" class="aviso-minimo chico"><b>🛒 Compra mínima: Gs. 150.000.</b> El envío se paga aparte, al recibir.</div>
     <div id="lines" class="lines"></div>
     <div id="sum" class="sum"></div>
     <div id="pagoModo" class="pago-modo" hidden></div>
@@ -3129,12 +3123,14 @@ function combinaCon(ids, n = 4) {
   const palabras = (k) => normal(k.name).split(/[^a-z0-9ñ]+/).filter((w) => w.length > 3 && !NO_MARCA.has(w) && !/^\d+$/.test(w));
   const pal = new Set(base.flatMap(palabras));
   const prom = base.reduce((s, k) => s + k.price, 0) / base.length;
-  const tipo = (k) => normal(k.name).split(/\s+/)[0];   // "pila", "perfume", "auriculares"…: no recomendar más de lo mismo
-  const mismos = new Set(base.map(tipo));
-  return KITS.filter((k) => k.suelto && !ids.includes(String(k.id)) && cats.has(k.cat) && !mismos.has(tipo(k)))
+  // Tienda de origen por el número (Mega, Shopping China, Tío Iphonero…); el cliente no la ve.
+  const tiendaDe = (k) => Number(k.id) >= 1e7 ? Math.floor(Number(k.id) / 1e7) : 0;
+  const tiendas = new Set(base.map(tiendaDe));
+  return KITS.filter((k) => k.suelto && !ids.includes(String(k.id)) && cats.has(k.cat))
     .map((k) => {
-      let p = palabras(k).some((w) => pal.has(w)) ? 3 : 0;          // misma marca o línea (ej. Yara perfume + Yara body splash)
-      p += base.some((b) => b.cat === k.cat) ? 1 : 1.5;              // complemento de otra categoría suma un poco más
+      let p = palabras(k).some((w) => pal.has(w)) ? 2 : 0;          // misma marca o línea (ej. Yara perfume + Yara body splash)
+      if (tiendas.has(tiendaDe(k))) p += 4;                          // misma tienda: va todo en un solo envío
+      if (base.some((b) => b.cat === k.cat)) p += 1.5;               // mismo rubro (ej. otro perfume)
       p -= Math.min(Math.abs(k.price - prom) / Math.max(prom, 1), 1.5); // precio parecido
       if (k.destacado) p += 0.5;
       return [p, k];
@@ -3183,7 +3179,7 @@ function renderGrid() {
       <div class="body">
         ${k.suelto ? (/seminuevo/i.test(k.name) ? `<span class="etiq">Seminuevo</span>` : "") : `<span class="etiq kit">${esRegalo(k) ? "Kit de regalo" : "Kit"}${k.items.length > 1 ? " · " + k.items.length + " productos" : ""}</span>`}
         <h3><button type="button" class="card-tit" data-tcc-detail="${k.id}">${esc(k.name)}</button></h3>
-        ${enOferta(k) ? `<s class="antes">${fmt(k.antes)}</s>` : ""}<span class="price">${fmt(k.price)}</span>${cuotasCard(k)}${k.price < Math.max(150000, k.minimo || 0) ? `<span class="min-nota">Compra mínima 150.000: sumá otro producto</span>` : ""}
+        ${enOferta(k) ? `<s class="antes">${fmt(k.antes)}</s>` : ""}<span class="price">${fmt(k.price)}</span>${cuotasCard(k)}
         <div class="buy-actions">
           <a class="pedir" data-pedir="${k.id}" href="${waUno(k)}" target="_blank" rel="noopener">${WA_ICO} Pedir ya</a>
           <button class="add add-txt" type="button" data-add="${k.id}">${en ? `✓ En tu carrito (${en})` : `${CARRO_ICO} Agregar a mi carrito`}</button>
@@ -3496,29 +3492,15 @@ function message() {
 }
 // Lo único obligatorio es tener algo en el pedido: ubicación, ciudad y barrio son opcionales.
 // Compra mínima de todo pedido (el envío y la gestión no convienen por menos).
-const MINIMO = 150000;
-const minimoPedido = () => lineas().length ? Math.max(MINIMO, ...lineas().map((id) => byId[id].minimo || 0)) : 0;
+// Sin compra mínima (Gerardo, 29 dic): nada frena la compra; se sugiere sumar productos del mismo rubro y la misma tienda.
+const MINIMO = 0;
+const minimoPedido = () => 0;
 function falta() {
   if (!lineas().length) return "Tu carrito está vacío: agregá al menos un producto.";
   const min = minimoPedido();
   if (min && subtotal() < min) return `La compra mínima es de ${fmt(min)}: sumá ${fmt(min - subtotal())} más en productos para completar tu pedido.`;
   return "";
 }
-// Aviso de compra mínima arriba del carrito: cuánto falta y, con un solo producto, cuántos llevar para llegar
-function pintarAvisoMin(ids) {
-  const el = $("#minAviso"), min = minimoPedido(), sub = subtotal(), envio = "El envío se paga aparte, al recibir.";
-  el.classList.toggle("ok", !!ids.length && sub >= min);
-  if (!ids.length) { el.innerHTML = `<b>🛒 Compra mínima: Gs. 150.000.</b> ${envio}`; return; }
-  if (sub >= min) { el.innerHTML = `<b>✓ Llegaste a la compra mínima.</b> ${envio}`; return; }
-  const k = ids.length === 1 ? byId[ids[0]] : null, n = k ? Math.ceil(min / k.price) : 0;
-  el.innerHTML = `<b>🛒 Te faltan ${fmt(min - sub)} para la compra mínima de ${fmt(min)}.</b> Sumá otro producto o llevá más unidades. ${envio}` +
-    (k && n > cart[k.id] ? `<button type="button" class="min-llevar" data-llevar="${k.id}" data-n="${n}">Llevar ${n} unidades (${fmt(n * k.price)})</button>` : "");
-}
-document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-llevar]"); if (!b) return;
-  const id = b.dataset.llevar, n = Number(b.dataset.n) || 1; if (!byId[id]) return;
-  cart[id] = n; save(); renderCart(); renderGrid(); toast("Listo: " + n + " unidades en tu carrito");
-});
 function renderCart() {
   const ids = lineas(), n = ids.reduce((s, id) => s + cart[id], 0);
   $("#count").textContent = n;
@@ -3535,7 +3517,6 @@ function renderCart() {
     <div class="tot"><span>Total productos (con IVA)</span><span>${fmt(subtotal())}</span></div>${minimoPedido() > subtotal() ? `
     <div style="color:#b45309;font-weight:700"><span>Compra mínima ${fmt(minimoPedido())}: te faltan ${fmt(minimoPedido() - subtotal())}</span></div>` : ""}` : "";
   $("#sum").hidden = !ids.length;
-  pintarAvisoMin(ids);
   pintarPago();
   $("#combina").innerHTML = ids.length ? bloqueCombina(ids, ids.length > 1 ? "Completá tu kit: combina con lo que elegiste" : "Armá tu kit: combina con lo que elegiste") : "";
   $("#combina").hidden = !ids.length;
@@ -3603,16 +3584,6 @@ $("#gpsBtn").onclick = () => {
     msg.textContent = err.code === 1 ? "No diste permiso. Tocá el candado de arriba, activá “Ubicación” y probá de nuevo." : "No pudimos obtener tu ubicación. Activá el GPS y probá de nuevo.";
   }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
 };
-// "Pedir ya" de un producto que no llega solo a la compra mínima: va al pedido para sumar más.
-document.addEventListener("click", (e) => {
-  const a = e.target.closest("a[data-pedir]"); if (!a) return;
-  const k = byId[a.dataset.pedir]; if (!k || k.price >= Math.max(MINIMO, k.minimo || 0)) return;
-  e.preventDefault();
-  if (!cart[k.id]) agregar(k.id);
-  if (activeKit) closeDetail();
-  openCart(true);
-  const f = falta(); if (f) mostrarError(f);
-}, true);
 $("#send").addEventListener("click", (e) => {
   const f = falta(); if (f) { e.preventDefault(); mostrarError(f); return; }
   cart = {}; save(); setTimeout(() => { renderCart(); renderGrid(); }, 500);
