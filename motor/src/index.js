@@ -263,11 +263,20 @@ export default {
       return new Response(await paginaCerebro(env), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
     }
     if (url.pathname === "/cerebro-estado") {
+      // ?correr=1 hace una pasada ya (como mucho una cada 10 minutos, para no cargar a nadie)
+      if (url.searchParams.get("correr")) {
+        const ult = Number(await env.CATALOGO.get("cerebro:ultimaManual")) || 0;
+        if (Date.now() - ult > 10 * 60e3) {
+          await env.CATALOGO.put("cerebro:ultimaManual", String(Date.now()));
+          await pasoCerebro(env, async () => (await leerCatalogoTiendas(env, Date.now(), false)).items || []);
+        }
+      }
       const { actualizado, decisiones = {} } = JSON.parse((await env.CATALOGO.get("cerebro.json")) || "{}");
       const est = JSON.parse((await env.CATALOGO.get("cerebro:estado")) || "{}");
       const ds = Object.entries(decisiones).filter(([, d]) => d.ref);
       return Response.json({ actualizado, revisados: Object.keys(decisiones).length, conReferencia: ds.length,
-        bristol: { leidos: Object.keys(est.bristol || {}).length, total: (est.bristolUrls || []).length }, inverfin: (est.inverfin || []).length, errores: est.errores || [],
+        bristol: { leidos: Object.keys(est.bristol || {}).length, total: (est.bristolUrls || []).length, conPrecio: Object.values(est.bristol || {}).filter((r) => r.precio > 0).length,
+          muestra: Object.values(est.bristol || {}).slice(0, 6).map((r) => ({ n: r.n, k: r.k, precio: r.precio, hay: r.hay })) }, inverfin: (est.inverfin || []).length, errores: est.errores || [],
         cambios: ds.filter(([, d]) => d.accion !== "dejar").map(([id, d]) => ({ id, n: d.n, accion: d.accion, formula: d.guia, precio: d.precio, competencia: d.ref })),
         oportunidades: Object.entries(decisiones).filter(([, d]) => d.oportunidad).map(([id, d]) => ({ id, n: d.n, precio: d.precio, competencia: d.ref || null })) },
         { headers: { "Cache-Control": "no-store" } });

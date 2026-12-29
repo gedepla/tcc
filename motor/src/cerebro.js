@@ -47,6 +47,7 @@ export function claveDe(nombre) {
 }
 
 // ---------- Lectura de la competencia ----------
+const PEDIDO = { headers: { "User-Agent": "Mozilla/5.0 (compatible; TCC-precios/1.0; +https://tucentrodecompras.gedepla.workers.dev)", "Accept-Language": "es-PY,es;q=0.9" } };
 const num = (s) => Math.round(parseFloat(String(s).replace(/[^\d.]/g, ""))) || 0;
 const gsTexto = (s) => Number(String(s).replace(/\D/g, "")) || 0;
 
@@ -54,7 +55,7 @@ const gsTexto = (s) => Number(String(s).replace(/\D/g, "")) || 0;
 async function leerInverfin(fetcher, paginas) {
   const out = [];
   for (let n = 1; n <= paginas; n++) {
-    const r = await fetcher(`https://inverfin.com.py/products.json?limit=250&page=${n}`, { headers: { Accept: "application/json" } });
+    const r = await fetcher(`https://inverfin.com.py/products.json?limit=250&page=${n}`, { headers: { ...PEDIDO.headers, Accept: "application/json" } });
     if (!r.ok) throw new Error("Inverfin " + r.status);
     const { products = [] } = await r.json();
     if (!products.length) break;
@@ -72,7 +73,7 @@ async function leerInverfin(fetcher, paginas) {
 
 // Bristol: el sitemap de artículos (permitido) y cada página de producto (permitida); nada con "?" (su robots.txt lo prohíbe)
 async function urlsBristol(fetcher) {
-  const r = await fetcher("https://www.bristol.com.py/sitemap/catalogo-articulos.xml");
+  const r = await fetcher("https://www.bristol.com.py/sitemap/catalogo-articulos.xml", PEDIDO);
   if (!r.ok) throw new Error("Bristol sitemap " + r.status);
   const xml = await r.text();
   return [...new Set([...xml.matchAll(/<loc>\s*(https:\/\/www\.bristol\.com\.py\/catalogo\/celular-[^<\s?]+)\s*<\/loc>/g)].map((m) => m[1]))];
@@ -145,7 +146,7 @@ export async function pasoCerebro(env, leerItems, fetcher = fetch, ahora = Date.
   for (let n = 0; n < Math.min(cfg.bristolPorCorrida, urls.length); n++, i++) {
     const u = urls[i % urls.length];
     try {
-      const r = await fetcher(u);
+      const r = await fetcher(u, PEDIDO);
       if (r.status === 404) { delete est.bristol[u]; continue; }
       const html = await r.text();
       const precio = precioBristol(html);
