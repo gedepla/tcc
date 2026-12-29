@@ -2926,28 +2926,39 @@ function renderMenuLat() {
   $("#catsLat").innerHTML = `<button class="cat-lat" type="button" data-cat="todos" aria-pressed="${cat === "todos"}"><span>Todos</span><small>${cuenta("todos")}</small></button>` +
     GRUPOS.map(([g, n, cs, ic]) => {
       const sub = cs.filter((c) => cuenta(c)); if (!sub.length) return "";
-      const abierto = cat === "g:" + g || cs.includes(cat);
+      const abierto = g === "celulares" || cat === "g:" + g || cs.includes(cat);
       return `<div class="grupo-lat${abierto ? " abierto" : ""}"><button class="cat-lat" type="button" data-cat="g:${g}" aria-pressed="${cat === "g:" + g}">${ic}<span>${n}</span><small>${cuenta("g:" + g)}</small></button>
         ${sub.length > 1 ? `<div class="sub-lat">${sub.map((c) => `<button type="button" data-cat="${c}" aria-pressed="${c === cat}">${esc(CATS[c][1])}<small>${cuenta(c)}</small></button>`).join("")}</div>` : ""}</div>`;
     }).join("");
 }
 // Tarjetas de departamentos arriba (con la foto de un producto) y barra de departamentos en compu
 // foto de cada departamento: la de un producto conocido del grupo (si no carga, queda el ícono)
-const FOTO_PREF = { celulares: /samsung|redmi|motorola/i, perfumes: /lattafa|perfume/i, belleza: /serum|sérum|crema/i, electro: /freidora|licuadora|pava/i, tecno: /auricular|parlante|jbl/i, gamer: /playstation|ps5/i, salud: /creatina|magnesio/i, familia: /munchkin|bebe|bebé/i, auto: /radio automotriz|auto/i };
+const FOTO_PREF = { iphone: /iphone/i, "celulares-mas": /samsung|redmi|motorola/i, celulares: /samsung|redmi|motorola/i, perfumes: /lattafa|perfume/i, belleza: /serum|sérum|crema/i, electro: /freidora|licuadora|pava/i, tecno: /auricular|parlante|jbl/i, gamer: /playstation|ps5/i, salud: /creatina|magnesio/i, familia: /munchkin|bebe|bebé/i, auto: /radio automotriz|auto/i };
 function fotoDeGrupo(cs, g) {
   const de = KITS.filter((k) => cs.includes(k.cat) && k.fotos[0] && !k.fotos[0].includes("/foto?"));
   const k = de.find((k) => k.suelto && FOTO_PREF[g]?.test(k.name)) || de.find((k) => k.suelto && k.destacado) || de[0];
   return k ? k.fotos[0] : "";
 }
 let deptosFotos = {};
-function renderDeptos() {
+// Celulares no va como un solo botón: van sus 3 secciones, cada una con su botón (como siempre tuvo TCC)
+const SECC_CEL = ["celulares", "iphone", "celulares-mas"];
+function entradasDeptos() {
   const visibles = GRUPOS.filter(([g, , cs]) => g !== "bebidas" && cs.some((c) => KITS.some((k) => k.cat === c)));
-  if (!deptosFotos._n || deptosFotos._n !== KITS.length) { deptosFotos = { _n: KITS.length }; for (const [g, , cs] of visibles) deptosFotos[g] = fotoDeGrupo(cs, g); }
-  $("#deptosLista").innerHTML = visibles.map(([g, n]) => `<button type="button" class="depto" data-cat="g:${g}" aria-pressed="${cat === "g:" + g}">
-      <span class="depto-foto">${GRUPO[g].ic}${deptosFotos[g] ? `<img src="${esc(deptosFotos[g])}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span><span class="depto-n">${esc(n)}</span></button>`).join("") +
+  const res = [];
+  for (const [g, n, cs] of visibles) {
+    if (g === "celulares") for (const c of SECC_CEL) { if (KITS.some((k) => k.cat === c)) res.push({ clave: c, cat: c, n: CATS[c][1], ic: GRUPO[g].ic, cs: [c] }); }
+    else res.push({ clave: g, cat: "g:" + g, n, ic: GRUPO[g].ic, cs });
+  }
+  return res;
+}
+function renderDeptos() {
+  const visibles = entradasDeptos();
+  if (!deptosFotos._n || deptosFotos._n !== KITS.length) { deptosFotos = { _n: KITS.length }; for (const e of visibles) deptosFotos[e.clave] = fotoDeGrupo(e.cs, e.clave); }
+  $("#deptosLista").innerHTML = visibles.map((e) => `<button type="button" class="depto" data-cat="${e.cat}" aria-pressed="${cat === e.cat}">
+      <span class="depto-foto">${e.ic}${deptosFotos[e.clave] ? `<img src="${esc(deptosFotos[e.clave])}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span><span class="depto-n">${esc(e.n)}</span></button>`).join("") +
     `<button type="button" class="depto" data-modo="kits"><span class="depto-foto">${(() => { const k = byId["276"] || KITS.find((k) => !k.suelto && k.fotos[0]); return k?.fotos[0] ? `<img src="${esc(k.fotos[0])}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""; })()}</span><span class="depto-n">Kits armados</span></button>`;
   $("#deptosNav").innerHTML = `<button type="button" data-cat="todos" aria-pressed="${cat === "todos" && modo === "sueltos"}">Todo</button>` +
-    visibles.map(([g, n]) => `<button type="button" data-cat="g:${g}" aria-pressed="${cat === "g:" + g || GRUPO[g].cs.includes(cat)}">${esc(n.replace(/ y .*/, ""))}</button>`).join("") +
+    visibles.map((e) => `<button type="button" data-cat="${e.cat}" aria-pressed="${cat === e.cat || (esGrupo(e.cat) && GRUPO[e.cat.slice(2)].cs.includes(cat))}">${esc(e.n.replace(/ y .*/, ""))}</button>`).join("") +
     `<button type="button" data-modo="kits" aria-pressed="${modo === "kits"}">Kits</button><button type="button" data-modo="regalos" aria-pressed="${modo === "regalos"}">Regalos</button>`;
 }
 function renderMarcas() {
@@ -2971,12 +2982,12 @@ function renderCats0() {
   }
   // chips: dentro de un departamento, sus categorías; si no, los departamentos
   const g = esGrupo(cat) ? cat.slice(2) : grupoDeCat(cat);
-  if (g && GRUPO[g] && GRUPO[g].cs.filter((c) => listaDe(c, "").length).length > 1) {
+  if (g && g !== "celulares" && GRUPO[g] && GRUPO[g].cs.filter((c) => listaDe(c, "").length).length > 1) {
     const sub = GRUPO[g].cs.filter((c) => listaDe(c, "").length);
     $("#cats").innerHTML = `<button class="cat volver" type="button" data-cat="todos" aria-label="Volver a todos">‹ Todo</button>` +
       [["g:" + g, "Todo " + GRUPO[g].n.toLowerCase()], ...sub.map((c) => [c, CATS[c][1]])].map(([k, n]) => `<button class="cat" type="button" data-cat="${k}" aria-pressed="${k === cat}">${esc(n)}</button>`).join("");
   } else {
-    $("#cats").innerHTML = [["todos", "Todo"], ...GRUPOS.filter(([gg, , cs]) => cs.some((c) => listaDe(c, "").length)).map(([gg, n]) => ["g:" + gg, n])]
+    $("#cats").innerHTML = [["todos", "Todo"], ...GRUPOS.filter(([gg, , cs]) => cs.some((c) => listaDe(c, "").length)).flatMap(([gg, n]) => gg === "celulares" ? SECC_CEL.filter((c) => listaDe(c, "").length).map((c) => [c, CATS[c][1]]) : [["g:" + gg, n]])]
       .map(([k, n]) => `<button class="cat" type="button" data-cat="${k}" aria-pressed="${k === cat || (esGrupo(k) && GRUPO[k.slice(2)].cs.includes(cat))}">${esc(n)}</button>`).join("");
   }
 }
