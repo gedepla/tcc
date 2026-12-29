@@ -203,9 +203,10 @@ export function precioDeVenta(costo, categoria, proveedor) {
 export function precioCelular(costo, proveedor) {
   const asu = (CONFIG.tiendasAsuncion || ["tio"]).includes(proveedor);
   if (!asu) return redondear(costo * (1 + (CONFIG.margenCelularCDE ?? 0.3))) + gestionDe(costo, proveedor);
-  // Asunción (29/12/2026): los baratos (con + 20 % quedan en 1.000.000 o menos) van a + 20 %;
-  // los demás, + 10 % con un piso de CONFIG.gananciaMinimaCelular (100.000 Gs) de ganancia.
-  const barato = redondear(costo * (1 + (CONFIG.margenCelularBarato ?? 0.2)));
+  // Asunción (29/12/2026): los baratos (con + 20 % quedan en 1.000.000 o menos) van a + 20 %, y los demás a + 10 %;
+  // en todos, un piso de CONFIG.gananciaMinimaCelular (100.000 Gs) de ganancia.
+  const piso = costo + (CONFIG.gananciaMinimaCelular ?? 100000);   // "menos de 100.000 no es negocio"
+  const barato = redondear(Math.max(costo * (1 + (CONFIG.margenCelularBarato ?? 0.2)), piso));
   const tope = CONFIG.tiendas?.topeCelular || 1000000;
   if (barato <= tope) return barato + gestionDe(costo, proveedor);
   // Sin bajar del millón: así uno que cuesta más nunca queda más barato que uno de la lista de baratos.
