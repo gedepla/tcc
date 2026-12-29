@@ -147,7 +147,7 @@ for (const [t, v] of Object.entries(TIENDAS_NUEVAS)) assert.equal(tiendaDeId(v.d
   let cat = await leerCatalogoTiendas(env);
   const ids = cat.items.map((i) => i.id);
   assert.equal(new Set(ids).size, ids.length, "sin repetidos");
-  for (const i of cat.items) assert.equal(i.precio, precioDeVenta(i.c, i.k, i.t), "con la gestión de CDE");
+  for (const i of cat.items) assert.equal(i.precio, precioDeVenta(i.c, i.k, i.t, true), "con la gestión de CDE y sin sumar el IVA dos veces");
   // Atlántico: el Dior (perfumes) y la crema corporal, que en el listado de cuidado de la piel sí entra
   assert.ok(!cat.resumen.cellshop && cat.resumen.shopping.productos === 2 && cat.resumen.sax.productos === 2 && cat.resumen.atlantico.productos === 2 && cat.resumen.elegancia.productos === 1);
 

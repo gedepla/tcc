@@ -65,7 +65,7 @@ export function clavesDe(nombre, celular) {
 }
 const clavesCompetencia = (nombre) => [...clavesDe(nombre, true), ...clavesDe(nombre, false)];
 // Piso de ganancia: celulares 100.000; lo demás 60.000, o el 20 % del costo en lo barato
-export const pisoDe = (it, cfg = C()) => (ES_CEL.includes(it.k) ? cfg.gananciaMinima : Math.min(cfg.gananciaMinimaOtros, Math.round(it.c * 0.2)));
+export const pisoDe = (it, cfg = C()) => (ES_CEL.includes(it.k) || /\b(notebook|laptop|chromebook|macbook)\b/i.test(it.n || "") ? cfg.gananciaMinima : Math.min(cfg.gananciaMinimaOtros, Math.round(it.c * 0.2)));
 
 // ---------- Lectura de la competencia ----------
 const PEDIDO = { headers: { "User-Agent": "Mozilla/5.0 (compatible; TCC-precios/1.0; +https://tucentrodecompras.gedepla.workers.dev)", "Accept-Language": "es-PY,es;q=0.9" } };

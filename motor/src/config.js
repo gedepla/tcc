@@ -68,6 +68,7 @@ export const CONFIG = {
   // Un producto cuya página no se leyó en las últimas "vigenciaHoras" sale solo de la web.
   // Productos elegidos uno por uno (tiendas.js → ELEGIDOS): costo + margen + gestión, y solo si la venta deja "gananciaMinima" o más.
   elegidos: { margen: 0.2, gananciaMinima: 100000 },
+  notebooks: { margen: 0.1, gananciaMinima: 100000 },   // notebooks: + 10 % y al menos 100.000 (Gerardo, 29/12/2026)
   tiendas: { paginasPorCorrida: 10, vigenciaHoras: 6, topeCelular: 1000000 },   // celulares: hasta este precio final (inclusive) van a "Celulares baratos"; más caros, a "Celulares +1 millón"
 
   // Gestión de las tiendas de Ciudad del Este: cada compra allá lleva gestión y envío, que el cliente no ve aparte.

@@ -184,7 +184,10 @@ export function gestionDe(costo, proveedor) {
   return costo >= g.desde ? g.monto : g.montoBarato || 0;
 }
 
-export function precioDeVenta(costo, categoria, proveedor) {
+// costoConIva: el costo ya trae el IVA (todas las tiendas nuevas: sus precios lo incluyen, y Mega y Elegancia, que
+// publican sin IVA, se pasan a "con IVA" al leerlos). Entonces no se suma otra vez (Gerardo, 29/12/2026:
+// "si es los precios con IVA, entonces no puedes agregarle dos veces").
+export function precioDeVenta(costo, categoria, proveedor, costoConIva = false) {
   const porCat = CONFIG.margenPorCategoria[categoria];
   const mb = CONFIG.margenBarato;
   let base;
@@ -194,8 +197,16 @@ export function precioDeVenta(costo, categoria, proveedor) {
   // Piso: la ganancia limpia tiene que ser al menos CONFIG.gananciaMinima del precio final.
   const piso = (costo + fijos()) / (1 - (CONFIG.gananciaMinima || 0));
   // El IVA se suma al final: precio con IVA, listo para dar factura.
-  return redondear(Math.max(base + fijos(), piso) * (1 + (CONFIG.iva || 0))) + gestionDe(costo, proveedor);
+  return redondear(Math.max(base + fijos(), piso) * (costoConIva ? 1 : 1 + (CONFIG.iva || 0))) + gestionDe(costo, proveedor);
 }
+
+// Notebooks (29/12/2026): "depende del modelo; si le agregamos 20 % ya no estamos competitivos".
+// Base: costo + 10 %, nunca menos de 100.000 de ganancia; el cerebro de precios la baja frente a la competencia.
+export function precioNotebook(costo, proveedor) {
+  const n = CONFIG.notebooks || { margen: 0.1, gananciaMinima: 100000 };
+  return redondear(Math.max(costo * (1 + n.margen), costo + n.gananciaMinima)) + gestionDe(costo, proveedor);
+}
+export const esNotebook = (nombre) => /\b(notebook|laptop|chromebook|macbook|ultrabook)\b/i.test(String(nombre || ""));
 
 // Celulares (pedido de Gerardo, 23/12/2026; Asunción cambiado el 29/12/2026: baratos + 20 %, el resto + 10 % con piso de 100.000): costo + margen los de Asunción (CONFIG.margenCelular) y + 30 % los de
 // Ciudad del Este (CONFIG.margenCelularCDE), sin el IVA encima ni el margen de los baratos.

@@ -14,7 +14,7 @@
 //  - Si un producto deja de aparecer en su tienda, a las 6 horas sale solo de la web.
 //  - El cliente nunca ve el nombre de la tienda: el código es un número de 8 cifras.
 import { CONFIG } from "./config.js";
-import { precioDeVenta, precioCelular, redondear, gestionDe } from "./motor.js";
+import { precioDeVenta, precioCelular, precioNotebook, esNotebook, redondear, gestionDe } from "./motor.js";
 import { aplicarCerebro, claveDe, codigosDe } from "./cerebro.js";
 
 const UA = "Mozilla/5.0 (compatible; TuCentroDeCompras-precios/1.0)";
@@ -223,7 +223,7 @@ const numUsd = (s) => { const t = String(s).replace(/\s/g, ""); return Number(/,
 // Si la página no lo trae, se usa CONFIG.cotizacionUSD.
 export function cotizacionDe(html) {
   const txt = String(html || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
-  const m = txt.match(/Guaran[ií]\s*[:=]?\s*(?:Gs\.?|₲)?\s*(\d{1,2}[.,]\d{3})(?!\d)/i) || txt.match(/cota[cç][aã]o[^0-9]{0,40}(\d{1,2}[.,]\d{3})(?!\d)/i) || txt.match(/cotizaci[oó]n[^0-9]{0,40}(\d{1,2}[.,]\d{3})(?!\d)/i);
+  const m = txt.match(/Guaran[ií]\s*[:=]?\s*(?:Gs\.?|₲)?\s*(\d{1,2}[.,]\d{3})(?!\d)/i) || txt.match(/\$\s*1[.,]00\s*[=:]?\s*(?:Gs\.?|₲)\s*(\d{1,2}[.,]\d{3})(?![\d.,])/) || txt.match(/cota[cç][aã]o[^0-9]{0,40}(\d{1,2}[.,]\d{3})(?!\d)/i) || txt.match(/cotizaci[oó]n[^0-9]{0,40}(\d{1,2}[.,]\d{3})(?!\d)/i);
   const n = m ? Number(m[1].replace(/[.,]/g, "")) : 0;
   return n >= 4000 && n <= 12000 ? n : 0;
 }
@@ -473,7 +473,8 @@ export function catalogoTiendas(paginas, ahora = Date.now(), cerebro = null) {
       return { ...it, precio: c.precio, antes: conAntes(c.precio, (x) => precioElegido(x, it.t)) };
     }
     const esCel = ["celulares", "iphone", "celulares-mas"].includes(it.k);
-    const f = (c) => esCel ? precioCelular(c, it.t) : precioDeVenta(c, it.k, it.t);
+    const nb = !esCel && esNotebook(it.n);
+    const f = (c) => esCel ? precioCelular(c, it.t) : nb ? precioNotebook(c, it.t) : precioDeVenta(c, it.k, it.t, true);
     const formula = f(it.c);
     // Cerebro de precios (cerebro.js): con la competencia al lado, baja, sube o saca el producto
     const c = aplicarCerebro(it, formula, cerebro);
