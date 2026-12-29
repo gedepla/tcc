@@ -2177,6 +2177,11 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
 .card .cuotas .c12 b { font-weight: 800; }
 .card .cuotas .c6 { display: block; margin-top: 1px; font-size: 12px; line-height: 1.3; font-weight: 500; color: var(--muted); }
 @media (max-width: 640px) { .card .cuotas .c12 { font-size: 13px; } .card .cuotas .c6 { font-size: 11.5px; } }
+.kb-es { display: inline-block; margin: 4px 0 2px; padding: 4px 9px; border-radius: 7px; background: #0f2544; color: #fff; font: 800 12.5px/1.25 Inter, sans-serif; letter-spacing: .1px; }
+.card .kb-es { display: block; width: fit-content; max-width: 100%; }
+.kb-det { margin: 10px 0 0; padding: 7px 12px; font-size: 15px; }
+.kb-es[hidden] { display: none; }
+@media (max-width: 640px) { .card .kb-es { font-size: 11px; padding: 3px 7px; } }
 [data-credito] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .card .cuotas[data-credito]:hover .c12 { text-decoration: underline; }
 #credAsk { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; background: rgba(15,23,42,.55); }
@@ -2788,8 +2793,16 @@ function kitsDeCSV(txt) {
 const KITS_FIJOS = ["276", "277", "278"];
 function fijo(k) { const i = KITS_FIJOS.indexOf(String(k.id)); return i < 0 ? 99 : i; }
 let datosEnVivo = false;
+// Notebooks: solo con teclado en español (Gerardo, 29 dic: "todo lo que ofrecemos es en español"), con etiqueta bien visible
+const NB_RE = /\b(notebook|laptop|ultrabook|chromebook|macbook)\b/i, NB_ACC = /\b(mochila|malet[ií]n|estuche|funda|cargador|fuente|bater[ií]a|soporte|base|mesa|cooler|sleeve|bolso|mouse|teclado (inal|usb|bluetooth|gamer|mec))/i;
+const TECLADO_ES = /espa[nñ]ol|teclado (en )?esp|\besp\b|\(es\)|spanish|latam|teclado latino/i;
+const esNotebook = (k) => !!k && k.suelto !== false && (k.cat === "notebooks" || (NB_RE.test(k.name) && !NB_ACC.test(k.name)));
+const sinTecladoEs = (k) => esNotebook(k) && !TECLADO_ES.test(k.name + " " + (k.items || []).join(" "));
+const kbEs = (k) => esNotebook(k) ? `<span class="kb-es">⌨ Teclado en español</span>` : "";
 function setKits(list, enVivo = false) {
   if (!list.length) return;
+  const fuera = list.filter(sinTecladoEs); window.__nbFuera = fuera.map((k) => k.name);
+  if (fuera.length) list = list.filter((k) => !sinTecladoEs(k));
   datosEnVivo = datosEnVivo || enVivo; MARCAS = null;
   KITS = list.map((k) => { const m = CATS_CEL.includes(k.cat) ? marcaDe(k.name) : ""; return { ...k, marca: m, _s: normal(k.id + " " + k.name + " " + k.items.join(" ") + " " + (CATS[k.cat]?.[1] || "") + (m ? " " + m + " celular celulares telefono" : "")) }; });
   byId = Object.fromEntries(KITS.map((k) => [String(k.id), k]));
@@ -3194,7 +3207,7 @@ function renderGrid() {
       <div class="body">
         ${k.suelto ? (/seminuevo/i.test(k.name) ? `<span class="etiq">Seminuevo</span>` : "") : `<span class="etiq kit">${esRegalo(k) ? "Kit de regalo" : "Kit"}${k.items.length > 1 ? " · " + k.items.length + " productos" : ""}</span>`}
         <h3><button type="button" class="card-tit" data-tcc-detail="${k.id}">${esc(k.name)}</button></h3>
-        ${enOferta(k) ? `<s class="antes">${fmt(k.antes)}</s>` : ""}<span class="price">${fmt(k.price)}</span>${cuotasCard(k)}
+        ${enOferta(k) ? `<s class="antes">${fmt(k.antes)}</s>` : ""}<span class="price">${fmt(k.price)}</span>${kbEs(k)}${cuotasCard(k)}
         <div class="buy-actions">
           <a class="pedir" data-pedir="${k.id}" href="${waUno(k)}" target="_blank" rel="noopener">${WA_ICO} Pedir ya</a>
           <button class="add add-txt" type="button" data-add="${k.id}">${en ? `✓ En tu carrito (${en})` : `${CARRO_ICO} Agregar a mi carrito`}</button>
@@ -3293,6 +3306,8 @@ function openDetail(id) {
   $("#tccDetailCombina").innerHTML = bloqueCombina([k.id], k.suelto ? "Combiná con esto y armá tu kit" : "También combina con");
   $("#tccDetailPrice").innerHTML = `${fmt(k.price)}<small>${envioTexto()}</small>`;
   { const dc = $("#tccDetailCuotas"); dc.hidden = !conCuotas(k);
+    let kb = $("#tccDetailKb"); if (!kb) { kb = document.createElement("div"); kb.id = "tccDetailKb"; kb.className = "kb-es kb-det"; kb.textContent = "⌨ Teclado en español"; dc.before(kb); }
+    kb.hidden = !esNotebook(k);
     dc.innerHTML = conCuotas(k) ? `<div class="dc-tit">También a crédito</div><div class="dc-fila" ${atrCredito(k)}>${plazosDe(k).map((n) => `<span><b>${n} cuotas</b> de ${fmt(cuotaDe(k, n))}</span>`).join("")}</div><a class="dc-btn" href="${urlCredito(k)}" target="_blank" rel="noopener">Solicitar crédito por WhatsApp</a><small>El precio contado es ${fmt(k.price)}. A crédito se paga en cuotas, sujeto a aprobación.</small>` : ""; }
   $("#tccDetailIncTitle").textContent = k.suelto ? "Descripción" : "Este kit contiene";
   const many = track.querySelectorAll(".slide").length > 1;
@@ -4116,8 +4131,7 @@ function cargarCatalogo(intento = 1) {
 cargarCatalogo();
 setTimeout(cargarDetalle, 5000);
 
-</script>
-<script src="https://motor-kits.gedepla.workers.dev/charla/widget.js" data-tienda="tcc" data-color="#0f2544" data-abajo="16" defer>
+
 // ¿Querés solicitar crédito? Sí / No, al tocar las cuotas
 (() => {
   const d = document.createElement("div");
@@ -4143,5 +4157,6 @@ setTimeout(cargarDetalle, 5000);
   });
 })();
 </script>
+<script src="https://motor-kits.gedepla.workers.dev/charla/widget.js" data-tienda="tcc" data-color="#0f2544" data-abajo="16" defer></script>
 </body>
 </html>
