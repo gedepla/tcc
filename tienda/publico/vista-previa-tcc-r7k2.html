@@ -2173,8 +2173,11 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
 @media (min-width: 641px) { .filtro-fila { width: auto !important; margin: 0 0 16px !important; } .modos { margin-bottom: 12px !important; } }
 
 /* cuotas a crédito */
-.card .cuotas { display: block; margin: 2px 0 8px; font: 600 12.5px/1.35 Inter, sans-serif; color: var(--muted); }
-.card .cuotas b { color: var(--ink); font-weight: 700; }
+.card .cuotas { display: block; margin: 4px 0 8px; font-family: Inter, sans-serif; }
+.card .cuotas .c12 { display: block; font-size: 14px; line-height: 1.3; font-weight: 500; color: #047857; }
+.card .cuotas .c12 b { font-weight: 800; }
+.card .cuotas .c6 { display: block; margin-top: 1px; font-size: 12px; line-height: 1.3; font-weight: 500; color: var(--muted); }
+@media (max-width: 640px) { .card .cuotas .c12 { font-size: 13px; } .card .cuotas .c6 { font-size: 11.5px; } }
 .det-cuotas { margin: 12px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #f8fafc; }
 .det-cuotas .dc-tit { font: 700 13px Inter, sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
 .det-cuotas .dc-fila { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 500 15px Inter, sans-serif; color: var(--ink); }
@@ -2686,9 +2689,9 @@ const cuotaDe = (k, n) => Math.ceil(k.price * 1.1 * CUOTERO[n] / 1000000 / 1000)
 const urlCredito = (k) => "https://wa.me/595992500100?text=" + encodeURIComponent(`¡Hola! Quiero comprar a crédito:
 🛍️ ${numero(k.id)} · ${k.name}
 Contado ${fmt(k.price)}
-En cuotas: 6 de ${fmt(cuotaDe(k, 6))} o 12 de ${fmt(cuotaDe(k, 12))}
+En cuotas: 12 de ${fmt(cuotaDe(k, 12))} o 6 de ${fmt(cuotaDe(k, 6))}
 ¿Qué necesito para solicitar el crédito?`);
-const cuotasCard = (k) => conCuotas(k) ? `<span class="cuotas">o a crédito: <b>6</b> × ${fmt(cuotaDe(k, 6))}<br><b>12</b> × ${fmt(cuotaDe(k, 12))}</span>` : "";
+const cuotasCard = (k) => conCuotas(k) ? `<span class="cuotas"><span class="c12"><b>12 cuotas</b> de <b>${fmt(cuotaDe(k, 12))}</b></span><span class="c6">o 6 cuotas de ${fmt(cuotaDe(k, 6))}</span></span>` : "";
 const normal = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 let KITS = [], byId = {}, detalle = null;
 let mayor18 = false;
@@ -3218,7 +3221,7 @@ function openDetail(id) {
   $("#tccDetailCombina").innerHTML = bloqueCombina([k.id], k.suelto ? "Combiná con esto y armá tu kit" : "También combina con");
   $("#tccDetailPrice").innerHTML = `${fmt(k.price)}<small>${envioTexto()}</small>`;
   { const dc = $("#tccDetailCuotas"); dc.hidden = !conCuotas(k);
-    dc.innerHTML = conCuotas(k) ? `<div class="dc-tit">También a crédito</div><div class="dc-fila"><span><b>6 cuotas</b> de ${fmt(cuotaDe(k, 6))}</span><span><b>12 cuotas</b> de ${fmt(cuotaDe(k, 12))}</span></div><a class="dc-btn" href="${urlCredito(k)}" target="_blank" rel="noopener">Solicitar crédito por WhatsApp</a><small>El precio contado es ${fmt(k.price)}. A crédito se paga en cuotas, sujeto a aprobación.</small>` : ""; }
+    dc.innerHTML = conCuotas(k) ? `<div class="dc-tit">También a crédito</div><div class="dc-fila"><span><b>12 cuotas</b> de ${fmt(cuotaDe(k, 12))}</span><span><b>6 cuotas</b> de ${fmt(cuotaDe(k, 6))}</span></div><a class="dc-btn" href="${urlCredito(k)}" target="_blank" rel="noopener">Solicitar crédito por WhatsApp</a><small>El precio contado es ${fmt(k.price)}. A crédito se paga en cuotas, sujeto a aprobación.</small>` : ""; }
   $("#tccDetailIncTitle").textContent = k.suelto ? "Descripción" : "Este kit contiene";
   const many = track.querySelectorAll(".slide").length > 1;
   $("#tccDetailPrev").hidden = !many; $("#tccDetailNext").hidden = !many;
