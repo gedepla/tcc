@@ -17,7 +17,7 @@
 //  semanal se hace con la consulta de deepseek/analisis-precios-semanal.md. Mientras tanto decide con estas reglas.
 
 import { CONFIG } from "./config.js";
-import { gananciaLimpia } from "./motor.js";
+import { gananciaLimpia, conTope } from "./motor.js";
 
 const C = () => ({ gananciaMinima: 100000, gananciaMinimaOtros: 60000, gananciaBuena: 150000, horasEntrePasadas: 12, horaAsuncion: 9, debajoDe: 10000, subirSiMasBaratoQue: 0.15, quedarDebajo: 0.05, subirComoMucho: 0.1,
   bristolPorCorrida: 25, inverfinPaginas: 12, inverfinHoras: 6, sitemapHoras: 24, ...(CONFIG.cerebro || {}) });
@@ -225,7 +225,7 @@ export function aplicarCerebro(it, precio, decisiones) {
   const cfg = C();
   const r = decidir({ ...it, precio, clave: d.clave }, d.refs, { ...cfg, gananciaMinima: pisoDe(it, cfg) });
   if (r.accion === "sacar") return { sacar: true };
-  return { precio: r.precio || precio };
+  return { precio: conTope(r.precio || precio, it.c) };
 }
 
 // ---------- Página para revisar ----------

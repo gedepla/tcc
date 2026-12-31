@@ -14,7 +14,7 @@
 //  - Si un producto deja de aparecer en su tienda, a las 6 horas sale solo de la web.
 //  - El cliente nunca ve el nombre de la tienda: el código es un número de 8 cifras.
 import { CONFIG } from "./config.js";
-import { precioDeVenta, precioCelular, precioNotebook, esNotebook, redondear, gestionDe, fIva, gananciaLimpia } from "./motor.js";
+import { precioDeVenta, precioCelular, precioNotebook, esNotebook, redondear, gestionDe, fIva, gananciaLimpia, conTope } from "./motor.js";
 import { aplicarCerebro, claveDe, codigosDe } from "./cerebro.js";
 
 const UA = "Mozilla/5.0 (compatible; TuCentroDeCompras-precios/1.0)";
@@ -100,7 +100,7 @@ export const ELEGIDOS = {
 const elegidoDe = (t, ref) => ELEGIDOS[t + ":" + ref] || null;
 export function precioElegido(costo, tienda) {
   const E = CONFIG.elegidos || {};
-  return redondear(costo * (1 + (E.margen ?? 0.2) * fIva())) + gestionDe(costo, tienda);
+  return conTope(redondear(costo * (1 + (E.margen ?? 0.2) * fIva())) + gestionDe(costo, tienda), costo);
 }
 // null = no se publica (más caro que la referencia o deja menos de la ganancia mínima)
 export function precioElegidoValido(it) {
@@ -470,6 +470,7 @@ export function catalogoTiendas(paginas, ahora = Date.now(), cerebro = null) {
     if (elegidoDe(it.t, it.r)) {
       const valido = precioElegidoValido(it); if (!valido) return null;
       const c = aplicarCerebro(it, valido, cerebro); if (c.sacar) return null;
+      c.precio = conTope(c.precio, it.c);
       return { ...it, precio: c.precio, antes: conAntes(c.precio, (x) => precioElegido(x, it.t)) };
     }
     const esCel = ["celulares", "iphone", "celulares-mas"].includes(it.k);
@@ -479,7 +480,8 @@ export function catalogoTiendas(paginas, ahora = Date.now(), cerebro = null) {
     // Cerebro de precios (cerebro.js): con la competencia al lado, baja, sube o saca el producto
     const c = aplicarCerebro(it, formula, cerebro);
     if (c.sacar) return null;
-    const precio = c.precio; return { ...it, k: seccionCelular(it, precio), precio, antes: conAntes(precio, f) };
+    const precio = conTope(c.precio, it.c);   // el cerebro nunca pasa el tope de ganancia
+    return { ...it, k: seccionCelular(it, precio), precio, antes: conAntes(precio, f) };
   }).filter(Boolean).sort((a, b) => a.id - b.id);
   const { quedan, duplicados } = sinDuplicados(items);
   for (const it of quedan) resumen[it.t].productos++;

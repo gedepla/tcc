@@ -20,7 +20,7 @@
 //  solo escribe 2 claves cuando un cliente toca "Pedir ya" (una vez por producto y cliente por hora).
 
 import { CONFIG } from "./config.js";
-import { leerSchemaOrg, leerDescripcion, redondear, fIva } from "./motor.js";
+import { leerSchemaOrg, leerDescripcion, redondear, fIva, conTope } from "./motor.js";
 
 export const BUSCADOR = {
   margen: 0.3,          // 30 % sobre el costo, como pidió Gerardo
@@ -68,7 +68,7 @@ async function conTiempo(url, opts = {}, ms = 9000) {
   try { return await fetch(url, { ...opts, signal: ctl.signal }); } finally { clearTimeout(t); }
 }
 
-export const precioBuscador = (costo) => redondear(costo * (1 + BUSCADOR.margen * fIva()));   // margen limpio, sin el IVA a pagar
+export const precioBuscador = (costo) => conTope(redondear(costo * (1 + BUSCADOR.margen * fIva())), costo);   // margen limpio, sin el IVA a pagar
 
 // ---------- 1. Buscar en internet páginas de producto de las tiendas ----------
 async function buscarEnInternet(q, env) {

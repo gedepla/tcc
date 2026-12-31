@@ -28,6 +28,7 @@ export const CONFIG = {
 
   // IVA que se suma al final (0.1 = 10 %): el precio que ve el cliente es con IVA, para poder dar factura.
   iva: 0.1,
+  gananciaMaxima: 500000,   // tope de ganancia limpia por producto (Gerardo, 31/12/2026)
 
   // Montos fijos que se suman al precio de cada kit (en guaraníes).
   costoDelivery: 0,       // el delivery va aparte (se envía a todo el país), no entra en el precio
