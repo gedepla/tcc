@@ -2359,6 +2359,8 @@ img, video, svg, iframe, table { max-width: 100%; }
 .ideal-antutu b { font: 800 22px var(--display); color: #0b3d91; letter-spacing: -.01em; }
 .ideal-antutu span { font: 700 11px var(--body); color: #0b3d91; text-transform: uppercase; letter-spacing: .04em; }
 .ideal-antutu small { flex-basis: 100%; font: 500 11.5px var(--body); color: var(--muted); }
+.ideal-antutu-ico { display: inline-flex; width: 20px; height: 20px; color: #0b3d91; align-self: center; }
+.ideal-antutu-ico svg { width: 20px; height: 20px; }
 .ideal-antutu.sin { background: transparent; border: 0; padding: 0; }
 .ideal-tabla { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 4px 0 8px; padding: 8px 0 0; border-top: 1px dashed var(--line); font: 500 12px var(--body); color: var(--ink-2); }
 .ideal-tabla dt { color: var(--muted); }
@@ -4626,7 +4628,7 @@ var tccIdealLeer = () => tccIdealDatos || (tccIdealDatos = fetch(MOTOR + "/celul
   function tarjeta(c) {
     const k = c.k, foto = k.fotos && k.fotos[0];
     const barras = c.vel ? `<div class="ideal-vel"><span class="ideal-barras" aria-hidden="true">${[1, 2, 3, 4, 5].map((i) => `<b class="${i <= c.vel ? "on" : ""}"></b>`).join("")}</span>Velocidad ${c.vel} de 5 · ${NOMBRE_VEL[c.vel]}</div>` : `<div class="ideal-vel">Velocidad sin puntaje todavía</div>`;
-    const antutu = c.antutu ? `<div class="ideal-antutu"><span>Puntaje AnTuTu</span><b>${num(c.antutu)}</b>${c.chip ? `<small>Procesador ${esc(c.chip)}</small>` : ""}</div>` : (c.chip ? `<div class="ideal-antutu sin"><small>Procesador ${esc(c.chip)}</small></div>` : "");
+    const antutu = c.antutu ? `<div class="ideal-antutu"><i class="ideal-antutu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15a8 8 0 0 1 16 0"/><path d="M12 15l4-5"/><circle cx="12" cy="15" r="1.3" fill="currentColor"/></svg></i><span>Puntaje AnTuTu</span><b>${num(c.antutu)}</b>${c.chip ? `<small>Procesador ${esc(c.chip)}</small>` : ""}</div>` : (c.chip ? `<div class="ideal-antutu sin"><small>Procesador ${esc(c.chip)}</small></div>` : "");
     const filas = [["RAM", c.ram && c.ram + " GB"], ["Almacenamiento", c.alm && gbTxt(c.alm)], ["Cámara", c.cam && c.cam + " MP"], ["Batería", c.bat && num(c.bat) + " mAh"]].filter((x) => x[1]);
     return `<div class="ideal-item"><button type="button" class="ideal-foto" data-ideal-ver="${k.id}" aria-label="Ver ${esc(k.name)}">${foto ? `<img src="${esc(foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="idealFotoFalla(this)">` : `<span class="ideal-dib" aria-hidden="true">📱</span>`}</button>
       <button type="button" class="ideal-nom" data-ideal-ver="${k.id}">${esc(k.name)}</button><span class="ideal-precio">${fmt(k.price)}</span>
