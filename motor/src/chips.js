@@ -118,7 +118,11 @@ export function fichaCelular(nombre, descripcion = "") {
   // Procesador: la línea "Procesador:" de la ficha, después todo el texto, después el nombre, después la tabla de modelos
   const linea = (txt.match(/procesador[^\n:]*:\s*([^\n]+)/i) || [])[1] || "";
   const c = chipDe(linea) || chipDe(txt) || chipDe(nombre) || chipModelo(nombre);
-  return { ram: ram || null, alm: alm || null, cam: cam || null, chip: c ? c.chip : null, nivel: c ? nivelDe(c.antutu) : null };
+  // Batería en mAh: del nombre o de la ficha ("Batería: 5000 mAh")
+  const mb = (String(nombre || "") + "\n" + txt).match(/(\d[\d.]{3,5})\s*mAh/i);
+  const bat = mb ? Number(mb[1].replace(/\./g, "")) : null;
+  return { ram: ram || null, alm: alm || null, cam: cam || null, chip: c ? c.chip : null, nivel: c ? nivelDe(c.antutu) : null,
+    antutu: c ? c.antutu : null, bat: bat >= 1000 && bat <= 20000 ? bat : null, p: linea.trim().slice(0, 60) || null };
 }
 
 // ---------- Fichas guardadas (KV "fichas.json") ----------
@@ -134,7 +138,7 @@ export async function pasoFichas(env, items, fetchFn = fetch, porPasada = 12) {
   for (const id of Object.keys(fichas)) if (!vigentes.has(id)) { delete fichas[id]; cambios++; }
   for (const it of cel) {
     const f = fichas[it.id];
-    if (f && ahora - f.t < VIDA_FICHA && f.n === it.n) continue;
+    if (f && ahora - f.t < VIDA_FICHA && f.n === it.n && "p" in f) continue;
     const conTienda = it.t === "tio" || it.t === "mega";
     if (conTienda && leidas >= porPasada) continue;
     let d = "";
@@ -151,7 +155,7 @@ export async function datosIdeal(env, items) {
   const out = {};
   for (const it of items.filter(esCelular)) {
     const f = fichas[it.id] && fichas[it.id].n === it.n ? fichas[it.id] : fichaCelular(it.n);
-    out[it.id] = [f.ram, f.alm, f.cam, f.nivel, f.chip];
+    out[it.id] = [f.ram, f.alm, f.cam, f.nivel, f.chip, f.antutu ?? null, f.bat ?? null];
   }
   return out;
 }

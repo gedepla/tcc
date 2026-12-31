@@ -327,8 +327,16 @@ export default {
     }
     // Panel privado de TCC (tccgo.com/panel): de qué tienda sale cada producto, su costo y su link. Solo con la clave.
     // "Encontrá tu celular ideal" (31/12/2026): RAM, memoria, cámara, nivel de velocidad 1-5 y procesador de cada celular
+    // TEMPORAL (31/12/2026): lee de una vez las fichas que faltan y lista procesador y nombre (datos públicos, sin costo ni tienda)
+    if (url.pathname === "/x-fichas-4m9k") {
+      const items = await itemsTiendas(env);
+      const r = await pasoFichas(env, items, fetch, 30);
+      const fichas = JSON.parse((await env.CATALOGO.get("fichas.json")) || "{}");
+      const filas = items.filter(esCelular).map((it) => { const f = fichas[it.id] || {}; return [f.chip || "-", f.p || "-", f.bat || "-", "p" in f ? "ok" : "falta", it.n].join(" | "); }).sort();
+      return new Response(JSON.stringify(r) + "\n" + filas.join("\n"), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+    }
     if (url.pathname === "/celulares-ideal.json") {
-      const clave = new Request(`${url.origin}/celulares-ideal.json?v=1`);
+      const clave = new Request(`${url.origin}/celulares-ideal.json?v=2`);
       const guardado = await caches.default.match(clave);
       if (guardado) return guardado;
       const resp = Response.json({ c: await datosIdeal(env, await itemsTiendas(env)) }, { headers: { ...CORS, "Cache-Control": "public, max-age=600" } });
