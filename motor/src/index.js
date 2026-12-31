@@ -339,6 +339,13 @@ export default {
       await caches.default.delete(new Request(`${url.origin}/kits.csv?armado=1`));
       return Response.json(r, { headers: { ...CORS, "Cache-Control": "no-store" } });
     }
+    // Todos los celulares con su precio de venta (el de la tienda) y su ficha: lo mismo que ya es público en kits.csv y celulares-ideal.json, junto
+    if (url.pathname === "/celulares-ranking.json") {
+      const items = (await itemsTiendas(env)).filter(esCelular), d = await datosIdeal(env, items);
+      const lista = items.map((it) => { const x = d[it.id] || []; return { id: it.id, n: it.n, precio: it.precio, antutu: x[5] || null, chip: x[4] || null, ram: x[0] || null, alm: x[1] || null }; })
+        .sort((a, b) => (b.antutu || 0) - (a.antutu || 0));
+      return Response.json({ lista }, { headers: { ...CORS, "Cache-Control": "no-store" } });
+    }
     if (url.pathname === "/celulares-faltan.json") {
       const items = (await itemsTiendas(env)).filter(esCelular), d = await datosIdeal(env, items), tf = await leerFotosModelo(env);
       const lista = items.map((it) => ({ id: it.id, n: it.n, sinFoto: !fotoDe(it, tf) || /megaeletronicos/.test(fotoDe(it, tf)), chip: (d[it.id] || [])[4] || null, antutu: (d[it.id] || [])[5] || null }))
