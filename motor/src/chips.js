@@ -211,7 +211,7 @@ export function fichaCelular(nombre, descripcion = "") {
 // los demás se arman con el nombre. Se guarda solo lo corto: RAM, memoria, cámara, procesador y nivel.
 import { descripcionCelular, esCelular } from "./desccelulares.js";
 const VIDA_FICHA = 15 * 864e5;
-export async function pasoFichas(env, items, fetchFn = fetch, porPasada = 12) {
+export async function pasoFichas(env, items, fetchFn = fetch, porPasada = 25) {
   const fichas = JSON.parse((await env.CATALOGO.get("fichas.json")) || "{}");
   const ahora = Date.now(), cel = items.filter(esCelular);
   const vigentes = new Set(cel.map((x) => String(x.id)));
@@ -219,12 +219,14 @@ export async function pasoFichas(env, items, fetchFn = fetch, porPasada = 12) {
   for (const id of Object.keys(fichas)) if (!vigentes.has(id)) { delete fichas[id]; cambios++; }
   for (const it of cel) {
     const f = fichas[it.id];
-    if (f && ahora - f.t < VIDA_FICHA && f.n === it.n && f.v === 2) continue;
+    // Mega sin procesador se vuelve a leer una vez desde su web nueva (m3)
+    const megaSinChip = it.t === "mega" && f && !f.chip && !f.m3;
+    if (f && ahora - f.t < VIDA_FICHA && f.n === it.n && f.v === 2 && !megaSinChip) continue;
     const conTienda = it.t === "tio" || it.t === "mega";
     if (conTienda && leidas >= porPasada) continue;
     let d = "";
     if (conTienda) { leidas++; d = (await descripcionCelular(it, fetchFn)).d; }
-    fichas[it.id] = { ...fichaCelular(it.n, d), n: it.n, t: ahora, v: 2 };
+    fichas[it.id] = { ...fichaCelular(it.n, d), n: it.n, t: ahora, v: 2, ...(it.t === "mega" ? { m3: 1 } : {}) };
     cambios++;
   }
   if (cambios) await env.CATALOGO.put("fichas.json", JSON.stringify(fichas));

@@ -172,8 +172,10 @@ export async function descripcionCelular(it, fetchFn = fetch) {
       if (it.t === "tio" && /^\d+$/.test(String(it.r || ""))) {
         const r = await fetchFn(`https://tioiphonero.com.py/wp-json/wc/store/v1/products/${it.r}`, { signal: ctl.signal, headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0 (compatible; TuCentroDeCompras-precios/1.0)" } });
         if (r.ok) specs = especificacionesTio(await r.json());
-      } else if (it.t === "mega" && /^https:\/\/(www\.)?megaeletronicos\.com\/producto\/\d+\//.test(String(it.u || ""))) {
-        const r = await fetchFn(it.u, { signal: ctl.signal, headers: { Accept: "text/html", "Accept-Language": "es-PY,es;q=0.9", "User-Agent": "Mozilla/5.0 (compatible; TuCentroDeCompras-precios/1.0)" } });
+      } else if (it.t === "mega" && /^https:\/\/(www\.)?megae(le|lec)tronicos\.com(\.py)?\/producto\/\d+\//.test(String(it.u || ""))) {
+        // Mega se mudó a megaelectronicos.com.py (31/12/2026): mismo número de producto
+        const nueva = String(it.u).replace(/^https:\/\/(www\.)?megae(le|lec)tronicos\.com(\.py)?\//, "https://megaelectronicos.com.py/");
+        const r = await fetchFn(nueva, { signal: ctl.signal, headers: { Accept: "text/html", "Accept-Language": "es-PY,es;q=0.9", "User-Agent": "Mozilla/5.0 (compatible; TuCentroDeCompras-precios/1.0)" } });
         if (r.ok) specs = especificacionesMega(await r.text());
       }
     } finally { clearTimeout(tm); }
