@@ -369,7 +369,7 @@ export async function leerListado(fetchFn, clave, n) {
     if (!p.ref || !/^\d+$/.test(p.ref) || num >= 1e7) continue;
     const cat = L.cat === "elegido" ? elegidoDe(L.tienda, p.ref)?.k || null : clasificar(p.nombre, L.cat);
     if (!cat || !p.stock || !(p.costo >= (CONFIG.precioMinimoProducto || 0))) continue;
-    items.push({ id: T.digito * 1e7 + num, t: L.tienda, r: p.ref, n: p.nombre.slice(0, 140), k: cat, c: p.costo, ...(p.antes > p.costo ? { a: p.antes } : {}), f: p.foto, u: p.url });
+    items.push({ id: T.digito * 1e7 + num, t: L.tienda, r: p.ref, n: p.nombre.slice(0, 140), k: cat, c: p.costo, ...(p.antes > p.costo ? { a: p.antes } : {}), f: p.foto ? String(p.foto).replace(/^https?:\/\/(www\.)?megaeletronicos\.com\/uploads\//, "https://resource.megaeletronicos.com/uploads/") : p.foto, u: p.url });
   }
   return { leidos: crudos.length, items };
 }

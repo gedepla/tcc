@@ -2347,6 +2347,7 @@ img, video, svg, iframe, table { max-width: 100%; }
 .ideal-item:hover { border-color: var(--line-strong); box-shadow: 0 6px 18px rgba(15,37,68,.08); }
 .ideal-foto { border: 0; background: #fff; padding: 0; cursor: pointer; height: 150px; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .ideal-foto img { width: auto !important; height: 100% !important; max-width: 100%; object-fit: contain; }
+.ideal-dib { font-size: 56px; opacity: .55; }
 .ideal-nom { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; font: 600 13.5px/1.35 var(--body); color: var(--ink); margin: 8px 0 4px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .ideal-nom:hover { color: var(--blue); }
 .ideal-precio { font: 800 19px var(--display); color: var(--ink); }
@@ -2870,7 +2871,9 @@ const COMBINA = {
 const FOTOS_POR_MOTOR = ["seiva.com.py", "tioiphonero.com.py"];   // webs que no dejan mostrar sus fotos directo: pasan por el motor
 // Fotos con plantilla de un proveedor (su logo abajo): el motor muestra solo la parte de arriba (sin el logo)
 const FOTO_PLANTILLA = /tioiphonero\.com\.py\/.*\/(semi)?nuevo-v\d+-[^/]*$/i;
-const fotoUrl = (f) => FOTOS_POR_MOTOR.some((b) => f.includes(b)) ? MOTOR + "/foto?" + (FOTO_PLANTILLA.test(f) ? "r=0.76&" : "") + "u=" + encodeURIComponent(f) : f;
+// Mega publica algunas fotos con www.megaeletronicos.com/uploads/…, que no abre: la misma foto está en resource.megaeletronicos.com
+const fotoMega = (f) => f.replace(/^https?:\/\/(www\.)?megaeletronicos\.com\/uploads\//, "https://resource.megaeletronicos.com/uploads/");
+const fotoUrl = (f0) => { const f = fotoMega(f0); return FOTOS_POR_MOTOR.some((b) => f.includes(b)) ? MOTOR + "/foto?" + (FOTO_PLANTILLA.test(f) ? "r=0.76&" : "") + "u=" + encodeURIComponent(f) : f; };
 
 const $ = (s) => document.querySelector(s);
 // Código visible: los productos de Tío Iphonero (N° 1xxxxxxx) llevan "TI" adelante para identificarlos
@@ -3341,7 +3344,22 @@ function dibujo(k) {
 function slides(k) {
   return k.fotos.length ? k.fotos.map((f) => `<div class="slide"><img src="${esc(f)}" alt="${esc(k.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="fotoFalla(this)"></div>`) : [dibujo(k)];
 }
+// Si una foto de proveedor no abre directo, se pide una vez por el motor (que la trae con los datos de un navegador)
+const FOTOS_RESPALDO = /^https:\/\/(resource\.megaeletronicos\.com|www\.megaeletronicos\.com|nissei\.com|cdn\.visaovip\.com|www\.visaovip\.com)\//;
+function fotoPorMotor(img) {
+  const s = img.getAttribute("src") || "";
+  if (img.dataset.motor || !FOTOS_RESPALDO.test(s)) return false;
+  img.dataset.motor = "1"; img.src = MOTOR + "/foto?u=" + encodeURIComponent(s); return true;
+}
+// Fotos de la ventana "Encontrá tu celular ideal": motor, después la otra foto del producto, y si no, el dibujo
+function idealFotoFalla(img) {
+  if (fotoPorMotor(img)) return;
+  const k = byId[img.closest("[data-ideal-ver]")?.dataset.idealVer], i = Number(img.dataset.i || 0) + 1;
+  if (k && k.fotos[i]) { img.dataset.i = i; delete img.dataset.motor; img.src = k.fotos[i]; return; }
+  img.outerHTML = '<span class="ideal-dib" aria-hidden="true">📱</span>';
+}
 function fotoFalla(img) {
+  if (fotoPorMotor(img)) return;
   const slide = img.parentElement, track = slide.parentElement;
   if (track.querySelectorAll("img").length > 1) { slide.remove(); return; }
   const k = byId[track.closest("[data-id]")?.dataset.id] || { cat: "regalos", name: "" };
@@ -4588,7 +4606,7 @@ var tccIdealLeer = () => tccIdealDatos || (tccIdealDatos = fetch(MOTOR + "/celul
     const barras = c.vel ? `<div class="ideal-vel"><span class="ideal-barras" aria-hidden="true">${[1, 2, 3, 4, 5].map((i) => `<b class="${i <= c.vel ? "on" : ""}"></b>`).join("")}</span>Velocidad ${c.vel} de 5 · ${NOMBRE_VEL[c.vel]}</div>` : `<div class="ideal-vel">Velocidad sin puntaje todavía</div>`;
     const antutu = c.antutu ? `<div class="ideal-antutu">AnTuTu ${num(c.antutu)}${c.chip ? " · " + esc(c.chip) : ""}</div>` : (c.chip ? `<div class="ideal-antutu">${esc(c.chip)}</div>` : "");
     const filas = [["RAM", c.ram && c.ram + " GB"], ["Almacenamiento", c.alm && gbTxt(c.alm)], ["Cámara", c.cam && c.cam + " MP"], ["Batería", c.bat && num(c.bat) + " mAh"]].filter((x) => x[1]);
-    return `<div class="ideal-item"><button type="button" class="ideal-foto" data-ideal-ver="${k.id}" aria-label="Ver ${esc(k.name)}">${foto ? `<img src="${esc(foto)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : "📱"}</button>
+    return `<div class="ideal-item"><button type="button" class="ideal-foto" data-ideal-ver="${k.id}" aria-label="Ver ${esc(k.name)}">${foto ? `<img src="${esc(foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="idealFotoFalla(this)">` : `<span class="ideal-dib" aria-hidden="true">📱</span>`}</button>
       <button type="button" class="ideal-nom" data-ideal-ver="${k.id}">${esc(k.name)}</button><span class="ideal-precio">${fmt(k.price)}</span>
       ${barras}${antutu}${filas.length ? `<dl class="ideal-tabla">${filas.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>` : ""}${cuotasCard(k)}
       <div class="ideal-acc"><a class="pedir" data-pedir="${k.id}" href="${waUno(k)}" target="_blank" rel="noopener">${WA_ICO} Pedir ya</a>
