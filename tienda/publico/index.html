@@ -3492,12 +3492,12 @@ document.addEventListener("click", (e) => {
 // Puntaje AnTuTu en cada celular del catálogo (pedido de Gerardo, 31/12/2026: "es la referencia para elegir un teléfono")
 const ANTUTU_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15a8 8 0 0 1 16 0"/><path d="M12 15l4-5"/><circle cx="12" cy="15" r="1.3" fill="currentColor"/></svg>';
 function antutuHtml(x) {
-  return x && x[5] ? `<i aria-hidden="true">${ANTUTU_ICO}</i><span>AnTuTu</span><b>${Number(x[5]).toLocaleString("es-PY")}</b>` : `<span class="sin">Sin puntaje AnTuTu todavía</span>`;
+  return x && x[5] ? `<i aria-hidden="true">${ANTUTU_ICO}</i><span>AnTuTu</span><b>${Number(x[5]).toLocaleString("es-PY")}</b>` : "";
 }
 function pintarAntutu() {
   const vacios = document.querySelectorAll("[data-antutu]:not([data-ok])");
   if (!vacios.length || typeof tccIdealLeer !== "function") return;
-  tccIdealLeer().then((d) => { if (!d) return; document.querySelectorAll("[data-antutu]:not([data-ok])").forEach((el) => { el.innerHTML = antutuHtml(d[el.dataset.antutu]); el.dataset.ok = "1"; }); });
+  tccIdealLeer().then((d) => { if (!d) return; document.querySelectorAll("[data-antutu]:not([data-ok])").forEach((el) => { const h = antutuHtml(d[el.dataset.antutu]); if (h) { el.innerHTML = h; el.dataset.ok = "1"; } else el.remove(); }); });
 }
 function renderGrid() {
   const list = listaDe(cat, query), page = list.slice(0, visibleLimit);
@@ -3622,7 +3622,7 @@ function openDetail(id) {
     dv.hidden = true;
     if (CATS_CEL.includes(k.cat) && typeof tccIdealLeer === "function") tccIdealLeer().then((d) => {
       const x = d && d[k.id]; if (activeKit !== k) return;
-      dv.innerHTML = `<div class="card-antutu grande">${antutuHtml(x)}</div>${x[4] ? `<div class="det-chip">Procesador: <b>${esc(x[4])}</b></div>` : ""}`; dv.hidden = false;
+      if (!x || !x[5]) return; dv.innerHTML = `<div class="card-antutu grande">${antutuHtml(x)}</div>${x[4] ? `<div class="det-chip">Procesador: <b>${esc(x[4])}</b></div>` : ""}`; dv.hidden = false;
     });
     dc.innerHTML = conCuotas(k) ? `<div class="dc-tit">También a crédito</div><div class="dc-fila" ${atrCredito(k)}>${plazosDe(k).map((n) => `<span><b>${n} cuotas</b> de ${fmt(cuotaDe(k, n))}</span>`).join("")}</div><a class="dc-btn" href="${urlCredito(k)}" target="_blank" rel="noopener">Solicitar crédito por WhatsApp</a><small>El precio contado es ${fmt(k.price)}. A crédito se paga en cuotas, sujeto a aprobación.</small>` : ""; }
   $("#tccDetailIncTitle").textContent = k.suelto ? "Descripción" : "Este kit contiene";
@@ -4647,7 +4647,7 @@ var tccIdealLeer = () => tccIdealDatos || (tccIdealDatos = fetch(MOTOR + "/celul
   function tarjeta(c) {
     const k = c.k, foto = k.fotos && k.fotos[0];
     const barras = c.vel ? `<div class="ideal-vel"><span class="ideal-barras" aria-hidden="true">${[1, 2, 3, 4, 5].map((i) => `<b class="${i <= c.vel ? "on" : ""}"></b>`).join("")}</span>Velocidad ${c.vel} de 5 · ${NOMBRE_VEL[c.vel]}</div>` : `<div class="ideal-vel">Velocidad sin puntaje todavía</div>`;
-    const antutu = c.antutu ? `<div class="ideal-antutu"><i class="ideal-antutu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15a8 8 0 0 1 16 0"/><path d="M12 15l4-5"/><circle cx="12" cy="15" r="1.3" fill="currentColor"/></svg></i><span>Puntaje AnTuTu</span><b>${num(c.antutu)}</b>${c.chip ? `<small>Procesador ${esc(c.chip)}</small>` : ""}</div>` : `<div class="ideal-antutu sin"><small>Sin puntaje AnTuTu todavía${c.chip ? " · Procesador " + esc(c.chip) : ""}</small></div>`;
+    const antutu = c.antutu ? `<div class="ideal-antutu"><i class="ideal-antutu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15a8 8 0 0 1 16 0"/><path d="M12 15l4-5"/><circle cx="12" cy="15" r="1.3" fill="currentColor"/></svg></i><span>Puntaje AnTuTu</span><b>${num(c.antutu)}</b>${c.chip ? `<small>Procesador ${esc(c.chip)}</small>` : ""}</div>` : (c.chip ? `<div class="ideal-antutu sin"><small>Procesador ${esc(c.chip)}</small></div>` : "");
     const filas = [["RAM", c.ram && c.ram + " GB"], ["Almacenamiento", c.alm && gbTxt(c.alm)], ["Cámara", c.cam && c.cam + " MP"], ["Batería", c.bat && num(c.bat) + " mAh"]].filter((x) => x[1]);
     return `<div class="ideal-item"><button type="button" class="ideal-foto" data-ideal-ver="${k.id}" aria-label="Ver ${esc(k.name)}">${foto ? `<img src="${esc(foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="idealFotoFalla(this)">` : `<span class="ideal-dib" aria-hidden="true">📱</span>`}</button>
       <button type="button" class="ideal-nom" data-ideal-ver="${k.id}">${esc(k.name)}</button><span class="ideal-precio">${fmt(k.price)}</span>
