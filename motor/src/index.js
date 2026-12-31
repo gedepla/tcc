@@ -327,18 +327,6 @@ export default {
     }
     // Panel privado de TCC (tccgo.com/panel): de qué tienda sale cada producto, su costo y su link. Solo con la clave.
     // "Encontrá tu celular ideal" (31/12/2026): RAM, memoria, cámara, nivel de velocidad 1-5 y procesador de cada celular
-    // TEMPORAL (31/12/2026): lee de una vez las fichas que faltan y lista procesador y nombre (datos públicos, sin costo ni tienda)
-    if (url.pathname === "/x-fichas-4m9k") {
-      const items = await itemsTiendas(env);
-      const r = await pasoFichas(env, items, fetch, Math.min(45, Number(url.searchParams.get("n")) || 30));
-      if (url.searchParams.get("corto")) {
-        const d = Object.values(await datosIdeal(env, items));
-        return Response.json({ ...r, conPuntaje: d.filter((x) => x[5]).length, sinPuntaje: d.filter((x) => !x[5]).length, conBateria: d.filter((x) => x[6]).length, conChip: d.filter((x) => x[4]).length }, { headers: { "Cache-Control": "no-store" } });
-      }
-      const fichas = JSON.parse((await env.CATALOGO.get("fichas.json")) || "{}");
-      const filas = items.filter(esCelular).map((it) => { const f = fichas[it.id] || {}; return [f.antutu || "-", f.chip || "-", f.bat || "-", f.v === 2 ? "ok" : "falta", it.n].join(" | "); }).sort();
-      return new Response(JSON.stringify(r) + "\n" + filas.join("\n"), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
-    }
     if (url.pathname === "/celulares-ideal.json") {
       const clave = new Request(`${url.origin}/celulares-ideal.json?v=3`);
       const guardado = await caches.default.match(clave);
