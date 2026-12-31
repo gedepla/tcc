@@ -327,6 +327,14 @@ export default {
     }
     // Panel privado de TCC (tccgo.com/panel): de qué tienda sale cada producto, su costo y su link. Solo con la clave.
     // "Encontrá tu celular ideal" (31/12/2026): RAM, memoria, cámara, nivel de velocidad 1-5 y procesador de cada celular
+    // Celulares a los que les falta foto (sin foto o solo de Mega, cuyo servidor de fotos no anda) o puntaje AnTuTu (31/12/2026).
+    // Solo nombre y lo que falta: sirve para completarlos desde la web de cada marca. Sin costos ni tienda de origen.
+    if (url.pathname === "/celulares-faltan.json") {
+      const items = (await itemsTiendas(env)).filter(esCelular), d = await datosIdeal(env, items);
+      const lista = items.map((it) => ({ id: it.id, n: it.n, sinFoto: !it.f || /megaeletronicos/.test(it.f), chip: (d[it.id] || [])[4] || null, antutu: (d[it.id] || [])[5] || null }))
+        .filter((x) => x.sinFoto || !x.antutu);
+      return Response.json({ total: items.length, faltan: lista.length, lista }, { headers: { ...CORS, "Cache-Control": "no-store" } });
+    }
     if (url.pathname === "/celulares-ideal.json") {
       const clave = new Request(`${url.origin}/celulares-ideal.json?v=3`);
       const guardado = await caches.default.match(clave);
