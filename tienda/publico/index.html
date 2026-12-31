@@ -3052,6 +3052,7 @@ function setKits(list, enVivo = false) {
   if (fuera.length) list = list.filter((k) => !sinTecladoEs(k));
   datosEnVivo = datosEnVivo || enVivo; MARCAS = null;
   KITS = list.map((k) => { const m = CATS_CEL.includes(k.cat) ? marcaDe(k.name) : ""; return { ...k, marca: m, _s: normal(k.id + " " + k.name + " " + k.items.join(" ") + " " + (CATS[k.cat]?.[1] || "") + (m ? " " + m + " celular celulares telefono" : "")) }; });
+  fotosPrestadas();
   byId = Object.fromEntries(KITS.map((k) => [String(k.id), k]));
   if (enVivo) Object.keys(cart).forEach((id) => { if (!byId[id]) delete cart[id]; });   // con la copia de respaldo no se borra nada del pedido
   if (cat !== "todos" && !listaDe(cat, "").length) cat = "todos";
@@ -3365,6 +3366,19 @@ function idealFotoFalla(img) {
   const k = byId[img.closest("[data-ideal-ver]")?.dataset.idealVer], i = Number(img.dataset.i || 0) + 1;
   if (k && k.fotos[i]) { img.dataset.i = i; delete img.dataset.motor; delete img.dataset.reint; img.src = k.fotos[i]; return; }
   img.outerHTML = '<span class="ideal-dib" aria-hidden="true">📱</span>';
+}
+// Mega (31/12/2026): su servidor de fotos no responde, ni en su propia web. A sus celulares se les pone primero la foto
+// del mismo modelo que tenga otra tienda de TCC (mismo nombre de modelo, sin memoria ni color); las de Mega quedan de respaldo.
+function claveModelo(n) {
+  const t = normal(String(n || "")).replace(/\bcelular(es)?\b/g, " ").replace(/[()+,]/g, " ").split(/\s+/).filter(Boolean), r = [];
+  for (const w of t) { if (/gb|^dual$|^de$|^nfc$|^nano$|^esim$|^xt\d|^sm-|^ds$|^-$|^\d+\/\d+/.test(w)) break; r.push(w); }
+  return r.length >= 2 ? r.join(" ") : "";
+}
+function fotosPrestadas() {
+  const esMega = (f) => /megaeletronicos/.test(String(f || ""));
+  const buenas = {};
+  KITS.forEach((k) => { if (!CATS_CEL.includes(k.cat) || !k.fotos || !k.fotos.length || esMega(k.fotos[0])) return; const c = claveModelo(k.name); if (c && !buenas[c]) buenas[c] = k.fotos.filter((f) => !esMega(f)); });
+  KITS.forEach((k) => { if (!CATS_CEL.includes(k.cat) || (k.fotos && k.fotos.length && !esMega(k.fotos[0]))) return; const b = buenas[claveModelo(k.name)]; if (b && b.length) k.fotos = b.concat(k.fotos || []); });
 }
 function fotoFalla(img) {
   if (fotoPorMotor(img)) return;
