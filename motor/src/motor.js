@@ -175,6 +175,13 @@ export function redondear(n, terminacion = CONFIG.terminacion) {
   return Math.ceil((Math.round(n) - terminacion) / paso) * paso + terminacion;   // Math.round evita saltos por decimales (429000.0000001)
 }
 
+// Ganancia limpia (Gerardo, 31/12/2026): el IVA a pagar es el IVA débito (venta / 11) menos el IVA crédito
+// (costo / 11) = (venta − costo) / 11. Lo que queda es la ganancia: (venta − costo) × 10 / 11. Todas las reglas
+// de ganancia (100.000 mínimo, 20 %, 10 %, etc.) se cumplen sobre esa ganancia limpia, con costos que ya traen IVA.
+export const fIva = () => (CONFIG.gananciaSinIva === false ? 1 : 1 + (CONFIG.iva ?? 0.1));
+export const gananciaLimpia = (venta, costo) => (venta - costo) / fIva();
+const conIvaG = (g) => g * fIva();   // ganancia limpia → lo que hay que sumar al costo
+
 const fijos = () => (CONFIG.costoDelivery || 0) + (CONFIG.costoCaja || 0) + (CONFIG.costoPublicidad || 0);
 
 // Gestión escondida en el precio según el proveedor (CONFIG.gestion): monto que se suma al precio final con IVA.
@@ -190,12 +197,14 @@ export function gestionDe(costo, proveedor) {
 export function precioDeVenta(costo, categoria, proveedor, costoConIva = false) {
   const porCat = CONFIG.margenPorCategoria[categoria];
   const mb = CONFIG.margenBarato;
+  // Con costo con IVA, el margen es ganancia limpia (se descuenta el IVA a pagar); sin IVA, el IVA se suma al final.
+  const f = costoConIva ? fIva() : 1;
   let base;
-  if (porCat != null) base = costo * (1 + porCat);
-  else if (mb && costo < mb.hasta) base = costo * (1 + mb.margen);                       // baratos: 30 %
-  else base = Math.max(costo * (1 + CONFIG.margenPorDefecto), mb ? mb.hasta * (1 + mb.margen) : 0); // resto: 20 %, sin bajar del tope de los baratos
+  if (porCat != null) base = costo * (1 + porCat * f);
+  else if (mb && costo < mb.hasta) base = costo * (1 + mb.margen * f);                       // baratos: 30 %
+  else base = Math.max(costo * (1 + CONFIG.margenPorDefecto * f), mb ? mb.hasta * (1 + mb.margen * f) : 0); // resto: 20 %, sin bajar del tope de los baratos
   // Piso: la ganancia limpia tiene que ser al menos CONFIG.gananciaMinima del precio final.
-  const piso = (costo + fijos()) / (1 - (CONFIG.gananciaMinima || 0));
+  const piso = (costo + fijos()) / (1 - (CONFIG.gananciaMinima || 0) * f);
   // El IVA se suma al final: precio con IVA, listo para dar factura.
   return redondear(Math.max(base + fijos(), piso) * (costoConIva ? 1 : 1 + (CONFIG.iva || 0))) + gestionDe(costo, proveedor);
 }
@@ -204,7 +213,7 @@ export function precioDeVenta(costo, categoria, proveedor, costoConIva = false) 
 // Base: costo + 10 %, nunca menos de 100.000 de ganancia; el cerebro de precios la baja frente a la competencia.
 export function precioNotebook(costo, proveedor) {
   const n = CONFIG.notebooks || { margen: 0.1, gananciaMinima: 100000 };
-  return redondear(Math.max(costo * (1 + n.margen), costo + n.gananciaMinima)) + gestionDe(costo, proveedor);
+  return redondear(Math.max(costo * (1 + conIvaG(n.margen)), costo + conIvaG(n.gananciaMinima))) + gestionDe(costo, proveedor);
 }
 export const esNotebook = (nombre) => /\b(notebook|laptop|chromebook|macbook|ultrabook)\b/i.test(String(nombre || ""));
 
@@ -213,15 +222,15 @@ export const esNotebook = (nombre) => /\b(notebook|laptop|chromebook|macbook|ult
 // Se mantiene el redondeo de siempre y la gestión escondida de las tiendas de CDE.
 export function precioCelular(costo, proveedor) {
   const asu = (CONFIG.tiendasAsuncion || ["tio"]).includes(proveedor);
-  if (!asu) return redondear(costo * (1 + (CONFIG.margenCelularCDE ?? 0.3))) + gestionDe(costo, proveedor);
+  if (!asu) return redondear(costo * (1 + conIvaG(CONFIG.margenCelularCDE ?? 0.3))) + gestionDe(costo, proveedor);
   // Asunción (29/12/2026): los baratos (con + 20 % quedan en 1.000.000 o menos) van a + 20 %, y los demás a + 10 %;
   // en todos, un piso de CONFIG.gananciaMinimaCelular (100.000 Gs) de ganancia.
-  const piso = costo + (CONFIG.gananciaMinimaCelular ?? 100000);   // "menos de 100.000 no es negocio"
-  const barato = redondear(Math.max(costo * (1 + (CONFIG.margenCelularBarato ?? 0.2)), piso));
+  const piso = costo + conIvaG(CONFIG.gananciaMinimaCelular ?? 100000);   // "menos de 100.000 no es negocio" (limpio)
+  const barato = redondear(Math.max(costo * (1 + conIvaG(CONFIG.margenCelularBarato ?? 0.2)), piso));
   const tope = CONFIG.tiendas?.topeCelular || 1000000;
   if (barato <= tope) return barato + gestionDe(costo, proveedor);
   // Sin bajar del millón: así uno que cuesta más nunca queda más barato que uno de la lista de baratos.
-  const base = Math.max(costo * (1 + (CONFIG.margenCelular ?? 0.1)), costo + (CONFIG.gananciaMinimaCelular ?? 100000), tope + 1);
+  const base = Math.max(costo * (1 + conIvaG(CONFIG.margenCelular ?? 0.1)), piso, tope + 1);
   return redondear(base) + gestionDe(costo, proveedor);
 }
 

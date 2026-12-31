@@ -27,7 +27,7 @@ import { filasPlanilla, paginaPlanilla, planillaCSV } from "./planilla.js";
 import { responderChat } from "./chat.js";
 import { actualizarAdultos } from "./adultos.js";
 import { traducirTanda } from "./traducir.js";
-import { actualizarTiendas, estadoAnonimo, filasCSVTiendas, leerCatalogoTiendas, TIENDAS_NUEVAS } from "./tiendas.js";
+import { actualizarTiendas, estadoAnonimo, filasCSVTiendas, leerCatalogoTiendas, TIENDAS_NUEVAS, catalogoTiendas } from "./tiendas.js";
 import { CONFIG } from "./config.js";
 import { guardarPedido, paginaPedidos, avisarPorCorreo } from "./pedidos.js";
 import { rutasBuscador } from "./buscador.js";
@@ -325,7 +325,19 @@ export default {
       return new Response(paginaPlanilla(filas, env.CLAVE, url.origin, cuando), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
     }
     // Panel privado de TCC (tccgo.com/panel): de qué tienda sale cada producto, su costo y su link. Solo con la clave.
+    if (url.pathname === "/x-iva-7q3k") {   // TEMPORAL: cuenta cuántos precios cambian con la ganancia limpia
+      const pag = JSON.parse((await env.CATALOGO.get("tiendas")) || "{}").paginas || {};
+      const cer = JSON.parse((await env.CATALOGO.get("cerebro.json")) || "{}").decisiones || null;
+      const ahora = Date.now();
+      CONFIG.gananciaSinIva = false; const A = catalogoTiendas(pag, ahora, cer).items; CONFIG.gananciaSinIva = true; const B = catalogoTiendas(pag, ahora, cer).items;
+      const mA = new Map(A.map((x) => [x.id, x.precio])), mB = new Map(B.map((x) => [x.id, x.precio]));
+      const cambian = B.filter((x) => mA.has(x.id) && mA.get(x.id) !== x.precio).length;
+      const ej = B.filter((x) => /hotwav/i.test(x.n) && /a17/i.test(x.n)).slice(0, 4).map((x) => ({ id: x.id, n: x.n, c: x.c, antes: mA.get(x.id) ?? null, ahora: x.precio }));
+      return Response.json({ antes: A.length, ahora: B.length, cambian, iguales: B.filter((x) => mA.get(x.id) === x.precio).length, nuevos: B.filter((x) => !mA.has(x.id)).length, salen: A.filter((x) => !mB.has(x.id)).length, ej }, { headers: { "Cache-Control": "no-store" } });
+    }
     if (url.pathname === "/panel-datos") {
+      // IVA como lo cuenta Gerardo (31/12/2026): crédito = costo / 11, débito = venta / 11, a pagar = la resta; ganancia limpia = venta − costo − IVA a pagar
+      const cuentaIva = (v, c) => (v && c != null ? { ic: Math.round(c / 11), id: Math.round(v / 11), ip: Math.round((v - c) / 11), g: Math.round(((v - c) * 10) / 11) } : { g: null });
       if (!env.CLAVE || url.searchParams.get("clave") !== env.CLAVE) return new Response("Clave incorrecta", { status: 401 });
       const catalogo = JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]");
       const datos = {};
@@ -335,11 +347,11 @@ export default {
         const nombres = [...new Set(provs.map((x) => x.proveedor))];
         let web = "";
         try { web = provs[0]?.link ? new URL(provs[0].link).hostname.replace(/^www\./, "") : ""; } catch (e) {}
-        datos[k.id] = { t: nombres.join(" + "), w: nombres.length === 1 ? web : "", c: k.costo ?? null, g: k.ganancia ?? null, u: provs.length === 1 ? provs[0].link || "" : "", r: provs.length === 1 ? provs[0].ref || "" : "" };
+        datos[k.id] = { t: nombres.join(" + "), w: nombres.length === 1 ? web : "", c: k.costo ?? null, ...cuentaIva(k.precio, k.costo), u: provs.length === 1 ? provs[0].link || "" : "", r: provs.length === 1 ? provs[0].ref || "" : "" };
       }
       for (const it of await itemsTiendas(env)) {
         const T = TIENDAS_NUEVAS[it.t] || {};
-        datos[it.id] = { t: T.nombre || it.t, w: T.web || "", c: it.c ?? null, g: it.precio ? Math.round(it.precio / 1.1 - it.c) : null, u: it.u || "", r: it.r || "" };
+        datos[it.id] = { t: T.nombre || it.t, w: T.web || "", c: it.c ?? null, ...cuentaIva(it.precio, it.c), u: it.u || "", r: it.r || "" };
       }
       return Response.json({ actualizado: Date.now(), datos }, { headers: { "Cache-Control": "no-store" } });
     }

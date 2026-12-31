@@ -17,6 +17,7 @@
 //  semanal se hace con la consulta de deepseek/analisis-precios-semanal.md. Mientras tanto decide con estas reglas.
 
 import { CONFIG } from "./config.js";
+import { gananciaLimpia } from "./motor.js";
 
 const C = () => ({ gananciaMinima: 100000, gananciaMinimaOtros: 60000, gananciaBuena: 150000, horasEntrePasadas: 12, horaAsuncion: 9, debajoDe: 10000, subirSiMasBaratoQue: 0.15, quedarDebajo: 0.05, subirComoMucho: 0.1,
   bristolPorCorrida: 25, inverfinPaginas: 12, inverfinHoras: 6, sitemapHoras: 24, ...(CONFIG.cerebro || {}) });
@@ -128,8 +129,8 @@ export function decidir(it, refs, cfg = C()) {
     }
     return { ...base, ref, precio: it.precio, accion: "dejar", motivo: `ya somos más baratos que ${min.tienda}` };
   }
-  if (tope - it.c >= cfg.gananciaMinima) return { ...base, ref, precio: tope, accion: "bajar", motivo: `${min.tienda} lo vende a ${min.precio}; bajamos para quedar debajo` };
-  return { ...base, ref, precio: null, accion: "sacar", motivo: `${min.tienda} lo vende a ${min.precio}; debajo de eso ganaríamos menos de ${cfg.gananciaMinima}` };
+  if (gananciaLimpia(tope, it.c) >= cfg.gananciaMinima) return { ...base, ref, precio: tope, accion: "bajar", motivo: `${min.tienda} lo vende a ${min.precio}; bajamos para quedar debajo` };
+  return { ...base, ref, precio: null, accion: "sacar", motivo: `${min.tienda} lo vende a ${min.precio}; debajo de eso ganaríamos menos de ${cfg.gananciaMinima} limpios` };
 }
 
 export function decidirTodo(items, refsPorClave, cfg = C()) {
@@ -144,7 +145,7 @@ export function decidirTodo(items, refsPorClave, cfg = C()) {
     const d = decidir({ ...it, clave: ks[0] }, refs, { ...cfg, gananciaMinima: pisoDe(it, cfg) });
     // Oportunidad (el ejemplo del Hotwav X100 SE que le gustó a Gerardo): el proveedor lo bajó de verdad,
     // seguimos debajo de la competencia (o nadie lo tiene) y la venta deja una ganancia buena.
-    const oportunidad = !!d.precio && it.a > it.c && d.precio - it.c >= cfg.gananciaBuena && (!d.ref || d.precio < d.ref.precio);
+    const oportunidad = !!d.precio && it.a > it.c && gananciaLimpia(d.precio, it.c) >= cfg.gananciaBuena && (!d.ref || d.precio < d.ref.precio);
     if (!refs.length && !oportunidad) continue;
     out[it.id] = { n: it.n, clave: ks[0], refs: refs.slice(0, 6), ...d, ...(oportunidad ? { oportunidad: true, bajaProveedor: it.a - it.c } : {}) };
   }

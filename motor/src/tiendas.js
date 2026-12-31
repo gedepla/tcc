@@ -14,7 +14,7 @@
 //  - Si un producto deja de aparecer en su tienda, a las 6 horas sale solo de la web.
 //  - El cliente nunca ve el nombre de la tienda: el código es un número de 8 cifras.
 import { CONFIG } from "./config.js";
-import { precioDeVenta, precioCelular, precioNotebook, esNotebook, redondear, gestionDe } from "./motor.js";
+import { precioDeVenta, precioCelular, precioNotebook, esNotebook, redondear, gestionDe, fIva, gananciaLimpia } from "./motor.js";
 import { aplicarCerebro, claveDe, codigosDe } from "./cerebro.js";
 
 const UA = "Mozilla/5.0 (compatible; TuCentroDeCompras-precios/1.0)";
@@ -100,14 +100,14 @@ export const ELEGIDOS = {
 const elegidoDe = (t, ref) => ELEGIDOS[t + ":" + ref] || null;
 export function precioElegido(costo, tienda) {
   const E = CONFIG.elegidos || {};
-  return redondear(costo * (1 + (E.margen ?? 0.2))) + gestionDe(costo, tienda);
+  return redondear(costo * (1 + (E.margen ?? 0.2) * fIva())) + gestionDe(costo, tienda);
 }
 // null = no se publica (más caro que la referencia o deja menos de la ganancia mínima)
 export function precioElegidoValido(it) {
   const e = elegidoDe(it.t, it.r); if (!e) return null;
   const precio = precioElegido(it.c, it.t);
   if (!(precio < e.tope)) return null;
-  if (precio - it.c < ((CONFIG.elegidos || {}).gananciaMinima ?? 100000)) return null;
+  if (gananciaLimpia(precio, it.c) < ((CONFIG.elegidos || {}).gananciaMinima ?? 100000)) return null;
   return precio;
 }
 
