@@ -4604,7 +4604,7 @@ var tccIdealLeer = () => tccIdealDatos || (tccIdealDatos = fetch(MOTOR + "/celul
   function niveles(grupo) {
     // Por el valor del puntaje (31/12/2026, Gerardo: puntajes parecidos, misma velocidad): 5 franjas iguales
     // entre el AnTuTu más bajo y el más alto de los celulares de ese presupuesto.
-    const pts = grupo.filter((c) => c.antutu).map((c) => c.antutu), lo = Math.min(...pts), hi = Math.max(...pts), ancho = (hi - lo) || 1;
+    const pts = grupo.filter((c) => c.antutu).map((c) => c.antutu), hi = Math.max(...pts), lo = Math.min(Math.min(...pts), hi * 0.6), ancho = (hi - lo) || 1;   // cada franja es al menos el 8% del más rápido: 353.000 y 358.000 quedan juntos
     grupo.forEach((c) => { c.vel = c.antutu ? (pts.length < 2 || hi === lo ? 3 : Math.min(5, 1 + Math.floor((5 * (c.antutu - lo)) / ancho))) : 0; });
   }
   const op = (grupo, valor, texto, cuantos, activo) => `<button type="button" class="ideal-op" data-ig="${grupo}" data-iv="${valor}" aria-pressed="${activo}"><i></i><span>${texto}</span>${cuantos != null ? `<small>${cuantos}</small>` : ""}</button>`;
