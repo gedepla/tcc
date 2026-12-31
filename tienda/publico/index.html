@@ -2352,6 +2352,11 @@ img, video, svg, iframe, table { max-width: 100%; }
 .ideal-nom:hover { color: var(--blue); }
 .ideal-precio { font: 800 19px var(--display); color: var(--ink); }
 .ideal-vel { display: flex; align-items: center; gap: 8px; margin: 8px 0 2px; font: 600 12px var(--body); color: var(--ink-2); }
+.ideal-estrellas { display: inline-flex; gap: 2px; }
+.ideal-estrellas i { position: relative; width: 18px; height: 18px; display: inline-block; }
+.ideal-estrellas svg { position: absolute; inset: 0; width: 18px; height: 18px; fill: #d9dee7; }
+.ideal-estrellas i.on svg { fill: #f5b301; }
+.ideal-estrellas i.media::after { content: ""; position: absolute; inset: 0; width: 50%; overflow: hidden; background: no-repeat left/18px 18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f5b301' d='M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z'/%3E%3C/svg%3E"); }
 .ideal-barras { display: inline-flex; gap: 3px; }
 .ideal-barras b { width: 14px; height: 6px; border-radius: 2px; background: var(--line); }
 .ideal-barras b.on { background: var(--green); }
@@ -4600,13 +4605,26 @@ var tccIdealLeer = () => tccIdealDatos || (tccIdealDatos = fetch(MOTOR + "/celul
   const gsCorto = (n) => n >= 1e6 ? (n / 1e6).toLocaleString("es-PY", { maximumFractionDigits: 1 }) + (n === 1e6 ? " millón" : " millones") : fmt(n);
   const gbTxt = (g) => g >= 1024 ? g / 1024 + " TB" : g + " GB";
   const num = (n) => Number(n).toLocaleString("es-PY");
-  // Velocidad 1 a 5 dentro del grupo: por posición en el orden de puntaje (mismo puntaje, mismo nivel)
+  // Velocidad en estrellas, de 1 a 5 con medias, por el VALOR del AnTuTu dentro del presupuesto (31/12/2026).
+  // Antes se repartía por posición en la lista y dos celulares casi iguales podían quedar en grupos distintos.
+  // 1) Puntajes a menos de 3% de su vecino forman un bloque y llevan el puntaje más alto del bloque (casi iguales, mismas estrellas).
+  // 2) Estrellas = 1 + 4 × (puntaje − piso) / (techo − piso), redondeado a media estrella; techo = el más alto del presupuesto,
+  //    piso = el más bajo o el 40% del techo si el más bajo está más arriba.
   function niveles(grupo) {
-    // Por el valor del puntaje (31/12/2026, Gerardo: puntajes parecidos, misma velocidad): 5 franjas iguales
-    // entre el AnTuTu más bajo y el más alto de los celulares de ese presupuesto.
-    const pts = grupo.filter((c) => c.antutu).map((c) => c.antutu), hi = Math.max(...pts), lo = Math.min(Math.min(...pts), hi * 0.6), ancho = (hi - lo) || 1;   // cada franja es al menos el 8% del más rápido: 353.000 y 358.000 quedan juntos
-    grupo.forEach((c) => { c.vel = c.antutu ? (pts.length < 2 || hi === lo ? 3 : Math.min(5, 1 + Math.floor((5 * (c.antutu - lo)) / ancho))) : 0; });
+    const con = grupo.filter((c) => c.antutu).sort((a, b) => a.antutu - b.antutu);
+    if (!con.length) { grupo.forEach((c) => { c.est = 0; c.vel = 0; }); return; }
+    const bloque = new Map(); let ini = 0;
+    for (let i = 1; i <= con.length; i++) {
+      if (i === con.length || con[i].antutu > con[i - 1].antutu * 1.03) { const tope = con[i - 1].antutu; for (let j = ini; j < i; j++) bloque.set(con[j], tope); ini = i; }
+    }
+    const hi = con[con.length - 1].antutu, lo = Math.min(con[0].antutu, hi * 0.4), ancho = hi - lo;
+    grupo.forEach((c) => {
+      c.est = !c.antutu ? 0 : ancho <= 0 ? 5 : Math.max(1, Math.min(5, Math.round((1 + (4 * (bloque.get(c) - lo)) / ancho) * 2) / 2));
+      c.vel = Math.floor(c.est);
+    });
   }
+  const ESTRELLA = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>`;
+  const estrellasHtml = (e) => `<span class="ideal-estrellas" role="img" aria-label="${String(e).replace(".", ",")} de 5 estrellas">${[1, 2, 3, 4, 5].map((i) => `<i class="${e >= i ? "on" : e >= i - 0.5 ? "media" : ""}">${ESTRELLA}</i>`).join("")}</span>`;
   const op = (grupo, valor, texto, cuantos, activo) => `<button type="button" class="ideal-op" data-ig="${grupo}" data-iv="${valor}" aria-pressed="${activo}"><i></i><span>${texto}</span>${cuantos != null ? `<small>${cuantos}</small>` : ""}</button>`;
   const paso = (nro, titulo, ayuda, html, clase = "") => `<div class="ideal-paso"><h3><b>${nro}</b>${titulo}</h3>${ayuda ? `<p>${ayuda}</p>` : ""}<div class="ideal-ops ${clase}">${html}</div></div>`;
   // Paso "X o más": opciones con los valores que hay, cada una con cuántos quedan
@@ -4629,7 +4647,7 @@ var tccIdealLeer = () => tccIdealDatos || (tccIdealDatos = fetch(MOTOR + "/celul
     const uniq = (l, k, min = 1) => [...new Set(l.map((c) => c[k]).filter((x) => x >= min))].sort((a, b) => a - b);
     let [t2, hr] = escalon(t1, "ram", uniq(t1, "ram"), (v) => `${v} GB o más`, 2, "Memoria RAM", "Más RAM, más aplicaciones abiertas sin que se trabe.");
     let [t3, ha] = escalon(t2, "alm", uniq(t2, "alm", 32), (v) => `${gbTxt(v)} o más`, 3, "Almacenamiento", "Espacio para fotos, videos y aplicaciones.");
-    let [t4, hv] = escalon(t3, "vel", uniq(t3, "vel"), (v) => `${v} · ${NOMBRE_VEL[v]}${v < 5 ? " o más" : ""}`, 4, "Velocidad", `Del 1 al 5 dentro de ${f.tope ? "este presupuesto" : "toda la tienda"}: 5 son los más rápidos, según el puntaje AnTuTu del procesador.`);
+    let [t4, hv] = escalon(t3, "vel", uniq(t3, "vel"), (v) => `${"★".repeat(v)}${v < 5 ? " o más" : ""}`, 4, "Velocidad", `Estrellas del 1 al 5 dentro de ${f.tope ? "este presupuesto" : "toda la tienda"}: 5 son los más rápidos, según el puntaje AnTuTu del procesador.`);
     const camVals = uniq(t4, "cam", 8).slice(-6);
     let [t5, hc] = escalon(t4, "cam", camVals, (v) => `${v} MP o más`, 5, "Cámara principal", "Megapíxeles de la cámara de atrás.");
     const batVals = [...new Set(t5.map((c) => c.bat).filter(Boolean).map((b) => Math.floor(b / 500) * 500))].sort((a, b) => a - b).slice(-5);
@@ -4647,7 +4665,7 @@ var tccIdealLeer = () => tccIdealDatos || (tccIdealDatos = fetch(MOTOR + "/celul
   }
   function tarjeta(c) {
     const k = c.k, foto = k.fotos && k.fotos[0];
-    const barras = c.vel ? `<div class="ideal-vel"><span class="ideal-barras" aria-hidden="true">${[1, 2, 3, 4, 5].map((i) => `<b class="${i <= c.vel ? "on" : ""}"></b>`).join("")}</span>Velocidad ${c.vel} de 5 · ${NOMBRE_VEL[c.vel]}</div>` : `<div class="ideal-vel">Velocidad sin puntaje todavía</div>`;
+    const barras = c.est ? `<div class="ideal-vel">${estrellasHtml(c.est)}<span>Velocidad ${String(c.est).replace(".", ",")} de 5</span></div>` : "";
     const antutu = c.antutu ? `<div class="ideal-antutu"><i class="ideal-antutu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15a8 8 0 0 1 16 0"/><path d="M12 15l4-5"/><circle cx="12" cy="15" r="1.3" fill="currentColor"/></svg></i><span>Puntaje AnTuTu</span><b>${num(c.antutu)}</b>${c.chip ? `<small>Procesador ${esc(c.chip)}</small>` : ""}</div>` : (c.chip ? `<div class="ideal-antutu sin"><small>Procesador ${esc(c.chip)}</small></div>` : "");
     const filas = [["RAM", c.ram && c.ram + " GB"], ["Almacenamiento", c.alm && gbTxt(c.alm)], ["Cámara", c.cam && c.cam + " MP"], ["Batería", c.bat && num(c.bat) + " mAh"]].filter((x) => x[1]);
     return `<div class="ideal-item"><button type="button" class="ideal-foto" data-ideal-ver="${k.id}" aria-label="Ver ${esc(k.name)}">${foto ? `<img src="${esc(foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="idealFotoFalla(this)">` : `<span class="ideal-dib" aria-hidden="true">📱</span>`}</button>
