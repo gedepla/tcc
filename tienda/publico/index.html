@@ -4665,7 +4665,7 @@ function tccCelFicha(k, x, op = {}) {
   const ev = op.est != null ? { est: op.est, tope: op.tope } : tccEstDe(k);
   const antutu = x[5] ? `<div class="ideal-antutu"><i class="ideal-antutu-ico" aria-hidden="true">${TCC_VELOC}</i><span>Puntaje AnTuTu${x[7] ? " aprox." : ""}</span><b>${n(x[5])}</b>${x[4] ? `<small>Procesador ${esc(x[4])}</small>` : x[7] ? `<small>Estimado por sus características</small>` : ""}</div>` : (x[4] ? `<div class="ideal-antutu sin"><small>Procesador ${esc(x[4])}</small></div>` : "");
   const vel = x[5] && ev.est ? `<div class="ideal-vel">${tccEstrellasHtml(ev.est)}<span>Velocidad ${String(ev.est).replace(".", ",")} de 5<small>entre los celulares de ${tccTopeTxt(ev.tope)}</small></span></div>` : "";
-  const filas = [["RAM", x[0] && x[0] + " GB"], ["Almacenamiento", x[1] && gb(x[1])], ["Cámara", x[2] && x[2] + " MP"], ["Batería", x[6] && n(x[6]) + " mAh"]].filter((f) => f[1]);
+  const filas = [["RAM", x[0] && x[0] + " GB"], ["Memoria", x[1] && gb(x[1])], ["Cámara", x[2] && x[2] + " MP"], ["Batería", x[6] && n(x[6]) + " mAh"]].filter((f) => f[1]);
   const tabla = filas.length ? `<div class="cel-datos">${filas.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("")}</div>` : "";
   return antutu || vel || tabla ? `<div class="cel-ficha${op.grande ? " grande" : ""}">${antutu}${vel}${tabla}</div>` : "";
 }
