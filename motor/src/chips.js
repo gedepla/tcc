@@ -11,47 +11,64 @@ import { datosDelNombre } from "./desccelulares.js";
 
 export const nivelDe = (p) => (p == null ? null : p >= 1200000 ? 5 : p >= 800000 ? 4 : p >= 500000 ? 3 : p >= 300000 ? 2 : 1);
 
-// [expresión sobre el texto del procesador, nombre lindo, puntaje AnTuTu v10 aproximado]
+// [expresión sobre el texto del procesador, nombre lindo, puntaje AnTuTu 11]
+// Puntajes: NanoReview, "Smartphone Processors Ranking" (columna AnTuTu 11), leído el 31/12/2026:
+//   https://nanoreview.net/en/soc-list/rating · Un procesador que no está ahí queda con puntaje null (sin nivel): nada se inventa.
 // Orden: lo más específico primero ("8 Gen 3" antes que "8 Gen").
 const CHIPS = [
   // Apple (con "Apple", "chip" o "Bionic" al lado: "Galaxy A15" no es un chip de Apple)
-  [/(apple|chip)\s*A19\s*Pro\b/i, "Apple A19 Pro", 2100000], [/(apple|chip)\s*A19\b/i, "Apple A19", 1900000],
-  [/(apple|chip)\s*A18\s*Pro\b/i, "Apple A18 Pro", 1700000], [/(apple|chip)\s*A18\b/i, "Apple A18", 1600000],
-  [/(apple|chip)\s*A17\s*Pro\b/i, "Apple A17 Pro", 1500000], [/(apple|chip)\s*A16\b|A16\s*bionic/i, "Apple A16 Bionic", 1400000],
-  [/(apple|chip)\s*A15\b|A15\s*bionic/i, "Apple A15 Bionic", 1300000], [/(apple|chip)\s*A14\b|A14\s*bionic/i, "Apple A14 Bionic", 1100000],
-  [/(apple|chip)\s*A13\b|A13\s*bionic/i, "Apple A13 Bionic", 950000], [/(apple|chip)\s*A12\b|A12\s*bionic/i, "Apple A12 Bionic", 750000],
+  [/(apple|chip)\s*A20\s*Pro\b/i, "Apple A20 Pro", 3434654],
+  [/(apple|chip)\s*A19\s*Pro\b/i, "Apple A19 Pro", 2538751], [/(apple|chip)\s*A19\b/i, "Apple A19", 2156126],
+  [/(apple|chip)\s*A18\s*Pro\b/i, "Apple A18 Pro", 1782199], [/(apple|chip)\s*A18\b/i, "Apple A18", 1972476],
+  [/(apple|chip)\s*A17\s*Pro\b/i, "Apple A17 Pro", 1467470], [/(apple|chip)\s*A16\b|A16\s*bionic/i, "Apple A16 Bionic", 1626008],
+  [/(apple|chip)\s*A15\b|A15\s*bionic/i, "Apple A15 Bionic", 1413275], [/(apple|chip)\s*A14\b|A14\s*bionic/i, "Apple A14 Bionic", 1326975],
+  [/(apple|chip)\s*A13\b|A13\s*bionic/i, "Apple A13 Bionic", 1101851], [/(apple|chip)\s*A12\b|A12\s*bionic/i, "Apple A12 Bionic", 895627],
   // Qualcomm Snapdragon
-  [/snapdragon\s*8\s*elite/i, "Snapdragon 8 Elite", 2700000], [/snapdragon\s*8\s*(s\s*)?gen\s*4/i, "Snapdragon 8 Gen 4", 2500000],
-  [/snapdragon\s*8\s*s\s*gen\s*3/i, "Snapdragon 8s Gen 3", 1500000], [/snapdragon\s*8\s*gen\s*3/i, "Snapdragon 8 Gen 3", 2000000],
-  [/snapdragon\s*8\s*gen\s*2/i, "Snapdragon 8 Gen 2", 1500000], [/snapdragon\s*8\s*\+\s*gen\s*1/i, "Snapdragon 8+ Gen 1", 1300000],
-  [/snapdragon\s*8\s*gen\s*1/i, "Snapdragon 8 Gen 1", 1100000], [/snapdragon\s*888/i, "Snapdragon 888", 1000000],
-  [/snapdragon\s*8[67]\d/i, "Snapdragon 870", 900000],
-  [/snapdragon\s*7\s*\+\s*gen\s*[23]/i, "Snapdragon 7+ Gen 2", 1100000], [/snapdragon\s*7\s*s\s*gen\s*3/i, "Snapdragon 7s Gen 3", 800000],
-  [/snapdragon\s*7\s*gen\s*[34]/i, "Snapdragon 7 Gen 3", 850000], [/snapdragon\s*7\s*s\s*gen\s*2/i, "Snapdragon 7s Gen 2", 600000],
-  [/snapdragon\s*7\s*gen\s*1/i, "Snapdragon 7 Gen 1", 600000], [/snapdragon\s*778/i, "Snapdragon 778G", 750000],
-  [/snapdragon\s*7[56]\d/i, "Snapdragon 765G", 450000], [/snapdragon\s*73\d/i, "Snapdragon 732G", 400000], [/snapdragon\s*72\d/i, "Snapdragon 720G", 380000],
-  [/snapdragon\s*6\s*s?\s*gen\s*[34]/i, "Snapdragon 6 Gen 3", 600000], [/snapdragon\s*6\s*gen\s*1/i, "Snapdragon 6 Gen 1", 550000],
-  [/snapdragon\s*4\s*s?\s*gen\s*2/i, "Snapdragon 4 Gen 2", 450000], [/snapdragon\s*4\s*gen\s*1/i, "Snapdragon 4 Gen 1", 400000],
-  [/snapdragon\s*695/i, "Snapdragon 695", 450000], [/snapdragon\s*68[05]/i, "Snapdragon 680", 290000], [/snapdragon\s*6[67]\d/i, "Snapdragon 662", 250000],
+  [/snapdragon\s*8\s*elite\s*gen\s*5/i, "Snapdragon 8 Elite Gen 5", 3950082], [/snapdragon\s*8\s*elite/i, "Snapdragon 8 Elite", 3126402],
+  [/snapdragon\s*8\s*s\s*gen\s*4/i, "Snapdragon 8s Gen 4", 2314417], [/snapdragon\s*8\s*s\s*gen\s*3/i, "Snapdragon 8s Gen 3", 1797821],
+  [/snapdragon\s*8\s*gen\s*3/i, "Snapdragon 8 Gen 3", 2345563], [/snapdragon\s*8\s*gen\s*2/i, "Snapdragon 8 Gen 2", 1757044],
+  [/snapdragon\s*8\s*(\+|plus)\s*gen\s*1/i, "Snapdragon 8+ Gen 1", 1420808], [/snapdragon\s*8\s*gen\s*1/i, "Snapdragon 8 Gen 1", 1294871],
+  [/snapdragon\s*888/i, "Snapdragon 888", 1135878], [/snapdragon\s*870/i, "Snapdragon 870", 1010069],
+  [/snapdragon\s*7\s*(\+|plus)\s*gen\s*3/i, "Snapdragon 7+ Gen 3", 1660924], [/snapdragon\s*7\s*(\+|plus)\s*gen\s*2/i, "Snapdragon 7+ Gen 2", 1317007],
+  [/snapdragon\s*7\s*s\s*gen\s*4/i, "Snapdragon 7s Gen 4", 1041898], [/snapdragon\s*7\s*gen\s*4/i, "Snapdragon 7 Gen 4", 1329936],
+  [/snapdragon\s*7\s*s\s*gen\s*3/i, "Snapdragon 7s Gen 3", 1041899], [/snapdragon\s*7\s*gen\s*3/i, "Snapdragon 7 Gen 3", 1027925],
+  [/snapdragon\s*7\s*s\s*gen\s*2/i, "Snapdragon 7s Gen 2", 798429], [/snapdragon\s*7\s*gen\s*1/i, "Snapdragon 7 Gen 1", 859516],
+  [/snapdragon\s*778/i, "Snapdragon 778G", 783606], [/snapdragon\s*765/i, "Snapdragon 765G", 597974],
+  [/snapdragon\s*732/i, "Snapdragon 732G", 531656], [/snapdragon\s*720/i, "Snapdragon 720G", 517460],
+  [/snapdragon\s*6\s*gen\s*5/i, "Snapdragon 6 Gen 5", 1012134], [/snapdragon\s*6\s*s\s*gen\s*4/i, "Snapdragon 6s Gen 4", 829894],
+  [/snapdragon\s*6\s*gen\s*4/i, "Snapdragon 6 Gen 4", 975254], [/snapdragon\s*6\s*s\s*gen\s*3/i, "Snapdragon 6s Gen 3", 617626],
+  [/snapdragon\s*6\s*gen\s*3/i, "Snapdragon 6 Gen 3", 840353], [/snapdragon\s*6\s*gen\s*1/i, "Snapdragon 6 Gen 1", 737054],
+  [/snapdragon\s*4\s*gen\s*5/i, "Snapdragon 4 Gen 5", 624021], [/snapdragon\s*4\s*gen\s*4/i, "Snapdragon 4 Gen 4", 593849],
+  [/snapdragon\s*4\s*s\s*gen\s*2/i, "Snapdragon 4s Gen 2", 506757], [/snapdragon\s*4\s*gen\s*2/i, "Snapdragon 4 Gen 2", 568395],
+  [/snapdragon\s*4\s*gen\s*1/i, "Snapdragon 4 Gen 1", 521686], [/snapdragon\s*695/i, "Snapdragon 695", 592015],
+  [/snapdragon\s*685/i, "Snapdragon 685", 476175], [/snapdragon\s*680/i, "Snapdragon 680", 424216], [/snapdragon\s*662/i, "Snapdragon 662", 320666],
   // MediaTek Dimensity y Helio
-  [/dimensity\s*94\d\d/i, "Dimensity 9400", 2600000], [/dimensity\s*93\d\d/i, "Dimensity 9300", 2100000], [/dimensity\s*92\d\d/i, "Dimensity 9200", 1400000],
-  [/dimensity\s*84\d\d/i, "Dimensity 8400", 1600000], [/dimensity\s*83\d\d/i, "Dimensity 8300", 1400000], [/dimensity\s*8[12]\d\d/i, "Dimensity 8200", 1000000],
-  [/dimensity\s*(8020|8050|1080|1200)/i, "Dimensity 8020", 560000], [/dimensity\s*7[34]\d\d/i, "Dimensity 7300", 700000],
-  [/dimensity\s*7200/i, "Dimensity 7200", 750000], [/dimensity\s*70[5-9]\d/i, "Dimensity 7050", 550000], [/dimensity\s*70[0-4]\d/i, "Dimensity 7025", 430000],
-  [/dimensity\s*6[34]\d\d/i, "Dimensity 6300", 420000], [/dimensity\s*6\d\d\d/i, "Dimensity 6100+", 400000],
-  [/dimensity\s*9[0-2]0\b/i, "Dimensity 920", 500000], [/dimensity\s*8[01]0\b/i, "Dimensity 810", 400000], [/dimensity\s*7[0-2]0\b/i, "Dimensity 700", 370000],
-  [/helio\s*g200/i, "Helio G200", 500000], [/helio\s*g100/i, "Helio G100", 450000], [/helio\s*g99/i, "Helio G99", 420000],
-  [/helio\s*g9[56]/i, "Helio G96", 350000], [/helio\s*g9[01]/i, "Helio G91", 310000], [/helio\s*g8[0-9]/i, "Helio G85", 260000],
-  [/helio\s*g[3-7]\d/i, "Helio G36", 150000], [/helio\s*[ap]\d\d/i, "Helio P35", 120000],
+  [/dimensity\s*9500/i, "Dimensity 9500", 3760662], [/dimensity\s*9400/i, "Dimensity 9400", 2825187], [/dimensity\s*9300/i, "Dimensity 9300", 2447714],
+  [/dimensity\s*9200/i, "Dimensity 9200", 1755232], [/dimensity\s*8500/i, "Dimensity 8500", 2120347], [/dimensity\s*8400/i, "Dimensity 8400", 1948428],
+  [/dimensity\s*8350/i, "Dimensity 8350", 1724757], [/dimensity\s*8300/i, "Dimensity 8300", 1604305], [/dimensity\s*8200/i, "Dimensity 8200", 1240821],
+  [/dimensity\s*8100/i, "Dimensity 8100", 1092605], [/dimensity\s*8020/i, "Dimensity 8020", 981459],
+  [/dimensity\s*7400/i, "Dimensity 7400", 953150], [/dimensity\s*7300/i, "Dimensity 7300", 879714], [/dimensity\s*7200/i, "Dimensity 7200", 971424],
+  [/dimensity\s*7100/i, "Dimensity 7100", 785352], [/dimensity\s*7060/i, "Dimensity 7060", 693978], [/dimensity\s*7050/i, "Dimensity 7050", 806012],
+  [/dimensity\s*7030/i, "Dimensity 7030", 765130], [/dimensity\s*7025/i, "Dimensity 7025", 668462], [/dimensity\s*7020/i, "Dimensity 7020", 644203],
+  [/dimensity\s*6400/i, "Dimensity 6400", 581041], [/dimensity\s*6300/i, "Dimensity 6300", 528398], [/dimensity\s*6100/i, "Dimensity 6100+", 513809],
+  [/dimensity\s*6080/i, "Dimensity 6080", 573460], [/dimensity\s*6020/i, "Dimensity 6020", 530583],
+  [/dimensity\s*920\b/i, "Dimensity 920", 750481], [/dimensity\s*810\b/i, "Dimensity 810", 569913], [/dimensity\s*700\b/i, "Dimensity 700", 515647],
+  [/helio\s*g200/i, "Helio G200", 603568], [/helio\s*g100/i, "Helio G100", 575630], [/helio\s*g99/i, "Helio G99", 554590],
+  [/helio\s*g96/i, "Helio G96", 493222], [/helio\s*g95/i, "Helio G95", 535127], [/helio\s*g91/i, "Helio G91", 354158],
+  [/helio\s*g88/i, "Helio G88", 365001], [/helio\s*g85/i, "Helio G85", 348562], [/helio\s*g81/i, "Helio G81", 358608],
+  [/helio\s*g80/i, "Helio G80", 318039], [/helio\s*g37/i, "Helio G37", 215798], [/helio\s*g36/i, "Helio G36", 193858],
+  [/helio\s*g35/i, "Helio G35", 200794], [/helio\s*p35/i, "Helio P35", 199111],
   // Samsung Exynos y Google Tensor
-  [/exynos\s*2[45]\d\d/i, "Exynos 2400", 1700000], [/exynos\s*2200/i, "Exynos 2200", 1100000], [/exynos\s*1[56]80/i, "Exynos 1580", 750000],
-  [/exynos\s*1480/i, "Exynos 1480", 700000], [/exynos\s*1380/i, "Exynos 1380", 560000], [/exynos\s*13[0-3]0/i, "Exynos 1330", 450000],
-  [/exynos\s*12[0-9]0/i, "Exynos 1280", 420000], [/exynos\s*8\d\d\b/i, "Exynos 850", 200000],
-  [/tensor\s*g[45]/i, "Google Tensor G4", 1100000], [/tensor\s*g3/i, "Google Tensor G3", 1000000],
+  [/exynos\s*2600/i, "Exynos 2600", 3161126], [/exynos\s*2500/i, "Exynos 2500", 2289696], [/exynos\s*2400/i, "Exynos 2400", 2046435],
+  [/exynos\s*2200/i, "Exynos 2200", 1434169], [/exynos\s*1680/i, "Exynos 1680", 1390055], [/exynos\s*1580/i, "Exynos 1580", 1251512],
+  [/exynos\s*1480/i, "Exynos 1480", 1021736], [/exynos\s*1380/i, "Exynos 1380", 767711], [/exynos\s*1330/i, "Exynos 1330", 607489],
+  [/exynos\s*1280/i, "Exynos 1280", 615425], [/exynos\s*850\b/i, "Exynos 850", 234339],
+  [/tensor\s*g6/i, "Google Tensor G6", 1924350], [/tensor\s*g5/i, "Google Tensor G5", 1549798], [/tensor\s*g4/i, "Google Tensor G4", 1519937], [/tensor\s*g3/i, "Google Tensor G3", 1409016],
   // Unisoc (solo si dice Unisoc o Tiger)
-  [/(unisoc|tiger)\s*T8[2-9]0\b/i, "Unisoc T820", 550000], [/(unisoc|tiger)\s*T7[6-9]0\b/i, "Unisoc T760", 420000],
-  [/(unisoc|tiger)\s*T7[0-5]\d\d\b/i, "Unisoc T7250", 260000], [/(unisoc|tiger)\s*T6\d\d\b/i, "Unisoc T606", 240000],
-  [/(unisoc|tiger)\s*(SC\d+|T\d{3})\b/i, "Unisoc SC9863A", 120000],
+  [/(unisoc|tiger)\s*T8300\b/i, "Unisoc T8300", 639225], [/(unisoc|tiger)\s*T820\b/i, "Unisoc T820", 757199], [/(unisoc|tiger)\s*T760\b/i, "Unisoc T760", 628581],
+  [/(unisoc|tiger)\s*T7250\b/i, "Unisoc T7250", null], [/(unisoc|tiger)\s*T620\b/i, "Unisoc T620", 452545], [/(unisoc|tiger)\s*T616\b/i, "Unisoc T616", 390317],
+  [/(unisoc|tiger)\s*T615\b/i, "Unisoc T615", 358483], [/(unisoc|tiger)\s*T612\b/i, "Unisoc T612", 342790], [/(unisoc|tiger)\s*T606\b/i, "Unisoc T606", 333647],
+  [/(unisoc|tiger)\s*SC9863A/i, "Unisoc SC9863A", 153667],
 ];
 // El nombre como lo escribe la tienda ("Helio G81 Ultra" → "Helio G81"), con la marca bien escrita
 const MARCA = { snapdragon: "Snapdragon", dimensity: "Dimensity", helio: "Helio", exynos: "Exynos", tensor: "Google Tensor", unisoc: "Unisoc", tiger: "Unisoc", apple: "Apple", chip: "Apple" };
@@ -70,7 +87,7 @@ export function chipDe(texto) {
 // ficha de la tienda queda sin nivel de velocidad.
 const MODELOS = [
   // iPhone (Apple publica el chip de cada modelo)
-  [/iphone\s*17\s*pro/i, "A19 Pro"], [/iphone\s*(17|air)\b/i, "A19"], [/iphone\s*16\s*pro/i, "A18 Pro"], [/iphone\s*16/i, "A18"],
+  [/iphone\s*18\s*pro/i, "A20 Pro"], [/iphone\s*air\b/i, "A19 Pro"], [/iphone\s*17\s*pro/i, "A19 Pro"], [/iphone\s*17/i, "A19"], [/iphone\s*16\s*pro/i, "A18 Pro"], [/iphone\s*16/i, "A18"],
   [/iphone\s*15\s*pro/i, "A17 Pro"], [/iphone\s*15/i, "A16"], [/iphone\s*14\s*pro/i, "A16"], [/iphone\s*14/i, "A15 Bionic"],
   [/iphone\s*13/i, "A15 Bionic"], [/iphone\s*se.*(2022|3)/i, "A15 Bionic"], [/iphone\s*12/i, "A14 Bionic"], [/iphone\s*11/i, "A13 Bionic"],
   [/iphone\s*x[rs]/i, "A12 Bionic"],
@@ -96,8 +113,70 @@ const MODELOS = [
   [/honor\s*x6b/i, "Helio G85"], [/honor\s*x[78]b/i, "Snapdragon 680"], [/honor\s*x9b/i, "Snapdragon 6 Gen 1"],
   [/realme\s*c6[13]/i, "Unisoc T612"], [/realme\s*c67/i, "Snapdragon 685"], [/realme\s*note\s*50/i, "Unisoc T612"],
 ];
-const chipModelo = (nombre) => { const m = MODELOS.find(([re]) => re.test(String(nombre || ""))); return m ? chipDe(/^A1\d/.test(m[1]) ? "Apple " + m[1] : m[1]) : null; };
+const chipModelo = (nombre) => { const m = MODELOS.find(([re]) => re.test(String(nombre || ""))); return m ? chipDe(/^A[12]\d/.test(m[1]) ? "Apple " + m[1] : m[1]) : null; };
 
+
+// Modelos con puntaje AnTuTu 11 publicado por NanoReview ("AnTuTu Benchmark 11 Rating", leído el 31/12/2026):
+//   https://nanoreview.net/en/phone-list/antutu-rating · Va antes que el procesador porque es el puntaje del celular mismo.
+//   Donde el modelo tiene versión 4G y 5G con otro procesador, el nombre de la tienda dice "5G" cuando es la 5G.
+//   Galaxy S26 y S26+ tienen versión Exynos y Snapdragon: se toma la Exynos, que es el puntaje más bajo de los dos.
+// [expresión sobre el nombre, puntaje, procesador]
+const NO5G = "(?!.*\\b5g\\b)";
+const r = (src) => new RegExp(src, "i");
+const TELEFONOS = [
+  // Xiaomi, Redmi y Poco
+  [r("xiaomi\\s*18\\s*pro\\s*max"), 5001234, "Snapdragon 8 Elite Extreme Gen 6"], [r("xiaomi\\s*18\\s*pro\\b"), 4888150, "Snapdragon 8 Elite Gen 6"],
+  [r("xiaomi\\s*17\\s*pro\\s*max"), 3998145, "Snapdragon 8 Elite Gen 5"], [r("xiaomi\\s*17\\s*ultra"), 3667711, "Snapdragon 8 Elite Gen 5"],
+  [r("xiaomi\\s*17t\\s*pro"), 3323591, "Dimensity 9500"], [r("xiaomi\\s*17t\\b"), 2173332, "Dimensity 8500 Ultra"],
+  [r("poco\\s*f9\\s*ultra"), 4165108, "Snapdragon 8 Elite Gen 5"], [r("poco\\s*f9\\s*pro"), 3228426, "Snapdragon 8 Elite Gen 5"],
+  [r("poco\\s*f8\\s*ultra"), 3862914, "Snapdragon 8 Elite Gen 5"], [r("poco\\s*f8\\s*pro"), 3124552, "Snapdragon 8 Elite"],
+  [r("poco\\s*x8\\s*pro\\s*max"), 3032039, "Dimensity 9500s"], [r("poco\\s*x8\\s*pro"), 2085754, "Dimensity 8500 Ultra"],
+  [r("poco\\s*x8\\s*s\\b"), 1464882, "Snapdragon 7 Gen 4"], [r("poco\\s*x8\\b"), 889090, "Snapdragon 6s Gen 4"],
+  [r("poco\\s*x7\\s*pro"), 1930851, "Dimensity 8400 Ultra"], [r("poco\\s*m8\\s*pro"), 1041898, "Snapdragon 7s Gen 4"],
+  [r("poco\\s*m8\\b.*\\b5g\\b"), 859658, "Snapdragon 6 Gen 3"], [r("poco\\s*m7\\b(?!\\s*(pro|plus))" + NO5G), 482788, "Snapdragon 685"],
+  [r("poco\\s*c85\\b.*\\b5g\\b"), 602813, "Dimensity 6300"], [r("poco\\s*c85\\b(?!x)"), 345034, "Helio G81 Ultra"],
+  [r("poco\\s*c81\\s*pro"), 401382, "Unisoc T7250"],
+  [r("redmi\\s*note\\s*17\\s*pro\\s*max"), 1007140, "Snapdragon 6 Gen 5"], [r("redmi\\s*note\\s*17\\s*pro"), 876983, "Snapdragon 6s Gen 4"],
+  [r("redmi\\s*note\\s*17\\b.*\\b5g\\b"), 593849, "Snapdragon 4 Gen 4"], [r("redmi\\s*note\\s*17\\b"), 489938, "Snapdragon 6s 4G Gen 2"],
+  [r("redmi\\s*note\\s*15\\s*pro\\s*(\\+|plus)"), 1024234, "Snapdragon 7s Gen 4"], [r("redmi\\s*note\\s*15\\s*pro\\b.*\\b5g\\b"), 927175, "Dimensity 7400 Ultra"],
+  [r("redmi\\s*note\\s*15\\s*pro\\b"), 591254, "Helio G200 Ultra"], [r("redmi\\s*note\\s*15\\b.*\\b5g\\b"), 830765, "Snapdragon 6 Gen 3"],
+  [r("redmi\\s*note\\s*15\\b"), 581234, "Helio G100 Ultra"], [r("redmi\\s*note\\s*14\\s*s\\b"), 581553, "Helio G99 Ultra"],
+  [r("redmi\\s*17\\b.*\\b5g\\b"), 652054, "Snapdragon 4 Gen 5"], [r("redmi\\s*17\\b"), 365150, "Helio G91 Ultra"],
+  [r("redmi\\s*15c\\b.*\\b5g\\b"), 556765, "Dimensity 6300"], [r("redmi\\s*15c\\b"), 361928, "Helio G81 Ultra"],
+  [r("redmi\\s*15\\b.*\\b5g\\b"), 632934, "Snapdragon 6s Gen 3"], [r("redmi\\s*15\\b"), 504376, "Snapdragon 685"],
+  [r("redmi\\s*a7\\s*pro\\b.*\\b5g\\b"), 646113, "Unisoc T8300"], [r("redmi\\s*a7\\s*pro\\b"), 341105, "Unisoc T7250"],
+  // Samsung Galaxy
+  [r("galaxy\\s*s26\\s*ultra"), 3939244, "Snapdragon 8 Elite Gen 5"], [r("galaxy\\s*s26\\s*fe"), 2345667, "Exynos 2500"],
+  [r("galaxy\\s*s26\\s*(\\+|plus)"), 3119822, "Exynos 2600"], [r("galaxy\\s*s26\\b"), 3161830, "Exynos 2600"],
+  [r("galaxy\\s*s25\\s*ultra"), 3128552, "Snapdragon 8 Elite"], [r("galaxy\\s*s25\\s*(\\+|plus)"), 3219688, "Snapdragon 8 Elite"],
+  [r("galaxy\\s*s25\\b(?!\\s*(fe|edge))"), 2920032, "Snapdragon 8 Elite"],
+  [r("(z\\s*)?fold\\s*8\\s*ultra"), 3453998, "Snapdragon 8 Elite Gen 5"], [r("(z\\s*)?fold\\s*8\\b"), 3382020, "Snapdragon 8 Elite Gen 5"],
+  [r("(z\\s*)?flip\\s*8\\b"), 3187668, "Exynos 2600"], [r("(z\\s*)?fold\\s*6\\b"), 2456969, "Snapdragon 8 Gen 3"], [r("(z\\s*)?fold\\s*5\\b"), 1818396, "Snapdragon 8 Gen 2"],
+  [r("galaxy\\s*a57\\b"), 1390055, "Exynos 1680"], [r("galaxy\\s*a37\\b"), 1064079, "Exynos 1480"], [r("galaxy\\s*a27\\b"), 903337, "Snapdragon 6 Gen 3"],
+  [r("galaxy\\s*a18\\b" + NO5G), 608564, "Exynos 1610"],
+  [r("galaxy\\s*a17\\b.*\\b5g\\b"), 632461, "Exynos 1330"], [r("galaxy\\s*a17\\b"), 526972, "Helio G99"],
+  [r("galaxy\\s*a16\\b.*\\b5g\\b"), 576249, "Exynos 1330"], [r("galaxy\\s*a16\\b"), 524833, "Helio G99"],
+  [r("galaxy\\s*a08\\b" + NO5G), 503026, "Helio G99"], [r("galaxy\\s*a07s\\b" + NO5G), 556902, "Helio G99 Plus"],
+  [r("galaxy\\s*a06\\b.*\\b5g\\b"), 522288, "Dimensity 6300"], [r("galaxy\\s*a06\\b"), 338136, "Helio G85"],
+  // Motorola
+  [r("edge\\s*70\\s*fusi[oó]n"), 1149292, "Snapdragon 7s Gen 3"], [r("edge\\s*70\\b(?!\\s*(pro|max|neo|plus|fusi))"), 1368100, "Snapdragon 7 Gen 4"],
+  [r("edge\\s*60\\s*fusion"), 899691, "Dimensity 7400"],
+  [r("moto\\s*g86\\s*power"), 867154, "Dimensity 7300"], [r("moto\\s*g86\\b"), 885764, "Dimensity 7300"],
+  [r("moto\\s*g77\\b"), 590471, "Dimensity 6400"], [r("moto\\s*g67\\s*power"), 848362, "Snapdragon 7s Gen 2"], [r("moto\\s*g67\\b"), 571355, "Dimensity 6300"],
+  [r("moto\\s*g56\\b"), 693978, "Dimensity 7060"], [r("moto\\s*g47\\s*power"), 590471, "Dimensity 6300"], [r("moto\\s*g47\\b"), 596952, "Dimensity 6300"],
+  [r("moto\\s*g37\\s*power"), 505018, "Dimensity 6300"], [r("moto\\s*g37\\b"), 596993, "Dimensity 6300"], [r("moto\\s*g35\\b"), 628581, "Unisoc T760"],
+  [r("moto\\s*g17\\s*power"), 349240, "Helio G81 Extreme"], [r("moto\\s*g17\\b"), 335081, "Helio G81 Extreme"],
+  [r("moto\\s*g06\\s*power"), 358608, "Helio G81 Extreme"], [r("moto\\s*g06\\b"), 353291, "Helio G81 Extreme"],
+  // Realme (el P4 Lite RMX5377 tiene el mismo código de modelo que el C100i RMX5377)
+  [r("realme\\s*gt\\s*8\\s*pro"), 4024736, "Snapdragon 8 Elite Gen 5"], [r("realme\\s*p4\\s*power"), 1047842, "Dimensity 7400 Ultra"],
+  [r("realme\\s*c100x\\b"), 387619, "Unisoc T7250"], [r("realme\\s*c100i\\b|rmx5377"), 337881, "Unisoc T7250"],
+  [r("realme\\s*c85\\s*pro"), 460559, "Snapdragon 685"], [r("realme\\s*c85\\b.*\\b5g\\b"), 522460, "Dimensity 6300"], [r("realme\\s*c85\\b"), 527116, "Snapdragon 685"],
+  // Honor, Huawei e Infinix
+  [r("honor\\s*magic\\s*8\\s*lite"), 994655, "Snapdragon 6 Gen 4"], [r("honor\\s*magic\\s*7\\s*lite"), 666287, "Snapdragon 6 Gen 1"],
+  [r("honor\\s*x7d\\b"), 499100, "Snapdragon 685"], [r("pura\\s*80\\s*ultra"), 1395526, "Kirin 9020"],
+  [r("infinix\\s*hot\\s*70\\b(?!\\s*pro)"), 571551, "Helio G100 Ultimate"],
+];
+const telefono = (nombre) => TELEFONOS.find(([re]) => re.test(String(nombre || "").replace(/\s+/g, " ")));
 // Ficha corta para la ventana: RAM y memoria en GB, cámara principal en MP, procesador y nivel 1-5
 const gb = (s) => { const m = String(s || "").match(/(\d+)\s*(GB|TB)/i); return m ? Number(m[1]) * (/tb/i.test(m[2]) ? 1024 : 1) : null; };
 // iPhone: Apple no pone la RAM en el nombre; RAM y cámara principal publicadas por Apple para cada modelo
@@ -117,7 +196,9 @@ export function fichaCelular(nombre, descripcion = "") {
   if (!cam) { const m = txt.match(/c[aá]mara[^\n:]*:\s*[^\n]*?(\d{2,3})\s*MP/i); if (m) cam = Number(m[1]); }
   // Procesador: la línea "Procesador:" de la ficha, después todo el texto, después el nombre, después la tabla de modelos
   const linea = (txt.match(/procesador[^\n:]*:\s*([^\n]+)/i) || [])[1] || "";
-  const c = chipDe(linea) || chipDe(txt) || chipDe(nombre) || chipModelo(nombre);
+  const c0 = chipDe(linea) || chipDe(txt) || chipDe(nombre) || chipModelo(nombre), tl = telefono(nombre);
+  // Puntaje del modelo (NanoReview) primero; si no, el del procesador
+  const c = tl ? { chip: (c0 && c0.chip) || tl[2], antutu: tl[1] } : c0;
   // Batería en mAh: del nombre o de la ficha ("Batería: 5000 mAh")
   const mb = (String(nombre || "") + "\n" + txt).match(/(\d[\d.]{3,5})\s*mAh/i);
   const bat = mb ? Number(mb[1].replace(/\./g, "")) : null;
@@ -138,12 +219,12 @@ export async function pasoFichas(env, items, fetchFn = fetch, porPasada = 12) {
   for (const id of Object.keys(fichas)) if (!vigentes.has(id)) { delete fichas[id]; cambios++; }
   for (const it of cel) {
     const f = fichas[it.id];
-    if (f && ahora - f.t < VIDA_FICHA && f.n === it.n && "p" in f) continue;
+    if (f && ahora - f.t < VIDA_FICHA && f.n === it.n && f.v === 2) continue;
     const conTienda = it.t === "tio" || it.t === "mega";
     if (conTienda && leidas >= porPasada) continue;
     let d = "";
     if (conTienda) { leidas++; d = (await descripcionCelular(it, fetchFn)).d; }
-    fichas[it.id] = { ...fichaCelular(it.n, d), n: it.n, t: ahora };
+    fichas[it.id] = { ...fichaCelular(it.n, d), n: it.n, t: ahora, v: 2 };
     cambios++;
   }
   if (cambios) await env.CATALOGO.put("fichas.json", JSON.stringify(fichas));
@@ -154,7 +235,7 @@ export async function datosIdeal(env, items) {
   const fichas = JSON.parse((await env.CATALOGO.get("fichas.json")) || "{}");
   const out = {};
   for (const it of items.filter(esCelular)) {
-    const f = fichas[it.id] && fichas[it.id].n === it.n ? fichas[it.id] : fichaCelular(it.n);
+    const f = fichas[it.id] && fichas[it.id].n === it.n && fichas[it.id].v === 2 ? fichas[it.id] : fichaCelular(it.n);
     out[it.id] = [f.ram, f.alm, f.cam, f.nivel, f.chip, f.antutu ?? null, f.bat ?? null];
   }
   return out;
