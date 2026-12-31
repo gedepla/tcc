@@ -2335,7 +2335,7 @@ img, video, svg, iframe, table { max-width: 100%; }
 .ideal-op small { flex: none; font: 600 12px var(--body); color: var(--muted); }
 .ideal-op[aria-pressed="true"] { border-color: var(--navy); background: #eef3fb; box-shadow: inset 0 0 0 1px var(--navy); font-weight: 700; }
 .ideal-op[aria-pressed="true"] i { border: 5px solid var(--navy); }
-.ideal-ops.dos .ideal-op { justify-content: center; text-align: center; padding: 9px 6px; }
+.ideal-ops.dos .ideal-op { justify-content: center; text-align: center; padding: 9px 6px; font-size: 13px; }
 .ideal-ops.dos .ideal-op i { display: none; }
 .ideal-ir { display: none; align-items: center; justify-content: center; width: 100%; height: 42px; margin-top: 12px; border: 0; border-radius: 8px; background: var(--navy); color: #fff; font: 700 14px var(--body); cursor: pointer; }
 .ideal-limpiar { margin-top: 14px; width: 100%; height: 36px; border: 0; background: none; color: var(--blue); font: 600 13px var(--body); cursor: pointer; text-decoration: underline; }
@@ -2345,8 +2345,8 @@ img, video, svg, iframe, table { max-width: 100%; }
 .ideal-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 .ideal-item { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-width: 0; transition: box-shadow .15s, border-color .15s; }
 .ideal-item:hover { border-color: var(--line-strong); box-shadow: 0 6px 18px rgba(15,37,68,.08); }
-.ideal-foto { border: 0; background: #fff; padding: 0; cursor: pointer; height: 150px; display: grid; place-items: center; }
-.ideal-foto img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.ideal-foto { border: 0; background: #fff; padding: 0; cursor: pointer; height: 150px; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.ideal-foto img { width: auto !important; height: 100% !important; max-width: 100%; object-fit: contain; }
 .ideal-nom { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; font: 600 13.5px/1.35 var(--body); color: var(--ink); margin: 8px 0 4px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .ideal-nom:hover { color: var(--blue); }
 .ideal-precio { font: 800 19px var(--display); color: var(--ink); }
