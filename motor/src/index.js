@@ -19,7 +19,7 @@
 //  GET /gestor/codigo → en el mismo panel: un código o pedido → de qué tienda sale, costo, precio y ficha (donde.js)
 //  GET /descripcion?id=N → descripción de un celular de las tiendas nuevas (ver desccelulares.js)
 //  POST /pedido-nuevo → la tienda anota cada "Pedir ya" con su código TCC-XXXXX (base D1, no KV)
-import { actualizar, aCSV, detalleTienda, precioKit, precioDeVenta, proveedorDe as proveedorKit } from "./motor.js";
+import { actualizar, aCSV, detalleTienda } from "./motor.js";
 import { paginaCompras, proveedorDe } from "./compras.js";
 import { PRODUCTOS } from "./productos.js";
 import { TODOS as KITS } from "./sueltos.js";
@@ -27,7 +27,7 @@ import { filasPlanilla, paginaPlanilla, planillaCSV } from "./planilla.js";
 import { responderChat } from "./chat.js";
 import { actualizarAdultos } from "./adultos.js";
 import { traducirTanda } from "./traducir.js";
-import { actualizarTiendas, estadoAnonimo, filasCSVTiendas, leerCatalogoTiendas, TIENDAS_NUEVAS, catalogoTiendas } from "./tiendas.js";
+import { actualizarTiendas, estadoAnonimo, filasCSVTiendas, leerCatalogoTiendas, TIENDAS_NUEVAS } from "./tiendas.js";
 import { CONFIG } from "./config.js";
 import { guardarPedido, paginaPedidos, avisarPorCorreo } from "./pedidos.js";
 import { rutasBuscador } from "./buscador.js";
@@ -325,19 +325,6 @@ export default {
       return new Response(paginaPlanilla(filas, env.CLAVE, url.origin, cuando), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
     }
     // Panel privado de TCC (tccgo.com/panel): de qué tienda sale cada producto, su costo y su link. Solo con la clave.
-    if (url.pathname === "/x-tope-8r4p") {   // TEMPORAL: cuántos precios baja el tope (solo cantidades y precios públicos)
-      const pag = JSON.parse((await env.CATALOGO.get("tiendas")) || "{}").paginas || {};
-      const cer = JSON.parse((await env.CATALOGO.get("cerebro.json")) || "{}").decisiones || null;
-      const ahora = Date.now(), tope = CONFIG.gananciaMaxima;
-      CONFIG.gananciaMaxima = 0; const A = catalogoTiendas(pag, ahora, cer).items; CONFIG.gananciaMaxima = tope; const B = catalogoTiendas(pag, ahora, cer).items;
-      const mA = new Map(A.map((x) => [x.id, x.precio]));
-      const bajan = B.filter((x) => mA.has(x.id) && x.precio < mA.get(x.id)).map((x) => ({ id: x.id, n: x.n, antes: mA.get(x.id), ahora: x.precio, baja: mA.get(x.id) - x.precio }));
-      bajan.sort((a, b) => b.baja - a.baja);
-      const cat = JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]").filter((k) => k.activo !== false && k.precio && k.costo);
-      const kits = cat.map((k) => { const def = KITS.find((x) => x.id === k.id); if (!def) return null; const tp = CONFIG.gananciaMaxima; CONFIG.gananciaMaxima = 0; const antes = precioDeVenta(k.costo, def.categoria, proveedorKit(def), false); CONFIG.gananciaMaxima = tp; return { id: k.id, n: k.nombre, suelto: !!k.suelto, antes, ahora: precioKit(def, k.costo) }; }).filter(Boolean);
-      const kb = kits.filter((x) => x.ahora < x.antes), ks = kits.filter((x) => x.ahora > x.antes);
-      return Response.json({ total: B.length, bajan: bajan.length, ej: bajan.slice(0, 5), kits: kits.length, kitsBajan: kb.length, kitsSuben: ks.length, kitsIguales: kits.length - kb.length - ks.length, ejKits: kb.slice(0, 4), ejSuben: ks.slice(0, 4), destacados: kits.filter((x) => [276, 277, 278].includes(x.id)) }, { headers: { "Cache-Control": "no-store" } });
-    }
     if (url.pathname === "/panel-datos") {
       // IVA como lo cuenta Gerardo (31/12/2026): crédito = costo / 11, débito = venta / 11, a pagar = la resta; ganancia limpia = venta − costo − IVA a pagar
       const cuentaIva = (v, c) => (v && c != null ? { ic: Math.round(c / 11), id: Math.round(v / 11), ip: Math.round((v - c) / 11), g: Math.round(((v - c) * 10) / 11) } : { g: null });
