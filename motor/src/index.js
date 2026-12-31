@@ -234,7 +234,7 @@ export default {
       let k = JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]").find((x) => String(x.id) === id);
       if (!k) {
         const t = (await itemsTiendas(env)).find((x) => String(x.id) === id);
-        if (t) k = { id: t.id, categoria: t.k, nombre: t.n, productos: [t.n], precio: t.precio, fotos: t.f ? [t.f] : [], activo: true, suelto: true };
+        if (t) { const fs = fotosDe(t, await leerFotosModelo(env)).filter(Boolean); k = { id: t.id, categoria: t.k, nombre: t.n, productos: [t.n], precio: t.precio, fotos: fs, activo: true, suelto: true }; }
       }
       if (!k) return Response.json(null, { status: 404, headers: CORS });
       const { costo, ganancia, motivos, ...publico } = k;
