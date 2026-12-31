@@ -344,7 +344,8 @@ export default {
       const items = (await itemsTiendas(env)).filter(esCelular), d = await datosIdeal(env, items);
       const lista = items.map((it) => { const x = d[it.id] || []; return { id: it.id, n: it.n, precio: it.precio, antutu: x[5] || null, chip: x[4] || null, ram: x[0] || null, alm: x[1] || null }; })
         .sort((a, b) => (b.antutu || 0) - (a.antutu || 0));
-      return Response.json({ lista }, { headers: { ...CORS, "Cache-Control": "no-store" } });
+      const asu = CONFIG.tiendasAsuncion || ["tio"], cde = items.filter((it) => !asu.includes(it.t)).length;
+      return Response.json({ total: items.length, cde, lista }, { headers: { ...CORS, "Cache-Control": "no-store" } });
     }
     if (url.pathname === "/celulares-faltan.json") {
       const items = (await itemsTiendas(env)).filter(esCelular), d = await datosIdeal(env, items), tf = await leerFotosModelo(env);

@@ -18,7 +18,7 @@ export const CONFIG = {
   margenCelular: 0.1,                // Asunción (Tío Iphonero), celulares de más de 1.000.000: + 10 % sobre el costo (Gerardo, 29/12/2026)
   gananciaMinimaCelular: 100000,     // Asunción, todos los celulares: nunca menos de 100.000 Gs de ganancia ("menos de 100.000 no es negocio")
   margenCelularBarato: 0.2,          // Asunción, celulares baratos (hasta 1.000.000 de venta): + 20 % ("con los celulares baratos, un 20%")
-  margenCelularCDE: 0.3,
+  margenCelularCDE: 0.2,             // Ciudad del Este (Mega y demás): + 20 % de ganancia limpia (Gerardo, 31/12/2026: "Bajale al 20%"), nunca menos de 100.000
   tiendasAsuncion: ["tio"],
 
   // Ganancia mínima garantizada: lo que queda limpio (precio − costo − delivery − caja − publicidad)

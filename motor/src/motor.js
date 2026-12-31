@@ -229,7 +229,7 @@ export const esNotebook = (nombre) => /\b(notebook|laptop|chromebook|macbook|ult
 // Se mantiene el redondeo de siempre y la gestión escondida de las tiendas de CDE.
 export function precioCelular(costo, proveedor) {
   const asu = (CONFIG.tiendasAsuncion || ["tio"]).includes(proveedor);
-  if (!asu) return conTope(redondear(costo * (1 + conIvaG(CONFIG.margenCelularCDE ?? 0.3))) + gestionDe(costo, proveedor), costo);
+  if (!asu) return conTope(redondear(Math.max(costo * (1 + conIvaG(CONFIG.margenCelularCDE ?? 0.2)), costo + conIvaG(CONFIG.gananciaMinimaCelular ?? 100000))) + gestionDe(costo, proveedor), costo);
   // Asunción (29/12/2026): los baratos (con + 20 % quedan en 1.000.000 o menos) van a + 20 %, y los demás a + 10 %;
   // en todos, un piso de CONFIG.gananciaMinimaCelular (100.000 Gs) de ganancia.
   const piso = costo + conIvaG(CONFIG.gananciaMinimaCelular ?? 100000);   // "menos de 100.000 no es negocio" (limpio)
