@@ -19,7 +19,7 @@
 //  GET /gestor/codigo → en el mismo panel: un código o pedido → de qué tienda sale, costo, precio y ficha (donde.js)
 //  GET /descripcion?id=N → descripción de un celular de las tiendas nuevas (ver desccelulares.js)
 //  POST /pedido-nuevo → la tienda anota cada "Pedir ya" con su código TCC-XXXXX (base D1, no KV)
-import { actualizar, aCSV, detalleTienda, precioKit } from "./motor.js";
+import { actualizar, aCSV, detalleTienda, precioKit, precioDeVenta, proveedorDe as proveedorKit } from "./motor.js";
 import { paginaCompras, proveedorDe } from "./compras.js";
 import { PRODUCTOS } from "./productos.js";
 import { TODOS as KITS } from "./sueltos.js";
@@ -334,7 +334,7 @@ export default {
       const bajan = B.filter((x) => mA.has(x.id) && x.precio < mA.get(x.id)).map((x) => ({ id: x.id, n: x.n, antes: mA.get(x.id), ahora: x.precio, baja: mA.get(x.id) - x.precio }));
       bajan.sort((a, b) => b.baja - a.baja);
       const cat = JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]").filter((k) => k.activo !== false && k.precio && k.costo);
-      const kits = cat.map((k) => { const def = KITS.find((x) => x.id === k.id); return def ? { id: k.id, n: k.nombre, suelto: !!k.suelto, antes: k.precio, ahora: precioKit(def, k.costo) } : null; }).filter(Boolean);
+      const kits = cat.map((k) => { const def = KITS.find((x) => x.id === k.id); if (!def) return null; const tp = CONFIG.gananciaMaxima; CONFIG.gananciaMaxima = 0; const antes = precioDeVenta(k.costo, def.categoria, proveedorKit(def), false); CONFIG.gananciaMaxima = tp; return { id: k.id, n: k.nombre, suelto: !!k.suelto, antes, ahora: precioKit(def, k.costo) }; }).filter(Boolean);
       const kb = kits.filter((x) => x.ahora < x.antes), ks = kits.filter((x) => x.ahora > x.antes);
       return Response.json({ total: B.length, bajan: bajan.length, ej: bajan.slice(0, 5), kits: kits.length, kitsBajan: kb.length, kitsSuben: ks.length, kitsIguales: kits.length - kb.length - ks.length, ejKits: kb.slice(0, 4), ejSuben: ks.slice(0, 4), destacados: kits.filter((x) => [276, 277, 278].includes(x.id)) }, { headers: { "Cache-Control": "no-store" } });
     }

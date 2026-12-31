@@ -249,7 +249,7 @@ export function tiendaDe(clave) {
   return /megaeletronicos\.com/.test(u) ? "mega" : /nissei\.com/.test(u) ? "nissei" : /visaovip\.com/.test(u) ? "visao" : null;
 }
 // Los kits son siempre de un solo proveedor: el de su primer producto, si todos coinciden.
-const proveedorDe = (kit) => { const t = tiendaDe(kit.items[0]?.[0]); return t && kit.items.every(([c]) => tiendaDe(c) === t) ? t : null; };
+export const proveedorDe = (kit) => { const t = tiendaDe(kit.items[0]?.[0]); return t && kit.items.every(([c]) => tiendaDe(c) === t) ? t : null; };
 
 function nombreItem(clave, cant) {
   const n = PRODUCTOS[clave]?.muestra || clave;
