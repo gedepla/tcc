@@ -2267,7 +2267,7 @@ body.modo-panel .aviso-minimo, body.modo-panel .cuotas, body.modo-panel #tccDeta
 .pnl { display: grid; gap: 3px; margin: 6px 0 4px; padding: 8px; border: 1.5px solid #0f2544; border-radius: 10px; background: #f8fafc; font: 500 12.5px/1.3 Inter, sans-serif; color: #0f172a; text-align: left; }
 .pnl-t { display: flex; align-items: center; gap: 6px; } .pnl-t img { width: 18px; height: 18px; border-radius: 4px; } .pnl-t b { font-weight: 800; }
 .pnl-f { display: flex; justify-content: space-between; gap: 6px; } .pnl-f span { color: #64748b; }
-.pnl-iva span, .pnl-iva b { color: #64748b; font-weight: 500; } .pnl-g b { color: #047857; } .pnl-g.bajo b { color: #b91c1c; }
+.gan-btn { bottom: 76px !important; } .pnl-iva span, .pnl-iva b { color: #64748b; font-weight: 500; } .pnl-g b { color: #047857; } .pnl-g.bajo b { color: #b91c1c; }
 .pnl-ver { color: #1d4ed8; font-weight: 700; text-decoration: underline; }
 .pnl-add { margin-top: 4px; height: 32px; border: 0; border-radius: 8px; background: #0f2544; color: #fff; font: 800 12.5px Inter, sans-serif; cursor: pointer; }
 .ped-btn { position: fixed; left: 14px; bottom: 14px; z-index: 70; height: 48px; padding: 0 16px; border: 0; border-radius: 999px; background: #0f2544; color: #fff; font: 800 14px Inter, sans-serif; box-shadow: 0 8px 22px rgba(0,0,0,.3); cursor: pointer; }
@@ -4356,6 +4356,8 @@ if (window.TCC_PANEL) (() => {
     .catch(() => toast("No se pudieron leer los costos. Recargá la página."));
   // Pedido a proveedores
   document.body.insertAdjacentHTML("beforeend", `<div class="pnl-barra">🔒 Panel privado · costos y ganancia</div>
+    <button type="button" id="ganBtn" class="ped-btn gan-btn">📊 Ganancias</button>
+    <aside id="gan" class="ped" hidden><div class="ped-cab"><h2>Ganancias en lo caro</h2><button type="button" id="ganCerrar" aria-label="Cerrar">×</button></div><div id="ganLista" class="ped-lista"></div></aside>
     <button type="button" id="pedBtn" class="ped-btn">📦 Pedido a proveedores <b id="pedN">0</b></button>
     <aside id="ped" class="ped" hidden><div class="ped-cab"><h2>Pedido a proveedores</h2><button type="button" id="pedCerrar" aria-label="Cerrar">×</button></div><div id="pedLista" class="ped-lista"></div>
     <div class="ped-pie"><div class="ped-total">Total costo: <b id="pedTotal">0 Gs</b></div><button type="button" id="pedCopiar">Copiar pedido</button><button type="button" id="pedVaciar" class="ped-vaciar">Vaciar</button></div></aside>`);
@@ -4363,6 +4365,16 @@ if (window.TCC_PANEL) (() => {
     const g = {};
     for (const [id, n] of Object.entries(PED)) { const d = PD[id] || {}, k = byId[id]; if (!k) continue; const t = d.t || "Sin proveedor"; (g[t] ||= { t, w: d.w, items: [], total: 0 }).items.push({ id, n, k, d }); g[t].total += (d.c || 0) * n; }
     return Object.values(g).sort((a, b) => b.total - a.total);
+  }
+  // Resumen de ganancias (ganancia limpia = (venta − costo) × 10/11), para ver dónde el porcentaje deja diferencias grandes
+  function pintarGanancias() {
+    const L = Object.entries(PD).map(([id, d]) => { const k = byId[id]; if (!k || d.c == null || !k.price) return null; const g = Math.round((k.price - d.c) * 10 / 11); return { k, d, g, pc: Math.round(g / d.c * 100) }; }).filter(Boolean);
+    const fila = (x) => `<div class="ped-i"><div class="ped-n">${esc(x.k.name)}<small>${esc(x.d.t || "")} · costo ${fmt(x.d.c)} · venta ${fmt(x.k.price)}</small></div><div class="ped-q"><b>${fmt(x.g)}</b><small>${x.pc}%</small></div></div>`;
+    const cuenta = (n) => L.filter((x) => x.g > n).length;
+    $("#ganLista").innerHTML = !L.length ? `<p class="ped-vacio">Todavía no se leyeron los costos.</p>` :
+      `<section class="ped-g"><h3>Productos con ganancia limpia de más de…</h3><p>300.000: <b>${cuenta(300000)}</b> · 500.000: <b>${cuenta(500000)}</b> · 1.000.000: <b>${cuenta(1000000)}</b> (de ${L.length})</p></section>
+       <section class="ped-g"><h3>Los 3 más caros</h3>${[...L].sort((a, b) => b.k.price - a.k.price).slice(0, 3).map(fila).join("")}</section>
+       <section class="ped-g"><h3>Los 10 que más ganan</h3>${[...L].sort((a, b) => b.g - a.g).slice(0, 10).map(fila).join("")}</section>`;
   }
   function pintarPedido() {
     const gs = grupos(), tot = gs.reduce((a, g) => a + g.total, 0);
@@ -4379,6 +4391,8 @@ if (window.TCC_PANEL) (() => {
     if (b.dataset.pedido) { e.stopPropagation(); PED[b.dataset.pedido] = (PED[b.dataset.pedido] || 0) + 1; guardar(); toast("Agregado al pedido a proveedores"); }
     else if (b.dataset.pedMas) { PED[b.dataset.pedMas]++; guardar(); }
     else if (b.dataset.pedMenos) { if (--PED[b.dataset.pedMenos] <= 0) delete PED[b.dataset.pedMenos]; guardar(); }
+    else if (b.id === "ganBtn") { pintarGanancias(); $("#gan").hidden = false; }
+    else if (b.id === "ganCerrar") $("#gan").hidden = true;
     else if (b.id === "pedBtn") { pintarPedido(); $("#ped").hidden = false; }
     else if (b.id === "pedCerrar") $("#ped").hidden = true;
     else if (b.id === "pedVaciar") { PED = {}; guardar(); }
