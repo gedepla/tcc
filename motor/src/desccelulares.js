@@ -104,9 +104,9 @@ export function especificacionesTio(p) {
 // ---------- Mega Eletrônicos (tabla de especificaciones, en portugués) ----------
 const ETIQUETAS = [
   [/^MODELO$/, "Modelo"], [/^COR(ES)?$/, "Color"], [/^MEMORIA INTERNA|^ARMAZENAMENTO/, "Almacenamiento"], [/^MEMORIA RAM|^RAM$/, "Memoria RAM"],
-  [/^PROCESSADOR|^CPU|^CHIPSET/, "Procesador"], [/^SISTEMA OPERACIONAL|^SISTEMA$/, "Sistema operativo"], [/^TELA|^DISPLAY/, "Pantalla"],
-  [/^TAXA DE ATUALIZACAO/, "Frecuencia de pantalla"], [/^CAMERA TRASEIRA|^CAMERA PRINCIPAL/, "Cámara trasera"], [/^CAMERA FRONTAL|^CAMERA SELFIE/, "Cámara frontal"],
-  [/^CAMERAS?$/, "Cámaras"], [/^BATERIA/, "Batería"], [/^CARREGADOR|^CARREGAMENTO|^CARGA/, "Carga"], [/^CHIP|^SIM|^DUAL SIM|^SLOT.*SIM/, "SIM"],
+  [/^PROCESSADOR|^PROCESADOR|^CPU|^CHIPSET/, "Procesador"], [/^SISTEMA OPERACIONAL|^SISTEMA OPERATIVO|^SISTEMA$/, "Sistema operativo"], [/^TELA|^DISPLAY|^PANTALLA$/, "Pantalla"],
+  [/^TAXA DE ATUALIZACAO/, "Frecuencia de pantalla"], [/^CAMERA TRASEIRA|^CAMERA PRINCIPAL|^CAMARA TRASERA|^CAMARA PRINCIPAL/, "Cámara trasera"], [/^CAMERA FRONTAL|^CAMERA SELFIE|^CAMARA FRONTAL/, "Cámara frontal"],
+  [/^CAMERAS?$|^CAMARAS?$/, "Cámaras"], [/^BATERIA/, "Batería"], [/^CARREGADOR|^CARREGAMENTO|^CARGA|^CARGADOR/, "Carga"], [/^CHIP|^SIM|^DUAL SIM|^SLOT.*SIM/, "SIM"],
   [/^CARTAO DE MEMORIA|^EXPANS|^MICRO ?SD/, "Tarjeta de memoria"], [/^NFC/, "NFC"], [/^WI-?FI/, "Wi-Fi"], [/^BLUETOOTH/, "Bluetooth"],
   [/^REDE$|^REDES$|^CONECTIVIDADE$|^TECNOLOGIA DE REDE/, "Red"], [/^CONECTOR|^ENTRADA USB|^USB/, "Conector"], [/^BIOMETRIA|^LEITOR (DE )?(IMPRESSAO )?DIGITAL|^DESBLOQUEIO/, "Desbloqueo"],
   [/^RESISTENCIA|^CERTIFICACAO IP|^PROTECAO/, "Resistencia"], [/^SENSORES/, "Sensores"], [/^AUDIO|^SOM$/, "Audio"], [/^GPS/, "GPS"],
