@@ -3281,6 +3281,16 @@ function anotarPedido(a) {
     navigator.sendBeacon && navigator.sendBeacon(MOTOR + "/pedido-nuevo", new Blob([JSON.stringify({ codigo, texto: t })], { type: "text/plain" }));
   } catch (e) {}
 }
+// Compra mínima: un producto chico solo ("un lápiz") no sale directo; va al carrito para sumar hasta 150.000
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest("a.pedir, a.pop-pedir, #tccDetailPedir"); if (!a) return;
+  const id = a.dataset.pedir, k = id && byId[id]; if (!k || !MINIMO) return;
+  if (subtotal() + (cart[id] ? 0 : k.price) >= MINIMO) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (!cart[id]) agregar(id);
+  if (activeKit) closeDetail();
+  openCart(true); mostrarError(falta());
+}, true);
 document.addEventListener("click", (e) => {
   const a = e.target.closest && e.target.closest("a.pedir, a.pop-pedir, #send, #tccDetailPedir");
   if (a && a.getAttribute("aria-disabled") !== "true") anotarPedido(a);
@@ -3669,9 +3679,10 @@ function message() {
 }
 // Lo único obligatorio es tener algo en el pedido: ubicación, ciudad y barrio son opcionales.
 // Compra mínima de todo pedido (el envío y la gestión no convienen por menos).
-// Sin compra mínima (Gerardo, 29 dic): nada frena la compra; se sugiere sumar productos del mismo rubro y la misma tienda.
-const MINIMO = 0;
-const minimoPedido = () => 0;
+// Compra mínima de nuevo (Gerardo, 31 dic): "si alguien compra un lápiz, no. Entonces, la compra mínima de productos
+// chicos es 150.000." Solo frena pedidos de cosas chicas: cualquier producto de 150.000 o más ya la cumple solo.
+const MINIMO = 150000;
+const minimoPedido = () => MINIMO;
 function falta() {
   if (!lineas().length) return "Tu carrito está vacío: agregá al menos un producto.";
   const min = minimoPedido();
