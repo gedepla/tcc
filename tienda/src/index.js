@@ -117,7 +117,7 @@ function paginaProducto(k, url, desc) {
   const wa = "https://wa.me/595992500100?text=" + encodeURIComponent(msg);
   // Compra mínima de la tienda (150.000 Gs): si el producto solo no llega, "Lo quiero" lo suma al pedido en la tienda
   // para que agregue otros, igual que el "Pedir ya" de la portada.
-  const minimo = 0, chico = false;   // sin compra mínima (29 dic): "Lo quiero" siempre abre WhatsApp
+  const minimo = 150000, chico = k.precio < minimo;   // compra mínima de vuelta (Gerardo, 31 dic: "la compra mínima de productos chicos es 150.000")
   const destino = chico ? `/?add=${encodeURIComponent(id)}${origen ? "&r=" + encodeURIComponent(origen) : ""}` : wa;
   const abre = chico ? "" : ' target="_blank" rel="noopener"';
   const nota = chico
