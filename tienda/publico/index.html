@@ -3350,6 +3350,8 @@ function slides(k) {
 const FOTOS_RESPALDO = /^https:\/\/(resource\.megaeletronicos\.com|www\.megaeletronicos\.com|nissei\.com|cdn\.visaovip\.com|www\.visaovip\.com)\//;
 function fotoPorMotor(img) {
   const s = img.getAttribute("src") || "";
+  // la foto convertida a veces tarda la primera vez (la web de origen responde lento): se reintenta una vez
+  if (/^https:\/\/wsrv\.nl\//.test(s) && !img.dataset.reint) { img.dataset.reint = "1"; setTimeout(() => { img.src = s + "&reintento=1"; }, 1500); return true; }
   if (img.dataset.motor || !FOTOS_RESPALDO.test(s)) return false;
   img.dataset.motor = "1"; img.src = MOTOR + "/foto?u=" + encodeURIComponent(s); return true;
 }
@@ -3357,7 +3359,7 @@ function fotoPorMotor(img) {
 function idealFotoFalla(img) {
   if (fotoPorMotor(img)) return;
   const k = byId[img.closest("[data-ideal-ver]")?.dataset.idealVer], i = Number(img.dataset.i || 0) + 1;
-  if (k && k.fotos[i]) { img.dataset.i = i; delete img.dataset.motor; img.src = k.fotos[i]; return; }
+  if (k && k.fotos[i]) { img.dataset.i = i; delete img.dataset.motor; delete img.dataset.reint; img.src = k.fotos[i]; return; }
   img.outerHTML = '<span class="ideal-dib" aria-hidden="true">📱</span>';
 }
 function fotoFalla(img) {
