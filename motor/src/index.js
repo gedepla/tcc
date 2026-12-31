@@ -37,6 +37,7 @@ import { dondeComprar } from "./donde.js";
 import { descripcionCelular, esCelular } from "./desccelulares.js";
 import { pasoCerebro, paginaCerebro } from "./cerebro.js";
 import { rutasTendencias } from "./tendencias.js";
+import { pasoFichas, datosIdeal } from "./chips.js";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=300" };
 const gs = (n) => (n == null ? "–" : n.toLocaleString("es-PY") + " Gs");
@@ -325,6 +326,15 @@ export default {
       return new Response(paginaPlanilla(filas, env.CLAVE, url.origin, cuando), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
     }
     // Panel privado de TCC (tccgo.com/panel): de qué tienda sale cada producto, su costo y su link. Solo con la clave.
+    // "Encontrá tu celular ideal" (31/12/2026): RAM, memoria, cámara, nivel de velocidad 1-5 y procesador de cada celular
+    if (url.pathname === "/celulares-ideal.json") {
+      const clave = new Request(`${url.origin}/celulares-ideal.json?v=1`);
+      const guardado = await caches.default.match(clave);
+      if (guardado) return guardado;
+      const resp = Response.json({ c: await datosIdeal(env, await itemsTiendas(env)) }, { headers: { ...CORS, "Cache-Control": "public, max-age=600" } });
+      ctx.waitUntil(caches.default.put(clave, resp.clone()));
+      return resp;
+    }
     if (url.pathname === "/panel-datos") {
       // IVA como lo cuenta Gerardo (31/12/2026): crédito = costo / 11, débito = venta / 11, a pagar = la resta; ganancia limpia = venta − costo − IVA a pagar
       const cuentaIva = (v, c) => (v && c != null ? { ic: Math.round(c / 11), id: Math.round(v / 11), ip: Math.round((v - c) / 11), g: Math.round(((v - c) * 10) / 11) } : { g: null });
@@ -383,6 +393,7 @@ export default {
     const traducir = [9, 21, 33, 45].includes(minuto);
     ctx.waitUntil(Promise.allSettled(minuto === 3 ? [actualizarAdultos(env)] : [])
       .then(() => actualizarTiendas(env, fetch, T.paginasPorCorrida ?? 10))
+      .then(() => itemsTiendas(env).then((it) => pasoFichas(env, it)).then((r) => console.log("fichas", JSON.stringify(r))).catch((e) => console.log("fichas", String(e))))
       .finally(() => traducir ? traducirTanda(env, detalleTienda).catch((e) => console.log("traducir", String(e))) : null));
   },
 

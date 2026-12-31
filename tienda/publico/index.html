@@ -2299,6 +2299,58 @@ img, video, svg, iframe, table { max-width: 100%; }
 /* logo TCC Go (Gerardo, 29 dic): sobre una placa blanca para que se lea sobre el azul */
 .brand-logo { display: block; height: 48px; width: auto; background: #fff; border-radius: 10px; padding: 3px 7px; box-sizing: content-box; }
 @media (max-width: 640px) { .brand-logo { height: 38px; padding: 2px 5px; border-radius: 8px; } }
+
+/* ---------- Encontrá tu celular ideal (31/12/2026) ---------- */
+.ideal-fila { background: var(--navy); padding: 10px 12px 12px; border-top: 1px solid rgba(255,255,255,.08); display: flex; justify-content: center; }
+.ideal-btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; background: var(--yellow); color: var(--navy); font: 800 14.5px Inter, sans-serif; padding: 10px 20px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.ideal-btn:hover { background: var(--yellow-hover); }
+.ideal-btn svg { width: 18px; height: 18px; flex: none; }
+.ideal-cel { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 12px; padding: 12px 14px; border-radius: 14px; background: var(--navy); color: #fff; }
+.ideal-cel p { margin: 0; font: 500 13.5px Inter, sans-serif; color: #dbe4f3; }
+.ideal { position: fixed; inset: 0; z-index: 55; background: rgba(9,23,44,.6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.ideal[hidden] { display: none; }
+.ideal-box { width: min(980px, 100%); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; background: var(--bg); border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+.ideal-cab { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--navy); color: #fff; }
+.ideal-cab img { height: 40px; background: #fff; border-radius: 9px; padding: 3px 6px; }
+.ideal-cab h2 { flex: 1; margin: 0; font: 800 18px Inter, sans-serif; line-height: 1.2; }
+.ideal-cerrar { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
+.ideal-cuerpo { overflow-y: auto; padding: 14px; }
+.ideal-paso { margin-bottom: 12px; }
+.ideal-paso h3 { margin: 0 0 6px; font: 800 14px Inter, sans-serif; color: var(--navy); }
+.ideal-paso h3 small { font-weight: 500; color: var(--muted); }
+.ideal-ops { display: flex; flex-wrap: wrap; gap: 6px; }
+.ideal-ops button { border: 1.5px solid var(--line-strong); background: #fff; color: var(--ink); border-radius: 999px; padding: 8px 13px; font: 600 13.5px Inter, sans-serif; cursor: pointer; }
+.ideal-ops button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.ideal-ops button small { color: inherit; opacity: .7; font-weight: 500; }
+.ideal-quedan { position: sticky; top: -14px; z-index: 2; margin: 0 -14px 10px; padding: 9px 14px; background: var(--yellow-soft); border-top: 1px solid #fde68a; border-bottom: 1px solid #fde68a; font: 700 14px Inter, sans-serif; color: var(--navy); }
+.ideal-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.ideal-item { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px; min-width: 0; }
+.ideal-foto { border: 0; background: #fff; padding: 0; cursor: pointer; aspect-ratio: 1; display: grid; place-items: center; }
+.ideal-foto img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.ideal-nom { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; font: 600 13.5px Inter, sans-serif; color: var(--ink); margin: 6px 0 2px; overflow-wrap: anywhere; }
+.ideal-precio { font: 800 17px Inter, sans-serif; color: var(--ink); }
+.ideal-specs { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0; }
+.ideal-specs span { font: 600 11.5px Inter, sans-serif; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; color: var(--ink-2); }
+.ideal-specs .vel { background: #ecfdf3; border-color: #bbf7d0; color: #047857; }
+.ideal-item .cuotas { display: block; font: 500 12px Inter, sans-serif; color: #047857; margin-bottom: 4px; }
+.ideal-item .cuotas .c6 { display: none; }
+.ideal-acc { display: grid; gap: 6px; margin-top: auto; padding-top: 6px; }
+.ideal-acc a, .ideal-acc button { display: flex; align-items: center; justify-content: center; gap: 6px; height: 38px; border-radius: 10px; font: 800 13.5px Inter, sans-serif; text-decoration: none; cursor: pointer; border: 0; }
+.ideal-acc .pedir { background: var(--wa); color: #fff; }
+.ideal-acc .fin { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+.ideal-acc .ideal-add { background: var(--yellow); color: var(--navy); }
+.ideal-acc svg { width: 16px; height: 16px; }
+.ideal-mas { display: block; margin: 12px auto 4px; border: 1.5px solid var(--navy); background: #fff; color: var(--navy); border-radius: 999px; padding: 9px 18px; font: 700 14px Inter, sans-serif; cursor: pointer; }
+.ideal-vacio { padding: 20px; text-align: center; color: var(--muted); font: 500 14px Inter, sans-serif; }
+@media (max-width: 640px) {
+  .ideal { padding: 0; align-items: stretch; }
+  .ideal-box { max-height: 100dvh; border-radius: 0; }
+  .ideal-cab h2 { font-size: 15px; } .ideal-cab img { height: 32px; }
+  .ideal-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ideal-item { padding: 8px; } .ideal-acc a, .ideal-acc button { height: 36px; font-size: 12.5px; }
+  .ideal-btn { font-size: 14px; padding: 9px 16px; }
+}
+body.modo-panel .ideal-fila, body.modo-panel .ideal-cel { display: none !important; }
 </style>
 </head>
 <body>
@@ -2355,6 +2407,7 @@ img, video, svg, iframe, table { max-width: 100%; }
     </div>
   </div>
 </header>
+<div class="ideal-fila"><button type="button" class="ideal-btn" data-ideal><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg> Encontrá tu celular ideal</button></div>
 <div class="menu-lat-fondo" id="menuLatFondo" hidden></div>
 <aside class="menu-lat" id="menuLat" aria-label="Menú de categorías" aria-hidden="true" inert>
   <div class="menu-lat-cab"><b>Menú</b><button type="button" class="menu-lat-cerrar" id="menuLatCerrar" aria-label="Cerrar menú">✕</button></div>
@@ -2447,6 +2500,7 @@ img, video, svg, iframe, table { max-width: 100%; }
     <div class="filtro-fila"><button type="button" class="cats-abrir" id="catsAbrir" aria-controls="menuLat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg> Categorías: <b id="catsActual">Todos</b><i id="catsCuantos"></i></button>
     <label class="orden"><span>Ordenar</span><select id="orden"><option value="">Recomendados</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option></select></label></div>
     <nav class="cats" id="cats" aria-label="Categorías"></nav>
+    <div class="ideal-cel" id="idealCel" hidden><button type="button" class="ideal-btn" data-ideal><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg> Encontrá tu celular ideal</button><p>Elegí cuánto querés gastar, la memoria, la velocidad y la cámara.</p></div>
     <div class="marcas-cel" id="marcasCel" role="group" aria-label="Marcas" hidden></div>
 
     <div id="ofertasBar" class="ofertas-bar" hidden></div>
@@ -3350,6 +3404,7 @@ document.addEventListener("click", (e) => {
 }, true);
 function renderGrid() {
   const list = listaDe(cat, query), page = list.slice(0, visibleLimit);
+  { const ic = $("#idealCel"); if (ic) ic.hidden = !(CATS_CEL.includes(cat) || cat === "g:celulares") || !!query; }
   $("#grid").innerHTML = page.map((k) => {
     const sl = slides(k), n = sl.length, en = cart[k.id] || 0;
     return `
@@ -4413,6 +4468,93 @@ if (window.TCC_PANEL) (() => {
     }
   }, true);
   pintarPedido();
+})();
+
+// ---------- Encontrá tu celular ideal (Gerardo, 31/12/2026) ----------
+// Ventana encima de TCC: presupuesto, RAM, velocidad (1 a 5, por el puntaje AnTuTu del procesador) y cámara.
+// Cada paso muestra solo lo que existe dentro de lo ya elegido. Al agregar al carrito, la ventana se cierra sola.
+(() => {
+  const VEL = { 1: "Básico", 2: "Bueno", 3: "Rápido", 4: "Muy rápido", 5: "Gama alta" };
+  const TOPES = [700000, 1000000, 1500000, 2000000, 3000000, 5000000, 0];
+  let SPEC = null, pidiendo = null, f = { tope: null, ram: 0, vel: 0, cam: 0 }, mostrar = 24;
+  const box = document.createElement("div");
+  box.id = "ideal"; box.className = "ideal"; box.hidden = true;
+  box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "idealT");
+  box.innerHTML = `<div class="ideal-box"><div class="ideal-cab"><img src="/logo-tcc-go.png?v=1" alt="TCC Go"><h2 id="idealT">Te ayudamos a encontrar tu celular ideal</h2><button type="button" class="ideal-cerrar" aria-label="Cerrar">×</button></div><div class="ideal-cuerpo" id="idealCuerpo"></div></div>`;
+  document.body.appendChild(box);
+  const cuerpo = box.querySelector("#idealCuerpo");
+  const leer = () => pidiendo || (pidiendo = fetch(MOTOR + "/celulares-ideal.json").then((r) => r.ok ? r.json() : Promise.reject()).then((j) => (SPEC = j.c || {})).catch(() => { pidiendo = null; SPEC = null; }));
+  const celulares = () => KITS.filter((k) => CATS_CEL.includes(k.cat) && !oculto18(k)).map((k) => {
+    const d = (SPEC && SPEC[k.id]) || [];
+    return { k, ram: d[0] || 0, alm: d[1] || 0, cam: d[2] || 0, vel: d[3] || 0, chip: d[4] || "" };
+  });
+  const gsCorto = (n) => n >= 1e6 ? (n / 1e6).toLocaleString("es-PY", { maximumFractionDigits: 1 }) + (n === 1e6 ? " millón" : " millones") : fmt(n);
+  const boton = (grupo, valor, texto, cuantos, activo) => `<button type="button" data-ig="${grupo}" data-iv="${valor}" aria-pressed="${activo}">${texto}${cuantos != null ? ` <small>(${cuantos})</small>` : ""}</button>`;
+  function pintar() {
+    const todos = celulares();
+    // 1) presupuesto
+    const topes = TOPES.filter((t) => !t || todos.some((c) => c.k.price <= t));
+    const t1 = f.tope == null ? todos : todos.filter((c) => !f.tope || c.k.price <= f.tope);
+    // 2) RAM: solo las que hay dentro del presupuesto
+    const rams = [...new Set(t1.map((c) => c.ram).filter(Boolean))].sort((a, b) => a - b);
+    if (f.ram && !rams.includes(f.ram)) f.ram = 0;
+    const t2 = f.ram ? t1.filter((c) => c.ram >= f.ram) : t1;
+    // 3) velocidad
+    const vels = [...new Set(t2.map((c) => c.vel).filter(Boolean))].sort((a, b) => a - b);
+    if (f.vel && !vels.includes(f.vel)) f.vel = 0;
+    const t3 = f.vel ? t2.filter((c) => c.vel >= f.vel) : t2;
+    // 4) cámara
+    const cams = [...new Set(t3.map((c) => c.cam).filter((x) => x >= 8))].sort((a, b) => b - a).slice(0, 6).sort((a, b) => a - b);
+    if (f.cam && !cams.includes(f.cam)) f.cam = 0;
+    const lista = (f.cam ? t3.filter((c) => c.cam >= f.cam) : t3)
+      .sort((a, b) => (b.vel - a.vel) || (b.cam - a.cam) || (a.k.price - b.k.price));
+    const paso = (titulo, sub, html) => `<div class="ideal-paso"><h3>${titulo}${sub ? ` <small>${sub}</small>` : ""}</h3><div class="ideal-ops">${html}</div></div>`;
+    let h = paso("1. ¿Hasta cuánto querés gastar?", "", topes.map((t) => boton("tope", t, t ? "Hasta " + gsCorto(t) : "Sin límite", null, f.tope === t)).join(""));
+    if (f.tope != null) {
+      h += paso("2. Memoria RAM", "más RAM, más apps abiertas a la vez", boton("ram", 0, "Cualquiera", null, !f.ram) + rams.map((r) => boton("ram", r, `${r} GB o más`, t1.filter((c) => c.ram >= r).length, f.ram === r)).join(""));
+      if (vels.length) h += paso("3. Velocidad", "del 1 al 5, según el procesador", boton("vel", 0, "Cualquiera", null, !f.vel) + vels.map((v) => boton("vel", v, `${v} ${VEL[v]}${v < 5 ? " o más" : ""}`, t2.filter((c) => c.vel >= v).length, f.vel === v)).join(""));
+      if (cams.length) h += paso("4. Cámara", "megapíxeles de la cámara principal", boton("cam", 0, "Cualquiera", null, !f.cam) + cams.map((m) => boton("cam", m, `${m} MP o más`, t3.filter((c) => c.cam >= m).length, f.cam === m)).join(""));
+      h += `<div class="ideal-quedan" aria-live="polite">${lista.length === 1 ? "Queda 1 celular" : `Quedan ${lista.length} celulares`}, del mejor al más simple</div>`;
+      h += lista.length ? `<div class="ideal-lista">${lista.slice(0, mostrar).map(tarjeta).join("")}</div>${lista.length > mostrar ? `<button type="button" class="ideal-mas" data-ideal-mas>Ver más celulares</button>` : ""}`
+        : `<p class="ideal-vacio">No hay celulares con todo eso. Probá con otro presupuesto o tocá "Cualquiera".</p>`;
+    } else h += `<p class="ideal-vacio">Elegí un presupuesto y te mostramos los celulares que entran.</p>`;
+    cuerpo.innerHTML = h;
+  }
+  function tarjeta(c) {
+    const k = c.k, foto = k.fotos && k.fotos[0];
+    const specs = [c.vel ? `<span class="vel">Velocidad ${c.vel} · ${VEL[c.vel]}</span>` : "", c.ram ? `<span>${c.ram} GB RAM</span>` : "", c.alm ? `<span>${c.alm >= 1024 ? c.alm / 1024 + " TB" : c.alm + " GB"}</span>` : "", c.cam ? `<span>${c.cam} MP</span>` : ""].join("");
+    return `<div class="ideal-item"><button type="button" class="ideal-foto" data-ideal-ver="${k.id}" aria-label="Ver ${esc(k.name)}">${foto ? `<img src="${esc(foto)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : "📱"}</button>
+      <button type="button" class="ideal-nom" data-ideal-ver="${k.id}">${esc(k.name)}</button><span class="ideal-precio">${fmt(k.price)}</span>
+      <div class="ideal-specs">${specs}</div>${cuotasCard(k)}
+      <div class="ideal-acc"><a class="pedir" data-pedir="${k.id}" href="${waUno(k)}" target="_blank" rel="noopener">${WA_ICO} Pedir ya</a>
+      ${conCuotas(k) ? `<button type="button" class="fin" ${atrCredito(k)}>Financiar</button>` : ""}
+      <button type="button" class="ideal-add" data-ideal-add="${k.id}">${CARRO_ICO} Agregar a mi carrito</button></div></div>`;
+  }
+  const abrir = () => {
+    box.hidden = false; document.body.classList.add("tcc-modal-open"); mostrar = 24;
+    if (!SPEC) { cuerpo.innerHTML = `<p class="ideal-vacio">Cargando los celulares…</p>`; leer().then(pintar); } else pintar();
+    box.querySelector(".ideal-cerrar").focus();
+  };
+  const cerrar = () => { box.hidden = true; if ($("#tccDetailModal")?.getAttribute("aria-hidden") !== "false" && $("#cart")?.hidden !== false) document.body.classList.remove("tcc-modal-open"); };
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-ideal]")) { e.preventDefault(); abrir(); return; }
+    if (box.hidden || !box.contains(e.target)) return;
+    if (e.target === box || e.target.closest(".ideal-cerrar")) { cerrar(); return; }
+    const op = e.target.closest("[data-ig]");
+    if (op) { const g = op.dataset.ig, v = Number(op.dataset.iv); f[g] = g === "tope" ? v : (f[g] === v ? 0 : v); mostrar = 24; pintar(); return; }
+    if (e.target.closest("[data-ideal-mas]")) { mostrar += 24; pintar(); return; }
+    const ver = e.target.closest("[data-ideal-ver]");
+    if (ver) { openDetail(ver.dataset.idealVer); return; }
+    const add = e.target.closest("[data-ideal-add]");
+    if (add) { agregar(add.dataset.idealAdd); cerrar(); toast("✅ Agregado a tu carrito"); }
+  });
+  // Desde la ficha: agregar también cierra la ventana; al cerrar la ficha, la ventana sigue sin mover la página
+  document.addEventListener("click", (e) => { if (!box.hidden && e.target.closest("#tccDetailAdd")) setTimeout(() => { if ($("#tccDetailModal")?.getAttribute("aria-hidden") !== "false") cerrar(); else { closeDetail(); cerrar(); } }, 0); });
+  const dm = $("#tccDetailModal");
+  if (dm) new MutationObserver(() => { if (!box.hidden && dm.getAttribute("aria-hidden") === "true") document.body.classList.add("tcc-modal-open"); }).observe(dm, { attributes: true, attributeFilter: ["aria-hidden"] });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden && dm?.getAttribute("aria-hidden") !== "false") cerrar(); });
+  // Se puede abrir con un link: tccgo.com/?ideal=1
+  if (/[?&]ideal=1/.test(location.search)) setTimeout(abrir, 600);
 })();
 </script>
 <script src="https://motor-kits.gedepla.workers.dev/charla/widget.js" data-tienda="tcc" data-color="#0f2544" data-abajo="16" defer></script>
