@@ -17,7 +17,8 @@
 //  semanal se hace con la consulta de deepseek/analisis-precios-semanal.md. Mientras tanto decide con estas reglas.
 
 import { CONFIG } from "./config.js";
-import { gananciaLimpia, conTope } from "./motor.js";
+import { gananciaLimpia, conTope, fIva } from "./motor.js";
+import { extraVigente } from "./competencia-extra.js";
 
 const C = () => ({ gananciaMinima: 100000, gananciaMinimaOtros: 60000, gananciaBuena: 150000, horasEntrePasadas: 12, horaAsuncion: 9, debajoDe: 10000, subirSiMasBaratoQue: 0.15, quedarDebajo: 0.05, subirComoMucho: 0.1,
   bristolPorCorrida: 25, inverfinPaginas: 12, inverfinHoras: 6, sitemapHoras: 24, ...(CONFIG.cerebro || {}) });
@@ -112,6 +113,8 @@ function nombreBristol(url) { return decodeURIComponent(url.split("/catalogo/")[
 // ---------- La decisión ----------
 // Mayor precio que termina en 9.000 y no pasa de n (para quedar justo debajo de la competencia)
 const bajo = (n) => Math.floor((n - 9000) / 10000) * 10000 + 9000;
+// Menor precio que termina en 9.000 y deja al menos "minimo" de ganancia limpia
+export const pisoPrecio = (costo, minimo) => Math.ceil((costo + minimo * fIva() - 9000) / 10000) * 10000 + 9000;
 export function decidir(it, refs, cfg = C()) {
   const vivas = refs.filter((r) => r.hay && r.precio > 0);
   const base = { costo: it.c, guia: it.precio };
@@ -130,6 +133,13 @@ export function decidir(it, refs, cfg = C()) {
     return { ...base, ref, precio: it.precio, accion: "dejar", motivo: `ya somos más baratos que ${min.tienda}` };
   }
   if (gananciaLimpia(tope, it.c) >= cfg.gananciaMinima) return { ...base, ref, precio: tope, accion: "bajar", motivo: `${min.tienda} lo vende a ${min.precio}; bajamos para quedar debajo` };
+  // Competencia leída por DeepSeek (Shopping China, Nissei…): Gerardo pidió bajar "hasta donde todavía dejen
+  // 100.000 limpios, no más", sin sacarlos. Se bajan al mínimo si eso es menos que el precio de ahora.
+  if (min.alPiso) {
+    const p = pisoPrecio(it.c, cfg.gananciaMinima);
+    if (p < it.precio) return { ...base, ref, precio: p, accion: "bajar", motivo: `${min.tienda} lo vende a ${min.precio}; bajamos hasta dejar ${cfg.gananciaMinima} limpios (no alcanza para quedar debajo)` };
+    return { ...base, ref, precio: it.precio, accion: "dejar", motivo: `${min.tienda} lo vende a ${min.precio}; ya estamos en el mínimo de ${cfg.gananciaMinima} limpios` };
+  }
   return { ...base, ref, precio: null, accion: "sacar", motivo: `${min.tienda} lo vende a ${min.precio}; debajo de eso ganaríamos menos de ${cfg.gananciaMinima} limpios` };
 }
 
@@ -197,6 +207,8 @@ export async function pasoCerebro(env, leerItems, fetcher = fetch, ahora = Date.
   const sumar = (ks, r) => { for (const k of ks || []) (refs[k] = refs[k] || []).push(r); };
   for (const r of est.inverfin || []) sumar(r.ks, { tienda: "Inverfin", precio: r.precio, hay: r.hay, url: r.url });
   for (const [u, r] of Object.entries(est.bristol)) sumar(r.ks, { tienda: "Bristol", precio: r.precio, hay: r.hay, url: u });
+  // Otras tiendas leídas por DeepSeek (precio contado), con vencimiento
+  for (const r of extraVigente(ahora)) sumar(r.ks, { tienda: r.tienda, precio: r.precio, hay: true, url: r.url, alPiso: true });
 
   const decisiones = decidirTodo(items, refs, cfg);
 

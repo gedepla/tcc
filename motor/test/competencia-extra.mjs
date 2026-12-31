@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import { decidir, pisoPrecio } from "../src/cerebro.js";
+import { extraVigente, EXTRA } from "../src/competencia-extra.js";
+const it = (c, precio) => ({ id: 1, c, precio });
+const S = (precio) => ({ tienda: "Shopping China", precio, hay: true, url: "u", alPiso: true });
+assert.equal(decidir(it(2600000, 3759000), [S(3133000)]).precio, 3119000);
+const d = decidir(it(3050000, 3759000), [S(3133000)]);
+assert.equal(d.accion, "bajar"); assert.equal(d.precio, pisoPrecio(3050000, 100000)); assert.ok((d.precio - 3050000) / 1.1 >= 100000);
+assert.equal(decidir(it(3050000, 3159000), [S(3133000)]).accion, "dejar");
+assert.equal(pisoPrecio(1000000, 100000), 1119000);
+assert.equal(extraVigente(Date.parse("2027-01-10T12:00:00Z")).length, EXTRA.refs.length);
+assert.equal(extraVigente(Date.parse("2027-01-20T12:00:00Z")).length, 0);
+const B = { tienda: "Bristol", precio: 699000, hay: true, url: "u" };
+assert.equal(decidir(it(909000, 1009000), [B]).accion, "sacar", "Bristol sigue igual");
+console.log("extra ok", d.precio);
