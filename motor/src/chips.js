@@ -262,11 +262,15 @@ export async function datosIdeal(env, items) {
   const lista = items.filter(esCelular), marca = (n) => String(n || "").replace(/^celular\s+/i, "").split(/\s+/)[0].toLowerCase();
   const conPuntaje = lista.filter((it) => out[it.id][5]);
   const prom = (xs) => xs.length ? Math.round(xs.reduce((a, b) => a + out[b.id][5], 0) / xs.length / 1000) * 1000 : null;
-  for (const it of lista) {
-    const x = out[it.id]; if (x[5] || !x[0]) continue;
-    let est = prom(conPuntaje.filter((o) => marca(o.n) === marca(it.n) && out[o.id][0] === x[0]));
-    if (!est && it.precio) est = prom(conPuntaje.filter((o) => out[o.id][0] === x[0] && o.precio && Math.abs(o.precio - it.precio) <= it.precio * 0.25));
-    if (est) { x[5] = est; x[3] = nivelDe(est); x[7] = 1; }
+  // El mismo modelo en otro color o memoria lleva el mismo puntaje: se estima una vez por modelo, con su precio más bajo
+  const base = (n) => String(n || "").replace(/^celular\s+/i, "").split(/\s+(dual|nfc|de)\s|\s\d+\s*\/|\s\(|\s-\s/i)[0].trim().toLowerCase();
+  const grupos = {};
+  for (const it of lista) { const x = out[it.id]; if (x[5] || !x[0]) continue; (grupos[base(it.n)] ||= []).push(it); }
+  for (const g of Object.values(grupos)) {
+    const ram = out[g[0].id][0], precio = Math.min(...g.map((it) => it.precio || Infinity)), m = marca(g[0].n);
+    let est = prom(conPuntaje.filter((o) => marca(o.n) === m && out[o.id][0] === ram));
+    if (!est && isFinite(precio)) est = prom(conPuntaje.filter((o) => out[o.id][0] === ram && o.precio && Math.abs(o.precio - precio) <= precio * 0.25));
+    if (est) for (const it of g) { const x = out[it.id]; x[5] = est; x[3] = nivelDe(est); x[7] = 1; }
   }
   return out;
 }
