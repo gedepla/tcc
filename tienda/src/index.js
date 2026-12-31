@@ -83,7 +83,15 @@ export default {
         if (r.ok) desc = String((await r.json())?.d || "");
       } catch (e) {}
     }
-    return new Response(paginaProducto(k, url, desc), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+    // Celulares: la misma ficha de la tienda (AnTuTu, procesador, RAM, almacenamiento, cámara y batería), del motor
+    let ficha = null;
+    if (["celulares", "iphone", "celulares-mas"].includes(k.categoria)) {
+      try {
+        const r = await env.MOTOR.fetch(new Request(`${MOTOR}/celulares-ideal.json`));
+        if (r.ok) ficha = ((await r.json())?.c || {})[k.id] || null;
+      } catch (e) {}
+    }
+    return new Response(paginaProducto(k, url, desc, ficha), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
   },
 };
 
@@ -106,7 +114,17 @@ function origenDe(url) {
 const CATS = { celulares: "Celulares baratos", iphone: "iPhone", "celulares-mas": "Celulares +1 millón", longevidad: "Salud", fitness: "Fitness", gym: "Hombre", piel: "Skincare y belleza", cabello: "Cabello", perfumes: "Perfumes", audio: "Audio", tv: "TV y streaming", tecno: "Tecnología", auto: "Auto", movilidad: "Movilidad eléctrica", hogar: "Hogar y tereré", electro: "Electrodomésticos", mascotas: "Mascotas", bebe: "Bebé", regalos: "Regalos", bebidas: "Bebidas (+18)", consolas: "Consolas", notebooks: "Notebooks", gamer: "Gamer" };
 const WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.3-1.3A10 10 0 1 0 12 2zm5.1 13.9c-.2.6-1.2 1.2-1.7 1.2-.4.1-1 .1-1.6-.1-.4-.1-.8-.3-1.4-.5-2.5-1.1-4.1-3.6-4.2-3.8-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.1.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.7-.1 1.3z"/></svg>';
 
-function paginaProducto(k, url, desc) {
+// Ficha de celular para la página propia: [ram, almacenamiento, cámara, nivel, procesador, antutu, batería]
+function fichaCelular(x) {
+  if (!x) return "";
+  const [ram, alm, cam, , chip, antutu, bat] = x, mil = (n) => Number(n).toLocaleString("es-PY");
+  const filas = [ram && ["RAM", ram + " GB"], alm && ["Almacenamiento", alm >= 1024 ? alm / 1024 + " TB" : alm + " GB"], cam && ["Cámara", cam + " MP"], bat && ["Batería", mil(bat) + " mAh"]].filter(Boolean);
+  const caja = antutu ? `<div class="antutu"><span>Puntaje AnTuTu</span><b>${mil(antutu)}</b>${chip ? `<small>Procesador ${esc(chip)}</small>` : ""}</div>` : chip ? `<div class="antutu"><small>Procesador ${esc(chip)}</small></div>` : "";
+  if (!caja && !filas.length) return "";
+  return `<div class="ficha">${caja}${filas.length ? `<dl>${filas.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join("")}</dl>` : ""}</div>`;
+}
+
+function paginaProducto(k, url, desc, ficha) {
   const id = k.id, origen = origenDe(url), mas18 = k.categoria === "bebidas";
   const link = `${url.origin}/p/${id}`;
   const fotos = (k.fotos || []).filter((f) => /^https?:/.test(f)).map((f) => /(seiva|tioiphonero)\.com\.py/.test(f) ? fotoMotor(f) : /megaeletronicos\.com\//.test(f) ? `https://wsrv.nl/?url=${encodeURIComponent(f)}&w=800&h=800&fit=contain&cbg=white&output=jpg&q=85` : f);
@@ -154,6 +172,7 @@ header{background:var(--navy);color:#fff}.top{display:flex;align-items:center;ju
 .vertodo{font-size:13px;font-weight:700;color:#fff;text-decoration:none;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 12px;white-space:nowrap}
 .prod{display:grid;gap:14px;padding:14px 0}@media(min-width:800px){.prod{grid-template-columns:1fr 1fr;align-items:start;padding-top:24px}}
 .fotos{background:#fff;border-radius:16px;overflow:hidden;position:relative}
+.ficha{margin:16px 0 4px}.antutu{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;padding:10px 12px;border-radius:12px;background:#eef4ff;border:1px solid #c9dbff;color:#0b3d91}.antutu span{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em}.antutu b{font-size:24px;font-weight:800}.antutu small{flex-basis:100%;font-size:13px;color:#475569}.ficha dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 2px 0;font-size:14px}.ficha dt{color:#64748b}.ficha dd{margin:0;font-weight:600}
 .pista{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.pista::-webkit-scrollbar{display:none}
 .pista img{flex:0 0 100%;width:100%;aspect-ratio:1;object-fit:contain;padding:12px;scroll-snap-align:center;background:#fff}
 .num{position:absolute;left:10px;top:10px;background:var(--navy);color:#fff;font-size:12px;font-weight:700;border-radius:8px;padding:3px 8px}
@@ -187,7 +206,7 @@ ${mas18 ? `<div class="edad" id="edad" role="dialog" aria-modal="true" aria-labe
     <a class="quiero" id="quiero" href="${esc(destino)}"${abre}>${WA} Lo quiero</a>
     <p class="nota">${esc(nota)}</p>
     <ul class="confia"><li>${usado ? "✓ <b>Seminuevo</b>: usado, revisado y funcionando" : "✓ <b>Original</b>, entregado sellado"}</li><li>🚚 Envíos a <b>todo el Paraguay</b> · delivery aparte</li><li>🏦 Pagás por <b>transferencia</b>, con factura si la pedís</li></ul>
-    ${incluye}${texto}
+    ${fichaCelular(ficha)}${incluye}${texto}
   </section>
 </main>
 <a class="mas" href="${esc(tienda)}">Ver más productos de la tienda →</a>

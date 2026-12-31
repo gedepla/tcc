@@ -227,7 +227,20 @@ export const esNotebook = (nombre) => /\b(notebook|laptop|chromebook|macbook|ult
 // Celulares (pedido de Gerardo, 23/12/2026; Asunción cambiado el 29/12/2026: baratos + 20 %, el resto + 10 % con piso de 100.000): costo + margen los de Asunción (CONFIG.margenCelular) y + 30 % los de
 // Ciudad del Este (CONFIG.margenCelularCDE), sin el IVA encima ni el margen de los baratos.
 // Se mantiene el redondeo de siempre y la gestión escondida de las tiendas de CDE.
-export function precioCelular(costo, proveedor) {
+// Escala de ganancia de celulares (Gerardo, 31/12/2026: "si un celular sale 3 millones... no más de 300.000. Si sale
+// 5 millones hasta 500.000"; "nosotros no podemos ganar tanto si no, no somos competitivos"): la ganancia limpia, después
+// del IVA, es como mucho el 10 % del precio (CONFIG.escalaCelular), nunca menos de 100.000 ni más de 500.000.
+// Va sobre la regla de cada tienda: si esa regla ya deja menos, queda como está; si no llega a 100.000, sube.
+function escalaCelular(precio, costo) {
+  const pct = CONFIG.escalaCelular ?? 0.1; if (!pct || !precio) return precio;
+  const t = CONFIG.terminacion ?? 9000, f = fIva(), min = CONFIG.gananciaMinimaCelular ?? 100000, max = CONFIG.gananciaMaxima || 500000;
+  const abajo = (x) => Math.floor((x - t) / 10000) * 10000 + t;
+  const piso = redondear(costo + min * f);                                     // 100.000 limpios
+  const techo = abajo(Math.min(costo / (1 - pct * f), costo + max * f));       // 10 % del precio, hasta 500.000
+  return Math.max(piso, Math.min(precio, Math.max(techo, piso)));
+}
+export function precioCelular(costo, proveedor) { return escalaCelular(precioCelularBase(costo, proveedor), costo); }
+function precioCelularBase(costo, proveedor) {
   const asu = (CONFIG.tiendasAsuncion || ["tio"]).includes(proveedor);
   if (!asu) return conTope(redondear(Math.max(costo * (1 + conIvaG(CONFIG.margenCelularCDE ?? 0.2)), costo + conIvaG(CONFIG.gananciaMinimaCelular ?? 100000))) + gestionDe(costo, proveedor), costo);
   // Asunción (29/12/2026): los baratos (con + 20 % quedan en 1.000.000 o menos) van a + 20 %, y los demás a + 10 %;
