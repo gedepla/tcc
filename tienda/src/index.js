@@ -117,9 +117,9 @@ const WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><pat
 // Ficha de celular para la página propia: [ram, almacenamiento, cámara, nivel, procesador, antutu, batería]
 function fichaCelular(x) {
   if (!x) return "";
-  const [ram, alm, cam, , chip, antutu, bat] = x, mil = (n) => Number(n).toLocaleString("es-PY");
+  const [ram, alm, cam, , chip, antutu, bat, aprox] = x, mil = (n) => Number(n).toLocaleString("es-PY");
   const filas = [ram && ["RAM", ram + " GB"], alm && ["Almacenamiento", alm >= 1024 ? alm / 1024 + " TB" : alm + " GB"], cam && ["Cámara", cam + " MP"], bat && ["Batería", mil(bat) + " mAh"]].filter(Boolean);
-  const caja = antutu ? `<div class="antutu"><span>Puntaje AnTuTu</span><b>${mil(antutu)}</b>${chip ? `<small>Procesador ${esc(chip)}</small>` : ""}</div>` : chip ? `<div class="antutu"><small>Procesador ${esc(chip)}</small></div>` : "";
+  const caja = antutu ? `<div class="antutu"><span>Puntaje AnTuTu${aprox ? " aprox." : ""}</span><b>${mil(antutu)}</b>${chip ? `<small>Procesador ${esc(chip)}</small>` : aprox ? `<small>Estimado por sus características</small>` : ""}</div>` : chip ? `<div class="antutu"><small>Procesador ${esc(chip)}</small></div>` : "";
   if (!caja && !filas.length) return "";
   return `<div class="ficha">${caja}${filas.length ? `<dl>${filas.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join("")}</dl>` : ""}</div>`;
 }

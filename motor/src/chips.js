@@ -6,7 +6,7 @@
 //  Escala (Claude Doc "Filtros para buscar celulares en TCC"):
 //    1 = menos de 300.000 · 2 = 300.000 a 499.999 · 3 = 500.000 a 799.999 · 4 = 800.000 a 1.199.999 · 5 = 1.200.000 o más
 //  El procesador sale de la ficha de la tienda de origen (o del nombre). Si no se sabe, el celular queda sin nivel:
-//  nada se inventa. Los puntajes son los de AnTuTu v10 redondeados, por familia de procesador.
+//  sin procesador conocido se estima (marcado "aprox.", pedido de Gerardo 31/12). Puntajes AnTuTu 11 por procesador.
 import { datosDelNombre } from "./desccelulares.js";
 
 export const nivelDe = (p) => (p == null ? null : p >= 1200000 ? 5 : p >= 800000 ? 4 : p >= 500000 ? 3 : p >= 300000 ? 2 : 1);
@@ -66,9 +66,13 @@ const CHIPS = [
   [/tensor\s*g6/i, "Google Tensor G6", 1924350], [/tensor\s*g5/i, "Google Tensor G5", 1549798], [/tensor\s*g4/i, "Google Tensor G4", 1519937], [/tensor\s*g3/i, "Google Tensor G3", 1409016],
   // Unisoc (solo si dice Unisoc o Tiger)
   [/(unisoc|tiger)\s*T8300\b/i, "Unisoc T8300", 639225], [/(unisoc|tiger)\s*T820\b/i, "Unisoc T820", 757199], [/(unisoc|tiger)\s*T760\b/i, "Unisoc T760", 628581],
-  [/(unisoc|tiger)\s*T7250\b/i, "Unisoc T7250", null], [/(unisoc|tiger)\s*T620\b/i, "Unisoc T620", 452545], [/(unisoc|tiger)\s*T616\b/i, "Unisoc T616", 390317],
+  [/(unisoc|tiger)\s*T7300\b/i, "Unisoc T7300", 716230], [/(unisoc|tiger)\s*T7250\b/i, "Unisoc T7250", 358483], [/(unisoc|tiger)\s*T620\b/i, "Unisoc T620", 452545], [/(unisoc|tiger)\s*T616\b/i, "Unisoc T616", 390317],
   [/(unisoc|tiger)\s*T615\b/i, "Unisoc T615", 358483], [/(unisoc|tiger)\s*T612\b/i, "Unisoc T612", 342790], [/(unisoc|tiger)\s*T606\b/i, "Unisoc T606", 333647],
   [/(unisoc|tiger)\s*SC9863A/i, "Unisoc SC9863A", 153667],
+  // Estimados (aprox.): sin puntaje AnTuTu 11 publicado. Se toma el AnTuTu 10 publicado (Kimovil, Garumax) × 1,16, que es la
+  // diferencia entre AnTuTu 10 y 11 del mismo procesador T615/T7250 (308.467 → 358.483, Notebookcheck y NanoReview).
+  [/(unisoc|tiger)\s*T7100\b/i, "Unisoc T7100", 300000, 1], [/(unisoc|tiger)\s*T310\b/i, "Unisoc T310", 220000, 1],
+  [/asr\s*8662/i, "ASR8662", 273000, 1],
 ];
 // El nombre como lo escribe la tienda ("Helio G81 Ultra" → "Helio G81"), con la marca bien escrita
 const MARCA = { snapdragon: "Snapdragon", dimensity: "Dimensity", helio: "Helio", exynos: "Exynos", tensor: "Google Tensor", unisoc: "Unisoc", tiger: "Unisoc", apple: "Apple", chip: "Apple" };
@@ -79,7 +83,7 @@ function lindo(txt, nombre) {
 }
 export function chipDe(texto) {
   const t = String(texto || "");
-  for (const [re, nombre, puntos] of CHIPS) { const m = t.match(re); if (m) return { chip: lindo(m[0], nombre), antutu: puntos }; }
+  for (const [re, nombre, puntos, aprox] of CHIPS) { const m = t.match(re); if (m) return { chip: lindo(m[0], nombre), antutu: puntos, ...(aprox ? { aprox: 1 } : {}) }; }
   return null;
 }
 
@@ -112,6 +116,12 @@ const MODELOS = [
   // Honor y Realme
   [/honor\s*x6b/i, "Helio G85"], [/honor\s*x[78]b/i, "Snapdragon 680"], [/honor\s*x9b/i, "Snapdragon 6 Gen 1"],
   [/realme\s*c6[13]/i, "Unisoc T612"], [/realme\s*c67/i, "Snapdragon 685"], [/realme\s*note\s*50/i, "Unisoc T612"],
+  // Procesador publicado en GSMArena, la web de la marca o Kimovil (leído el 31/12/2026)
+  [/hotwav\s*(x100\s*(se|mecha)|x26\s*ultra|a17\s*pro\s*max|a26\s*ultra|a18\s*pro\s*max)/i, "ASR8662"], [/hotwav\s*x100\s*gt/i, "Unisoc T620"],
+  [/honor\s*x5c/i, "Helio G81"], [/honor\s*play\s*20\s*a/i, "Helio G81"], [/honor\s*play\s*20\s*c/i, "Unisoc T615"],
+  [/itel\s*a100c/i, "Unisoc T7100"], [/itel\s*super\s*26\s*ultra/i, "Unisoc T7300"], [/blackview\s*wave\s*7c/i, "Unisoc T310"],
+  [/ulefone\s*armor\s*26\s*ultra/i, "Dimensity 8020"], [/poco\s*c71/i, "Unisoc T7250"],
+  [/fossibot\s*f116\s*pro/i, "Dimensity 7300"], [/fossibot\s*f106\s*plus/i, "Unisoc T615"],
 ];
 const chipModelo = (nombre) => { const m = MODELOS.find(([re]) => re.test(String(nombre || ""))); return m ? chipDe(/^A[12]\d/.test(m[1]) ? "Apple " + m[1] : m[1]) : null; };
 
@@ -203,7 +213,7 @@ export function fichaCelular(nombre, descripcion = "") {
   const mb = (String(nombre || "") + "\n" + txt).match(/(\d[\d.]{3,5})\s*mAh/i);
   const bat = mb ? Number(mb[1].replace(/\./g, "")) : null;
   return { ram: ram || null, alm: alm || null, cam: cam || null, chip: c ? c.chip : null, nivel: c ? nivelDe(c.antutu) : null,
-    antutu: c ? c.antutu : null, bat: bat >= 1000 && bat <= 20000 ? bat : null, p: linea.trim().slice(0, 60) || null };
+    antutu: c ? c.antutu : null, aprox: c && c.aprox ? 1 : null, bat: bat >= 1000 && bat <= 20000 ? bat : null, p: linea.trim().slice(0, 60) || null };
 }
 
 // ---------- Fichas guardadas (KV "fichas.json") ----------
@@ -237,8 +247,26 @@ export async function datosIdeal(env, items) {
   const fichas = JSON.parse((await env.CATALOGO.get("fichas.json")) || "{}");
   const out = {};
   for (const it of items.filter(esCelular)) {
-    const f = fichas[it.id] && fichas[it.id].n === it.n && fichas[it.id].v === 2 ? fichas[it.id] : fichaCelular(it.n);
-    out[it.id] = [f.ram, f.alm, f.cam, f.nivel, f.chip, f.antutu ?? null, f.bat ?? null];
+    let f = fichas[it.id] && fichas[it.id].n === it.n && fichas[it.id].v === 2 ? fichas[it.id] : fichaCelular(it.n);
+    // Sin puntaje guardado: se vuelve a buscar con las tablas de hoy (el procesador guardado, o el modelo por el nombre)
+    if (f.antutu == null) {
+      const c = (f.chip && chipDe(f.chip)) || null, g = fichaCelular(it.n);
+      const nuevo = c && c.antutu ? c : g.antutu ? { chip: g.chip, antutu: g.antutu, aprox: g.aprox } : null;
+      if (nuevo) f = { ...f, chip: f.chip || nuevo.chip, antutu: nuevo.antutu, aprox: nuevo.aprox || null, nivel: nivelDe(nuevo.antutu) };
+    }
+    out[it.id] = [f.ram, f.alm, f.cam, f.nivel, f.chip, f.antutu ?? null, f.bat ?? null, f.aprox ? 1 : 0];
+  }
+  // Pedido de Gerardo (31/12): ningún celular sin puntaje. Si no se sabe el procesador, se estima con los celulares
+  // de la misma marca y la misma RAM; si no hay, con los de la misma RAM y precio parecido (±25%). Queda marcado "aprox.".
+  // Un celular sin RAM en el nombre (teléfono básico, como el Nokia 110) no lleva puntaje.
+  const lista = items.filter(esCelular), marca = (n) => String(n || "").replace(/^celular\s+/i, "").split(/\s+/)[0].toLowerCase();
+  const conPuntaje = lista.filter((it) => out[it.id][5]);
+  const prom = (xs) => xs.length ? Math.round(xs.reduce((a, b) => a + out[b.id][5], 0) / xs.length / 1000) * 1000 : null;
+  for (const it of lista) {
+    const x = out[it.id]; if (x[5] || !x[0]) continue;
+    let est = prom(conPuntaje.filter((o) => marca(o.n) === marca(it.n) && out[o.id][0] === x[0]));
+    if (!est && it.precio) est = prom(conPuntaje.filter((o) => out[o.id][0] === x[0] && o.precio && Math.abs(o.precio - it.precio) <= it.precio * 0.25));
+    if (est) { x[5] = est; x[3] = nivelDe(est); x[7] = 1; }
   }
   return out;
 }

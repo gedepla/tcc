@@ -2379,7 +2379,14 @@ img, video, svg, iframe, table { max-width: 100%; }
 .ideal-tabla dt { color: var(--muted); }
 .ideal-tabla dd { margin: 0; font-weight: 600; text-align: right; }
 .cel-slot:empty { display: none; }
-.cel-ficha { margin: 6px 0 4px; text-align: left; }
+.cel-ficha { margin: 6px 0 4px; text-align: left; min-width: 0; max-width: 100%; overflow: hidden; }
+.cel-ficha * { min-width: 0; overflow-wrap: anywhere; }
+.cel-datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 6px 0 4px; }
+.cel-datos > div { padding: 4px 6px; border-radius: 8px; background: #f4f6f9; line-height: 1.2; }
+.cel-datos span { display: block; font: 500 10px var(--body); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cel-datos b { display: block; font: 700 12.5px var(--body); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cel-ficha.grande .cel-datos span { font-size: 11.5px; } .cel-ficha.grande .cel-datos b { font-size: 15px; }
+.cel-ficha .ideal-vel span { min-width: 0; flex: 1 1 120px; }
 .cel-ficha .ideal-antutu { margin: 0 0 4px; padding: 6px 8px; }
 .cel-ficha .ideal-antutu b { font-size: 19px; }
 .cel-ficha .ideal-antutu span { font-size: 10px; }
@@ -4655,10 +4662,10 @@ function tccCelFicha(k, x, op = {}) {
   x = x || []; const n = (v) => Number(v).toLocaleString("es-PY");
   const gb = (g) => g >= 1024 ? g / 1024 + " TB" : g + " GB";
   const ev = op.est != null ? { est: op.est, tope: op.tope } : tccEstDe(k);
-  const antutu = x[5] ? `<div class="ideal-antutu"><i class="ideal-antutu-ico" aria-hidden="true">${TCC_VELOC}</i><span>Puntaje AnTuTu</span><b>${n(x[5])}</b>${x[4] ? `<small>Procesador ${esc(x[4])}</small>` : ""}</div>` : (x[4] ? `<div class="ideal-antutu sin"><small>Procesador ${esc(x[4])}</small></div>` : "");
+  const antutu = x[5] ? `<div class="ideal-antutu"><i class="ideal-antutu-ico" aria-hidden="true">${TCC_VELOC}</i><span>Puntaje AnTuTu${x[7] ? " aprox." : ""}</span><b>${n(x[5])}</b>${x[4] ? `<small>Procesador ${esc(x[4])}</small>` : x[7] ? `<small>Estimado por sus características</small>` : ""}</div>` : (x[4] ? `<div class="ideal-antutu sin"><small>Procesador ${esc(x[4])}</small></div>` : "");
   const vel = x[5] && ev.est ? `<div class="ideal-vel">${tccEstrellasHtml(ev.est)}<span>Velocidad ${String(ev.est).replace(".", ",")} de 5<small>entre los celulares de ${tccTopeTxt(ev.tope)}</small></span></div>` : "";
   const filas = [["RAM", x[0] && x[0] + " GB"], ["Almacenamiento", x[1] && gb(x[1])], ["Cámara", x[2] && x[2] + " MP"], ["Batería", x[6] && n(x[6]) + " mAh"]].filter((f) => f[1]);
-  const tabla = filas.length ? `<dl class="ideal-tabla">${filas.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>` : "";
+  const tabla = filas.length ? `<div class="cel-datos">${filas.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("")}</div>` : "";
   return antutu || vel || tabla ? `<div class="cel-ficha${op.grande ? " grande" : ""}">${antutu}${vel}${tabla}</div>` : "";
 }
 // Lugar vacío en una tarjeta; se llena solo cuando llegan las fichas

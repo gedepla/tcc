@@ -354,7 +354,7 @@ export default {
       return Response.json({ total: items.length, faltan: lista.length, lista }, { headers: { ...CORS, "Cache-Control": "no-store" } });
     }
     if (url.pathname === "/celulares-ideal.json") {
-      const clave = new Request(`${url.origin}/celulares-ideal.json?v=3`);
+      const clave = new Request(`${url.origin}/celulares-ideal.json?v=4`);
       const guardado = await caches.default.match(clave);
       if (guardado) return guardado;
       const resp = Response.json({ c: await datosIdeal(env, await itemsTiendas(env)) }, { headers: { ...CORS, "Cache-Control": "public, max-age=600" } });
