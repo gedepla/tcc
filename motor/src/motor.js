@@ -263,12 +263,13 @@ export function esGrande(kit) {
   return !!GRANDE && kit.items.some(([c]) => GRANDE.test(PRODUCTOS[c]?.muestra || ""));
 }
 // Kits y productos de siempre (Gerardo, 31/12/2026: "Claro, quitarle el IVA repetido. Tenemos que ser competitivos"):
-// los costos ya traen IVA, así que no se suma otra vez; ganancia limpia con el tope de 500.000. Los kits (varios
-// productos) dejan al menos 100.000 limpios ("si no ganamos 100.000 en un producto, no es negocio"); los sueltos
-// baratos siguen con su porcentaje, porque se venden de a varios ("a no ser que tenga que estar comprando 3 4 5").
+// los costos ya traen IVA, así que no se suma otra vez; ganancia limpia con el tope de 500.000. Los de precio normal
+// dejan al menos 100.000 limpios ("si no ganamos 100.000 en un producto, no es negocio"); los chicos (costo menor que
+// CONFIG.margenBarato.hasta) siguen con su porcentaje: se venden con la compra mínima de 150.000 ("si alguien compra un
+// lápiz, no. Entonces, la compra mínima de productos chicos es 150.000").
 export function precioKit(kit, costo) {
   const p = precioDeVenta(costo, kit.categoria, proveedorDe(kit), true);
-  if (kit.suelto) return p;
+  if (costo < (CONFIG.margenBarato?.hasta || 300000)) return p;
   return conTope(Math.max(p, redondear(costo + conIvaG(CONFIG.gananciaMinimaKit ?? 100000)) + gestionDe(costo, proveedorDe(kit))), costo);
 }
 export function calcularKits(lecturas, anteriores = {}, imagenes = {}) {
