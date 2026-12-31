@@ -262,6 +262,15 @@ export function esGrande(kit) {
   if ((CONFIG.categoriasOcultas || []).includes(kit.categoria)) return true;
   return !!GRANDE && kit.items.some(([c]) => GRANDE.test(PRODUCTOS[c]?.muestra || ""));
 }
+// Kits y productos de siempre (Gerardo, 31/12/2026: "Claro, quitarle el IVA repetido. Tenemos que ser competitivos"):
+// los costos ya traen IVA, así que no se suma otra vez; ganancia limpia con el tope de 500.000. Los kits (varios
+// productos) dejan al menos 100.000 limpios ("si no ganamos 100.000 en un producto, no es negocio"); los sueltos
+// baratos siguen con su porcentaje, porque se venden de a varios ("a no ser que tenga que estar comprando 3 4 5").
+export function precioKit(kit, costo) {
+  const p = precioDeVenta(costo, kit.categoria, proveedorDe(kit), true);
+  if (kit.suelto) return p;
+  return conTope(Math.max(p, redondear(costo + conIvaG(CONFIG.gananciaMinimaKit ?? 100000)) + gestionDe(costo, proveedorDe(kit))), costo);
+}
 export function calcularKits(lecturas, anteriores = {}, imagenes = {}) {
   const alertas = [];
   const kits = KITS.map((kit) => {
@@ -286,13 +295,13 @@ export function calcularKits(lecturas, anteriores = {}, imagenes = {}) {
         if (foto && !fotos.includes(foto)) fotos.push(foto);
       }
     }
-    const precio = motivos.some((m) => /no se pudo|no está|no definido|falta|no existe|no publica|respondió|tardó|todavía|subrequests|sospechoso/.test(m)) ? null : precioDeVenta(costo, kit.categoria, proveedorDe(kit));
+    const precio = motivos.some((m) => /no se pudo|no está|no definido|falta|no existe|no publica|respondió|tardó|todavía|subrequests|sospechoso/.test(m)) ? null : precioKit(kit, costo);
     if (kit.suelto && costo < (CONFIG.minimoSuelto || 0) && !PRODUCTOS[kit.items[0][0]]?.sinMinimo) motivos.push(`suelto: cuesta menos de ${CONFIG.minimoSuelto}`);
     if (precio && CONFIG.precioMaximo && precio > CONFIG.precioMaximo) motivos.push(`precio ${precio} supera el máximo de ${CONFIG.precioMaximo}`);
     if (esGrande(kit)) motivos.push("grande: no entra en un paquete chico, no se ofrece por ahora");
     const activo = motivos.length === 0;
     if (!activo && !motivos.every((m) => m.startsWith("suelto:") || m.startsWith("grande:"))) alertas.push({ kit: kit.id, nombre: kit.nombre, motivos });
-    const ganancia = precio ? Math.round((precio - gestionDe(costo, proveedorDe(kit))) / (1 + (CONFIG.iva || 0)) - costo - fijos()) : null;   // sin el IVA, que es del fisco
+    const ganancia = precio ? Math.round(gananciaLimpia(precio, costo) - fijos()) : null;   // ganancia limpia: ya restado el IVA a pagar (débito − crédito)
     const misFotos = kit.fotos.length ? kit.fotos : CONFIG.fotosDeProveedores ? fotos : [];
     return {
       id: kit.id, destacado: kit.destacado, categoria: kit.categoria, nombre: kit.nombre, suelto: !!kit.suelto,
