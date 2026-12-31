@@ -21,7 +21,7 @@ const fotoMotor = (f) => `${MOTOR}/foto?${FOTO_PLANTILLA.test(f) ? "r=0.76&" : "
 async function fotoJPG(k, url, env) {
   let foto = (k.fotos || [])[0];
   if (!foto) return env.ASSETS.fetch(new Request(`${url.origin}/logo-compartir.jpg`));
-  if (/(seiva|tioiphonero)\.com\.py/.test(foto)) foto = fotoMotor(foto);
+  if (/(seiva\.com\.py|tioiphonero\.com\.py|megaeletronicos\.com)/.test(foto)) foto = fotoMotor(foto);
   const conv = `https://wsrv.nl/?url=${encodeURIComponent(foto)}&w=600&h=600&fit=contain&cbg=white&output=jpg&q=85`;
   try {
     const r = await fetch(conv, { cf: { cacheTtl: 86400, cacheEverything: true } });
@@ -109,7 +109,7 @@ const WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><pat
 function paginaProducto(k, url, desc) {
   const id = k.id, origen = origenDe(url), mas18 = k.categoria === "bebidas";
   const link = `${url.origin}/p/${id}`;
-  const fotos = (k.fotos || []).filter((f) => /^https?:/.test(f)).map((f) => /(seiva|tioiphonero)\.com\.py/.test(f) ? fotoMotor(f) : f);
+  const fotos = (k.fotos || []).filter((f) => /^https?:/.test(f)).map((f) => /(seiva\.com\.py|tioiphonero\.com\.py|megaeletronicos\.com)/.test(f) ? fotoMotor(f) : f);
   const titulo = `${k.nombre} — ${gs(k.precio)}`;
   const usado = /seminuevo/i.test(k.nombre || "");
   const resumen = k.suelto ? `${numero(id)} · ${usado ? "Seminuevo: usado, revisado y funcionando" : "Original, entregado sellado"}. Envío a todo el Paraguay.` : `N° ${id} · Incluye: ${(k.productos || []).join(", ")}. Envío a todo el Paraguay.`;
