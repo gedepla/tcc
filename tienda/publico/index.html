@@ -3083,6 +3083,11 @@ function setKits(list, enVivo = false) {
   tccEstCache = null;
   KITS = list.map((k) => { const m = CATS_CEL.includes(k.cat) ? marcaDe(k.name) : ""; return { ...k, marca: m, _s: normal(k.id + " " + k.name + " " + k.items.join(" ") + " " + (CATS[k.cat]?.[1] || "") + (m ? " " + m + " celular celulares telefono" : "")) }; });
   fotosPrestadas();
+  // Regla de Gerardo (31/12/2026): "No puede haber un solo celular sin imagen. Mientras no tenga imagen, no tiene que aparecer."
+  // Fuera: celulares sin foto, con solo fotos de Mega (su servidor de fotos no anda) o cuya foto no abrió en el último día.
+  { const malas = celSinFotoLeer(); const antes = KITS.length;
+    KITS = KITS.filter((k) => !CATS_CEL.includes(k.cat) || (k.fotos && k.fotos.some((f) => !/megaeletronicos/.test(String(f))) && !malas[k.id]));
+    window.__celSinFoto = antes - KITS.length; }
   byId = Object.fromEntries(KITS.map((k) => [String(k.id), k]));
   if (enVivo) Object.keys(cart).forEach((id) => { if (!byId[id]) delete cart[id]; });   // con la copia de respaldo no se borra nada del pedido
   if (cat !== "todos" && !listaDe(cat, "").length) cat = "todos";
@@ -3395,6 +3400,7 @@ function idealFotoFalla(img) {
   if (fotoPorMotor(img)) return;
   const k = byId[img.closest("[data-ideal-ver]")?.dataset.idealVer], i = Number(img.dataset.i || 0) + 1;
   if (k && k.fotos[i]) { img.dataset.i = i; delete img.dataset.motor; delete img.dataset.reint; img.src = k.fotos[i]; return; }
+  if (celSinFoto(k)) return;
   img.outerHTML = '<span class="ideal-dib" aria-hidden="true">📱</span>';
 }
 // Mega (31/12/2026): su servidor de fotos no responde, ni en su propia web. A sus celulares se les pone primero la foto
@@ -3410,11 +3416,20 @@ function fotosPrestadas() {
   KITS.forEach((k) => { if (!CATS_CEL.includes(k.cat) || !k.fotos || !k.fotos.length || esMega(k.fotos[0])) return; const c = claveModelo(k.name); if (c && !buenas[c]) buenas[c] = k.fotos.filter((f) => !esMega(f)); });
   KITS.forEach((k) => { if (!CATS_CEL.includes(k.cat) || (k.fotos && k.fotos.length && !esMega(k.fotos[0]))) return; const b = buenas[claveModelo(k.name)]; if (b && b.length) k.fotos = b.concat(k.fotos || []); });
 }
+// Celulares cuya foto no abre: se esconden en toda la página y quedan fuera un día (después se vuelve a probar)
+function celSinFotoLeer() { try { const o = JSON.parse(localStorage.getItem("tccCelSinFoto") || "{}"), ya = Date.now(); Object.keys(o).forEach((id) => { if (ya - o[id] > 864e5) delete o[id]; }); return o; } catch (e) { return {}; } }
+function celSinFoto(k) {
+  if (!k || !CATS_CEL.includes(k.cat)) return false;
+  try { const o = celSinFotoLeer(); o[k.id] = Date.now(); localStorage.setItem("tccCelSinFoto", JSON.stringify(o)); } catch (e) {}
+  document.querySelectorAll(`[data-id="${k.id}"], [data-ideal-ver="${k.id}"]`).forEach((el) => (el.closest(".ideal-item, .card, .pop-item") || el).remove());
+  return true;
+}
 function fotoFalla(img) {
   if (fotoPorMotor(img)) return;
   const slide = img.parentElement, track = slide.parentElement;
   if (track.querySelectorAll("img").length > 1) { slide.remove(); return; }
   const k = byId[track.closest("[data-id]")?.dataset.id] || { cat: "regalos", name: "" };
+  if (celSinFoto(k)) return;
   slide.outerHTML = dibujo(k);
 }
 const WA_ICO = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.3-1.3A10 10 0 1 0 12 2zm5.1 13.9c-.2.6-1.2 1.2-1.7 1.2-.4.1-1 .1-1.6-.1-.4-.1-.8-.3-1.4-.5-2.5-1.1-4.1-3.6-4.2-3.8-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.1.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.7-.1 1.3z"/></svg>';
@@ -4392,7 +4407,7 @@ function popElegir() {
 }
 function popTarjeta(k) {
   return `<article class="pop-item" data-id="${k.id}">
-    <button type="button" class="pop-foto" data-tcc-detail="${k.id}" aria-label="Ver ${esc(k.name)}"><img src="${esc(k.fotos[0])}" alt="" referrerpolicy="no-referrer" onerror="this.closest('.pop-item').remove()"></button>
+    <button type="button" class="pop-foto" data-tcc-detail="${k.id}" aria-label="Ver ${esc(k.name)}"><img src="${esc(k.fotos[0])}" alt="" referrerpolicy="no-referrer" onerror="if(!fotoPorMotor(this)){celSinFoto(byId[this.closest('.pop-item').dataset.id]);this.closest('.pop-item')?.remove()}"></button>
     <div class="pop-txt"><span class="pop-cat">${esc(CATS[k.cat]?.[1] || (k.suelto ? "Producto" : "Kit"))}</span>
     <h3 class="pop-nom">${esc(k.name)}</h3><span class="pop-precio">${fmt(k.price)}</span>${celSlot(k)}${cuotasCard(k)}
     <a class="pop-pedir" data-pedir="${k.id}" href="${waUno(k)}" target="_blank" rel="noopener">${WA_ICO} Pedir ya</a>
