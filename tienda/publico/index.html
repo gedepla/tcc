@@ -2300,55 +2300,92 @@ img, video, svg, iframe, table { max-width: 100%; }
 .brand-logo { display: block; height: 48px; width: auto; background: #fff; border-radius: 10px; padding: 3px 7px; box-sizing: content-box; }
 @media (max-width: 640px) { .brand-logo { height: 38px; padding: 2px 5px; border-radius: 8px; } }
 
-/* ---------- Encontrá tu celular ideal (31/12/2026) ---------- */
+/* ---------- Encontrá tu celular ideal (31/12/2026, diseño 2) ---------- */
 .ideal-fila { background: var(--navy); padding: 10px 12px 12px; border-top: 1px solid rgba(255,255,255,.08); display: flex; justify-content: center; }
-.ideal-btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; background: var(--yellow); color: var(--navy); font: 800 14.5px Inter, sans-serif; padding: 10px 20px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.ideal-btn { display: inline-flex; align-items: center; gap: 10px; border: 0; border-radius: 10px; background: var(--yellow); color: var(--navy); font: 800 14.5px var(--body); padding: 11px 20px; cursor: pointer; box-shadow: 0 2px 0 rgba(0,0,0,.12); }
 .ideal-btn:hover { background: var(--yellow-hover); }
 .ideal-btn svg { width: 18px; height: 18px; flex: none; }
-.ideal-cel { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 12px; padding: 12px 14px; border-radius: 14px; background: var(--navy); color: #fff; }
-.ideal-cel p { margin: 0; font: 500 13.5px Inter, sans-serif; color: #dbe4f3; }
-.ideal { position: fixed; inset: 0; z-index: 55; background: rgba(9,23,44,.6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.ideal-cel { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 4px 0 12px; padding: 14px 16px; border-radius: 12px; background: var(--navy); color: #fff; }
+.ideal-cel p { margin: 0; font: 500 13.5px var(--body); color: #dbe4f3; }
+.ideal { position: fixed; inset: 0; z-index: 55; background: rgba(9,23,44,.62); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .ideal[hidden] { display: none; }
-.ideal-box { width: min(980px, 100%); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; background: var(--bg); border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
-.ideal-cab { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--navy); color: #fff; }
-.ideal-cab img { height: 40px; background: #fff; border-radius: 9px; padding: 3px 6px; }
-.ideal-cab h2 { flex: 1; margin: 0; font: 800 18px Inter, sans-serif; line-height: 1.2; }
-.ideal-cerrar { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
-.ideal-cuerpo { overflow-y: auto; padding: 14px; }
-.ideal-paso { margin-bottom: 12px; }
-.ideal-paso h3 { margin: 0 0 6px; font: 800 14px Inter, sans-serif; color: var(--navy); }
-.ideal-paso h3 small { font-weight: 500; color: var(--muted); }
-.ideal-ops { display: flex; flex-wrap: wrap; gap: 6px; }
-.ideal-ops button { border: 1.5px solid var(--line-strong); background: #fff; color: var(--ink); border-radius: 999px; padding: 8px 13px; font: 600 13.5px Inter, sans-serif; cursor: pointer; }
-.ideal-ops button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
-.ideal-ops button small { color: inherit; opacity: .7; font-weight: 500; }
-.ideal-quedan { position: sticky; top: -14px; z-index: 2; margin: 0 -14px 10px; padding: 9px 14px; background: var(--yellow-soft); border-top: 1px solid #fde68a; border-bottom: 1px solid #fde68a; font: 700 14px Inter, sans-serif; color: var(--navy); }
-.ideal-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
-.ideal-item { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px; min-width: 0; }
-.ideal-foto { border: 0; background: #fff; padding: 0; cursor: pointer; aspect-ratio: 1; display: grid; place-items: center; }
+.ideal-box { width: min(1120px, 100%); height: min(860px, calc(100dvh - 40px)); display: flex; flex-direction: column; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 70px rgba(0,0,0,.35); }
+.ideal-cab { display: flex; align-items: center; gap: 14px; padding: 12px 18px; background: var(--navy); color: #fff; border-bottom: 3px solid var(--yellow); }
+.ideal-cab img { height: 38px; background: #fff; border-radius: 8px; padding: 3px 6px; }
+.ideal-cab div { flex: 1; min-width: 0; }
+.ideal-cab h2 { margin: 0; font: 800 18px var(--display); line-height: 1.2; letter-spacing: -.01em; }
+.ideal-cab p { margin: 2px 0 0; font: 500 12.5px var(--body); color: #c7d3e6; }
+.ideal-cerrar { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border: 1px solid rgba(255,255,255,.28); border-radius: 8px; background: transparent; color: #fff; font: 700 13.5px var(--body); cursor: pointer; }
+.ideal-cerrar:hover { background: rgba(255,255,255,.1); }
+.ideal-cerrar svg { width: 16px; height: 16px; }
+.ideal-cuerpo { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px 1fr; }
+.ideal-filtros { overflow-y: auto; border-right: 1px solid var(--line); background: var(--surface-soft); padding: 16px 16px 24px; }
+.ideal-res { overflow-y: auto; padding: 0 18px 24px; background: #fff; }
+.ideal-paso { padding: 12px 0 14px; border-bottom: 1px solid var(--line); }
+.ideal-paso:last-child { border-bottom: 0; }
+.ideal-paso h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 3px; font: 700 14px var(--body); color: var(--ink); }
+.ideal-paso h3 b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--navy); color: #fff; font: 700 11.5px var(--body); }
+.ideal-paso > p { margin: 0 0 9px; font: 400 12px/1.4 var(--body); color: var(--muted); }
+.ideal-ops { display: grid; gap: 4px; }
+.ideal-ops.dos { grid-template-columns: 1fr 1fr; gap: 6px; }
+.ideal-op { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; color: var(--ink); font: 500 13.5px var(--body); text-align: left; cursor: pointer; transition: border-color .12s, background .12s; }
+.ideal-op:hover { border-color: var(--navy-light); }
+.ideal-op i { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: #fff; }
+.ideal-op span { flex: 1; min-width: 0; }
+.ideal-op small { flex: none; font: 600 12px var(--body); color: var(--muted); }
+.ideal-op[aria-pressed="true"] { border-color: var(--navy); background: #eef3fb; box-shadow: inset 0 0 0 1px var(--navy); font-weight: 700; }
+.ideal-op[aria-pressed="true"] i { border: 5px solid var(--navy); }
+.ideal-ops.dos .ideal-op { justify-content: center; text-align: center; padding: 9px 6px; }
+.ideal-ops.dos .ideal-op i { display: none; }
+.ideal-ir { display: none; align-items: center; justify-content: center; width: 100%; height: 42px; margin-top: 12px; border: 0; border-radius: 8px; background: var(--navy); color: #fff; font: 700 14px var(--body); cursor: pointer; }
+.ideal-limpiar { margin-top: 14px; width: 100%; height: 36px; border: 0; background: none; color: var(--blue); font: 600 13px var(--body); cursor: pointer; text-decoration: underline; }
+.ideal-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 14px 0 10px; background: #fff; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.ideal-top strong { font: 800 18px var(--display); color: var(--ink); }
+.ideal-top span { font: 500 12.5px var(--body); color: var(--muted); }
+.ideal-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.ideal-item { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-width: 0; transition: box-shadow .15s, border-color .15s; }
+.ideal-item:hover { border-color: var(--line-strong); box-shadow: 0 6px 18px rgba(15,37,68,.08); }
+.ideal-foto { border: 0; background: #fff; padding: 0; cursor: pointer; height: 150px; display: grid; place-items: center; }
 .ideal-foto img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.ideal-nom { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; font: 600 13.5px Inter, sans-serif; color: var(--ink); margin: 6px 0 2px; overflow-wrap: anywhere; }
-.ideal-precio { font: 800 17px Inter, sans-serif; color: var(--ink); }
-.ideal-specs { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0; }
-.ideal-specs span { font: 600 11.5px Inter, sans-serif; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; color: var(--ink-2); }
-.ideal-specs .vel { background: #ecfdf3; border-color: #bbf7d0; color: #047857; }
-.ideal-item .cuotas { display: block; font: 500 12px Inter, sans-serif; color: #047857; margin-bottom: 4px; }
+.ideal-nom { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; font: 600 13.5px/1.35 var(--body); color: var(--ink); margin: 8px 0 4px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ideal-nom:hover { color: var(--blue); }
+.ideal-precio { font: 800 19px var(--display); color: var(--ink); }
+.ideal-vel { display: flex; align-items: center; gap: 8px; margin: 8px 0 2px; font: 600 12px var(--body); color: var(--ink-2); }
+.ideal-barras { display: inline-flex; gap: 3px; }
+.ideal-barras b { width: 14px; height: 6px; border-radius: 2px; background: var(--line); }
+.ideal-barras b.on { background: var(--green); }
+.ideal-antutu { font: 500 11.5px var(--body); color: var(--muted); margin-bottom: 6px; }
+.ideal-tabla { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 4px 0 8px; padding: 8px 0 0; border-top: 1px dashed var(--line); font: 500 12px var(--body); color: var(--ink-2); }
+.ideal-tabla dt { color: var(--muted); }
+.ideal-tabla dd { margin: 0; font-weight: 600; text-align: right; }
+.ideal-item .cuotas { display: block; font: 500 12px var(--body); color: #047857; margin-bottom: 6px; }
 .ideal-item .cuotas .c6 { display: none; }
-.ideal-acc { display: grid; gap: 6px; margin-top: auto; padding-top: 6px; }
-.ideal-acc a, .ideal-acc button { display: flex; align-items: center; justify-content: center; gap: 6px; height: 38px; border-radius: 10px; font: 800 13.5px Inter, sans-serif; text-decoration: none; cursor: pointer; border: 0; }
-.ideal-acc .pedir { background: var(--wa); color: #fff; }
-.ideal-acc .fin { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
-.ideal-acc .ideal-add { background: var(--yellow); color: var(--navy); }
+.ideal-acc { display: grid; gap: 6px; margin-top: auto; padding-top: 4px; }
+.ideal-acc a, .ideal-acc button { display: flex; align-items: center; justify-content: center; gap: 6px; height: 38px; border-radius: 8px; font: 700 13.5px var(--body); text-decoration: none; cursor: pointer; border: 0; }
+.ideal-acc .pedir { background: var(--wa); color: #fff; } .ideal-acc .pedir:hover { background: var(--wa-hover); }
+.ideal-acc .fin { background: #fff; color: var(--navy); border: 1px solid var(--navy); }
+.ideal-acc .ideal-add { background: var(--yellow); color: var(--navy); } .ideal-acc .ideal-add:hover { background: var(--yellow-hover); }
 .ideal-acc svg { width: 16px; height: 16px; }
-.ideal-mas { display: block; margin: 12px auto 4px; border: 1.5px solid var(--navy); background: #fff; color: var(--navy); border-radius: 999px; padding: 9px 18px; font: 700 14px Inter, sans-serif; cursor: pointer; }
-.ideal-vacio { padding: 20px; text-align: center; color: var(--muted); font: 500 14px Inter, sans-serif; }
-@media (max-width: 640px) {
+.ideal-mas { display: block; margin: 16px auto 4px; border: 1px solid var(--navy); background: #fff; color: var(--navy); border-radius: 8px; padding: 10px 22px; font: 700 14px var(--body); cursor: pointer; }
+.ideal-vacio { padding: 40px 20px; text-align: center; color: var(--muted); font: 500 14px/1.5 var(--body); }
+.ideal-vacio b { display: block; color: var(--ink); font: 700 16px var(--display); margin-bottom: 4px; }
+#tccDetailVel { margin: 8px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); font: 500 13px var(--body); color: var(--ink-2); }
+#tccDetailVel b { color: var(--ink); }
+@media (max-width: 760px) {
   .ideal { padding: 0; align-items: stretch; }
-  .ideal-box { max-height: 100dvh; border-radius: 0; }
-  .ideal-cab h2 { font-size: 15px; } .ideal-cab img { height: 32px; }
+  .ideal-box { height: 100dvh; border-radius: 0; }
+  .ideal-cab { padding: 10px 12px; gap: 10px; } .ideal-cab h2 { font-size: 15px; } .ideal-cab p { display: none; } .ideal-cab img { height: 30px; }
+  .ideal-cerrar { padding: 0 10px; }
+  .ideal-cuerpo { display: block; overflow-y: auto; }
+  .ideal-filtros, .ideal-res { overflow: visible; }
+  .ideal-filtros { border-right: 0; border-bottom: 1px solid var(--line); padding: 4px 14px 10px; }
+  .ideal-res { padding: 0 12px 20px; }
+  .ideal-ops { grid-template-columns: 1fr 1fr; } .ideal-ops.dos { grid-template-columns: 1fr 1fr 1fr; }
+  .ideal-ir { display: flex !important; }
   .ideal-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .ideal-item { padding: 8px; } .ideal-acc a, .ideal-acc button { height: 36px; font-size: 12.5px; }
-  .ideal-btn { font-size: 14px; padding: 9px 16px; }
+  .ideal-item { padding: 9px; } .ideal-foto { height: 120px; }
+  .ideal-acc a, .ideal-acc button { height: 36px; font-size: 12.5px; }
+  .ideal-btn { font-size: 14px; padding: 10px 16px; }
 }
 body.modo-panel .ideal-fila, body.modo-panel .ideal-cel { display: none !important; }
 </style>
@@ -2500,7 +2537,7 @@ body.modo-panel .ideal-fila, body.modo-panel .ideal-cel { display: none !importa
     <div class="filtro-fila"><button type="button" class="cats-abrir" id="catsAbrir" aria-controls="menuLat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg> Categorías: <b id="catsActual">Todos</b><i id="catsCuantos"></i></button>
     <label class="orden"><span>Ordenar</span><select id="orden"><option value="">Recomendados</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option></select></label></div>
     <nav class="cats" id="cats" aria-label="Categorías"></nav>
-    <div class="ideal-cel" id="idealCel" hidden><button type="button" class="ideal-btn" data-ideal><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg> Encontrá tu celular ideal</button><p>Elegí cuánto querés gastar, la memoria, la velocidad y la cámara.</p></div>
+    <div class="ideal-cel" id="idealCel" hidden><button type="button" class="ideal-btn" data-ideal><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg> Encontrá tu celular ideal</button><p>Elegí tu presupuesto y te mostramos los más rápidos, con memoria, cámara y batería.</p></div>
     <div class="marcas-cel" id="marcasCel" role="group" aria-label="Marcas" hidden></div>
 
     <div id="ofertasBar" class="ofertas-bar" hidden></div>
@@ -3520,6 +3557,12 @@ function openDetail(id) {
   { const dc = $("#tccDetailCuotas"); dc.hidden = !conCuotas(k);
     let kb = $("#tccDetailKb"); if (!kb) { kb = document.createElement("div"); kb.id = "tccDetailKb"; kb.className = "kb-es kb-det"; kb.textContent = "⌨ Teclado en español"; dc.before(kb); }
     kb.hidden = !esNotebook(k);
+    let dv = $("#tccDetailVel"); if (!dv) { dv = document.createElement("div"); dv.id = "tccDetailVel"; dc.before(dv); }
+    dv.hidden = true;
+    if (CATS_CEL.includes(k.cat) && typeof tccIdealLeer === "function") tccIdealLeer().then((d) => {
+      const x = d && d[k.id]; if (!x || activeKit !== k || !(x[4] || x[5])) return;
+      dv.innerHTML = `Procesador: <b>${esc(x[4] || "sin dato")}</b>${x[5] ? ` · Puntaje AnTuTu 11: <b>${Number(x[5]).toLocaleString("es-PY")}</b>` : ""}`; dv.hidden = false;
+    });
     dc.innerHTML = conCuotas(k) ? `<div class="dc-tit">También a crédito</div><div class="dc-fila" ${atrCredito(k)}>${plazosDe(k).map((n) => `<span><b>${n} cuotas</b> de ${fmt(cuotaDe(k, n))}</span>`).join("")}</div><a class="dc-btn" href="${urlCredito(k)}" target="_blank" rel="noopener">Solicitar crédito por WhatsApp</a><small>El precio contado es ${fmt(k.price)}. A crédito se paga en cuotas, sujeto a aprobación.</small>` : ""; }
   $("#tccDetailIncTitle").textContent = k.suelto ? "Descripción" : "Este kit contiene";
   const many = track.querySelectorAll(".slide").length > 1;
@@ -4471,68 +4514,90 @@ if (window.TCC_PANEL) (() => {
 })();
 
 // ---------- Encontrá tu celular ideal (Gerardo, 31/12/2026) ----------
-// Ventana encima de TCC: presupuesto, RAM, velocidad (1 a 5, por el puntaje AnTuTu del procesador) y cámara.
-// Cada paso muestra solo lo que existe dentro de lo ya elegido. Al agregar al carrito, la ventana se cierra sola.
+// Ventana encima de TCC: presupuesto, RAM, almacenamiento, velocidad, cámara y batería, en cascada (cada paso muestra
+// solo lo que existe dentro de lo ya elegido). Velocidad 1 a 5 relativa al presupuesto: los celulares que entran se
+// ordenan por su puntaje AnTuTu 11 (NanoReview) y se reparten en 5 partes; 5 = los más rápidos de ese presupuesto.
+// Al agregar al carrito, la ventana se cierra sola y queda TCC.
+var tccIdealDatos = null;   // lo usa también la ficha de cada celular (puntaje AnTuTu)
+var tccIdealLeer = () => tccIdealDatos || (tccIdealDatos = fetch(MOTOR + "/celulares-ideal.json").then((r) => r.ok ? r.json() : Promise.reject()).then((j) => j.c || {}).catch(() => { tccIdealDatos = null; return null; }));
 (() => {
-  const VEL = { 1: "Básico", 2: "Bueno", 3: "Rápido", 4: "Muy rápido", 5: "Gama alta" };
+  const NOMBRE_VEL = { 1: "Básica", 2: "Buena", 3: "Rápida", 4: "Muy rápida", 5: "La más rápida" };
   const TOPES = [700000, 1000000, 1500000, 2000000, 3000000, 5000000, 0];
-  let SPEC = null, pidiendo = null, f = { tope: null, ram: 0, vel: 0, cam: 0 }, mostrar = 24;
+  const VACIO = { tope: null, ram: 0, alm: 0, vel: 0, cam: 0, bat: 0 };
+  let SPEC = null, f = { ...VACIO }, mostrar = 24;
+  const X = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
   const box = document.createElement("div");
   box.id = "ideal"; box.className = "ideal"; box.hidden = true;
   box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "idealT");
-  box.innerHTML = `<div class="ideal-box"><div class="ideal-cab"><img src="/logo-tcc-go.png?v=1" alt="TCC Go"><h2 id="idealT">Te ayudamos a encontrar tu celular ideal</h2><button type="button" class="ideal-cerrar" aria-label="Cerrar">×</button></div><div class="ideal-cuerpo" id="idealCuerpo"></div></div>`;
+  box.innerHTML = `<div class="ideal-box"><div class="ideal-cab"><img src="/logo-tcc-go.png?v=1" alt="TCC Go"><div><h2 id="idealT">Te ayudamos a encontrar tu celular ideal</h2><p>Elegí tu presupuesto y lo que más te importa. Te mostramos solo lo que hay.</p></div><button type="button" class="ideal-cerrar" aria-label="Cerrar">${X} Cerrar</button></div><div class="ideal-cuerpo" id="idealCuerpo"></div></div>`;
   document.body.appendChild(box);
   const cuerpo = box.querySelector("#idealCuerpo");
-  const leer = () => pidiendo || (pidiendo = fetch(MOTOR + "/celulares-ideal.json").then((r) => r.ok ? r.json() : Promise.reject()).then((j) => (SPEC = j.c || {})).catch(() => { pidiendo = null; SPEC = null; }));
   const celulares = () => KITS.filter((k) => CATS_CEL.includes(k.cat) && !oculto18(k)).map((k) => {
     const d = (SPEC && SPEC[k.id]) || [];
-    return { k, ram: d[0] || 0, alm: d[1] || 0, cam: d[2] || 0, vel: d[3] || 0, chip: d[4] || "" };
+    return { k, ram: d[0] || 0, alm: d[1] || 0, cam: d[2] || 0, chip: d[4] || "", antutu: d[5] || 0, bat: d[6] || 0, vel: 0 };
   });
   const gsCorto = (n) => n >= 1e6 ? (n / 1e6).toLocaleString("es-PY", { maximumFractionDigits: 1 }) + (n === 1e6 ? " millón" : " millones") : fmt(n);
-  const boton = (grupo, valor, texto, cuantos, activo) => `<button type="button" data-ig="${grupo}" data-iv="${valor}" aria-pressed="${activo}">${texto}${cuantos != null ? ` <small>(${cuantos})</small>` : ""}</button>`;
+  const gbTxt = (g) => g >= 1024 ? g / 1024 + " TB" : g + " GB";
+  const num = (n) => Number(n).toLocaleString("es-PY");
+  // Velocidad 1 a 5 dentro del grupo: por posición en el orden de puntaje (mismo puntaje, mismo nivel)
+  function niveles(grupo) {
+    const con = grupo.filter((c) => c.antutu).sort((a, b) => a.antutu - b.antutu), n = con.length;
+    const primero = new Map(); con.forEach((c, i) => { if (!primero.has(c.antutu)) primero.set(c.antutu, i); });
+    grupo.forEach((c) => { c.vel = c.antutu ? Math.min(5, 1 + Math.floor((5 * primero.get(c.antutu)) / n)) : 0; });
+  }
+  const op = (grupo, valor, texto, cuantos, activo) => `<button type="button" class="ideal-op" data-ig="${grupo}" data-iv="${valor}" aria-pressed="${activo}"><i></i><span>${texto}</span>${cuantos != null ? `<small>${cuantos}</small>` : ""}</button>`;
+  const paso = (nro, titulo, ayuda, html, clase = "") => `<div class="ideal-paso"><h3><b>${nro}</b>${titulo}</h3>${ayuda ? `<p>${ayuda}</p>` : ""}<div class="ideal-ops ${clase}">${html}</div></div>`;
+  // Paso "X o más": opciones con los valores que hay, cada una con cuántos quedan
+  function escalon(lista, campo, valores, texto, nro, titulo, ayuda) {
+    if (f[campo] && !valores.includes(f[campo])) f[campo] = 0;
+    const sig = f[campo] ? lista.filter((c) => c[campo] >= f[campo]) : lista;
+    const html = valores.length ? paso(nro, titulo, ayuda, op(campo, 0, "Cualquiera", lista.length, !f[campo]) + valores.map((v) => op(campo, v, texto(v), lista.filter((c) => c[campo] >= v).length, f[campo] === v)).join("")) : "";
+    return [sig, html];
+  }
   function pintar() {
     const todos = celulares();
-    // 1) presupuesto
     const topes = TOPES.filter((t) => !t || todos.some((c) => c.k.price <= t));
-    const t1 = f.tope == null ? todos : todos.filter((c) => !f.tope || c.k.price <= f.tope);
-    // 2) RAM: solo las que hay dentro del presupuesto
-    const rams = [...new Set(t1.map((c) => c.ram).filter(Boolean))].sort((a, b) => a - b);
-    if (f.ram && !rams.includes(f.ram)) f.ram = 0;
-    const t2 = f.ram ? t1.filter((c) => c.ram >= f.ram) : t1;
-    // 3) velocidad
-    const vels = [...new Set(t2.map((c) => c.vel).filter(Boolean))].sort((a, b) => a - b);
-    if (f.vel && !vels.includes(f.vel)) f.vel = 0;
-    const t3 = f.vel ? t2.filter((c) => c.vel >= f.vel) : t2;
-    // 4) cámara
-    const cams = [...new Set(t3.map((c) => c.cam).filter((x) => x >= 8))].sort((a, b) => b - a).slice(0, 6).sort((a, b) => a - b);
-    if (f.cam && !cams.includes(f.cam)) f.cam = 0;
-    const lista = (f.cam ? t3.filter((c) => c.cam >= f.cam) : t3)
-      .sort((a, b) => (b.vel - a.vel) || (b.cam - a.cam) || (a.k.price - b.k.price));
-    const paso = (titulo, sub, html) => `<div class="ideal-paso"><h3>${titulo}${sub ? ` <small>${sub}</small>` : ""}</h3><div class="ideal-ops">${html}</div></div>`;
-    let h = paso("1. ¿Hasta cuánto querés gastar?", "", topes.map((t) => boton("tope", t, t ? "Hasta " + gsCorto(t) : "Sin límite", null, f.tope === t)).join(""));
-    if (f.tope != null) {
-      h += paso("2. Memoria RAM", "más RAM, más apps abiertas a la vez", boton("ram", 0, "Cualquiera", null, !f.ram) + rams.map((r) => boton("ram", r, `${r} GB o más`, t1.filter((c) => c.ram >= r).length, f.ram === r)).join(""));
-      if (vels.length) h += paso("3. Velocidad", "del 1 al 5, según el procesador", boton("vel", 0, "Cualquiera", null, !f.vel) + vels.map((v) => boton("vel", v, `${v} ${VEL[v]}${v < 5 ? " o más" : ""}`, t2.filter((c) => c.vel >= v).length, f.vel === v)).join(""));
-      if (cams.length) h += paso("4. Cámara", "megapíxeles de la cámara principal", boton("cam", 0, "Cualquiera", null, !f.cam) + cams.map((m) => boton("cam", m, `${m} MP o más`, t3.filter((c) => c.cam >= m).length, f.cam === m)).join(""));
-      h += `<div class="ideal-quedan" aria-live="polite">${lista.length === 1 ? "Queda 1 celular" : `Quedan ${lista.length} celulares`}, del mejor al más simple</div>`;
-      h += lista.length ? `<div class="ideal-lista">${lista.slice(0, mostrar).map(tarjeta).join("")}</div>${lista.length > mostrar ? `<button type="button" class="ideal-mas" data-ideal-mas>Ver más celulares</button>` : ""}`
-        : `<p class="ideal-vacio">No hay celulares con todo eso. Probá con otro presupuesto o tocá "Cualquiera".</p>`;
-    } else h += `<p class="ideal-vacio">Elegí un presupuesto y te mostramos los celulares que entran.</p>`;
-    cuerpo.innerHTML = h;
+    let h = paso(1, "¿Hasta cuánto querés gastar?", "Precio contado, con IVA.", topes.map((t) => op("tope", t, t ? "Hasta " + gsCorto(t) : "Sin límite", null, f.tope === t)).join(""), "dos");
+    if (f.tope == null) {
+      cuerpo.innerHTML = `<aside class="ideal-filtros">${h}</aside><section class="ideal-res"><p class="ideal-vacio"><b>Empezá por el presupuesto</b>Elegí hasta cuánto querés gastar y te mostramos los ${todos.length} celulares de TCC que entran, del más rápido al más simple.</p></section>`;
+      return;
+    }
+    const t1 = todos.filter((c) => !f.tope || c.k.price <= f.tope);
+    niveles(t1);
+    const uniq = (l, k, min = 1) => [...new Set(l.map((c) => c[k]).filter((x) => x >= min))].sort((a, b) => a - b);
+    let [t2, hr] = escalon(t1, "ram", uniq(t1, "ram"), (v) => `${v} GB o más`, 2, "Memoria RAM", "Más RAM, más aplicaciones abiertas sin que se trabe.");
+    let [t3, ha] = escalon(t2, "alm", uniq(t2, "alm", 32), (v) => `${gbTxt(v)} o más`, 3, "Almacenamiento", "Espacio para fotos, videos y aplicaciones.");
+    let [t4, hv] = escalon(t3, "vel", uniq(t3, "vel"), (v) => `${v} · ${NOMBRE_VEL[v]}${v < 5 ? " o más" : ""}`, 4, "Velocidad", `Del 1 al 5 dentro de ${f.tope ? "este presupuesto" : "toda la tienda"}: 5 son los más rápidos, según el puntaje AnTuTu del procesador.`);
+    const camVals = uniq(t4, "cam", 8).slice(-6);
+    let [t5, hc] = escalon(t4, "cam", camVals, (v) => `${v} MP o más`, 5, "Cámara principal", "Megapíxeles de la cámara de atrás.");
+    const batVals = [...new Set(t5.map((c) => c.bat).filter(Boolean).map((b) => Math.floor(b / 500) * 500))].sort((a, b) => a - b).slice(-5);
+    let [lista, hb] = escalon(t5, "bat", batVals, (v) => `${num(v)} mAh o más`, 6, "Batería", "Solo los celulares que tienen el dato en su ficha.");
+    h += hr + ha + hv + hc + hb;
+    const algo = f.ram || f.alm || f.vel || f.cam || f.bat;
+    h += `<button type="button" class="ideal-ir" data-ideal-ir>Ver ${lista.length} ${lista.length === 1 ? "celular" : "celulares"}</button>`;
+    if (algo) h += `<button type="button" class="ideal-limpiar" data-ideal-limpiar>Quitar filtros (mantener presupuesto)</button>`;
+    lista.sort((a, b) => (b.antutu - a.antutu) || (b.cam - a.cam) || (a.k.price - b.k.price));
+    const sinDato = lista.filter((c) => !c.antutu).length;
+    let r = `<div class="ideal-top" id="idealTop" aria-live="polite"><strong>${lista.length === 1 ? "1 celular" : `${lista.length} celulares`}</strong><span>${f.tope ? "hasta " + gsCorto(f.tope) : "sin límite de precio"} · del más rápido al más simple${sinDato ? ` · ${sinDato} sin puntaje de velocidad, al final` : ""}</span></div>`;
+    r += lista.length ? `<div class="ideal-lista">${lista.slice(0, mostrar).map(tarjeta).join("")}</div>${lista.length > mostrar ? `<button type="button" class="ideal-mas" data-ideal-mas>Ver más celulares</button>` : ""}`
+      : `<p class="ideal-vacio"><b>No hay celulares con todo eso</b>Probá con otro presupuesto o elegí "Cualquiera" en algún paso.</p>`;
+    cuerpo.innerHTML = `<aside class="ideal-filtros">${h}</aside><section class="ideal-res" id="idealRes">${r}</section>`;
   }
   function tarjeta(c) {
     const k = c.k, foto = k.fotos && k.fotos[0];
-    const specs = [c.vel ? `<span class="vel">Velocidad ${c.vel} · ${VEL[c.vel]}</span>` : "", c.ram ? `<span>${c.ram} GB RAM</span>` : "", c.alm ? `<span>${c.alm >= 1024 ? c.alm / 1024 + " TB" : c.alm + " GB"}</span>` : "", c.cam ? `<span>${c.cam} MP</span>` : ""].join("");
+    const barras = c.vel ? `<div class="ideal-vel"><span class="ideal-barras" aria-hidden="true">${[1, 2, 3, 4, 5].map((i) => `<b class="${i <= c.vel ? "on" : ""}"></b>`).join("")}</span>Velocidad ${c.vel} de 5 · ${NOMBRE_VEL[c.vel]}</div>` : `<div class="ideal-vel">Velocidad sin puntaje todavía</div>`;
+    const antutu = c.antutu ? `<div class="ideal-antutu">AnTuTu ${num(c.antutu)}${c.chip ? " · " + esc(c.chip) : ""}</div>` : (c.chip ? `<div class="ideal-antutu">${esc(c.chip)}</div>` : "");
+    const filas = [["RAM", c.ram && c.ram + " GB"], ["Almacenamiento", c.alm && gbTxt(c.alm)], ["Cámara", c.cam && c.cam + " MP"], ["Batería", c.bat && num(c.bat) + " mAh"]].filter((x) => x[1]);
     return `<div class="ideal-item"><button type="button" class="ideal-foto" data-ideal-ver="${k.id}" aria-label="Ver ${esc(k.name)}">${foto ? `<img src="${esc(foto)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : "📱"}</button>
       <button type="button" class="ideal-nom" data-ideal-ver="${k.id}">${esc(k.name)}</button><span class="ideal-precio">${fmt(k.price)}</span>
-      <div class="ideal-specs">${specs}</div>${cuotasCard(k)}
+      ${barras}${antutu}${filas.length ? `<dl class="ideal-tabla">${filas.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>` : ""}${cuotasCard(k)}
       <div class="ideal-acc"><a class="pedir" data-pedir="${k.id}" href="${waUno(k)}" target="_blank" rel="noopener">${WA_ICO} Pedir ya</a>
       ${conCuotas(k) ? `<button type="button" class="fin" ${atrCredito(k)}>Financiar</button>` : ""}
       <button type="button" class="ideal-add" data-ideal-add="${k.id}">${CARRO_ICO} Agregar a mi carrito</button></div></div>`;
   }
   const abrir = () => {
     box.hidden = false; document.body.classList.add("tcc-modal-open"); mostrar = 24;
-    if (!SPEC) { cuerpo.innerHTML = `<p class="ideal-vacio">Cargando los celulares…</p>`; leer().then(pintar); } else pintar();
+    if (!SPEC) { cuerpo.innerHTML = `<p class="ideal-vacio">Cargando los celulares…</p>`; tccIdealLeer().then((d) => { SPEC = d || {}; pintar(); }); } else pintar();
     box.querySelector(".ideal-cerrar").focus();
   };
   const cerrar = () => { box.hidden = true; if ($("#tccDetailModal")?.getAttribute("aria-hidden") !== "false" && $("#cart")?.hidden !== false) document.body.classList.remove("tcc-modal-open"); };
@@ -4540,9 +4605,18 @@ if (window.TCC_PANEL) (() => {
     if (e.target.closest("[data-ideal]")) { e.preventDefault(); abrir(); return; }
     if (box.hidden || !box.contains(e.target)) return;
     if (e.target === box || e.target.closest(".ideal-cerrar")) { cerrar(); return; }
-    const op = e.target.closest("[data-ig]");
-    if (op) { const g = op.dataset.ig, v = Number(op.dataset.iv); f[g] = g === "tope" ? v : (f[g] === v ? 0 : v); mostrar = 24; pintar(); return; }
-    if (e.target.closest("[data-ideal-mas]")) { mostrar += 24; pintar(); return; }
+    const o = e.target.closest("[data-ig]");
+    if (o) {
+      const g = o.dataset.ig, v = Number(o.dataset.iv);
+      if (g === "tope") { if (f.tope !== v) f = { ...VACIO, tope: v }; } else f[g] = f[g] === v ? 0 : v;
+      mostrar = 24; const sc = cuerpo.querySelector(".ideal-filtros")?.scrollTop || 0, sy = cuerpo.scrollTop; pintar();
+      const fl = cuerpo.querySelector(".ideal-filtros"); if (fl) fl.scrollTop = sc; cuerpo.scrollTop = sy;
+      const res = cuerpo.querySelector("#idealRes"); if (res) res.scrollTop = 0;
+      return;
+    }
+    if (e.target.closest("[data-ideal-limpiar]")) { f = { ...VACIO, tope: f.tope }; pintar(); return; }
+    if (e.target.closest("[data-ideal-ir]")) { cuerpo.querySelector("#idealTop")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (e.target.closest("[data-ideal-mas]")) { mostrar += 24; const r = cuerpo.querySelector("#idealRes"), s1 = r ? r.scrollTop : 0, s2 = cuerpo.scrollTop; pintar(); const r2 = cuerpo.querySelector("#idealRes"); if (r2) r2.scrollTop = s1; cuerpo.scrollTop = s2; return; }
     const ver = e.target.closest("[data-ideal-ver]");
     if (ver) { openDetail(ver.dataset.idealVer); return; }
     const add = e.target.closest("[data-ideal-add]");
