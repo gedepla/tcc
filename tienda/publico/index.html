@@ -2868,12 +2868,14 @@ const COMBINA = {
   movilidad: ["movilidad", "tecno"], hogar: ["hogar", "electro", "regalos"], electro: ["electro", "hogar"], mascotas: ["mascotas"], bebe: ["bebe", "piel"], regalos: ["regalos", "perfumes"], bebidas: ["bebidas", "regalos"], gamer: ["gamer", "consolas", "audio"], consolas: ["gamer", "consolas"], notebooks: ["notebooks", "tecno", "gamer"],
   celulares: ["celulares", "audio", "tecno"], iphone: ["iphone", "audio", "tecno"], "celulares-mas": ["celulares-mas", "audio", "tecno"],
 };
-const FOTOS_POR_MOTOR = ["seiva.com.py", "tioiphonero.com.py", "megaeletronicos.com"];   // Mega: el navegador no muestra sus fotos directo (31/12/2026)   // webs que no dejan mostrar sus fotos directo: pasan por el motor
+const FOTOS_POR_MOTOR = ["seiva.com.py", "tioiphonero.com.py"];   // webs que no dejan mostrar sus fotos directo: pasan por el motor
 // Fotos con plantilla de un proveedor (su logo abajo): el motor muestra solo la parte de arriba (sin el logo)
 const FOTO_PLANTILLA = /tioiphonero\.com\.py\/.*\/(semi)?nuevo-v\d+-[^/]*$/i;
 // Mega publica algunas fotos con www.megaeletronicos.com/uploads/…, que no abre: la misma foto está en resource.megaeletronicos.com
 const fotoMega = (f) => f.replace(/^https?:\/\/(www\.)?megaeletronicos\.com\/uploads\//, "https://resource.megaeletronicos.com/uploads/");
-const fotoUrl = (f0) => { const f = fotoMega(f0); return FOTOS_POR_MOTOR.some((b) => f.includes(b)) ? MOTOR + "/foto?" + (FOTO_PLANTILLA.test(f) ? "r=0.76&" : "") + "u=" + encodeURIComponent(f) : f; };
+// Mega no deja que el navegador muestre sus fotos directo: pasan por el mismo conversor que la foto para compartir (31/12/2026)
+const fotoConversor = (f) => "https://wsrv.nl/?url=" + encodeURIComponent(f) + "&w=600&h=600&fit=contain&cbg=white&output=jpg&q=85";
+const fotoUrl = (f0) => { const f = fotoMega(f0); if (/megaeletronicos\.com\//.test(f)) return fotoConversor(f); return FOTOS_POR_MOTOR.some((b) => f.includes(b)) ? MOTOR + "/foto?" + (FOTO_PLANTILLA.test(f) ? "r=0.76&" : "") + "u=" + encodeURIComponent(f) : f; };
 
 const $ = (s) => document.querySelector(s);
 // Código visible: los productos de Tío Iphonero (N° 1xxxxxxx) llevan "TI" adelante para identificarlos
