@@ -42,11 +42,20 @@ export async function leerFotosModelo(env) {
 }
 
 // Foto de reemplazo para un producto de tienda: solo si no tiene foto o es de Mega (servidor caído)
-export function fotoDe(it, tabla) {
-  if (!esCelular(it) || (it.f && !/megaeletronicos/.test(it.f))) return it.f || "";
+// Fotos oficiales de la marca, mismo modelo exacto (Gerardo, 31/12/2026: "Atrás, adelante, todo"). Van primero.
+const SD = "https://smart.doogee.com/cdn/shop/files/";
+const OFICIALES = {
+  "doogee b10 pro": [SD + "b10-pro-010-blue.jpg?v=1792399164&width=1000", SD + "b10-pro-002-3.jpg?v=1792399093&width=1000",
+    SD + "b10-pro-003-4.jpg?v=1792399102&width=1000", SD + "b10-pro-004-5.jpg?v=1792399110&width=1000"],
+};
+export function fotosDe(it, tabla) {
+  if (!esCelular(it) || (it.f && !/megaeletronicos/.test(it.f))) return [it.f || ""];
+  const of = OFICIALES[modeloDe(it.n)];
+  if (of) return of;
   const e = tabla[modeloDe(it.n)];
-  return (e && e.u) || it.f || "";
+  return [(e && e.u) || it.f || ""];
 }
+export function fotoDe(it, tabla) { return fotosDe(it, tabla)[0]; }
 
 // Una tanda: prueba los modelos que faltan (hasta "max" consultas) y guarda lo encontrado
 export async function buscarFotos(env, items, fetchFn = fetch, max = 40) {

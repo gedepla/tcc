@@ -35,7 +35,7 @@ import { rutasGestor, crearPedido } from "./gestor.js";
 import { rutasCharla } from "./charla.js";
 import { dondeComprar } from "./donde.js";
 import { descripcionCelular, esCelular } from "./desccelulares.js";
-import { buscarFotos, leerFotosModelo, fotoDe } from "./fotosmodelo.js";
+import { buscarFotos, leerFotosModelo, fotoDe, fotosDe } from "./fotosmodelo.js";
 import { pasoCerebro, paginaCerebro } from "./cerebro.js";
 import { rutasTendencias } from "./tendencias.js";
 import { pasoFichas, datosIdeal } from "./chips.js";
@@ -198,7 +198,7 @@ export default {
       const clave = new Request(`${url.origin}/kits.csv?armado=1`);
       const guardado = await caches.default.match(clave);
       if (guardado) return guardado;
-      const csv = aCSV(JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]")) + await (async () => { const tf = await leerFotosModelo(env); return filasCSVTiendas(await itemsTiendas(env), (it) => fotoDe(it, tf)); })();
+      const csv = aCSV(JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]")) + await (async () => { const tf = await leerFotosModelo(env); return filasCSVTiendas(await itemsTiendas(env), (it) => fotosDe(it, tf)); })();
       const resp = new Response(csv, { headers: { ...CORS, "Content-Type": "text/csv; charset=utf-8", "Cache-Control": "public, max-age=180" } });
       ctx.waitUntil(caches.default.put(clave, resp.clone()));
       return resp;
