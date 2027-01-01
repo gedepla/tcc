@@ -2947,11 +2947,20 @@ const conCuotas = (k) => !!(k && k.suelto && k.price >= CUOTA_DESDE && CUOTA_CAT
 // Gastos nuestros: 100.000 hasta 1 millón, 200.000 hasta 3 millones, 250.000 de 3 millones para arriba.
 const CREDITO_NUEVO_DESDE = Infinity; // en pausa: Gerardo está confirmando una escala nueva
 const creditoNuevo = () => Date.now() >= CREDITO_NUEVO_DESDE;
-const comisionVendedor = (m) => m > 5000000 ? Math.round(m * 0.03) : m > 3000000 ? Math.round(m * 0.05) : m >= 2000000 ? 150000 : Math.max(50000, Math.round(m * 0.10));
-const gastosCredito = (m) => m >= 3000000 ? 250000 : m > 1000000 ? 200000 : 100000;
+// Escala de Gerardo (1 ene 2027, llamada): se financia como mínimo 1.000.000. Comisión del vendedor y gastos nuestros
+// siguen la misma escala, que nunca baja al subir el contado: hasta 1 M, 100.000; de 1 a 1,5 M, el 10 %; hasta 3 M, 150.000;
+// sube hasta 200.000 en 3,5 M; 200.000 hasta 4 M; sube hasta 250.000 en 5 M; 10.000 más por millón hasta 300.000 en 10 M.
+const FINANCIA_MINIMO = 1000000;
+const ESCALA_CREDITO = [[0, 100000], [1000000, 100000], [1500000, 150000], [3000000, 150000], [3500000, 200000], [4000000, 200000], [5000000, 250000], [10000000, 300000]];
+const escalaCredito = (m) => { const E = ESCALA_CREDITO; if (m >= E[E.length - 1][0]) return E[E.length - 1][1];
+  for (let i = 1; i < E.length; i++) if (m <= E[i][0]) { const [x0, y0] = E[i - 1], [x1, y1] = E[i]; return Math.round((y0 + (y1 - y0) * (m - x0) / (x1 - x0)) / 1000) * 1000; } };
+const baseCredito = (m) => Math.max(m, FINANCIA_MINIMO);
+const comisionVendedor = (m) => escalaCredito(baseCredito(m));
+const gastosCredito = (m) => escalaCredito(baseCredito(m));
 // Antes del 1 de enero a las 9:00: contado + 10 % del vendedor (6 % más de 2 millones, 5 % más de 3 millones)
 const comisionDe = (m) => m > 3000000 ? 0.05 : m > 2000000 ? 0.06 : 0.10;
-const precioCredito = (m) => creditoNuevo() ? m + comisionVendedor(m) + gastosCredito(m) : Math.round(m * (1 + comisionDe(m)));
+const precioCreditoNuevo = (m) => baseCredito(m) + comisionVendedor(m) + gastosCredito(m);
+const precioCredito = (m) => creditoNuevo() ? baseCredito(m) + comisionVendedor(m) + gastosCredito(m) : Math.round(m * (1 + comisionDe(m)));
 const cuotaMonto = (m, n) => Math.ceil(precioCredito(m) * CUOTERO[n] / 1000000 / 1000) * 1000;
 const cuotaDe = (k, n) => cuotaMonto(k.price, n);
 // Celulares de más de 1 millón: 6, 12 y 18 cuotas (Gerardo, 29 dic). Lo demás de más de 1 millón: 6 y 12.
@@ -4582,11 +4591,11 @@ if (window.TCC_PANEL) (() => {
   fetch("/panel/datos.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : Promise.reject()).then((j) => { PD = j.datos || {}; repintar(); })
     .catch(() => toast("No se pudieron leer los costos. Recargá la página."));
   // Escala referencial de la regla de crédito (Gerardo, 1 ene 2027): sale de las mismas funciones que usa la tienda
-  { const filas = [500000, 800000, 1000000, 1500000, 2000000, 2500000, 3000000, 4000000, 5000000, 6000000, 10000000];
+  { const filas = [800000, 1000000, 1200000, 1500000, 2000000, 3000000, 3500000, 4000000, 5000000, 7000000, 10000000, 13000000];
     document.body.insertAdjacentHTML("beforeend", `<details class="pnl-escala"><summary>Escala de crédito${creditoNuevo() ? "" : " (propuesta, todavía no está en vivo)"}</summary>
-      <table><thead><tr><th>Contado</th><th>Vendedor</th><th>Gastos nuestros</th><th>Precio a crédito</th><th>12 cuotas</th></tr></thead><tbody>${filas.map((m) => { const c = comisionVendedor(m), g = gastosCredito(m), t = m + c + g;
+      <table><thead><tr><th>Contado</th><th>Vendedor</th><th>Gastos nuestros</th><th>Precio a crédito</th><th>12 cuotas</th></tr></thead><tbody>${filas.map((m) => { const c = comisionVendedor(m), g = gastosCredito(m), t = precioCreditoNuevo(m);
         return `<tr><td>${fmt(m)}</td><td>${fmt(c)}</td><td>${fmt(g)}</td><td><b>${fmt(t)}</b></td><td>${fmt(Math.ceil(t * CUOTERO[12] / 1000000 / 1000) * 1000)}</td></tr>`; }).join("")}</tbody></table>
-      <small>Vendedor: 10 % hasta 2 millones (mínimo 50.000), 150.000 de 2 a 3 millones, 5 % de 3 a 5 millones, 3 % arriba de 5 millones. Gastos: 100.000 hasta 1 millón, 200.000 hasta 3 millones, 250.000 desde 3 millones.</small></details>`); }
+      <small>Se financia como mínimo 1.000.000. Vendedor y gastos nuestros siguen la misma escala: 100.000 hasta 1 millón, 10 % hasta 1,5 millones, 150.000 hasta 3 millones, 200.000 de 3,5 a 4 millones, 250.000 en 5 millones y 300.000 desde 10 millones, subiendo de a poco entre esos puntos.</small></details>`); }
   // Pedido a proveedores
   document.body.insertAdjacentHTML("beforeend", `<div class="pnl-barra">🔒 Panel privado · costos y ganancia</div>
     <button type="button" id="ganBtn" class="ped-btn gan-btn">📊 Ganancias</button>
