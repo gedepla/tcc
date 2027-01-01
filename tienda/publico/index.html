@@ -2391,7 +2391,9 @@ img, video, svg, iframe, table { max-width: 100%; }
 .cel-datos > div { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 3px 6px; border-radius: 7px; background: #f4f6f9; line-height: 1.25; }
 .cel-datos span { flex: 0 1 auto; font: 500 10.5px var(--body); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cel-datos b { flex: 0 0 auto; font: 700 12px var(--body); color: var(--ink-2); white-space: nowrap; }
-.cel-ficha.grande .cel-datos { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 5px 8px; }
+.cel-ficha.grande .cel-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 8px; }
+@media (max-width: 340px) { .cel-ficha.grande .cel-datos { grid-template-columns: 1fr; } }
+.cel-datos > div { min-width: 0; } .cel-datos span { min-width: 0; } .cel-datos b { min-width: 0; }
 .cel-ficha.grande .cel-datos > div { padding: 6px 9px; } .cel-ficha.grande .cel-datos span { font-size: 12.5px; } .cel-ficha.grande .cel-datos b { font-size: 14.5px; }
 .cel-ficha .ideal-vel span { min-width: 0; flex: 1 1 120px; }
 /* Tarjetas parejas (1/1/2027): precio pegado al nombre, cuotas y botones siempre abajo */
