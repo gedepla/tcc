@@ -4853,7 +4853,7 @@ function infoSlot(k) {
   const lin = esNotebook(k) ? "⌨ Teclado en español" : /seminuevo/i.test(k.name) ? "Seminuevo, revisado" : "Envío a todo el Paraguay";
   return `<div class="info-slot"><span class="info-chip">${esc(chip)}</span><span class="info-lin">${esc(lin)}</span><button type="button" class="info-ver" data-tcc-detail="${k.id}">Ver detalles ›</button></div>`;
 }
-const cuotaLinea = (k) => cuotasCard(k) || `<span class="cuotas sin-cuotas">Precio con IVA incluido</span>`;
+function cuotaLinea(k) { return cuotasCard(k) || `<span class="cuotas sin-cuotas">Precio con IVA incluido</span>`; }
 function pintarCel() {
   if (!document.querySelector("[data-cel]:not([data-ok])") || typeof tccIdealLeer !== "function") return;
   tccIdealLeer().then((d) => {
