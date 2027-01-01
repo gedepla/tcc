@@ -2945,7 +2945,7 @@ const conCuotas = (k) => !!(k && k.suelto && k.price >= CUOTA_DESDE && CUOTA_CAT
 // crédito = contado + comisión del vendedor + gastos administrativos nuestros; las cuotas salen del cuotero.
 // Vendedor: 10 % del contado hasta 2 millones (mínimo 50.000), 150.000 fijos de 2 a 3 millones, 5 % de 3 a 5 millones y 3 % arriba de 5 millones.
 // Gastos nuestros: 100.000 hasta 1 millón, 200.000 hasta 3 millones, 250.000 de 3 millones para arriba.
-const CREDITO_NUEVO_DESDE = Date.parse("2027-01-01T12:00:00Z");
+const CREDITO_NUEVO_DESDE = Infinity; // en pausa: Gerardo está confirmando una escala nueva
 const creditoNuevo = () => Date.now() >= CREDITO_NUEVO_DESDE;
 const comisionVendedor = (m) => m > 5000000 ? Math.round(m * 0.03) : m > 3000000 ? Math.round(m * 0.05) : m >= 2000000 ? 150000 : Math.max(50000, Math.round(m * 0.10));
 const gastosCredito = (m) => m >= 3000000 ? 250000 : m > 1000000 ? 200000 : 100000;
@@ -4583,7 +4583,7 @@ if (window.TCC_PANEL) (() => {
     .catch(() => toast("No se pudieron leer los costos. Recargá la página."));
   // Escala referencial de la regla de crédito (Gerardo, 1 ene 2027): sale de las mismas funciones que usa la tienda
   { const filas = [500000, 800000, 1000000, 1500000, 2000000, 2500000, 3000000, 4000000, 5000000, 6000000, 10000000];
-    document.body.insertAdjacentHTML("beforeend", `<details class="pnl-escala"><summary>Escala de crédito${creditoNuevo() ? "" : " (entra en vivo el 1 de enero a las 9:00)"}</summary>
+    document.body.insertAdjacentHTML("beforeend", `<details class="pnl-escala"><summary>Escala de crédito${creditoNuevo() ? "" : " (propuesta, todavía no está en vivo)"}</summary>
       <table><thead><tr><th>Contado</th><th>Vendedor</th><th>Gastos nuestros</th><th>Precio a crédito</th><th>12 cuotas</th></tr></thead><tbody>${filas.map((m) => { const c = comisionVendedor(m), g = gastosCredito(m), t = m + c + g;
         return `<tr><td>${fmt(m)}</td><td>${fmt(c)}</td><td>${fmt(g)}</td><td><b>${fmt(t)}</b></td><td>${fmt(Math.ceil(t * CUOTERO[12] / 1000000 / 1000) * 1000)}</td></tr>`; }).join("")}</tbody></table>
       <small>Vendedor: 10 % hasta 2 millones (mínimo 50.000), 150.000 de 2 a 3 millones, 5 % de 3 a 5 millones, 3 % arriba de 5 millones. Gastos: 100.000 hasta 1 millón, 200.000 hasta 3 millones, 250.000 desde 3 millones.</small></details>`); }
