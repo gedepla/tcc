@@ -3529,11 +3529,20 @@ function claveModelo(n) {
   for (const w of t) { if (/gb|^dual$|^de$|^nfc$|^nano$|^esim$|^xt\d|^sm-|^ds$|^-$|^\d+\/\d+/.test(w)) break; r.push(w); }
   return r.length >= 2 ? r.join(" ") : "";
 }
+// Color que dice el nombre ("... - Stealth Gray (Anatel)" -> "stealth gray"); sin color -> ""
+function colorCel(n) {
+  const s = String(n || "").replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim(), i = s.lastIndexOf(" - ");
+  if (i < 0) return "";
+  const c = normal(s.slice(i + 3)).trim();
+  return !c || c.length > 30 || /\d|gb\b/.test(c) ? "" : c;
+}
+// 1/1/2027: solo se presta una foto del MISMO modelo y del MISMO color, y va detrás de la propia (Mega ya responde).
 function fotosPrestadas() {
   const esMega = (f) => /megaeletronicos/.test(String(f || ""));
+  const clave = (k) => { const m = claveModelo(k.name); return m ? m + "|" + colorCel(k.name) : ""; };
   const buenas = {};
-  KITS.forEach((k) => { if (!CATS_CEL.includes(k.cat) || !k.fotos || !k.fotos.length || esMega(k.fotos[0])) return; const c = claveModelo(k.name); if (c && !buenas[c]) buenas[c] = k.fotos.filter((f) => !esMega(f)); });
-  KITS.forEach((k) => { if (!CATS_CEL.includes(k.cat) || (k.fotos && k.fotos.length && !esMega(k.fotos[0]))) return; const b = buenas[claveModelo(k.name)]; if (b && b.length) k.fotos = b.concat(k.fotos || []); });
+  KITS.forEach((k) => { if (!CATS_CEL.includes(k.cat) || !k.fotos || !k.fotos.length || esMega(k.fotos[0])) return; const c = clave(k); if (c && !buenas[c]) buenas[c] = k.fotos.filter((f) => !esMega(f)); });
+  KITS.forEach((k) => { if (!CATS_CEL.includes(k.cat) || (k.fotos && k.fotos.length && !esMega(k.fotos[0]))) return; const b = buenas[clave(k)]; if (b && b.length) k.fotos = (k.fotos || []).filter(Boolean).concat(b.filter((f) => !(k.fotos || []).includes(f))); });
 }
 // Celulares cuya foto no abre: se esconden en toda la página y quedan fuera un día (después se vuelve a probar)
 function celSinFotoLeer() { try { const o = JSON.parse(localStorage.getItem("tccCelSinFoto") || "{}"), ya = Date.now(); Object.keys(o).forEach((id) => { if (ya - o[id] > 864e5) delete o[id]; }); return o; } catch (e) { return {}; } }
@@ -4789,7 +4798,8 @@ function tccCelFicha(k, x, op = {}) {
   const ev = op.est != null ? { est: op.est, tope: op.tope } : tccEstDe(k);
   const antutu = x[5] ? `<div class="ideal-antutu"><i class="ideal-antutu-ico" aria-hidden="true">${TCC_VELOC}</i><span>Puntaje AnTuTu${x[7] ? " aprox." : ""}</span><b>${n(x[5])}</b>${x[4] ? `<small>Procesador ${esc(x[4])}</small>` : x[7] ? `<small>Estimado por sus características</small>` : ""}</div>` : (x[4] ? `<div class="ideal-antutu sin"><small>Procesador ${esc(x[4])}</small></div>` : "");
   const vel = x[5] && ev.est ? `<div class="ideal-vel">${tccEstrellasHtml(ev.est)}<span>Velocidad ${String(ev.est).replace(".", ",")} de 5<small>entre los celulares de ${tccTopeTxt(ev.tope)}</small></span></div>` : "";
-  const filas = [["RAM", x[0] && x[0] + " GB"], ["Memoria", x[1] && gb(x[1])], ["Cámara", x[2] && x[2] + " MP"], ["Batería", x[6] && n(x[6]) + " mAh"]].filter((f) => f[1]);
+  const colTxt = (() => { const t = String(k?.name || "").replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim(), i = t.lastIndexOf(" - "); return i >= 0 && colorCel(k.name) ? t.slice(i + 3).trim() : ""; })();
+  const filas = [["Color", colTxt && esc(colTxt)], ["RAM", x[0] && x[0] + " GB"], ["Memoria", x[1] && gb(x[1])], ["Cámara", x[2] && x[2] + " MP"], ["Batería", x[6] && n(x[6]) + " mAh"]].filter((f) => f[1]);
   const tabla = filas.length ? `<div class="cel-datos">${filas.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("")}</div>` : "";
   if (!(antutu || vel || tabla)) return "";
   if (op.grande) return `<div class="cel-ficha grande">${antutu}${vel}${tabla}</div>`;

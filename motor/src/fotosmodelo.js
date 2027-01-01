@@ -48,12 +48,22 @@ const OFICIALES = {
   "doogee b10 pro": [SD + "b10-pro-010-blue.jpg?v=1792399164&width=1000", SD + "b10-pro-002-3.jpg?v=1792399093&width=1000",
     SD + "b10-pro-003-4.jpg?v=1792399102&width=1000", SD + "b10-pro-004-5.jpg?v=1792399110&width=1000"],
 };
+// Color que dice el nombre: "... 13MP/5MP - Stealth Gray (Anatel)" -> "stealth gray". Sin color -> "".
+export function colorDe(nombre) {
+  const s = String(nombre || "").replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+  const i = s.lastIndexOf(" - "); if (i < 0) return "";
+  const c = s.slice(i + 3).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  return !c || c.length > 30 || /\d|gb\b/.test(c) ? "" : c;
+}
+// 1/1/2027 (Gerardo): "Me pusiste naranja en donde dice gray y red". La foto oficial o de GSMArena es de UN solo color,
+// así que no se le pone a las variantes de color: cada color lleva la foto de su propio producto (Mega ya responde).
+// Sin color en el nombre (ej. iPhone seminuevo) sí sirve la foto del modelo, detrás de la propia.
 export function fotosDe(it, tabla) {
   if (!esCelular(it) || (it.f && !/megaeletronicos/.test(it.f))) return [it.f || ""];
-  const of = OFICIALES[modeloDe(it.n)];
-  if (of) return of;
-  const e = tabla[modeloDe(it.n)];
-  return [(e && e.u) || it.f || ""];
+  if (colorDe(it.n)) return [it.f || ""];
+  const of = OFICIALES[modeloDe(it.n)], e = tabla[modeloDe(it.n)];
+  const gen = of || (e && e.u ? [e.u] : []);
+  return it.f ? [it.f, ...gen.filter((u) => u !== it.f)] : (gen.length ? gen : [""]);
 }
 export function fotoDe(it, tabla) { return fotosDe(it, tabla)[0]; }
 

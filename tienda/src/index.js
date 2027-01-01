@@ -115,10 +115,11 @@ const CATS = { celulares: "Celulares baratos", iphone: "iPhone", "celulares-mas"
 const WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.3-1.3A10 10 0 1 0 12 2zm5.1 13.9c-.2.6-1.2 1.2-1.7 1.2-.4.1-1 .1-1.6-.1-.4-.1-.8-.3-1.4-.5-2.5-1.1-4.1-3.6-4.2-3.8-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.1.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.7-.1 1.3z"/></svg>';
 
 // Ficha de celular para la página propia: [ram, almacenamiento, cámara, nivel, procesador, antutu, batería]
-function fichaCelular(x) {
+function fichaCelular(x, nombre = "") {
   if (!x) return "";
   const [ram, alm, cam, , chip, antutu, bat, aprox] = x, mil = (n) => Number(n).toLocaleString("es-PY");
-  const filas = [ram && ["RAM", ram + " GB"], alm && ["Almacenamiento", alm >= 1024 ? alm / 1024 + " TB" : alm + " GB"], cam && ["Cámara", cam + " MP"], bat && ["Batería", mil(bat) + " mAh"]].filter(Boolean);
+  const col = (() => { const t = String(nombre).replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim(), i = t.lastIndexOf(" - "), c = i >= 0 ? t.slice(i + 3).trim() : ""; return c && c.length <= 30 && !/\d|gb\b/i.test(c) ? c : ""; })();
+  const filas = [col && ["Color", esc(col)], ram && ["RAM", ram + " GB"], alm && ["Almacenamiento", alm >= 1024 ? alm / 1024 + " TB" : alm + " GB"], cam && ["Cámara", cam + " MP"], bat && ["Batería", mil(bat) + " mAh"]].filter(Boolean);
   const caja = antutu ? `<div class="antutu"><span>Puntaje AnTuTu${aprox ? " aprox." : ""}</span><b>${mil(antutu)}</b>${chip ? `<small>Procesador ${esc(chip)}</small>` : aprox ? `<small>Estimado por sus características</small>` : ""}</div>` : chip ? `<div class="antutu"><small>Procesador ${esc(chip)}</small></div>` : "";
   if (!caja && !filas.length) return "";
   return `<div class="ficha">${caja}${filas.length ? `<dl>${filas.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join("")}</dl>` : ""}</div>`;
@@ -206,7 +207,7 @@ ${mas18 ? `<div class="edad" id="edad" role="dialog" aria-modal="true" aria-labe
     <a class="quiero" id="quiero" href="${esc(destino)}"${abre}>${WA} Lo quiero</a>
     <p class="nota">${esc(nota)}</p>
     <ul class="confia"><li>${usado ? "✓ <b>Seminuevo</b>: usado, revisado y funcionando" : "✓ <b>Original</b>, entregado sellado"}</li><li>🚚 Envíos a <b>todo el Paraguay</b> · delivery aparte</li><li>🏦 Pagás por <b>transferencia</b>, con factura si la pedís</li></ul>
-    ${fichaCelular(ficha)}${incluye}${texto}
+    ${fichaCelular(ficha, k.nombre)}${incluye}${texto}
   </section>
 </main>
 <a class="mas" href="${esc(tienda)}">Ver más productos de la tienda →</a>
