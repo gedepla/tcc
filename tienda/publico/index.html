@@ -2945,7 +2945,7 @@ const conCuotas = (k) => !!(k && k.suelto && k.price >= CUOTA_DESDE && CUOTA_CAT
 // crédito = contado + comisión del vendedor + gastos administrativos nuestros; las cuotas salen del cuotero.
 // Vendedor: 10 % del contado hasta 2 millones (mínimo 50.000), 150.000 fijos de 2 a 3 millones, 5 % de 3 a 5 millones y 3 % arriba de 5 millones.
 // Gastos nuestros: 100.000 hasta 1 millón, 200.000 hasta 3 millones, 250.000 de 3 millones para arriba.
-const CREDITO_NUEVO_DESDE = Date.parse("2027-01-01T12:00:00Z"); // 1 ene 2027, 9:00 Asunción (Gerardo confirmó la escala)
+const CREDITO_NUEVO_DESDE = 0; // escala de Gerardo en vivo desde el 1 ene 2027: el precio a crédito sale siempre de esta fórmula
 const creditoNuevo = () => Date.now() >= CREDITO_NUEVO_DESDE;
 // Escala de Gerardo (1 ene 2027, llamada): se financia como mínimo 1.000.000. Comisión del vendedor y gastos nuestros
 // siguen la misma escala, que nunca baja al subir el contado: hasta 1 M, 100.000; de 1 a 1,5 M, el 10 %; hasta 3 M, 150.000;

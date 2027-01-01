@@ -127,7 +127,7 @@ tbody tr[data-n]{cursor:pointer}tbody tr[aria-selected=true] td{background:var(-
           <select id="cuotas"></select>
         </div>
         <div class="check" style="grid-column:span 2">
-          <label><input type="checkbox" id="comision"> Venta con vendedor: suma la comisión al monto a financiar (desde el 1 de enero sigue la escala de TCC, de 100.000 a 300.000)</label>
+          <label><input type="checkbox" id="comision"> Venta con vendedor: suma la comisión al monto a financiar (sigue la escala de TCC, de 100.000 a 300.000)</label>
         </div>
       </div>
       <div class="chips" id="chips"></div>
@@ -298,7 +298,7 @@ function cuotaDe(P,n){
 }
 function calc(){
   const P = S.p.reduce((a,x)=>a+(x.m||0),0);
-  const nuevo = Date.now() >= Date.parse("2027-01-01T12:00:00Z"); // escala de crédito de Gerardo, desde el 1 ene 2027 a las 9:00
+  const nuevo = true; // escala de crédito de Gerardo, en vivo desde el 1 ene 2027
   // Misma escala que la tienda: mínimo financiado 1.000.000; vendedor y gastos de TCC iguales, sin saltos hacia abajo
   const E = [[0,100000],[1000000,100000],[1500000,150000],[3000000,150000],[3500000,200000],[4000000,200000],[5000000,250000],[10000000,300000]];
   const esc = (m) => { if (m >= 10000000) return 300000; for (let i = 1; i < E.length; i++) if (m <= E[i][0]) { const [x0,y0] = E[i-1], [x1,y1] = E[i]; return Math.round((y0 + (y1-y0)*(m-x0)/(x1-x0))/1000)*1000; } };
