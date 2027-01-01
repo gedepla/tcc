@@ -13,8 +13,8 @@ const MODELO_CF = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const WHATSAPP = "0992 500 100";
 
 const CATEGORIAS = {
-  longevidad: "Salud y vitaminas", audio: "Audio (auriculares, parlantes)", tv: "TV y streaming", auto: "Auto",
-  movilidad: "Scooters, motos y bicis eléctricas", fitness: "Fitness y gym (proteínas, suplementos, accesorios)", gym: "Hombre",
+  longevidad: "Vitaminas y minerales", audio: "Audio (auriculares, parlantes)", tv: "TV y streaming", auto: "Auto",
+  movilidad: "Scooters, motos y bicis eléctricas", fitness: "Fitness (accesorios de gimnasio)", "fitness-tec": "Tecnología fitness (relojes, GPS, monitores cardíacos)", suplementos: "Proteínas y suplementos deportivos", defensas: "Defensas", "cabello-unas": "Cabello, piel y uñas", huesos: "Huesos y articulaciones", energia: "Energía y vitalidad", corazon: "Corazón y colesterol", digestion: "Digestión", sueno: "Sueño, estrés y relax", memoria: "Memoria y vista", mujer: "Mujer y embarazo", "vit-hombre": "Salud del hombre", peso: "Control de peso", multi: "Multivitamínicos", "vit-ninos": "Niños", gym: "Hombre",
   piel: "Belleza y cuidado de la piel", cabello: "Cabello", perfumes: "Perfumes", tecno: "Tecnología", celulares: "Celulares baratos (hasta 1.000.000 Gs)", iphone: "iPhone", "celulares-mas": "Celulares de más de 1.000.000 Gs",
   hogar: "Hogar y tereré", electro: "Electrodomésticos (freidoras, licuadoras, pavas, planchas, secadores, aspiradoras)", mascotas: "Mascotas", bebe: "Bebé", regalos: "Regalos",
 };
@@ -48,6 +48,15 @@ const PISTAS = {
   perfumes: ["perfume", "fragancia", "olor", "colonia", "arab", "regalo", "belleza"],
   fitness: ["gym", "gimnasio", "entren", "musculo", "proteina", "whey", "creatina", "fitness", "deporte", "correr", "pre entreno", "bajar de peso", "adelgaz", "dieta"],
   gym: ["hombre", "gym", "papa", "novio", "esposo", "barba", "testosterona"],
+  suplementos: ["gym", "gimnasio", "musculo", "proteina", "whey", "creatina", "pre entreno", "aminoacido", "bcaa", "glutamina", "entren"],
+  "fitness-tec": ["reloj", "garmin", "gps", "correr", "bici", "ciclismo", "monitor cardiaco", "pulsaciones", "smartwatch"],
+  "vit-ninos": ["nino", "hijo", "hija", "chico", "criatura", "kids", "gomita"],
+  defensas: ["defensa", "gripe", "resfrio", "vitamina c", "zinc", "inmun"], "cabello-unas": ["cabello", "pelo", "unas", "biotina", "colageno", "piel"],
+  huesos: ["hueso", "articulacion", "rodilla", "calcio", "glucosamina", "artrosis"], energia: ["energia", "cansancio", "cansado", "vitalidad", "b12"],
+  corazon: ["corazon", "colesterol", "omega", "presion"], digestion: ["digestion", "intestino", "panza", "hinchazon", "probiotico", "estrenimiento"],
+  sueno: ["dormir", "sueno", "insomnio", "melatonina", "estres", "ansiedad", "magnesio", "relax"], memoria: ["memoria", "concentracion", "estudio", "vista", "ojos"],
+  mujer: ["mujer", "embarazo", "embarazada", "menopausia", "prenatal"], "vit-hombre": ["hombre", "prostata", "testosterona"],
+  peso: ["bajar de peso", "adelgazar", "dieta", "quemador", "grasa"], multi: ["multivitaminico", "vitaminas", "completo"],
   longevidad: ["salud", "vitamina", "energia", "cansancio", "defensas", "dormir", "memoria", "articulacion", "colageno", "omega", "abuelo", "abuela"],
   celulares: ["celular", "telefono", "smartphone", "movil", "samsung", "xiaomi", "redmi", "motorola", "honor", "hotwav", "infinix", "realme", "tecno", "itel", "blackview", "doogee"],
   "celulares-mas": ["celular", "telefono", "smartphone", "movil", "samsung", "galaxy", "xiaomi", "redmi", "poco", "motorola", "honor", "infinix", "realme", "pixel"],

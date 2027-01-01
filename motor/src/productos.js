@@ -371,8 +371,8 @@ export const PRODUCTOS = {
   preentreno: { fuente: "seiva", id: 49, muestra: "Pre-entreno en polvo King Monster 300 g" },
   betaala: { fuente: "seiva", id: 50, muestra: "Beta-alanina 300 g" },
   carnitina: { fuente: "seiva", id: 77, muestra: "L-carnitina 120 cápsulas" },
-  shaker: { fuente: "web", url: MEGA + "1532876/kit", muestra: "Shaker Stanley Activate 591 ml", cat: "fitness" },
-  termogym: { fuente: "web", url: MEGA + "1457056/kit", muestra: "Botella térmica Hydrate Forge 1,25 L", cat: "fitness" },
+  shaker: { fuente: "web", url: MEGA + "1532876/kit", muestra: "Shaker Stanley Activate 591 ml", cat: "hogar" },
+  termogym: { fuente: "web", url: MEGA + "1457056/kit", muestra: "Botella térmica Hydrate Forge 1,25 L", cat: "hogar" },
 };
 
 // ---------- MEGA ELETRÔNICOS: catálogo completo (mega.js), se venden como productos sueltos ----------
