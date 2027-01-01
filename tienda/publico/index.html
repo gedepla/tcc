@@ -1960,9 +1960,10 @@ body.tcc-modal-open { overflow: hidden; }
 .cats-abrir b { color: var(--blue); }
 .cats-abrir i { margin-left: auto; font-style: normal; color: var(--muted); font-size: 12.5px; font-weight: 600; }
 /* Marcas de celulares */
-.marcas-cel { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 12px; padding: 2px 0; }
+/* Marcas: todas a la vista, sin deslizar (pedido de Gerardo, 1/1/2027) */
+.marcas-cel { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; margin: 0 0 12px; padding: 2px 0; }
 .marcas-cel::-webkit-scrollbar { display: none; }
-.marcas-cel button { flex: 0 0 auto; border: 1.5px solid var(--line-strong); background: #fff; color: var(--ink); border-radius: 999px; padding: 6px 12px; font: 700 13px Inter, sans-serif; cursor: pointer; }
+.marcas-cel button { display: flex; align-items: center; justify-content: center; min-height: 40px; text-align: center; border-radius: 10px !important; border: 1.5px solid var(--line-strong); background: #fff; color: var(--ink); border-radius: 999px; padding: 6px 12px; font: 700 13px Inter, sans-serif; cursor: pointer; }
 .marcas-cel button small { color: var(--muted); font-weight: 600; margin-left: 3px; }
 .marcas-cel button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 .marcas-cel button[aria-pressed="true"] small { color: #cbd5e1; }
