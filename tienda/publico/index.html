@@ -3012,10 +3012,11 @@ let orden = "";
 const MODOS = {
   sueltos: ["🛍️", "Productos", "Elegí de a uno y armá tu kit"],
   kits: ["📦", "Kits armados", "Combos que se usan juntos"],
-  regalos: ["🎁", "Kits de regalo", "Listos para regalar"],
+  // "Kits de regalo": sacado el 1/1/2027 (Gerardo: "kit de regalo eliminar ya")
 };
 const REGALO_RE = /regalo|para (él|el|ella)|pareja|novios|amiga|madre|padre|navidad|niñ[oa]|princesa|infantil|brindis|whisky|espumante/i;
 const SET_RE = /^set\b|set de regalo|estuche|gift|caja de regalo/i;
+const KITS_QUEDAN = ["piel", "cabello", "longevidad", "defensas", "cabello-unas", "huesos", "energia", "corazon", "digestion", "sueno", "memoria", "mujer", "vit-hombre", "peso", "multi", "vit-ninos", "suplementos"];
 const esRegalo = (k) => k.suelto ? (SET_RE.test(k.name) || k.cat === "bebidas") : (k.cat === "regalos" || k.cat === "perfumes" || REGALO_RE.test(k.name));
 // Kits de regalo ordenados por "¿para quién?" y ocasión
 const txtRegalo = (k) => (k._r ||= normal(k.name + " " + k.items.join(" ")));
@@ -3049,7 +3050,7 @@ function regalosPara18(c, ok) {
   const pool = (c === "utiles" ? KITS.filter((k) => enModo(k, "regalos") || (!k.suelto && UTIL_CATS.includes(k.cat))) : KITS.filter((k) => enModo(k, "regalos"))).filter((k) => !oculto18(k));
   return pool.filter((k) => { const t = txtRegalo(k); return (c === "ninos" || c === "todos" || c === "utiles" || !NINOS_RE.test(t)) && ok(t, k); });
 }
-const enModo = (k, m) => m === "sueltos" ? k.suelto : m === "regalos" ? esRegalo(k) : !k.suelto && !esRegalo(k);
+const enModo = (k, m) => m === "sueltos" ? k.suelto : m === "regalos" ? esRegalo(k) : !k.suelto;
 // Con qué categorías combina cada una (para recomendar y armar kits)
 const COMBINA = {
   perfumes: ["perfumes", "piel", "regalos"], piel: ["piel", "cabello", "perfumes"], cabello: ["cabello", "piel"],
@@ -3287,6 +3288,9 @@ function setKits(list, enVivo = false) {
   // Regla de Gerardo (31/12/2026): "No puede haber un solo celular sin imagen. Mientras no tenga imagen, no tiene que aparecer."
   // Fuera: celulares sin foto, con solo fotos de Mega (su servidor de fotos no anda) o cuya foto no abrió en el último día.
   { const malas = celSinFotoLeer(); const antes = KITS.length;
+    // 1/1/2027 (Gerardo): de los kits armados quedan solo los de belleza y salud (rejuvenecimiento, manchas, granitos…);
+    // los demás kits y los kits de regalo no se muestran hasta rearmarlos por rubro. Los productos sueltos quedan todos.
+    KITS = KITS.filter((k) => k.suelto || KITS_QUEDAN.includes(k.cat));
     KITS = KITS.filter((k) => !CATS_CEL.includes(k.cat) || (k.fotos && k.fotos.some(Boolean) && !malas[k.id]));   // 1/1/2027: las fotos de Mega volvieron a abrir (pasan por el conversor); si una no abre, el celular se esconde solo
     window.__celSinFoto = antes - KITS.length; }
   byId = Object.fromEntries(KITS.map((k) => [String(k.id), k]));
@@ -3548,7 +3552,7 @@ function renderDeptos() {
     `<button type="button" class="depto" data-modo="kits"><span class="depto-foto">${(() => { const k = byId["276"] || KITS.find((k) => !k.suelto && k.fotos[0]); return k?.fotos[0] ? `<img src="${esc(k.fotos[0])}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""; })()}</span><span class="depto-n">Kits armados</span></button>`;
   $("#deptosNav").innerHTML = `<button type="button" data-cat="todos" aria-pressed="${cat === "todos" && modo === "sueltos"}">Todo</button>` +
     visibles.map((e) => `<button type="button" data-cat="${e.cat}" aria-pressed="${cat === e.cat || (esGrupo(e.cat) && GRUPO[e.cat.slice(2)].cs.includes(cat))}">${esc(e.n.replace(/ y .*/, ""))}</button>`).join("") +
-    `<button type="button" data-modo="kits" aria-pressed="${modo === "kits"}">Kits</button><button type="button" data-modo="regalos" aria-pressed="${modo === "regalos"}">Regalos</button>`;
+    `<button type="button" data-modo="kits" aria-pressed="${modo === "kits"}">Kits</button>`;
 }
 function renderMarcasHome() {
   for (const [g, caja, bloque, tope, pal] of [["celulares", "#marcasHome", "#marcasHomeBloque", 99, ["modelo", "modelos", "celulares"]], ["perfumes", "#marcasPerf", "#marcasPerfBloque", 17, ["perfume", "perfumes", "perfumes"]], ["belleza", "#marcasBell", "#marcasBellBloque", 17, ["producto", "productos", "productos"]], ["salud", "#marcasSalud", "#marcasSaludBloque", 17, ["producto", "productos", "productos"]]]) {
