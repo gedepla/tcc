@@ -298,7 +298,9 @@ function cuotaDe(P,n){
 }
 function calc(){
   const P = S.p.reduce((a,x)=>a+(x.m||0),0);
-  const com = S.f.comision ? Math.round(P*(P > 3000000 ? 0.05 : P > 2000000 ? 0.06 : 0.10)) : 0, F = P + com;
+  const nuevo = Date.now() >= Date.parse("2027-01-01T12:00:00Z"); // regla de crédito del 1 ene 2027, desde las 9:00
+  const gas = !nuevo || !P ? 0 : P >= 3000000 ? 250000 : P > 1000000 ? 200000 : 100000; // gastos administrativos de TCC
+  const com = !S.f.comision || !P ? 0 : nuevo ? (P > 3000000 ? Math.round(P*0.05) : P >= 2000000 ? 150000 : Math.max(50000, Math.round(P*0.10))) : Math.round(P*(P > 3000000 ? 0.05 : P > 2000000 ? 0.06 : 0.10)), F = P + com + gas;
   const n = +S.f.cuotas;
   $('kc').textContent = `Cuota mensual, plan de ${n} cuotas`;
   drawSegs(); vis();

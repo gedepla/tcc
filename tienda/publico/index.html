@@ -2262,6 +2262,11 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
 
 /* Panel privado */
 body.modo-panel .pedir, body.modo-panel .pop-pedir, body.modo-panel .pop-add, body.modo-panel .add, body.modo-panel #openCart, body.modo-panel .sin-vueltas,
+.pnl-escala{position:fixed;left:12px;bottom:56px;z-index:60;max-width:min(560px,calc(100vw - 24px));background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 6px 24px #0002;font:500 13px Inter,sans-serif;color:#0f172a}
+.pnl-escala summary{cursor:pointer;padding:10px 14px;font-weight:800}
+.pnl-escala table{border-collapse:collapse;width:100%;margin:0 0 6px}
+.pnl-escala th,.pnl-escala td{padding:5px 10px;border-top:1px solid #e2e8f0;text-align:right;white-space:nowrap}
+.pnl-escala small{display:block;padding:0 14px 10px;color:#64748b}
 body.modo-panel .aviso-minimo, body.modo-panel .cuotas, body.modo-panel #tccDetailCuotas, body.modo-panel .kadd, body.modo-panel .karrito-btn, body.modo-panel [data-credito] { display: none !important; }
 .pnl-barra { position: sticky; top: 0; z-index: 60; padding: 6px 12px; background: #7f1d1d; color: #fff; font: 700 13px Inter, sans-serif; text-align: center; }
 .pnl { display: grid; gap: 3px; margin: 6px 0 4px; padding: 8px; border: 1.5px solid #0f2544; border-radius: 10px; background: #f8fafc; font: 500 12.5px/1.3 Inter, sans-serif; color: #0f172a; text-align: left; }
@@ -2936,9 +2941,18 @@ const CUOTERO = { 6: 257000, 12: 174000, 18: 146000, 24: 132000 };
 const CUOTA_DESDE = 500000, CUOTA_12_DESDE = 1000000;
 const CUOTA_CATS = new Set(["celulares", "celulares-mas", "iphone", "tv", "notebooks", "electro", "consolas", "gamer", "tecno", "audio"]);
 const conCuotas = (k) => !!(k && k.suelto && k.price >= CUOTA_DESDE && CUOTA_CATS.has(k.cat));
-// Comisión del vendedor que se suma antes de las cuotas (Gerardo, 29 dic): 10 %; más de 2 millones, 6 %; más de 3 millones, 5 %
+// Regla de crédito (Gerardo, 1 ene 2027), en vivo desde la pasada de las 9:00 del 1 de enero (hora de Asunción):
+// crédito = contado + comisión del vendedor + gastos administrativos nuestros; las cuotas salen del cuotero.
+// Vendedor: 10 % del contado hasta 2 millones (mínimo 50.000), 150.000 fijos de 2 a 3 millones, 5 % de 3 millones para arriba.
+// Gastos nuestros: 100.000 hasta 1 millón, 200.000 hasta 3 millones, 250.000 de 3 millones para arriba.
+const CREDITO_NUEVO_DESDE = Date.parse("2027-01-01T12:00:00Z");
+const creditoNuevo = () => Date.now() >= CREDITO_NUEVO_DESDE;
+const comisionVendedor = (m) => m > 3000000 ? Math.round(m * 0.05) : m >= 2000000 ? 150000 : Math.max(50000, Math.round(m * 0.10));
+const gastosCredito = (m) => m >= 3000000 ? 250000 : m > 1000000 ? 200000 : 100000;
+// Antes del 1 de enero a las 9:00: contado + 10 % del vendedor (6 % más de 2 millones, 5 % más de 3 millones)
 const comisionDe = (m) => m > 3000000 ? 0.05 : m > 2000000 ? 0.06 : 0.10;
-const cuotaMonto = (m, n) => Math.ceil(m * (1 + comisionDe(m)) * CUOTERO[n] / 1000000 / 1000) * 1000;
+const precioCredito = (m) => creditoNuevo() ? m + comisionVendedor(m) + gastosCredito(m) : Math.round(m * (1 + comisionDe(m)));
+const cuotaMonto = (m, n) => Math.ceil(precioCredito(m) * CUOTERO[n] / 1000000 / 1000) * 1000;
 const cuotaDe = (k, n) => cuotaMonto(k.price, n);
 // Celulares de más de 1 millón: 6, 12 y 18 cuotas (Gerardo, 29 dic). Lo demás de más de 1 millón: 6 y 12.
 const CELU_CATS = new Set(["celulares", "celulares-mas", "iphone"]);
@@ -4567,6 +4581,12 @@ if (window.TCC_PANEL) (() => {
   const repintar = () => { document.querySelectorAll(".pnl").forEach((x) => x.remove()); marcar(document.body); detalle(); };
   fetch("/panel/datos.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : Promise.reject()).then((j) => { PD = j.datos || {}; repintar(); })
     .catch(() => toast("No se pudieron leer los costos. Recargá la página."));
+  // Escala referencial de la regla de crédito (Gerardo, 1 ene 2027): sale de las mismas funciones que usa la tienda
+  { const filas = [500000, 800000, 1000000, 1500000, 2000000, 2500000, 3000000, 4000000, 5000000, 10000000];
+    document.body.insertAdjacentHTML("beforeend", `<details class="pnl-escala"><summary>Escala de crédito${creditoNuevo() ? "" : " (entra en vivo el 1 de enero a las 9:00)"}</summary>
+      <table><thead><tr><th>Contado</th><th>Vendedor</th><th>Gastos nuestros</th><th>Precio a crédito</th><th>12 cuotas</th></tr></thead><tbody>${filas.map((m) => { const c = comisionVendedor(m), g = gastosCredito(m), t = m + c + g;
+        return `<tr><td>${fmt(m)}</td><td>${fmt(c)}</td><td>${fmt(g)}</td><td><b>${fmt(t)}</b></td><td>${fmt(Math.ceil(t * CUOTERO[12] / 1000000 / 1000) * 1000)}</td></tr>`; }).join("")}</tbody></table>
+      <small>Vendedor: 10 % hasta 2 millones (mínimo 50.000), 150.000 de 2 a 3 millones, 5 % desde 3 millones. Gastos: 100.000 hasta 1 millón, 200.000 hasta 3 millones, 250.000 desde 3 millones.</small></details>`); }
   // Pedido a proveedores
   document.body.insertAdjacentHTML("beforeend", `<div class="pnl-barra">🔒 Panel privado · costos y ganancia</div>
     <button type="button" id="ganBtn" class="ped-btn gan-btn">📊 Ganancias</button>
