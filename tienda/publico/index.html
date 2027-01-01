@@ -2262,13 +2262,11 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
 .ofertas-bar button { padding: 9px 14px; border-radius: 10px; border: 0; background: var(--navy, #0f2747); color: #fff; font: 800 14px Inter, sans-serif; cursor: pointer; }
 
 /* Panel privado */
-body.modo-panel .pedir, body.modo-panel .pop-pedir, body.modo-panel .pop-add, body.modo-panel .add, body.modo-panel #openCart, body.modo-panel .sin-vueltas,
 .pnl-escala{position:fixed;left:12px;bottom:56px;z-index:60;max-width:min(560px,calc(100vw - 24px));background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 6px 24px #0002;font:500 13px Inter,sans-serif;color:#0f172a}
 .pnl-escala summary{cursor:pointer;padding:10px 14px;font-weight:800}
 .pnl-escala table{border-collapse:collapse;width:100%;margin:0 0 6px}
 .pnl-escala th,.pnl-escala td{padding:5px 10px;border-top:1px solid #e2e8f0;text-align:right;white-space:nowrap}
 .pnl-escala small{display:block;padding:0 14px 10px;color:#64748b}
-body.modo-panel .aviso-minimo, body.modo-panel .cuotas, body.modo-panel #tccDetailCuotas, body.modo-panel .kadd, body.modo-panel .karrito-btn, body.modo-panel [data-credito] { display: none !important; }
 .pnl-barra { position: sticky; top: 0; z-index: 60; padding: 6px 12px; background: #7f1d1d; color: #fff; font: 700 13px Inter, sans-serif; text-align: center; }
 .pnl { display: grid; gap: 3px; margin: 6px 0 4px; padding: 8px; border: 1.5px solid #0f2544; border-radius: 10px; background: #f8fafc; font: 500 12.5px/1.3 Inter, sans-serif; color: #0f172a; text-align: left; }
 .pnl-t { display: flex; align-items: center; gap: 6px; } .pnl-t img { width: 18px; height: 18px; border-radius: 4px; } .pnl-t b { font-weight: 800; }
@@ -2464,7 +2462,6 @@ img, video, svg, iframe, table { max-width: 100%; }
   .ideal-acc a, .ideal-acc button { height: 36px; font-size: 12.5px; }
   .ideal-btn { font-size: 14px; padding: 10px 16px; }
 }
-body.modo-panel .ideal-fila, body.modo-panel .ideal-cel { display: none !important; }
 
 /* Portada estilo tienda grande (1/1/2027, revisado con design-critique):
    nada se desliza de costado, todo queda a la vista en grilla; tarjetas iguales */
@@ -2556,6 +2553,15 @@ body.modo-panel .ideal-fila, body.modo-panel .ideal-cel { display: none !importa
 .cel-corta .cel-at i { font-size: 10px; }
 .cel-corta .cel-resumen > * { flex: none; }
 .marcas-cel .marcas-mas { background: #eff6ff; color: var(--blue); border-style: dashed; font-weight: 800; }
+
+/* Panel: mismas tarjetas que la tienda + 3 líneas fijas de proveedor, costo y link */
+.pnl-corta { height: 60px; flex: none; display: flex; flex-direction: column; justify-content: center; gap: 2px; margin: 6px 0 0; padding: 4px 8px; border-radius: 8px; background: #fff7e6; border: 1px solid #fde3a7; overflow: hidden; font: 500 12px/17px Inter, sans-serif; color: var(--ink-2); }
+.pnl-corta > * { display: flex; align-items: center; gap: 5px; height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.pnl-corta img { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+.pnl-corta b { font-weight: 800; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+.pnl-corta a.pnl-c3 { color: var(--blue); font-weight: 700; text-decoration: none; }
+.pnl-corta a.pnl-c3:hover { text-decoration: underline; }
+@media (max-width: 640px) { .pnl-corta { font-size: 11px; height: 56px; } }
 </style>
 </head>
 <body>
@@ -4769,16 +4775,25 @@ if (window.TCC_PANEL) (() => {
       ${d.u ? `<a class="pnl-ver" href="${esc(d.u)}" target="_blank" rel="noopener noreferrer">Ver en ${esc(d.t)}</a>` : ""}
       <button type="button" class="pnl-add" data-pedido="${esc(id)}">${PED[id] ? `✓ En el pedido (${PED[id]})` : "Agregar al pedido"}</button></div>`;
   };
+  // 1/1/2027 (Gerardo): "El mismo diseño, la misma distribución, todo igualito. Solamente que vamos a tener el proveedor, el costo y el link."
+  // En la tarjeta: 3 líneas fijas (proveedor, costo, link), así todas quedan del mismo alto. Lo demás (IVA, ganancia, pedido) en el detalle.
+  const infoCorta = (id) => {
+    const d = PD[id];
+    if (!d) return `<div class="pnl-corta"><span class="pnl-c1">Sin dato de proveedor</span><span class="pnl-c2">&nbsp;</span><span class="pnl-c3">&nbsp;</span></div>`;
+    return `<div class="pnl-corta"><span class="pnl-c1">${logo(d)}<b>${esc(d.t || "–")}</b></span><span class="pnl-c2">Costo <b>${d.c != null ? fmt(d.c) : "–"}</b></span>` +
+      (d.u ? `<a class="pnl-c3" href="${esc(d.u)}" target="_blank" rel="noopener noreferrer">Ver en ${esc(d.t || "proveedor")} ›</a>` : `<span class="pnl-c3">Sin link</span>`) + `</div>`;
+  };
   const marcar = (root) => {
     (root.matches?.("article[data-id]") ? [root] : [...root.querySelectorAll?.("article[data-id]") || []]).forEach((a) => {
-      if (a.querySelector(".pnl")) return;
-      const p = a.querySelector(".price, .pop-precio"); if (p) p.insertAdjacentHTML("afterend", info(a.dataset.id));
+      if (a.querySelector(".pnl-corta")) return;
+      const c = a.querySelector(".cuotas"), p = a.querySelector(".price, .pop-precio");
+      if (c) c.insertAdjacentHTML("beforebegin", infoCorta(a.dataset.id)); else if (p) p.insertAdjacentHTML("afterend", infoCorta(a.dataset.id));
     });
   };
   const detalle = () => { const p = $("#tccDetailPrice"); if (!p || !activeKit) return; p.parentElement.querySelector(".pnl")?.remove(); p.insertAdjacentHTML("afterend", info(String(activeKit.id))); };
   new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) marcar(n); if (ms.some((m) => m.target.id === "tccDetailPrice" || m.target.closest?.("#tccDetailPrice"))) detalle(); })
     .observe(document.body, { childList: true, subtree: true });
-  const repintar = () => { document.querySelectorAll(".pnl").forEach((x) => x.remove()); marcar(document.body); detalle(); };
+  const repintar = () => { document.querySelectorAll(".pnl, .pnl-corta").forEach((x) => x.remove()); marcar(document.body); detalle(); };
   fetch("/panel/datos.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : Promise.reject()).then((j) => { PD = j.datos || {}; repintar(); })
     .catch(() => toast("No se pudieron leer los costos. Recargá la página."));
   // Escala referencial de la regla de crédito (Gerardo, 1 ene 2027): sale de las mismas funciones que usa la tienda
