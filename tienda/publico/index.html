@@ -2393,6 +2393,33 @@ img, video, svg, iframe, table { max-width: 100%; }
 .cel-ficha.grande .cel-datos { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 5px 8px; }
 .cel-ficha.grande .cel-datos > div { padding: 6px 9px; } .cel-ficha.grande .cel-datos span { font-size: 12.5px; } .cel-ficha.grande .cel-datos b { font-size: 14.5px; }
 .cel-ficha .ideal-vel span { min-width: 0; flex: 1 1 120px; }
+/* Tarjetas parejas (1/1/2027): precio pegado al nombre, cuotas y botones siempre abajo */
+.pop-precio { margin-top: 2px !important; }
+.grid .card .price { margin-top: 2px !important; }
+.pop-txt > .cuotas, .pop-txt > .pop-pedir { margin-top: auto; }
+.pop-txt > .cuotas + .pop-pedir { margin-top: 4px; }
+.grid .card .body > .cuotas, .grid .card .body > .buy-actions { margin-top: auto !important; }
+.grid .card .body > .cuotas + .buy-actions { margin-top: 6px !important; }
+.cel-corta { margin: 2px 0 4px; }
+.cel-resumen { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; }
+.cel-at { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; padding: 2px 7px; border-radius: 7px; background: #eef4ff; border: 1px solid #c9dbff; color: #0b3d91; font: 700 10.5px var(--body); }
+.cel-at b { font: 800 13px var(--display); letter-spacing: -.01em; }
+.cel-at i { font-style: normal; font-weight: 500; color: var(--muted); }
+.cel-est { display: inline-flex; align-items: center; gap: 3px; }
+.cel-est em { font: 700 11px var(--body); font-style: normal; color: var(--ink-2); }
+.cel-resumen .ideal-estrellas i, .cel-resumen .ideal-estrellas svg { width: 12px; height: 12px; }
+.cel-resumen .ideal-estrellas i.media::after { background-size: 12px 12px; }
+.cel-mas > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; font: 700 11.5px var(--body); color: #0b5ed7; }
+.cel-mas > summary::-webkit-details-marker { display: none; }
+.cel-mas > summary::after { content: "▾"; font-size: 10px; }
+.cel-mas[open] > summary::after { content: "▴"; }
+.cel-mas .ocultar, .cel-mas[open] .ver { display: none; } .cel-mas[open] .ocultar { display: inline; }
+.cel-mas[open] > summary { margin-bottom: 4px; }
+.cel-corta .cel-datos { grid-template-columns: 1fr !important; }
+.cel-corta .cel-datos > div { min-width: 0; }
+.cel-corta .cel-datos span { flex: 1 1 auto; min-width: 0; }
+.cel-corta .cel-datos b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#tccDetailVel { margin: 8px 0 10px; }
 .cel-ficha .ideal-antutu { margin: 0 0 4px; padding: 6px 8px; }
 .cel-ficha .ideal-antutu b { font-size: 19px; }
 .cel-ficha .ideal-antutu span { font-size: 10px; }
@@ -3684,7 +3711,7 @@ function openDetail(id) {
   { const dc = $("#tccDetailCuotas"); dc.hidden = !conCuotas(k);
     let kb = $("#tccDetailKb"); if (!kb) { kb = document.createElement("div"); kb.id = "tccDetailKb"; kb.className = "kb-es kb-det"; kb.textContent = "⌨ Teclado en español"; dc.before(kb); }
     kb.hidden = !esNotebook(k);
-    let dv = $("#tccDetailVel"); if (!dv) { dv = document.createElement("div"); dv.id = "tccDetailVel"; dc.before(dv); }
+    let dv = $("#tccDetailVel"); if (!dv) { dv = document.createElement("div"); dv.id = "tccDetailVel"; $("#tccDetailKicker").after(dv); }
     dv.hidden = true;
     if (CATS_CEL.includes(k.cat) && typeof tccIdealLeer === "function") tccIdealLeer().then((d) => {
       const x = d && d[k.id]; if (activeKit !== k) return;
@@ -4696,7 +4723,11 @@ function tccCelFicha(k, x, op = {}) {
   const vel = x[5] && ev.est ? `<div class="ideal-vel">${tccEstrellasHtml(ev.est)}<span>Velocidad ${String(ev.est).replace(".", ",")} de 5<small>entre los celulares de ${tccTopeTxt(ev.tope)}</small></span></div>` : "";
   const filas = [["RAM", x[0] && x[0] + " GB"], ["Memoria", x[1] && gb(x[1])], ["Cámara", x[2] && x[2] + " MP"], ["Batería", x[6] && n(x[6]) + " mAh"]].filter((f) => f[1]);
   const tabla = filas.length ? `<div class="cel-datos">${filas.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("")}</div>` : "";
-  return antutu || vel || tabla ? `<div class="cel-ficha${op.grande ? " grande" : ""}">${antutu}${vel}${tabla}</div>` : "";
+  if (!(antutu || vel || tabla)) return "";
+  if (op.grande) return `<div class="cel-ficha grande">${antutu}${vel}${tabla}</div>`;
+  // Tarjeta: solo el puntaje y las estrellas; lo demás en "Ver detalles" (pedido de Gerardo, 1/1/2027: tarjetas parejas)
+  const res = `${x[5] ? `<span class="cel-at">AnTuTu <b>${n(x[5])}</b>${x[7] ? " <i>aprox.</i>" : ""}</span>` : ""}${x[5] && ev.est ? `<span class="cel-est">${tccEstrellasHtml(ev.est)}<em>${String(ev.est).replace(".", ",")}/5</em></span>` : ""}`;
+  return `<div class="cel-ficha cel-corta">${res ? `<div class="cel-resumen">${res}</div>` : ""}<details class="cel-mas"><summary><span class="ver">Ver detalles</span><span class="ocultar">Ocultar detalles</span></summary>${antutu}${vel}${tabla}</details></div>`;
 }
 // Lugar vacío en una tarjeta; se llena solo cuando llegan las fichas
 function celSlot(k) { return k && CATS_CEL.includes(k.cat) ? `<div class="cel-slot" data-cel="${k.id}"></div>` : ""; }
