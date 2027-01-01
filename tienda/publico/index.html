@@ -2507,6 +2507,43 @@ body.modo-panel .ideal-fila, body.modo-panel .ideal-cel { display: none !importa
 .marcas-home .todas { background: var(--navy); color: #fff; border-color: var(--navy); }
 .marcas-home .todas small { color: #cbd5e1; }
 @media (max-width: 640px) { .marcas-home { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .marcas-home button { font-size: 13px; min-height: 48px; } }
+
+/* Tarjetas iguales (1/1/2027): mismas líneas, mismo alto, sin huecos; fotos en la misma caja */
+.pop-nom, .card-tit { -webkit-line-clamp: 2 !important; min-height: 2.6em !important; max-height: 2.6em; line-height: 1.3 !important; }
+.pop-cat { display: none !important; }
+.precio-fila { display: flex; align-items: baseline; gap: 6px; flex-wrap: nowrap; min-height: 1.4em; overflow: hidden; }
+.precio-fila .antes { font-size: 12px; white-space: nowrap; }
+.precio-fila .price { white-space: nowrap; }
+.cel-slot, .info-slot { height: 66px; overflow: hidden; margin-top: 4px; flex: none; }
+.cel-slot:has(details[open]) { height: auto; overflow: visible; }
+.info-slot { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.info-chip { display: inline-block; max-width: 100%; height: 22px; line-height: 22px; padding: 0 8px; border-radius: 7px; background: #f1f5f9; color: var(--ink-2); font: 700 11.5px Inter, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.info-lin { height: 18px; line-height: 18px; font: 500 12px Inter, sans-serif; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.info-ver { all: unset; cursor: pointer; height: 18px; line-height: 18px; font: 700 12.5px Inter, sans-serif; color: var(--blue); }
+.info-ver:hover { text-decoration: underline; }
+.cel-corta .cel-resumen { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 3px !important; flex-wrap: nowrap !important; }
+.cel-corta .cel-at { height: 22px; line-height: 22px; padding-block: 0 !important; white-space: nowrap; }
+.cel-corta .cel-est { height: 18px; line-height: 18px; white-space: nowrap; }
+.cel-corta .cel-mas summary { height: 18px; line-height: 18px; margin-top: 3px; }
+.cel-corta { margin: 0 !important; }
+/* cuotas: una sola línea en la tarjeta (las demás opciones en el detalle) */
+.card .cuotas, .pop-item .cuotas { height: 18px !important; margin: 6px 0 8px !important; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.card .cuotas .c6, .pop-item .cuotas .c6 { display: none !important; }
+.card .cuotas .c12, .pop-item .cuotas .c12 { font-size: 13px !important; line-height: 18px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cuotas.sin-cuotas { display: block; font: 500 12px/18px Inter, sans-serif; color: var(--muted); }
+.pop-txt, .grid .card .body { display: flex; flex-direction: column; }
+.pop-pedir, .grid .card .buy-actions { margin-top: auto !important; }
+.ideal-nom { min-height: 4.05em; }
+.ideal-item .cel-corta { height: 66px; overflow: hidden; } .ideal-item .cel-corta:has(details[open]) { height: auto; }
+.ideal-acc { margin-top: auto; } .fin-vacio { visibility: hidden; display: flex; align-items: center; justify-content: center; }
+.ideal-item .cel-corta, .ideal-item .cel-ficha { flex: none; }
+.ideal-item .cuotas { height: 18px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* fotos: misma caja cuadrada, producto centrado, mismo margen */
+.pop-foto, .grid .card .car { aspect-ratio: 1 / 1 !important; background: #fff !important; }
+.pop-foto { padding: 10px !important; }
+.pop-foto img, .grid .card .slide img { object-fit: contain !important; width: 100%; height: 100%; }
+.grid .card .slide { padding: 10px; box-sizing: border-box; }
+@media (max-width: 640px) { .info-chip { font-size: 10.5px; } .info-lin { font-size: 11px; } .info-ver { font-size: 12px; } .card .cuotas .c12, .pop-item .cuotas .c12 { font-size: 11.5px !important; } }
 </style>
 </head>
 <body>
@@ -3677,9 +3714,8 @@ function renderGrid() {
           <div class="dots">${sl.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}
       </div>
       <div class="body">
-        ${k.suelto ? (/seminuevo/i.test(k.name) ? `<span class="etiq">Seminuevo</span>` : "") : `<span class="etiq kit">${esRegalo(k) ? "Kit de regalo" : "Kit"}${k.items.length > 1 ? " · " + k.items.length + " productos" : ""}</span>`}
         <h3><button type="button" class="card-tit" data-tcc-detail="${k.id}">${esc(k.name)}</button></h3>
-        ${enOferta(k) ? `<s class="antes">${fmt(k.antes)}</s>` : ""}<span class="price">${fmt(k.price)}</span>${celSlot(k)}${kbEs(k)}${cuotasCard(k)}
+        <div class="precio-fila">${enOferta(k) ? `<s class="antes">${fmt(k.antes)}</s>` : ""}<span class="price">${fmt(k.price)}</span></div>${celSlot(k)}${cuotaLinea(k)}
         <div class="buy-actions">
           <a class="pedir" data-pedir="${k.id}" href="${waUno(k)}" target="_blank" rel="noopener">${WA_ICO} Pedir ya</a>
           <button class="add add-txt" type="button" data-add="${k.id}">${en ? `✓ En tu carrito (${en})` : `${CARRO_ICO} Agregar a mi carrito`}</button>
@@ -4457,7 +4493,7 @@ $("#kchips").querySelectorAll("button").forEach((b) => (b.onclick = () => kpregu
 function ktarjeta(id) {
   const k = byId[String(id)]; if (!k) return "";
   const foto = k.fotos[0] ? `<img src="${esc(k.fotos[0])}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : `<span class="kdib">${CATS[k.cat]?.[0] || "🎁"}</span>`;
-  return `<div class="kkit">${foto}<div><b>${esc(k.name)}</b><span class="kp">${fmt(k.price)}</span>${celSlot(k)}
+  return `<div class="kkit">${foto}<div><b>${esc(k.name)}</b><span class="kp">${fmt(k.price)}</span>${CATS_CEL.includes(k.cat) ? celSlot(k) : ""}
     <span class="kacc"><button type="button" data-tcc-detail="${k.id}">Ver descripción</button><button type="button" class="kadd" data-add="${k.id}">${cart[k.id] ? `✓ En tu carrito (${cart[k.id]})` : "Agregar"}</button></span></div></div>`;
 }
 function kpintar() {
@@ -4543,8 +4579,8 @@ function popElegir() {
 function popTarjeta(k) {
   return `<article class="pop-item" data-id="${k.id}">
     <button type="button" class="pop-foto" data-tcc-detail="${k.id}" aria-label="Ver ${esc(k.name)}"><img src="${esc(k.fotos[0])}" alt="" referrerpolicy="no-referrer" onerror="if(!fotoPorMotor(this)){celSinFoto(byId[this.closest('.pop-item').dataset.id]);this.closest('.pop-item')?.remove()}"></button>
-    <div class="pop-txt"><span class="pop-cat">${esc(CATS[k.cat]?.[1] || (k.suelto ? "Producto" : "Kit"))}</span>
-    <h3 class="pop-nom">${esc(k.name)}</h3><span class="pop-precio">${fmt(k.price)}</span>${celSlot(k)}${cuotasCard(k)}
+    <div class="pop-txt">
+    <h3 class="pop-nom">${esc(k.name)}</h3><span class="pop-precio">${fmt(k.price)}</span>${celSlot(k)}${cuotaLinea(k)}
     <a class="pop-pedir" data-pedir="${k.id}" href="${waUno(k)}" target="_blank" rel="noopener">${WA_ICO} Pedir ya</a>
     <button type="button" class="pop-add" data-add="${k.id}">${cart[k.id] ? "✓ En tu carrito" : "Agregar a mi carrito"}</button></div></article>`;
 }
@@ -4808,12 +4844,21 @@ function tccCelFicha(k, x, op = {}) {
   return `<div class="cel-ficha cel-corta">${res ? `<div class="cel-resumen">${res}</div>` : ""}<details class="cel-mas"><summary><span class="ver">Ver detalles</span><span class="ocultar">Ocultar detalles</span></summary>${antutu}${vel}${tabla}</details></div>`;
 }
 // Lugar vacío en una tarjeta; se llena solo cuando llegan las fichas
-function celSlot(k) { return k && CATS_CEL.includes(k.cat) ? `<div class="cel-slot" data-cel="${k.id}"></div>` : ""; }
+function celSlot(k) { return k && CATS_CEL.includes(k.cat) ? `<div class="cel-slot" data-cel="${k.id}"></div>` : infoSlot(k); }
+// 1/1/2027 (Gerardo: "El largo de las tarjetas, todas tienen que ser iguales"): todas las tarjetas llevan las mismas 3 líneas
+// debajo del precio. Celular: AnTuTu, estrellas, Ver detalles. Lo demás: rubro (o kit), envío (o teclado en español), Ver detalles.
+function infoSlot(k) {
+  if (!k) return "";
+  const chip = k.suelto ? (CATS[k.cat]?.[1] || "Producto") : (esRegalo(k) ? "Kit de regalo" : "Kit") + (k.items.length > 1 ? " · " + k.items.length + " productos" : "");
+  const lin = esNotebook(k) ? "⌨ Teclado en español" : /seminuevo/i.test(k.name) ? "Seminuevo, revisado" : "Envío a todo el Paraguay";
+  return `<div class="info-slot"><span class="info-chip">${esc(chip)}</span><span class="info-lin">${esc(lin)}</span><button type="button" class="info-ver" data-tcc-detail="${k.id}">Ver detalles ›</button></div>`;
+}
+const cuotaLinea = (k) => cuotasCard(k) || `<span class="cuotas sin-cuotas">Precio con IVA incluido</span>`;
 function pintarCel() {
   if (!document.querySelector("[data-cel]:not([data-ok])") || typeof tccIdealLeer !== "function") return;
   tccIdealLeer().then((d) => {
     if (!d) return; if (tccSpecMap !== d) { tccSpecMap = d; tccEstCache = null; }
-    document.querySelectorAll("[data-cel]:not([data-ok])").forEach((el) => { const k = byId[el.dataset.cel]; const h = k ? tccCelFicha(k, d[k.id]) : ""; if (h) { el.innerHTML = h; el.dataset.ok = "1"; } else el.remove(); });
+    document.querySelectorAll("[data-cel]:not([data-ok])").forEach((el) => { const k = byId[el.dataset.cel]; const h = k ? tccCelFicha(k, d[k.id]) : ""; if (h && d[k.id] && d[k.id][5]) { el.innerHTML = h; el.dataset.ok = "1"; } else el.outerHTML = infoSlot(k); });
   });
 }
 { let tPin = 0; new MutationObserver(() => { clearTimeout(tPin); tPin = setTimeout(pintarCel, 60); }).observe(document.body, { childList: true, subtree: true }); }
@@ -4886,9 +4931,9 @@ function pintarCel() {
     const k = c.k, foto = k.fotos && k.fotos[0];
     return `<div class="ideal-item"><button type="button" class="ideal-foto" data-ideal-ver="${k.id}" aria-label="Ver ${esc(k.name)}">${foto ? `<img src="${esc(foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="idealFotoFalla(this)">` : `<span class="ideal-dib" aria-hidden="true">📱</span>`}</button>
       <button type="button" class="ideal-nom" data-ideal-ver="${k.id}">${esc(k.name)}</button><span class="ideal-precio">${fmt(k.price)}</span>
-      ${tccCelFicha(k, SPEC && SPEC[k.id], { est: c.est, tope: f.tope || 0 })}${cuotasCard(k)}
+      ${tccCelFicha(k, SPEC && SPEC[k.id], { est: c.est, tope: f.tope || 0 })}${cuotaLinea(k)}
       <div class="ideal-acc"><a class="pedir" data-pedir="${k.id}" href="${waUno(k)}" target="_blank" rel="noopener">${WA_ICO} Pedir ya</a>
-      ${conCuotas(k) ? `<button type="button" class="fin" ${atrCredito(k)}>Financiar</button>` : ""}
+      ${conCuotas(k) ? `<button type="button" class="fin" ${atrCredito(k)}>Financiar</button>` : `<span class="fin fin-vacio" aria-hidden="true">Financiar</span>`}
       <button type="button" class="ideal-add" data-ideal-add="${k.id}">${CARRO_ICO} Agregar a mi carrito</button></div></div>`;
   }
   const abrir = () => {
