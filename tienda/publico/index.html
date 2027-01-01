@@ -2187,7 +2187,7 @@ body:not(.con-mic) .nav-search input { padding-right: 48px !important; }
 
 
 /* sin botoncitos: las categorías se eligen en el menú lateral */
-.deptos, #deptosNav, #cats { display: none !important; }
+#deptosNav, #cats { display: none !important; }
 .filtro-fila .cats-abrir { display: flex !important; width: auto; margin: 0; flex: 1 1 auto; max-width: 340px; }
 .filtro-fila { justify-content: space-between; }
 .cats-abrir svg { width: 18px; height: 18px; flex: 0 0 18px; }
@@ -2465,6 +2465,48 @@ img, video, svg, iframe, table { max-width: 100%; }
   .ideal-btn { font-size: 14px; padding: 10px 16px; }
 }
 body.modo-panel .ideal-fila, body.modo-panel .ideal-cel { display: none !important; }
+
+/* Portada estilo tienda grande (1/1/2027, revisado con design-critique):
+   nada se desliza de costado, todo queda a la vista en grilla; tarjetas iguales */
+.popurri .pop-lista { grid-auto-flow: row !important; grid-auto-columns: auto !important; overflow: visible !important; scroll-snap-type: none !important; }
+.popurri .pop-bloque { margin-bottom: 18px; }
+.popurri .pop-item { height: 100%; }
+@media (max-width: 640px) {
+  .popurri .pop-lista { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .popurri .pop-nom { font-size: 12.5px; }
+  .popurri .pop-precio { font-size: 15px; }
+  .popurri .pop-pedir { height: 36px; font-size: 13px; border-radius: 10px; gap: 6px; }
+  .popurri .pop-pedir svg { width: 15px; height: 15px; }
+  .popurri .pop-add { height: 34px; font-size: 12.5px; border-radius: 10px; }
+  .popurri .pop-txt { padding: 0 8px 8px; gap: 3px; }
+  .popurri .pop-cab h2 { font-size: 17px !important; }
+  #tendLista > :nth-child(n+7), #vistoLista > :nth-child(n+5), #interesLista > :nth-child(n+5) { display: none !important; }
+}
+@media (min-width: 641px) and (max-width: 899px) {
+  .popurri .pop-lista { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  #tendLista > :nth-child(n+7), #vistoLista > :nth-child(n+7), #interesLista > :nth-child(n+7) { display: none !important; }
+}
+@media (min-width: 900px) {
+  .popurri .pop-lista { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+  #tendLista > :nth-child(n+7), #vistoLista > :nth-child(n+7), #interesLista > :nth-child(n+7) { display: none !important; }
+}
+/* Comprá por rubro: fotos en grilla, todas a la vista */
+.popurri .deptos { padding: 0 !important; background: none !important; }
+.popurri .deptos-lista { display: grid !important; grid-auto-flow: row !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; grid-auto-columns: auto !important; overflow: visible !important; gap: 10px !important; }
+.popurri .depto { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 8px 4px 10px; font: 700 12.5px/1.2 Inter, sans-serif; box-shadow: 0 1px 2px rgba(15,23,42,.05); }
+.popurri .depto-foto { width: 100% !important; max-width: none !important; height: auto !important; aspect-ratio: 1; border-radius: 10px !important; background: #fff !important; border: 0 !important; }
+.popurri .depto-foto img { background: #fff !important; }
+.popurri .depto:hover, .popurri .depto[aria-pressed="true"] { border-color: var(--navy); }
+@media (max-width: 899px) { .popurri .deptos-lista { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 8px !important; } .popurri .depto { font-size: 11.5px; padding: 6px 3px 8px; } }
+@media (max-width: 340px) { .popurri .deptos-lista { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+/* Celulares por marca: todas las marcas en pantalla, sin deslizar */
+.marcas-home { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.marcas-home button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--navy); font: 800 14px/1.15 "Plus Jakarta Sans", Inter, sans-serif; cursor: pointer; box-shadow: 0 1px 2px rgba(15,23,42,.05); }
+.marcas-home button small { font: 500 11px Inter, sans-serif; color: var(--muted); }
+.marcas-home button:hover { border-color: var(--navy); }
+.marcas-home .todas { background: var(--navy); color: #fff; border-color: var(--navy); }
+.marcas-home .todas small { color: #cbd5e1; }
+@media (max-width: 640px) { .marcas-home { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .marcas-home button { font-size: 13px; min-height: 48px; } }
 </style>
 </head>
 <body>
@@ -2538,15 +2580,20 @@ body.modo-panel .ideal-fila, body.modo-panel .ideal-cel { display: none !importa
     </nav>
   </div>
 </aside>
-<section class="deptos" id="deptos" aria-label="Categorías">
-  <div class="wrap"><div class="deptos-lista" id="deptosLista"></div></div>
-</section>
 
 <section class="popurri" id="popurri" aria-label="Productos de la tienda">
   <div class="wrap">
     <div class="pop-bloque" id="tendBloque" hidden>
       <div class="pop-cab"><div><h2>🔥 En tendencia</h2><p>Lo que más está buscando y pidiendo la gente esta semana</p></div></div>
       <div class="pop-lista" id="tendLista"></div>
+    </div>
+    <div class="pop-bloque deptos" id="deptos" aria-label="Categorías">
+      <div class="pop-cab"><div><h2>Comprá por rubro</h2></div></div>
+      <div class="deptos-lista" id="deptosLista"></div>
+    </div>
+    <div class="pop-bloque" id="marcasHomeBloque" hidden>
+      <div class="pop-cab"><div><h2>Celulares por marca</h2></div></div>
+      <div class="marcas-home" id="marcasHome" role="group" aria-label="Marcas de celulares"></div>
     </div>
     <div class="pop-cab">
       <div><h2>Destacados de hoy</h2></div>
@@ -3108,6 +3155,7 @@ function pintarTendencia() {
 let tendPausa = 0;
 setInterval(() => {
   const l = $("#tendLista"); if (!l || $("#tendBloque").hidden || document.hidden || Date.now() < tendPausa || sinMovimiento) return;
+  if (l.scrollWidth <= l.clientWidth + 5) return;
   const r = l.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
   const paso = (l.firstElementChild?.getBoundingClientRect().width || 150) + 10;
   if (l.scrollLeft + l.clientWidth >= l.scrollWidth - 5) l.scrollTo({ left: 0 }); else l.scrollBy({ left: paso });
@@ -3366,7 +3414,7 @@ function renderCats() {
   $("#catsCuantos").textContent = n + (n === 1 ? " producto" : " productos");
   $("#catalogoCuenta").textContent = n.toLocaleString("es-PY") + (n === 1 ? " producto" : " productos");
   $("#catalogoTit").textContent = query.trim() ? `Resultados para “${query.trim()}”` : cat === "todos" ? (modo === "kits" ? "Kits armados" : modo === "regalos" ? "Kits de regalo" : "Todos los productos") : nomMarca;
-  renderDeptos();
+  renderDeptos(); renderMarcasHome();
 }
 function renderMenuLat() {
   $("#modoLat").innerHTML = Object.entries(MODOS).map(([m, [, n]]) => `<button type="button" data-modo="${m}" aria-selected="${m === modo && !query.trim()}">${n}</button>`).join("");
@@ -3409,6 +3457,16 @@ function renderDeptos() {
   $("#deptosNav").innerHTML = `<button type="button" data-cat="todos" aria-pressed="${cat === "todos" && modo === "sueltos"}">Todo</button>` +
     visibles.map((e) => `<button type="button" data-cat="${e.cat}" aria-pressed="${cat === e.cat || (esGrupo(e.cat) && GRUPO[e.cat.slice(2)].cs.includes(cat))}">${esc(e.n.replace(/ y .*/, ""))}</button>`).join("") +
     `<button type="button" data-modo="kits" aria-pressed="${modo === "kits"}">Kits</button><button type="button" data-modo="regalos" aria-pressed="${modo === "regalos"}">Regalos</button>`;
+}
+function renderMarcasHome() {
+  const caja = $("#marcasHome"); if (!caja) return;
+  const cuenta = {}; for (const k of KITS) if (k.marca && CATS_CEL.includes(k.cat) && k.fotos && k.fotos[0]) cuenta[k.marca] = (cuenta[k.marca] || 0) + 1;
+  const lista = Object.entries(cuenta).sort((a, b) => b[1] - a[1]);
+  if (lista.length < 2) { $("#marcasHomeBloque").hidden = true; return; }
+  const total = lista.reduce((a, [, c]) => a + c, 0);
+  caja.innerHTML = lista.map(([m, c]) => `<button type="button" data-cel-marca="${esc(m)}">${esc(m)}<small>${c} ${c === 1 ? "modelo" : "modelos"}</small></button>`).join("") +
+    `<button type="button" class="todas" data-cel-marca="">Todos<small>${total} celulares</small></button>`;
+  $("#marcasHomeBloque").hidden = false;
 }
 function renderMarcas() {
   const caja = $("#marcasCel");
@@ -4092,6 +4150,11 @@ document.addEventListener("click", async (e) => {
     if (arriba && modo !== "sueltos") modo = "sueltos";
     if (arriba && query.trim()) { query = ""; $("#q").value = ""; $("#iaRes").hidden = true; }
     pedirEdad(c === "bebidas" || c === "g:bebidas", () => { if (c !== cat) marca = ""; cat = c; visibleLimit = PAGE_SIZE; renderCats(); renderGrid(); if (enMenu || arriba) $("#kits").scrollIntoView({ block: "start", behavior: sinMovimiento ? "auto" : "smooth" }); }); }
+  else if ("celMarca" in b.dataset) {
+    modo = "sueltos"; cat = "g:celulares"; marca = b.dataset.celMarca; soloOfertas = false; $("#ofertasBtn")?.setAttribute("aria-pressed", "false"); visibleLimit = PAGE_SIZE;
+    if (query.trim()) { query = ""; $("#q").value = ""; $("#iaRes").hidden = true; }
+    renderCats(); renderGrid(); $("#kits").scrollIntoView({ block: "start", behavior: sinMovimiento ? "auto" : "smooth" });
+  }
   else if ("marca" in b.dataset) { marca = b.dataset.marca; visibleLimit = PAGE_SIZE; renderCats(); renderGrid(); }
   else if (b.dataset.go) { const tr = b.parentElement.querySelector(".track"); tr.scrollBy({ left: tr.clientWidth * +b.dataset.go }); }
   else if (b.dataset.add) agregar(b.dataset.add);
@@ -4258,7 +4321,9 @@ $("#empty").addEventListener("click", (e) => {
 });
 function irResultados(c = "todos") {
   clearTimeout(searchTimer);
-  query = $("#q").value; cat = c; visibleLimit = PAGE_SIZE; cerrarSug(); $("#q").blur(); anotar("b", query.trim());
+  query = $("#q").value; cat = c; visibleLimit = PAGE_SIZE;
+  if (c === "todos" && /^(celular(es)?|telefono(s)?|smartphone(s)?|movil(es)?)$/.test(normal(query).trim())) { query = ""; $("#q").value = ""; cat = "g:celulares"; marca = ""; modo = "sueltos"; }
+  cerrarSug(); $("#q").blur(); anotar("b", query.trim());
   renderCats(); renderGrid();
   const y = document.getElementById("kits").getBoundingClientRect().top + scrollY - 70;
   scrollTo({ top: y, behavior: sinMovimiento ? "auto" : "smooth" });
@@ -4446,9 +4511,9 @@ $("#menuLat").addEventListener("click", (e) => { if (e.target.closest(".links-la
 
 // En el celular la vitrina muestra de a 3 y cambia más seguido; en la computadora, de a 6
 const POP_CEL = matchMedia("(max-width: 640px)");
-let POP_N = POP_CEL.matches ? 3 : 6, POP_SEG = POP_CEL.matches ? 4 : 6;
+let POP_N = POP_CEL.matches ? 4 : 6, POP_SEG = POP_CEL.matches ? 8 : 8;
 if (POP_CEL.matches) $("#q").placeholder = "Buscá o preguntale a la IA ✦";
-POP_CEL.addEventListener?.("change", () => { POP_N = POP_CEL.matches ? 3 : 6; POP_SEG = POP_CEL.matches ? 4 : 6; popPintar(false); popArrancar(); });
+POP_CEL.addEventListener?.("change", () => { POP_N = POP_CEL.matches ? 4 : 6; POP_SEG = 8; popPintar(false); popArrancar(); });
 let popVistos = new Set(), popPausa = 0, popTimer = null;
 function popElegir() {
   const pool = KITS.filter((k) => k.fotos.length && !oculto18(k) && k.price >= Math.max(MINIMO, k.minimo || 0) && k.price <= 900000 && !popVistos.has(k.id));
