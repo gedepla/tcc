@@ -3016,7 +3016,7 @@ const MODOS = {
 };
 const REGALO_RE = /regalo|para (él|el|ella)|pareja|novios|amiga|madre|padre|navidad|niñ[oa]|princesa|infantil|brindis|whisky|espumante/i;
 const SET_RE = /^set\b|set de regalo|estuche|gift|caja de regalo/i;
-const KITS_QUEDAN = ["piel", "cabello", "longevidad", "defensas", "cabello-unas", "huesos", "energia", "corazon", "digestion", "sueno", "memoria", "mujer", "vit-hombre", "peso", "multi", "vit-ninos", "suplementos"];
+const KITS_QUEDAN = ["276", "277", "278"];
 const esRegalo = (k) => k.suelto ? (SET_RE.test(k.name) || k.cat === "bebidas") : (k.cat === "regalos" || k.cat === "perfumes" || REGALO_RE.test(k.name));
 // Kits de regalo ordenados por "¿para quién?" y ocasión
 const txtRegalo = (k) => (k._r ||= normal(k.name + " " + k.items.join(" ")));
@@ -3288,9 +3288,9 @@ function setKits(list, enVivo = false) {
   // Regla de Gerardo (31/12/2026): "No puede haber un solo celular sin imagen. Mientras no tenga imagen, no tiene que aparecer."
   // Fuera: celulares sin foto, con solo fotos de Mega (su servidor de fotos no anda) o cuya foto no abrió en el último día.
   { const malas = celSinFotoLeer(); const antes = KITS.length;
-    // 1/1/2027 (Gerardo): de los kits armados quedan solo los de belleza y salud (rejuvenecimiento, manchas, granitos…);
-    // los demás kits y los kits de regalo no se muestran hasta rearmarlos por rubro. Los productos sueltos quedan todos.
-    KITS = KITS.filter((k) => k.suelto || KITS_QUEDAN.includes(k.cat));
+    // 1/1/2027 (Gerardo): de los kits armados quedan solo los tres publicitados (rejuvenecimiento, manchas, granitos);
+    // los demás kits los arma él después. Nada de kits armados por nosotros. Los productos sueltos quedan todos.
+    KITS = KITS.filter((k) => k.suelto || KITS_QUEDAN.includes(String(k.id)));
     KITS = KITS.filter((k) => !CATS_CEL.includes(k.cat) || (k.fotos && k.fotos.some(Boolean) && !malas[k.id]));   // 1/1/2027: las fotos de Mega volvieron a abrir (pasan por el conversor); si una no abre, el celular se esconde solo
     window.__celSinFoto = antes - KITS.length; }
   byId = Object.fromEntries(KITS.map((k) => [String(k.id), k]));
