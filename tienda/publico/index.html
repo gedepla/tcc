@@ -2499,6 +2499,7 @@ body.modo-panel .ideal-fila, body.modo-panel .ideal-cel { display: none !importa
 .popurri .depto:hover, .popurri .depto[aria-pressed="true"] { border-color: var(--navy); }
 @media (max-width: 899px) { .popurri .deptos-lista { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 8px !important; } .popurri .depto { font-size: 11.5px; padding: 6px 3px 8px; } }
 @media (max-width: 340px) { .popurri .deptos-lista { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+@media (min-width: 1100px) { .popurri .deptos-lista { grid-template-columns: repeat(12, minmax(0, 1fr)) !important; } .popurri .depto { font-size: 12px; } }
 /* Celulares por marca: todas las marcas en pantalla, sin deslizar */
 .marcas-home { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .marcas-home button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--navy); font: 800 14px/1.15 "Plus Jakarta Sans", Inter, sans-serif; cursor: pointer; box-shadow: 0 1px 2px rgba(15,23,42,.05); }
