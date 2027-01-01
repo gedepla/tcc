@@ -127,11 +127,11 @@ tbody tr[data-n]{cursor:pointer}tbody tr[aria-selected=true] td{background:var(-
           <select id="cuotas"></select>
         </div>
         <div class="check" style="grid-column:span 2">
-          <label><input type="checkbox" id="comision"> Venta con vendedor: suma la comisión al monto a financiar (10 %; más de 2 millones, 6 %; más de 3 millones, 5 %)</label>
+          <label><input type="checkbox" id="comision"> Venta con vendedor: suma la comisión al monto a financiar (desde el 1 de enero sigue la escala de TCC, de 100.000 a 300.000)</label>
         </div>
       </div>
       <div class="chips" id="chips"></div>
-      <p class="note">Cuota = monto a financiar × valor del cuotero para ese plan ÷ 1.000.000, redondeada hacia arriba a 1.000 Gs. El monto a financiar es el contado, más la comisión si la venta es con vendedor (10 %; más de 2 millones, 6 %; más de 3 millones, 5 %).</p>
+      <p class="note">Cuota = monto a financiar × valor del cuotero para ese plan ÷ 1.000.000, redondeada hacia arriba a 1.000 Gs. El monto a financiar es el contado (mínimo 1.000.000), más los gastos administrativos de TCC y la comisión si la venta es con vendedor, los dos con la misma escala: 100.000 hasta 1 millón, 150.000 de 1,5 a 3 millones, 200.000 de 3,5 a 4 millones, 250.000 en 5 millones y 300.000 desde 10 millones.</p>
     </div>
 
     <aside class="slab" aria-live="polite">
@@ -298,9 +298,13 @@ function cuotaDe(P,n){
 }
 function calc(){
   const P = S.p.reduce((a,x)=>a+(x.m||0),0);
-  const nuevo = false; // en pausa: Gerardo está confirmando una escala nueva // regla de crédito del 1 ene 2027, desde las 9:00
-  const gas = !nuevo || !P ? 0 : P >= 3000000 ? 250000 : P > 1000000 ? 200000 : 100000; // gastos administrativos de TCC
-  const com = !S.f.comision || !P ? 0 : nuevo ? (P > 5000000 ? Math.round(P*0.03) : P > 3000000 ? Math.round(P*0.05) : P >= 2000000 ? 150000 : Math.max(50000, Math.round(P*0.10))) : Math.round(P*(P > 3000000 ? 0.05 : P > 2000000 ? 0.06 : 0.10)), F = P + com + gas;
+  const nuevo = Date.now() >= Date.parse("2027-01-01T12:00:00Z"); // escala de crédito de Gerardo, desde el 1 ene 2027 a las 9:00
+  // Misma escala que la tienda: mínimo financiado 1.000.000; vendedor y gastos de TCC iguales, sin saltos hacia abajo
+  const E = [[0,100000],[1000000,100000],[1500000,150000],[3000000,150000],[3500000,200000],[4000000,200000],[5000000,250000],[10000000,300000]];
+  const esc = (m) => { if (m >= 10000000) return 300000; for (let i = 1; i < E.length; i++) if (m <= E[i][0]) { const [x0,y0] = E[i-1], [x1,y1] = E[i]; return Math.round((y0 + (y1-y0)*(m-x0)/(x1-x0))/1000)*1000; } };
+  const B = nuevo && P ? Math.max(P, 1000000) : P;
+  const gas = nuevo && P ? esc(B) : 0;
+  const com = !S.f.comision || !P ? 0 : nuevo ? esc(B) : Math.round(P*(P > 3000000 ? 0.05 : P > 2000000 ? 0.06 : 0.10)), F = B + com + gas;
   const n = +S.f.cuotas;
   $('kc').textContent = `Cuota mensual, plan de ${n} cuotas`;
   drawSegs(); vis();

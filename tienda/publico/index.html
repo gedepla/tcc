@@ -2945,7 +2945,7 @@ const conCuotas = (k) => !!(k && k.suelto && k.price >= CUOTA_DESDE && CUOTA_CAT
 // crédito = contado + comisión del vendedor + gastos administrativos nuestros; las cuotas salen del cuotero.
 // Vendedor: 10 % del contado hasta 2 millones (mínimo 50.000), 150.000 fijos de 2 a 3 millones, 5 % de 3 a 5 millones y 3 % arriba de 5 millones.
 // Gastos nuestros: 100.000 hasta 1 millón, 200.000 hasta 3 millones, 250.000 de 3 millones para arriba.
-const CREDITO_NUEVO_DESDE = Infinity; // en pausa: Gerardo está confirmando una escala nueva
+const CREDITO_NUEVO_DESDE = Date.parse("2027-01-01T12:00:00Z"); // 1 ene 2027, 9:00 Asunción (Gerardo confirmó la escala)
 const creditoNuevo = () => Date.now() >= CREDITO_NUEVO_DESDE;
 // Escala de Gerardo (1 ene 2027, llamada): se financia como mínimo 1.000.000. Comisión del vendedor y gastos nuestros
 // siguen la misma escala, que nunca baja al subir el contado: hasta 1 M, 100.000; de 1 a 1,5 M, el 10 %; hasta 3 M, 150.000;
@@ -4592,7 +4592,7 @@ if (window.TCC_PANEL) (() => {
     .catch(() => toast("No se pudieron leer los costos. Recargá la página."));
   // Escala referencial de la regla de crédito (Gerardo, 1 ene 2027): sale de las mismas funciones que usa la tienda
   { const filas = [800000, 1000000, 1200000, 1500000, 2000000, 3000000, 3500000, 4000000, 5000000, 7000000, 10000000, 13000000];
-    document.body.insertAdjacentHTML("beforeend", `<details class="pnl-escala"><summary>Escala de crédito${creditoNuevo() ? "" : " (propuesta, todavía no está en vivo)"}</summary>
+    document.body.insertAdjacentHTML("beforeend", `<details class="pnl-escala"><summary>Escala de crédito${creditoNuevo() ? "" : " (entra en vivo el 1 de enero a las 9:00)"}</summary>
       <table><thead><tr><th>Contado</th><th>Vendedor</th><th>Gastos nuestros</th><th>Precio a crédito</th><th>12 cuotas</th></tr></thead><tbody>${filas.map((m) => { const c = comisionVendedor(m), g = gastosCredito(m), t = precioCreditoNuevo(m);
         return `<tr><td>${fmt(m)}</td><td>${fmt(c)}</td><td>${fmt(g)}</td><td><b>${fmt(t)}</b></td><td>${fmt(Math.ceil(t * CUOTERO[12] / 1000000 / 1000) * 1000)}</td></tr>`; }).join("")}</tbody></table>
       <small>Se financia como mínimo 1.000.000. Vendedor y gastos nuestros siguen la misma escala: 100.000 hasta 1 millón, 10 % hasta 1,5 millones, 150.000 hasta 3 millones, 200.000 de 3,5 a 4 millones, 250.000 en 5 millones y 300.000 desde 10 millones, subiendo de a poco entre esos puntos.</small></details>`); }
