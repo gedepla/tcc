@@ -127,11 +127,11 @@ tbody tr[data-n]{cursor:pointer}tbody tr[aria-selected=true] td{background:var(-
           <select id="cuotas"></select>
         </div>
         <div class="check" style="grid-column:span 2">
-          <label><input type="checkbox" id="comision"> Venta con vendedor: suma la comisión al monto a financiar (10 % del contado hasta 2 millones, mínimo 50.000; de 2 a 3 millones, 150.000; más de 3 millones, 5 %)</label>
+          <label><input type="checkbox" id="comision"> Venta con vendedor: suma la comisión al monto a financiar (10 %; más de 2 millones, 6 %; más de 3 millones, 5 %)</label>
         </div>
       </div>
       <div class="chips" id="chips"></div>
-      <p class="note">Cuota = monto a financiar × valor del cuotero para ese plan ÷ 1.000.000, redondeada hacia arriba a 1.000 Gs. El monto a financiar es el contado, más los gastos administrativos de TCC (100.000 hasta 1 millón, 200.000 hasta 3 millones, 250.000 más arriba), más la comisión si la venta es con vendedor (10 % del contado hasta 2 millones, mínimo 50.000; de 2 a 3 millones, 150.000; más de 3 millones, 5 %).</p>
+      <p class="note">Cuota = monto a financiar × valor del cuotero para ese plan ÷ 1.000.000, redondeada hacia arriba a 1.000 Gs. El monto a financiar es el contado, más la comisión si la venta es con vendedor (10 %; más de 2 millones, 6 %; más de 3 millones, 5 %).</p>
     </div>
 
     <aside class="slab" aria-live="polite">
@@ -298,8 +298,7 @@ function cuotaDe(P,n){
 }
 function calc(){
   const P = S.p.reduce((a,x)=>a+(x.m||0),0);
-  const gas = !P ? 0 : P > 3000000 ? 250000 : P > 1000000 ? 200000 : 100000; // gastos administrativos de TCC (1 ene 2027)
-  const com = S.f.comision && P ? (P > 3000000 ? Math.round(P*0.05) : P >= 2000000 ? 150000 : Math.max(50000, Math.round(P*0.10))) : 0, F = P + com + gas;
+  const com = S.f.comision ? Math.round(P*(P > 3000000 ? 0.05 : P > 2000000 ? 0.06 : 0.10)) : 0, F = P + com;
   const n = +S.f.cuotas;
   $('kc').textContent = `Cuota mensual, plan de ${n} cuotas`;
   drawSegs(); vis();
