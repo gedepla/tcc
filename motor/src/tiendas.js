@@ -14,6 +14,7 @@
 //  - Si un producto deja de aparecer en su tienda, a las 6 horas sale solo de la web.
 //  - El cliente nunca ve el nombre de la tienda: el código es un número de 8 cifras.
 import { CONFIG } from "./config.js";
+import { sinPromo } from "./motor.js";
 import { precioDeVenta, precioCelular, precioNotebook, esNotebook, redondear, gestionDe, fIva, gananciaLimpia, conTope } from "./motor.js";
 import { aplicarCerebro, claveDe, codigosDe } from "./cerebro.js";
 import { clasificarSalud } from "./salud.js";
@@ -31,6 +32,8 @@ export const TIENDAS_NUEVAS = {
   mega:       { digito: 7, nombre: "Mega Eletrônicos", web: "megaeletronicos.com" },
   // Tío Iphonero (Asunción, no CDE): WooCommerce; se lee su API pública de la tienda (JSON, 100 por página)
   tio:        { digito: 1, nombre: "Tío Iphonero", web: "tioiphonero.com.py" },
+  // Seiva (suplementos, envía a todo el Paraguay): su API pública trae el catálogo entero en una sola página
+  seiva:      { digito: 8, nombre: "Seiva", web: "seiva.com.py" },
 };
 const porDigito = Object.fromEntries(Object.entries(TIENDAS_NUEVAS).map(([t, v]) => [v.digito, t]));
 export const tiendaDeId = (id) => porDigito[Math.floor(Number(id) / 1e7)] || null;
@@ -67,6 +70,7 @@ export const DEFINIDOS = {
   "mega|iluminacion": MG("electro", "iluminacao/801", 3),
   "mega|linternas": MG("electro", "lanternas/802", 2),
   "shopping|perfumeria": SC("perfumes", "perfumeria", 140),
+  "seiva|suplementos": { tienda: "seiva", cat: "salud-auto", paginas: 1, url: () => "https://seiva.com.py/api/productos" },
   // Salud (pedido de Gerardo, 01/01/2027): "Vitaminas & medicamentos" y "Suplementos deportivos" de Shopping China.
   // "salud-auto" = la subcategoría se decide por el nombre (clasificarSalud). Lo que va con receta no entra.
   "shopping|vitaminas": SC("salud-auto", "salud-y-belleza/vitaminas-and-medicamentos", 24),
@@ -339,6 +343,17 @@ export const LECTORES = {
         stock: !!costo && !/esgotado|agotado|sem estoque|sin stock|indispon/i.test(t.texto), foto: t.fotos[0] || null, url: t.url };
     });
   },
+  // Seiva: solo la categoría "suplementos" (los combos traen carteles de promo en la foto: quedan los de productos.js,
+  // con la foto de cada frasco). Fuera lo que no es suplemento (purificadores, etc.).
+  async seiva(r) {
+    const lista = await r.json();
+    if (!Array.isArray(lista)) throw new Error("Seiva: respuesta inesperada");
+    const foto = (f) => !f ? null : /^https?:/.test(f) ? f : f.startsWith("/") ? "https://seiva.com.py" + f : "https://seiva.com.py/img/productos/" + f;
+    return lista.filter((p) => p.categoria === "suplementos" && p.activo !== false).map((p) => ({
+      ref: String(p.id), nombre: sinPromo(limpio(p.nombre)).replace(/\s+(UE|UL|MX|RY|FB|VB|NW|FL|REI|ONE|BV)$/i, ""), costo: Math.round(Number(p.precio) || 0),
+      antes: Math.round(Number(p.precio_anterior) || 0), stock: Number(p.stock) > 0, foto: foto(p.imagen), url: "https://seiva.com.py/producto/" + (p.slug || p.id),
+    }));
+  },
   // Tío Iphonero (API de WooCommerce): precio de contado/transferencia en guaraníes, stock real
   async tio(r) {
     const lista = await r.json();
@@ -375,7 +390,7 @@ export async function leerListado(fetchFn, clave, n) {
   let r;
   // redirect "manual": si una web redirige en círculo, Cloudflare cuenta cada salto como un pedido
   // y se acaba el cupo de la corrida (≈50). Así cada página gasta un solo pedido y el error dice adónde manda.
-  try { r = await fetchFn(url, { signal: ctl.signal, redirect: "manual", headers: { "User-Agent": UA, Accept: L.tienda === "cellshop" || L.tienda === "tio" ? "application/json" : "text/html", "Accept-Language": "es-PY,es;q=0.9" } }); }
+  try { r = await fetchFn(url, { signal: ctl.signal, redirect: "manual", headers: { "User-Agent": UA, Accept: L.tienda === "cellshop" || L.tienda === "tio" || L.tienda === "seiva" ? "application/json" : "text/html", "Accept-Language": "es-PY,es;q=0.9" } }); }
   finally { clearTimeout(tm); }
   if (r.status >= 300 && r.status < 400) {
     const destino = r.headers?.get?.("location") || "";
@@ -496,7 +511,7 @@ export function catalogoTiendas(paginas, ahora = Date.now(), cerebro = null) {
     }
     const esCel = ["celulares", "iphone", "celulares-mas"].includes(it.k);
     const nb = !esCel && esNotebook(it.n);
-    const f = (c) => esCel ? precioCelular(c, it.t) : nb ? precioNotebook(c, it.t) : precioDeVenta(c, it.k, it.t, true);
+    const f = (c) => it.t === "seiva" ? conTope(redondear(c * (1 + (CONFIG.margenSeiva ?? 0.3))) + gestionDe(c, "seiva"), c) : esCel ? precioCelular(c, it.t) : nb ? precioNotebook(c, it.t) : precioDeVenta(c, it.k, it.t, true);
     const formula = f(it.c);
     // Cerebro de precios (cerebro.js): con la competencia al lado, baja, sube o saca el producto
     const c = aplicarCerebro(it, formula, cerebro);

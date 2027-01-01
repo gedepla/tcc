@@ -11,7 +11,9 @@ import { clasificarSalud } from "./salud.js";
 // Suplementos de Seiva (1/1/2027, Gerardo: "Sí, poné nomás"): cada uno en Salud según para qué sirve
 const SALUD_KITS = ["longevidad", "fitness", "gym"];
 const categoriaDe = (clave) => PRODUCTOS[clave].cat ||
-  (PRODUCTOS[clave].fuente === "seiva" ? (clasificarSalud(PRODUCTOS[clave].muestra || "") || "longevidad") : null) || KITS.find((k) => k.items.some(([c]) => c === clave))?.categoria || "regalos";
+  // Los de a uno se leen ahora enteros de su catálogo (tiendas.js, "seiva"); acá quedan solo los combos de dos frascos,
+  // con la foto de cada producto (sin carteles de promo). Los demás van a "oculto-seiva" para no repetirlos.
+  (PRODUCTOS[clave].fuente === "seiva" ? (PRODUCTOS[clave].fotoComo ? (clasificarSalud(PRODUCTOS[clave].muestra || "") || "longevidad") : "oculto-seiva") : null) || KITS.find((k) => k.items.some(([c]) => c === clave))?.categoria || "regalos";
 
 export const SUELTOS = Object.keys(PRODUCTOS).map((clave, i) => ({
   id: 1001 + i, categoria: categoriaDe(clave), nombre: PRODUCTOS[clave].muestra, items: [[clave, 1]],

@@ -19,7 +19,7 @@
 //  GET /gestor/codigo → en el mismo panel: un código o pedido → de qué tienda sale, costo, precio y ficha (donde.js)
 //  GET /descripcion?id=N → descripción de un celular de las tiendas nuevas (ver desccelulares.js)
 //  POST /pedido-nuevo → la tienda anota cada "Pedir ya" con su código TCC-XXXXX (base D1, no KV)
-import { actualizar, aCSV, detalleTienda } from "./motor.js";
+import { actualizar, aCSV, detalleTienda, gestionDe, tiendaDe } from "./motor.js";
 import { paginaCompras, proveedorDe } from "./compras.js";
 import { PRODUCTOS } from "./productos.js";
 import { TODOS as KITS } from "./sueltos.js";
@@ -363,7 +363,8 @@ export default {
     }
     if (url.pathname === "/panel-datos") {
       // IVA como lo cuenta Gerardo (31/12/2026): crédito = costo / 11, débito = venta / 11, a pagar = la resta; ganancia limpia = venta − costo − IVA a pagar
-      const cuentaIva = (v, c) => (v && c != null ? { ic: Math.round(c / 11), id: Math.round(v / 11), ip: Math.round((v - c) / 11), g: Math.round(((v - c) * 10) / 11) } : { g: null });
+      // Envío del proveedor hasta nosotros (Gerardo, 1/1/2027): 18.000 en lo barato, 35.000 en lo demás; se resta de la ganancia
+      const cuentaIva = (v, c, e = 0) => (v && c != null ? { ic: Math.round(c / 11), id: Math.round(v / 11), ip: Math.round((v - c) / 11), e, g: Math.round(v - c - e - (v - c) / 11) } : { g: null, e });
       if (!env.CLAVE || url.searchParams.get("clave") !== env.CLAVE) return new Response("Clave incorrecta", { status: 401 });
       const catalogo = JSON.parse((await env.CATALOGO.get("catalogo.json")) || "[]");
       const datos = {};
@@ -373,11 +374,11 @@ export default {
         const nombres = [...new Set(provs.map((x) => x.proveedor))];
         let web = "";
         try { web = provs[0]?.link ? new URL(provs[0].link).hostname.replace(/^www\./, "") : ""; } catch (e) {}
-        datos[k.id] = { t: nombres.join(" + "), w: nombres.length === 1 ? web : "", c: k.costo ?? null, ...cuentaIva(k.precio, k.costo), u: provs.length === 1 ? provs[0].link || "" : "", r: provs.length === 1 ? provs[0].ref || "" : "" };
+        datos[k.id] = { t: nombres.join(" + "), w: nombres.length === 1 ? web : "", c: k.costo ?? null, ...cuentaIva(k.precio, k.costo, k.costo != null && items.length ? gestionDe(k.costo, tiendaDe(items[0][0])) : 0), u: provs.length === 1 ? provs[0].link || "" : "", r: provs.length === 1 ? provs[0].ref || "" : "" };
       }
       for (const it of await itemsTiendas(env)) {
         const T = TIENDAS_NUEVAS[it.t] || {};
-        datos[it.id] = { t: T.nombre || it.t, w: T.web || "", c: it.c ?? null, ...cuentaIva(it.precio, it.c), u: it.u || "", r: it.r || "" };
+        datos[it.id] = { t: T.nombre || it.t, w: T.web || "", c: it.c ?? null, ...cuentaIva(it.precio, it.c, it.c != null ? gestionDe(it.c, it.t) : 0), u: it.u || "", r: it.r || "" };
       }
       return Response.json({ actualizado: Date.now(), datos }, { headers: { "Cache-Control": "no-store" } });
     }

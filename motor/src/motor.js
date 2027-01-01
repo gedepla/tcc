@@ -28,6 +28,9 @@ export const arreglarFoto = (u) => (u ? String(u).replace(/^https?:\/\/(www\.)?m
 // ---------- Descripciones ----------
 const ENT = { "&nbsp;": " ", "&amp;": "&", "&quot;": '"', "&#39;": "'", "&lt;": "<", "&gt;": ">", "&aacute;": "á", "&eacute;": "é", "&iacute;": "í", "&oacute;": "ó", "&uacute;": "ú", "&ntilde;": "ñ", "&Ntilde;": "Ñ", "&uuml;": "ü", "&deg;": "°", "&reg;": "®", "&trade;": "™" };
 // HTML → texto con renglones (las listas quedan con "• ")
+// "Nosotros no hacemos envío gratis" (Gerardo, 1/1/2027): ni envío gratis ni carteles de promo en nombres o descripciones
+export const sinPromo = (s) => String(s || "").split("\n").filter((l) => !/^\W*(env[ií]o|delivery|frete)\s+gr[aá]tis/i.test(l))
+  .map((l) => l.replace(/\b(env[ií]o|delivery|frete)\s+gr[aá]tis\b!?|\bpromo(ci[oó]n)?\b!?|\bsuper ?oferta\b/gi, " ").replace(/\s{2,}/g, " ").replace(/\s+([,.])/g, "$1").trim()).filter(Boolean).join("\n");
 export function aTexto(html) {
   if (!html) return "";
   let t = String(html)
@@ -38,6 +41,7 @@ export function aTexto(html) {
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
     .replace(/&[a-z]+;/gi, (e) => ENT[e.toLowerCase()] ?? " ");
   t = t.split("\n").map((l) => l.replace(/[ \t\r]+/g, " ").trim()).filter(Boolean).join("\n");
+  t = sinPromo(t);
   return t.length > 1500 ? t.slice(0, 1500).replace(/\s+\S*$/, "") + "…" : t;
 }
 const jsonTexto = (s) => { try { return JSON.parse('"' + s + '"'); } catch { return s; } };
@@ -281,6 +285,7 @@ export function esGrande(kit) {
 // CONFIG.margenBarato.hasta) siguen con su porcentaje: se venden con la compra mínima de 150.000 ("si alguien compra un
 // lápiz, no. Entonces, la compra mínima de productos chicos es 150.000").
 export function precioKit(kit, costo) {
+  if (proveedorDe(kit) === "seiva") return conTope(redondear(costo * (1 + (CONFIG.margenSeiva ?? 0.3))) + gestionDe(costo, "seiva"), costo);
   const p = precioDeVenta(costo, kit.categoria, proveedorDe(kit), true);
   if (costo < (CONFIG.margenBarato?.hasta || 300000)) return p;
   return conTope(Math.max(p, redondear(costo + conIvaG(CONFIG.gananciaMinimaKit ?? 100000)) + gestionDe(costo, proveedorDe(kit))), costo);

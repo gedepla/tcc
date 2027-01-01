@@ -2555,7 +2555,7 @@ img, video, svg, iframe, table { max-width: 100%; }
 .marcas-cel .marcas-mas { background: #eff6ff; color: var(--blue); border-style: dashed; font-weight: 800; }
 
 /* Panel: mismas tarjetas que la tienda + 3 líneas fijas de proveedor, costo y link */
-.pnl-corta { height: 60px; flex: none; display: flex; flex-direction: column; justify-content: center; gap: 2px; margin: 6px 0 0; padding: 4px 8px; border-radius: 8px; background: #fff7e6; border: 1px solid #fde3a7; overflow: hidden; font: 500 12px/17px Inter, sans-serif; color: var(--ink-2); }
+.pnl-corta { height: 80px; flex: none; display: flex; flex-direction: column; justify-content: center; gap: 2px; margin: 6px 0 0; padding: 4px 8px; border-radius: 8px; background: #fff7e6; border: 1px solid #fde3a7; overflow: hidden; font: 500 12px/17px Inter, sans-serif; color: var(--ink-2); }
 .pnl-corta > * { display: flex; align-items: center; gap: 5px; height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .pnl-corta img { width: 14px; height: 14px; border-radius: 3px; flex: none; }
 .pnl-corta b { font-weight: 800; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
@@ -3017,6 +3017,8 @@ const MODOS = {
 };
 const REGALO_RE = /regalo|para (él|el|ella)|pareja|novios|amiga|madre|padre|navidad|niñ[oa]|princesa|infantil|brindis|whisky|espumante/i;
 const SET_RE = /^set\b|set de regalo|estuche|gift|caja de regalo/i;
+// "Nosotros no hacemos envío gratis" (Gerardo, 1/1/2027): fuera "envío gratis" y "promo" de los nombres
+const sinPromo = (s) => String(s || "").replace(/\b(env[ií]o|delivery|frete)\s+gr[aá]tis\b!?|\bpromo(ci[oó]n)?\b!?/gi, " ").replace(/\s{2,}/g, " ").trim();
 const KITS_QUEDAN = ["276", "277", "278"];
 const esRegalo = (k) => k.suelto ? (SET_RE.test(k.name) || k.cat === "bebidas") : (k.cat === "regalos" || k.cat === "perfumes" || REGALO_RE.test(k.name));
 // Kits de regalo ordenados por "¿para quién?" y ocasión
@@ -3191,7 +3193,7 @@ function kitsDeCSV(txt) {
   const [head, ...rows] = parseCSV(txt); if (!head) return [];
   const h = head.map((x) => x.trim()), col = (r, n) => (r[h.indexOf(n)] || "").trim();
   return rows.map((r) => ({
-    id: col(r, "id"), cat: col(r, "categoria"), name: col(r, "nombre"), price: Number(col(r, "precio")) || 0, antes: Number(col(r, "antes")) || 0,
+    id: col(r, "id"), cat: col(r, "categoria"), name: sinPromo(col(r, "nombre")), price: Number(col(r, "precio")) || 0, antes: Number(col(r, "antes")) || 0,
     items: col(r, "productos").split(/\s*\|\s*/).filter(Boolean), badge: col(r, "etiqueta"),
     fotos: ["foto1", "foto2", "foto3", "foto4"].map((n) => col(r, n)).filter((f) => /^https?:/.test(f)).map(fotoUrl),
     destacado: /^s[ií]/i.test(col(r, "destacado")), suelto: col(r, "tipo") === "producto", activo: /^s[ií]/i.test(col(r, "activo")), minimo: Number(col(r, "minimo")) || 0,
@@ -4778,6 +4780,7 @@ if (window.TCC_PANEL) (() => {
     const pc = g != null && d.c ? Math.round(g / d.c * 100) : null;
     return `<div class="pnl"><span class="pnl-t">${logo(d)}<b>${esc(d.t || "–")}</b></span>
       <span class="pnl-f"><span>Costo</span><b>${d.c != null ? fmt(d.c) : "–"}</b></span>
+      <span class="pnl-f"><span>Gestiones de envío</span><b>${d.e != null ? fmt(d.e) : "–"}</b></span>
       <span class="pnl-f"><span>Venta</span><b>${fmt(k.price)}</b></span>
       ${iva(d.ic ?? (d.c != null ? Math.round(d.c / 11) : null), "IVA crédito")}
       ${iva(d.id ?? Math.round(k.price / 11), "IVA débito")}
@@ -4790,8 +4793,8 @@ if (window.TCC_PANEL) (() => {
   // En la tarjeta: 3 líneas fijas (proveedor, costo, link), así todas quedan del mismo alto. Lo demás (IVA, ganancia, pedido) en el detalle.
   const infoCorta = (id) => {
     const d = PD[id];
-    if (!d) return `<div class="pnl-corta"><span class="pnl-c1">Sin dato de proveedor</span><span class="pnl-c2">&nbsp;</span><span class="pnl-c3">&nbsp;</span></div>`;
-    return `<div class="pnl-corta"><span class="pnl-c1">${logo(d)}<b>${esc(d.t || "–")}</b></span><span class="pnl-c2">Costo <b>${d.c != null ? fmt(d.c) : "–"}</b></span>` +
+    if (!d) return `<div class="pnl-corta"><span class="pnl-c1">Sin dato de proveedor</span><span class="pnl-c2">&nbsp;</span><span class="pnl-c2">&nbsp;</span><span class="pnl-c3">&nbsp;</span></div>`;
+    return `<div class="pnl-corta"><span class="pnl-c1">${logo(d)}<b>${esc(d.t || "–")}</b></span><span class="pnl-c2">Costo <b>${d.c != null ? fmt(d.c) : "–"}</b></span><span class="pnl-c2">Gestiones de envío <b>${d.e != null ? fmt(d.e) : "–"}</b></span>` +
       (d.u ? `<a class="pnl-c3" href="${esc(d.u)}" target="_blank" rel="noopener noreferrer">Ver en ${esc(d.t || "proveedor")} ›</a>` : `<span class="pnl-c3">Sin link</span>`) + `</div>`;
   };
   const marcar = (root) => {

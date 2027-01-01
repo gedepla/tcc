@@ -43,7 +43,9 @@ export const CONFIG = {
 
   // Solo cosas que entran en un paquete chico (hasta el tamaño de una notebook):
   // estas categorías y productos grandes o pesados no se ofrecen por ahora.
-  categoriasOcultas: ["movilidad"],
+  categoriasOcultas: ["movilidad", "oculto-seiva"],
+  // Seiva (suplementos): precio = su precio + 30 % (Gerardo, 1/1/2027: "Y ahí le recargamos el 30%")
+  margenSeiva: 0.3,
   productosGrandes: "monopat|scooter|patinete|bicicleta|moto el[eé]ctrica|e-moto|smart ?tv|televisor|soundbar|barra de sonido|caja de sonido jbl partybox|lavarropa|microondas|aire acondicionado|colch[oó]n|freezer|cinta de correr",
 
   precioMaximo: 0,        // 0 = sin tope. Si ponés un monto (ej. 300000), los kits más caros se ocultan
@@ -75,11 +77,11 @@ export const CONFIG = {
 
   // Gestión de las tiendas de Ciudad del Este: cada compra allá lleva gestión y envío, que el cliente no ve aparte.
   // Se suma al precio final (ya con IVA): lo que en la tienda cuesta "desde" o más lleva "monto" (35.000);
-  // lo más barato lleva "montoBarato" (15.000). Toda compra en la web tiene que llegar a "minimoPedido".
+  // lo más barato lleva "montoBarato" (18.000). Toda compra en la web tiene que llegar a "minimoPedido".
   // "proveedores": las tiendas a las que se aplica (claves de tiendas.js y de los productos del motor).
   gestion: {
-    monto: 35000, desde: 150000, montoBarato: 15000, minimoPedido: 150000,
-    proveedores: ["mega", "nissei", "visao", "cellshop", "shopping", "sax", "atlantico", "elegancia", "angeles"],
+    monto: 35000, desde: 150000, montoBarato: 18000, minimoPedido: 150000,   // 1/1/2027 (Gerardo): envío del proveedor 18.000 en lo barato, 35.000 en lo demás
+    proveedores: ["mega", "nissei", "visao", "cellshop", "shopping", "sax", "atlantico", "elegancia", "angeles", "seiva", "tio"],
   },
 
   // Fotos: si un kit no tiene fotos propias, usa las fotos de los productos de cada tienda.
