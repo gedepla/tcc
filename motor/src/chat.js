@@ -14,7 +14,7 @@ const WHATSAPP = "0992 500 100";
 
 const CATEGORIAS = {
   longevidad: "Vitaminas y minerales", audio: "Audio (auriculares, parlantes)", tv: "TV y streaming", auto: "Auto",
-  movilidad: "Scooters, motos y bicis eléctricas", fitness: "Fitness (accesorios de gimnasio)", "fitness-tec": "Tecnología fitness (relojes, GPS, monitores cardíacos)", suplementos: "Proteínas y suplementos deportivos", defensas: "Defensas", "cabello-unas": "Cabello, piel y uñas", huesos: "Huesos y articulaciones", energia: "Energía y vitalidad", corazon: "Corazón y colesterol", digestion: "Digestión", sueno: "Sueño, estrés y relax", memoria: "Memoria y vista", mujer: "Mujer y embarazo", "vit-hombre": "Salud del hombre", peso: "Control de peso", multi: "Multivitamínicos", "vit-ninos": "Niños", gym: "Hombre",
+  movilidad: "Scooters, motos y bicis eléctricas", fitness: "Fitness (accesorios de gimnasio)", "fitness-tec": "Tecnología fitness (relojes, GPS, monitores cardíacos)", "acc-cel": "Accesorios de celular (cargadores, cables, fundas, protectores)", suplementos: "Proteínas y suplementos deportivos", defensas: "Defensas", "cabello-unas": "Cabello, piel y uñas", huesos: "Huesos y articulaciones", energia: "Energía y vitalidad", corazon: "Corazón y colesterol", digestion: "Digestión", sueno: "Sueño, estrés y relax", memoria: "Memoria y vista", mujer: "Mujer y embarazo", "vit-hombre": "Salud del hombre", peso: "Control de peso", multi: "Multivitamínicos", "vit-ninos": "Niños", gym: "Hombre",
   piel: "Belleza y cuidado de la piel", cabello: "Cabello", perfumes: "Perfumes", tecno: "Tecnología", celulares: "Celulares baratos (hasta 1.000.000 Gs)", iphone: "iPhone", "celulares-mas": "Celulares de más de 1.000.000 Gs",
   hogar: "Hogar y tereré", electro: "Electrodomésticos (freidoras, licuadoras, pavas, planchas, secadores, aspiradoras)", mascotas: "Mascotas", bebe: "Bebé", regalos: "Regalos",
 };
@@ -49,6 +49,7 @@ const PISTAS = {
   fitness: ["gym", "gimnasio", "entren", "musculo", "proteina", "whey", "creatina", "fitness", "deporte", "correr", "pre entreno", "bajar de peso", "adelgaz", "dieta"],
   gym: ["hombre", "gym", "papa", "novio", "esposo", "barba", "testosterona"],
   suplementos: ["gym", "gimnasio", "musculo", "proteina", "whey", "creatina", "pre entreno", "aminoacido", "bcaa", "glutamina", "entren"],
+  "acc-cel": ["cargador", "cable", "funda", "carcasa", "protector", "vidrio", "power bank", "soporte", "accesorio"],
   "fitness-tec": ["reloj", "garmin", "gps", "correr", "bici", "ciclismo", "monitor cardiaco", "pulsaciones", "smartwatch"],
   "vit-ninos": ["nino", "hijo", "hija", "chico", "criatura", "kids", "gomita"],
   defensas: ["defensa", "gripe", "resfrio", "vitamina c", "zinc", "inmun"], "cabello-unas": ["cabello", "pelo", "unas", "biotina", "colageno", "piel"],
