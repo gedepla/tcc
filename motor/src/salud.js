@@ -7,7 +7,7 @@ const NO_INGERIBLE = /\b(aceite esencial|essential oil|pure essential|difusor|cr
 // Por para qué sirve (pedido de Gerardo, 01/01/2027: "biotina es para el cabello y las uñas... vitamina C es para la defensa").
 const SALUD_PARA = [
   ["vit-ninos", /\b(kids?|ni[nñ]os?|ni[nñ]as?|infantil|children|child|junior|toddler|beb[eé]s?)\b/i],
-  ["peso", /(quemador|burner|garcinia|\bcla\b|termog[eé]n|thermo|keto|carnitin|adelgaz|saciedad|detox|chitosan|quitosano|berberin|cromo|chromium|glucosa|glucose)/i],
+  ["peso", /(quemador|burner|garcinia|\bcla\b|termog[eé]n|thermo|keto|carnitin|adelgaz|saciedad|detox|chitosan|quitosano|berberin|cromo|chromium|\bglucosa\b|\bglucose\b)/i],
   ["suplementos", /(whey|prote[ií]n|creatin|\bbcaa|glutamin|pre.?entreno|pre.?workout|amino|ornithin|arginin|\bmass\b|gainer|beta.?alanin|hydration|hidrataci[oó]n|electrol|isolate|case[ií]n|\bbarra|\bbar\b|muffin|cookie|galleta|\bhmb\b|citrulin)/i],
   ["mujer", /(prenatal|embaraz|pregnan|women|mujer|femin|menopaus|cranberry|ar[aá]ndano|\bhierro\b|\biron\b|[aá]cido f[oó]lico|folic|\bcycle\b)/i],
   ["vit-hombre", /(\bmen'?s\b|\bman\b|hombre|masculin|pr[oó]stat|saw palmetto|testoster|tongkat|\bmaca\b|horny goat|\btesto)/i],

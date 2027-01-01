@@ -37,9 +37,9 @@ assert.equal(clasificar("Stick de Gelatina Foodology Coleology Cutting Jelly - 1
 assert.equal(DEFINIDOS["mega|cocina"].url(1), "https://megaeletronicos.com/producto/categoria/cocina/303");
 assert.equal(DEFINIDOS["mega|cocina"].url(3), "https://megaeletronicos.com/producto/categoria/cocina/303?page=3");
 const paginas = Object.values(LISTADOS).reduce((s, L) => s + L.paginas, 0);
-// Corrida cada 6 minutos = 60 corridas en 6 horas: todo tiene que releerse antes de que venza.
-const cupo = CONFIG.tiendas.paginasPorCorrida * 60;
-assert.ok(paginas <= cupo, `cupo de ${cupo} páginas cada 6 horas: ${paginas}`);
+// Corrida cada 6 minutos = 10 corridas por hora: todo tiene que releerse antes de que venza (vigenciaHoras).
+const cupo = CONFIG.tiendas.paginasPorCorrida * 10 * CONFIG.tiendas.vigenciaHoras;
+assert.ok(paginas <= cupo, `cupo de ${cupo} páginas cada ${CONFIG.tiendas.vigenciaHoras} horas: ${paginas}`);
 
 // Lectura de una página de cocina (formato de tarjeta de Mega)
 const card = (cod, nombre, precios) => `<div class="col"><a href="https://megaeletronicos.com/producto/${cod}/x"><span>Em estoque</span><img data-src="https://resource.megaeletronicos.com/${cod}.webp" alt="${nombre}"><span>Cód: ${cod}</span><span>${nombre}</span>${precios.map((p) => `<span>U$ ${p}</span>`).join("")}<span>R$ 300,00</span></a></div>`;
