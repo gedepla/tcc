@@ -2545,6 +2545,17 @@ body.modo-panel .ideal-fila, body.modo-panel .ideal-cel { display: none !importa
 .pop-foto img, .grid .card .slide img { object-fit: contain !important; width: 100%; height: 100%; }
 .grid .card .slide { padding: 10px; box-sizing: border-box; }
 @media (max-width: 640px) { .info-chip { font-size: 10.5px; } .info-lin { font-size: 11px; } .info-ver { font-size: 12px; } .card .cuotas .c12, .pop-item .cuotas .c12 { font-size: 11.5px !important; } }
+
+/* 1/1/2027: "En tendencia" también en grilla (la regla por id ganaba y quedaba deslizable); AnTuTu y estrellas cada uno en su línea */
+#tendLista { grid-auto-flow: row !important; grid-auto-columns: auto !important; overflow: visible !important; }
+@media (max-width: 640px) { #tendLista { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+@media (min-width: 641px) and (max-width: 899px) { #tendLista { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+@media (min-width: 900px) { #tendLista { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; } }
+.cel-corta .cel-at { display: inline-flex !important; flex-wrap: nowrap !important; align-items: center !important; max-width: 100%; overflow: hidden; box-sizing: border-box; }
+.cel-corta .cel-at b { font-size: 12.5px; line-height: 20px; }
+.cel-corta .cel-at i { font-size: 10px; }
+.cel-corta .cel-resumen > * { flex: none; }
+.marcas-cel .marcas-mas { background: #eff6ff; color: var(--blue); border-style: dashed; font-weight: 800; }
 </style>
 </head>
 <body>
@@ -2632,6 +2643,14 @@ body.modo-panel .ideal-fila, body.modo-panel .ideal-cel { display: none !importa
     <div class="pop-bloque" id="marcasHomeBloque" hidden>
       <div class="pop-cab"><div><h2>Celulares por marca</h2></div></div>
       <div class="marcas-home" id="marcasHome" role="group" aria-label="Marcas de celulares"></div>
+    </div>
+    <div class="pop-bloque" id="marcasPerfBloque" hidden>
+      <div class="pop-cab"><div><h2>Perfumes por marca</h2></div></div>
+      <div class="marcas-home" id="marcasPerf" role="group" aria-label="Marcas de perfumes"></div>
+    </div>
+    <div class="pop-bloque" id="marcasBellBloque" hidden>
+      <div class="pop-cab"><div><h2>Cremas y belleza por marca</h2></div></div>
+      <div class="marcas-home" id="marcasBell" role="group" aria-label="Marcas de cremas y belleza"></div>
     </div>
     <div class="pop-cab">
       <div><h2>Destacados de hoy</h2></div>
@@ -3109,7 +3128,31 @@ function marcaDe(nombre) {
   const n = normal(w); if (!n) return "";
   return MARCA_ALIAS[n] || (w[0].toUpperCase() + w.slice(1).toLowerCase());
 }
-let marca = "";
+// 1/1/2027 (Gerardo): "cremas por marca y perfumes por marca", igual que celulares.
+const MARCA_GRUPOS = { celulares: CATS_CEL, perfumes: ["perfumes"], belleza: ["piel", "cabello", "gym"] };
+const grupoMarca = (c) => Object.keys(MARCA_GRUPOS).find((g) => c === "g:" + g || MARCA_GRUPOS[g].includes(c)) || "";
+const MARCAS_CONOCIDAS = ["Carolina Herrera", "Paco Rabanne", "Rabanne", "Jean Paul Gaultier", "Yves Saint Laurent", "Dolce & Gabbana", "Dolce Gabbana", "Giorgio Armani", "Emporio Armani", "Armani", "Calvin Klein", "Hugo Boss", "Boss", "Tommy Hilfiger", "Ralph Lauren", "Antonio Banderas", "Banderas", "Narciso Rodriguez", "Issey Miyake", "Nina Ricci", "Victoria's Secret", "Victoria Secret", "Ariana Grande", "Paris Hilton", "Britney Spears", "Maison Alhambra", "Al Haramain", "Al Wataniah", "Fragrance World", "French Avenue", "Maison Margiela", "Mercedes-Benz", "Mercedes Benz", "Elizabeth Arden", "Estee Lauder", "La Roche-Posay", "La Roche Posay", "Beauty of Joseon", "Round Lab", "Some By Mi", "Dr.Melaxin", "Dr. Melaxin", "Dr Melaxin", "Vt Cosmetics", "The Ordinary", "Skin1004", "Centellian24", "Dr.Althea", "Dr. Althea", "Ma:nyo", "Dior", "Chanel", "Versace", "Lattafa", "Armaf", "Afnan", "Rasasi", "Ajmal", "Azzaro", "Montblanc", "Bvlgari", "Gucci", "Givenchy", "Prada", "Lacoste", "Moschino", "Burberry", "Kenzo", "Davidoff", "Ferrari", "Cacharel", "Hermes", "Tom Ford", "Creed", "Valentino", "Mugler", "Guerlain", "Lancome", "Clinique", "Clarins", "Shakira", "Benetton", "Bharara", "Zimaya", "Orientica", "Ard Al Zaafaran", "Swiss Arabian", "Nasomatto", "Xerjoff", "Mancera", "Montale", "Kilian", "Chloe", "Coach", "Michael Kors", "Jimmy Choo", "Salvatore Ferragamo", "Ferragamo", "Cartier", "Loewe", "Lalique", "Rochas", "Kim Kardashian", "Bond No. 9", "Sol de Janeiro", "Bath & Body Works", "CeraVe", "Cetaphil", "Bioderma", "Vichy", "Eucerin", "Neutrogena", "Nivea", "Garnier", "L'Oreal", "Loreal", "Numbuzin", "Celimax", "COSRX", "Anua", "Medicube", "Torriden", "Isntree", "Axis-Y", "Innisfree", "Laneige", "Missha", "Tocobo", "Biodance", "Mediheal", "d'Alba", "Dalba", "Aestura", "Illiyoon", "Goodal", "Beplain", "Mixsoon", "Abib", "Haruharu", "Purito", "Klairs", "Skinfood", "Etude", "Sulwhasoo", "Lilyeve", "Medi-Peel", "Medipeel", "Jumiso", "Heimish", "Banila Co", "By Wishtrend", "Rejuran", "Kose", "Shiseido", "Hada Labo", "Biore", "Melano CC", "Canmake", "Dr.G", "Dr. G", "Olaplex", "Kerastase", "Moroccanoil", "Redken", "Schwarzkopf", "Wella", "Pantene", "Elseve", "Tresemme", "Mielle", "Cantu", "Maybelline", "Revlon", "MAC", "Optimum Nutrition", "Dymatize", "Muscletech", "BSN", "Universal"];
+const RE_MARCAS = MARCAS_CONOCIDAS.map((m) => [m, new RegExp("(^|[^a-z0-9])" + normal(m).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[^a-z0-9])")]);
+const MARCA_CANON = { "Rabanne": "Paco Rabanne", "Dolce Gabbana": "Dolce & Gabbana", "Emporio Armani": "Armani", "Giorgio Armani": "Armani", "Boss": "Hugo Boss", "Banderas": "Antonio Banderas", "Victoria Secret": "Victoria's Secret", "Mercedes Benz": "Mercedes-Benz", "La Roche Posay": "La Roche-Posay", "Dr. Melaxin": "Dr.Melaxin", "Dr Melaxin": "Dr.Melaxin", "Dr. Althea": "Dr.Althea", "Loreal": "L'Oreal", "Dalba": "d'Alba", "Medipeel": "Medi-Peel", "Dr. G": "Dr.G", "Ferragamo": "Salvatore Ferragamo" };
+const NO_ES_MARCA = /^(kit|set|perfume|perfumes|crema|cremas|facial|corporal|unisex|masculino|femenino|hombre|mujer|para|de|del|la|el|los|las|con|y|eau|edp|edt|parfum|toilette|body|splash|mist|locion|serum|tonico|tonic|gel|limpiador|espuma|mascarilla|mascara|tratamiento|capilar|shampoo|champu|acondicionador|protector|solar|hidratante|antiedad|contorno|ojos|labial|labios|aceite|exfoliante|esencia|ampolla|parche|parches|pads|desodorante|jabon|fragancia|colonia|tester|estuche|caja|pack|combo|nuevo|original|m|f|w|men|women|homme|femme|pour|intense|extreme)$/;
+let MARCA_FREQ = null;
+function marcaProducto(k) {
+  const g = grupoMarca(k.cat); if (!g) return "";
+  if (g === "celulares") return marcaDe(k.name);
+  const n = normal(k.name);
+  for (const [m, re] of RE_MARCAS) if (re.test(n)) return MARCA_CANON[m] || m;
+  return (k._cand = candidatoMarca(k.name)) ? "?" + k._cand : "";
+}
+function candidatoMarca(nombre) {
+  const w = String(nombre || "").split(/[\s,()+/]+/).filter(Boolean).find((x) => !NO_ES_MARCA.test(normal(x)) && /^[a-záéíóúñ]/i.test(x) && x.length >= 2 && !/\d/.test(x));
+  return w ? (w.length <= 3 ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1).toLowerCase()) : "";
+}
+// La palabra candidata cuenta como marca solo si se repite en 3 o más productos del mismo grupo
+function confirmarMarcas() {
+  const c = {}; for (const k of KITS) if (k.marca && k.marca[0] === "?") { const key = grupoMarca(k.cat) + "|" + k.marca; c[key] = (c[key] || 0) + 1; }
+  for (const k of KITS) if (k.marca && k.marca[0] === "?") k.marca = (c[grupoMarca(k.cat) + "|" + k.marca] || 0) >= 3 ? k.marca.slice(1) : "";
+}
+let marca = "", marcasAbiertas = false;
 let cat = "todos", query = "", visibleLimit = PAGE_SIZE, searchTimer = null, cart = {};
 let modo = "sueltos";
 let gps = null, km = null;
@@ -3228,7 +3271,8 @@ function setKits(list, enVivo = false) {
   if (fuera.length) list = list.filter((k) => !sinTecladoEs(k));
   datosEnVivo = datosEnVivo || enVivo; MARCAS = null;
   tccEstCache = null;
-  KITS = list.map((k) => { const m = CATS_CEL.includes(k.cat) ? marcaDe(k.name) : ""; return { ...k, marca: m, _s: normal(k.id + " " + k.name + " " + k.items.join(" ") + " " + (CATS[k.cat]?.[1] || "") + (m ? " " + m + " celular celulares telefono" : "")) }; });
+  KITS = list.map((k) => { const m = marcaProducto(k); return { ...k, marca: m, _s: normal(k.id + " " + k.name + " " + k.items.join(" ") + " " + (CATS[k.cat]?.[1] || "") + (m ? " " + m.replace(/^\?/, "") + (CATS_CEL.includes(k.cat) ? " celular celulares telefono" : "") : "")) }; });
+  confirmarMarcas();
   fotosPrestadas();
   // Regla de Gerardo (31/12/2026): "No puede haber un solo celular sin imagen. Mientras no tenga imagen, no tiene que aparecer."
   // Fuera: celulares sin foto, con solo fotos de Mega (su servidor de fotos no anda) o cuya foto no abrió en el último día.
@@ -3263,7 +3307,7 @@ function listaDe(c, q, m = modo) {
   let base = q ? KITS : KITS.filter((k) => enModo(k, m));   // al buscar se busca en todo (productos y kits)
   if (c !== "bebidas") base = base.filter((k) => !oculto18(k));   // +18: solo dentro de su sección, después de confirmar
   let l = c === "todos" ? base : c === "vendidos" ? base.filter((k) => k.destacado) : esGrupo(c) ? base.filter((k) => catsDe(c).includes(k.cat)) : base.filter((k) => k.cat === c);
-  if (marca && c === cat && (CATS_CEL.includes(c) || c === "g:celulares") && arguments.length < 4) l = l.filter((k) => k.marca === marca);
+  if (marca && c === cat && grupoMarca(c) && arguments.length < 4) l = l.filter((k) => k.marca === marca);
   if (!q) return ordenar(c === "todos" && m === "sueltos" ? mezclar(l) : l);
   return ordenar(buscarEn(l, q));
 }
@@ -3447,7 +3491,7 @@ function mezclar(l) {
 function renderCats() {
   renderCats0(); renderMenuLat(); renderMarcas();
   const n = listaDe(cat, query).length, nom = modo === "regalos" && !query.trim() && PARA[cat] ? PARA[cat][1] : nombreDe(cat);
-  const nomMarca = marca && (CATS_CEL.includes(cat) || cat === "g:celulares") ? nom + " · " + marca : nom;
+  const nomMarca = marca && grupoMarca(cat) ? nom + " · " + marca : nom;
   $("#catsActual").textContent = nomMarca;
   $("#catsCuantos").textContent = n + (n === 1 ? " producto" : " productos");
   $("#catalogoCuenta").textContent = n.toLocaleString("es-PY") + (n === 1 ? " producto" : " productos");
@@ -3497,25 +3541,29 @@ function renderDeptos() {
     `<button type="button" data-modo="kits" aria-pressed="${modo === "kits"}">Kits</button><button type="button" data-modo="regalos" aria-pressed="${modo === "regalos"}">Regalos</button>`;
 }
 function renderMarcasHome() {
-  const caja = $("#marcasHome"); if (!caja) return;
-  const cuenta = {}; for (const k of KITS) if (k.marca && CATS_CEL.includes(k.cat) && k.fotos && k.fotos[0]) cuenta[k.marca] = (cuenta[k.marca] || 0) + 1;
-  const lista = Object.entries(cuenta).sort((a, b) => b[1] - a[1]);
-  if (lista.length < 2) { $("#marcasHomeBloque").hidden = true; return; }
-  const total = lista.reduce((a, [, c]) => a + c, 0);
-  caja.innerHTML = lista.map(([m, c]) => `<button type="button" data-cel-marca="${esc(m)}">${esc(m)}<small>${c} ${c === 1 ? "modelo" : "modelos"}</small></button>`).join("") +
-    `<button type="button" class="todas" data-cel-marca="">Todos<small>${total} celulares</small></button>`;
-  $("#marcasHomeBloque").hidden = false;
+  for (const [g, caja, bloque, tope, pal] of [["celulares", "#marcasHome", "#marcasHomeBloque", 99, ["modelo", "modelos", "celulares"]], ["perfumes", "#marcasPerf", "#marcasPerfBloque", 17, ["perfume", "perfumes", "perfumes"]], ["belleza", "#marcasBell", "#marcasBellBloque", 17, ["producto", "productos", "productos"]]]) {
+    const el = $(caja); if (!el) continue;
+    const cuenta = {}; for (const k of KITS) if (k.marca && MARCA_GRUPOS[g].includes(k.cat) && k.fotos && k.fotos[0] && !oculto18(k)) cuenta[k.marca] = (cuenta[k.marca] || 0) + 1;
+    const lista = Object.entries(cuenta).sort((a, b) => b[1] - a[1]);
+    if (lista.length < 2) { $(bloque).hidden = true; continue; }
+    const total = KITS.filter((k) => MARCA_GRUPOS[g].includes(k.cat) && !oculto18(k)).length;
+    el.innerHTML = lista.slice(0, tope).map(([m, c]) => `<button type="button" data-home-marca="${esc(m)}" data-home-cat="g:${g}">${esc(m)}<small>${c} ${c === 1 ? pal[0] : pal[1]}</small></button>`).join("") +
+      `<button type="button" class="todas" data-home-marca="" data-home-cat="g:${g}">${lista.length > tope ? "Ver todas" : "Todos"}<small>${total} ${pal[2]}</small></button>`;
+    $(bloque).hidden = false;
+  }
 }
 function renderMarcas() {
   const caja = $("#marcasCel");
-  if (!(CATS_CEL.includes(cat) || cat === "g:celulares") || query.trim()) { caja.hidden = true; caja.innerHTML = ""; return; }
+  if (!grupoMarca(cat) || query.trim()) { caja.hidden = true; caja.innerHTML = ""; return; }
   const cuenta = {}; for (const k of listaDe(cat, "", modo, true)) if (k.marca) cuenta[k.marca] = (cuenta[k.marca] || 0) + 1;
   const lista = Object.entries(cuenta).sort((a, b) => b[1] - a[1]);
   if (marca && !cuenta[marca]) marca = "";
   if (lista.length < 2) { caja.hidden = true; caja.innerHTML = ""; return; }
   caja.hidden = false;
-  caja.innerHTML = [["", "Todas las marcas", Object.values(cuenta).reduce((a, b) => a + b, 0)], ...lista.map(([m, c]) => [m, m, c])]
-    .map(([m, t, c]) => `<button type="button" data-marca="${esc(m)}" aria-pressed="${m === marca}">${esc(t)}<small>${c}</small></button>`).join("");
+  const TOPE = 17, todas = [["", "Todas las marcas", Object.values(cuenta).reduce((a, b) => a + b, 0)], ...lista.map(([m, c]) => [m, m, c])];
+  const ver = marcasAbiertas || todas.length <= TOPE + 2 ? todas : todas.slice(0, TOPE).concat(marca && !todas.slice(0, TOPE).some(([m]) => m === marca) ? todas.filter(([m]) => m === marca) : []);
+  caja.innerHTML = ver.map(([m, t, c]) => `<button type="button" data-marca="${esc(m)}" aria-pressed="${m === marca}">${esc(t)}<small>${c}</small></button>`).join("") +
+    (todas.length > TOPE + 2 ? `<button type="button" class="marcas-mas" data-marcas-mas>${marcasAbiertas ? "Ver menos ▴" : `Ver las ${todas.length - 1} marcas ▾`}</button>` : "");
 }
 function renderCats0() {
   $("#modos").innerHTML = Object.entries(MODOS).map(([m, [, n]]) =>
@@ -4196,11 +4244,12 @@ document.addEventListener("click", async (e) => {
     if (arriba && modo !== "sueltos") modo = "sueltos";
     if (arriba && query.trim()) { query = ""; $("#q").value = ""; $("#iaRes").hidden = true; }
     pedirEdad(c === "bebidas" || c === "g:bebidas", () => { if (c !== cat) marca = ""; cat = c; visibleLimit = PAGE_SIZE; renderCats(); renderGrid(); if (enMenu || arriba) $("#kits").scrollIntoView({ block: "start", behavior: sinMovimiento ? "auto" : "smooth" }); }); }
-  else if ("celMarca" in b.dataset) {
-    modo = "sueltos"; cat = "g:celulares"; marca = b.dataset.celMarca; soloOfertas = false; $("#ofertasBtn")?.setAttribute("aria-pressed", "false"); visibleLimit = PAGE_SIZE;
+  else if ("homeMarca" in b.dataset) {
+    modo = "sueltos"; cat = b.dataset.homeCat; marca = b.dataset.homeMarca; marcasAbiertas = !marca; soloOfertas = false; $("#ofertasBtn")?.setAttribute("aria-pressed", "false"); visibleLimit = PAGE_SIZE;
     if (query.trim()) { query = ""; $("#q").value = ""; $("#iaRes").hidden = true; }
     renderCats(); renderGrid(); $("#kits").scrollIntoView({ block: "start", behavior: sinMovimiento ? "auto" : "smooth" });
   }
+  else if ("marcasMas" in b.dataset) { marcasAbiertas = !marcasAbiertas; renderMarcas(); }
   else if ("marca" in b.dataset) { marca = b.dataset.marca; visibleLimit = PAGE_SIZE; renderCats(); renderGrid(); }
   else if (b.dataset.go) { const tr = b.parentElement.querySelector(".track"); tr.scrollBy({ left: tr.clientWidth * +b.dataset.go }); }
   else if (b.dataset.add) agregar(b.dataset.add);
@@ -4368,7 +4417,8 @@ $("#empty").addEventListener("click", (e) => {
 function irResultados(c = "todos") {
   clearTimeout(searchTimer);
   query = $("#q").value; cat = c; visibleLimit = PAGE_SIZE;
-  if (c === "todos" && /^(celular(es)?|telefono(s)?|smartphone(s)?|movil(es)?)$/.test(normal(query).trim())) { query = ""; $("#q").value = ""; cat = "g:celulares"; marca = ""; modo = "sueltos"; }
+  { const q0 = normal(query).trim(), g0 = /^(celular(es)?|telefono(s)?|smartphone(s)?|movil(es)?)$/.test(q0) ? "celulares" : /^(perfume(s)?|fragancia(s)?)$/.test(q0) ? "perfumes" : /^(crema(s)?|skincare|belleza|cosmetica(s)?)$/.test(q0) ? "belleza" : "";
+    if (c === "todos" && g0) { query = ""; $("#q").value = ""; cat = "g:" + g0; marca = ""; modo = "sueltos"; } }
   cerrarSug(); $("#q").blur(); anotar("b", query.trim());
   renderCats(); renderGrid();
   const y = document.getElementById("kits").getBoundingClientRect().top + scrollY - 70;
