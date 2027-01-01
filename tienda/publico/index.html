@@ -3232,7 +3232,7 @@ function setKits(list, enVivo = false) {
   // Regla de Gerardo (31/12/2026): "No puede haber un solo celular sin imagen. Mientras no tenga imagen, no tiene que aparecer."
   // Fuera: celulares sin foto, con solo fotos de Mega (su servidor de fotos no anda) o cuya foto no abrió en el último día.
   { const malas = celSinFotoLeer(); const antes = KITS.length;
-    KITS = KITS.filter((k) => !CATS_CEL.includes(k.cat) || (k.fotos && k.fotos.some((f) => !/megaeletronicos/.test(String(f))) && !malas[k.id]));
+    KITS = KITS.filter((k) => !CATS_CEL.includes(k.cat) || (k.fotos && k.fotos.some(Boolean) && !malas[k.id]));   // 1/1/2027: las fotos de Mega volvieron a abrir (pasan por el conversor); si una no abre, el celular se esconde solo
     window.__celSinFoto = antes - KITS.length; }
   byId = Object.fromEntries(KITS.map((k) => [String(k.id), k]));
   if (enVivo) Object.keys(cart).forEach((id) => { if (!byId[id]) delete cart[id]; });   // con la copia de respaldo no se borra nada del pedido
