@@ -2562,6 +2562,7 @@ img, video, svg, iframe, table { max-width: 100%; }
 .pnl-corta a.pnl-c3 { color: var(--blue); font-weight: 700; text-decoration: none; }
 .pnl-corta a.pnl-c3:hover { text-decoration: underline; }
 @media (max-width: 640px) { .pnl-corta { font-size: 11px; height: 56px; } }
+
 </style>
 </head>
 <body>
@@ -3050,6 +3051,8 @@ function regalosPara18(c, ok) {
   const pool = (c === "utiles" ? KITS.filter((k) => enModo(k, "regalos") || (!k.suelto && UTIL_CATS.includes(k.cat))) : KITS.filter((k) => enModo(k, "regalos"))).filter((k) => !oculto18(k));
   return pool.filter((k) => { const t = txtRegalo(k); return (c === "ninos" || c === "todos" || c === "utiles" || !NINOS_RE.test(t)) && ok(t, k); });
 }
+// Kits armados: solo dentro de Belleza y cuidado (y sus categorías), nunca en otra parte
+const enBelleza = (c) => c === "g:belleza" || (GRUPO.belleza?.cs || []).includes(c);
 const enModo = (k, m) => m === "sueltos" ? k.suelto : m === "regalos" ? esRegalo(k) : !k.suelto;
 // Con qué categorías combina cada una (para recomendar y armar kits)
 const COMBINA = {
@@ -3230,7 +3233,7 @@ function filaPop(bloque, lista, items, min) {
   if (items.length < min) { b.hidden = true; return; }
   $(lista).innerHTML = items.map(popTarjeta).join(""); b.hidden = false;
 }
-const vendible = (k) => k && k.fotos && k.fotos[0] && !oculto18(k);
+const vendible = (k) => k && k.suelto && k.fotos && k.fotos[0] && !oculto18(k);   // los 3 kits solo en Belleza y cuidado
 function pintarTendencia() {
   const ids = Object.keys(TEND).sort((a, b) => TEND[b] - TEND[a]);
   const res = [], nombres = new Set();
@@ -3318,7 +3321,7 @@ function listaDe(c, q, m = modo) {
   q = normal(q).trim();
   if (soloOfertas && !q) return ordenar(KITS.filter((k) => enOferta(k) && !oculto18(k)));
   if (m === "regalos" && !q.trim() && PARA[c]) return regalosPara(c);
-  let base = q ? KITS : KITS.filter((k) => enModo(k, m));   // al buscar se busca en todo (productos y kits)
+  let base = q ? KITS : KITS.filter((k) => enModo(k, m) || (!k.suelto && enBelleza(c)));   // al buscar se busca en todo (productos y kits)
   if (c !== "bebidas") base = base.filter((k) => !oculto18(k));   // +18: solo dentro de su sección, después de confirmar
   let l = c === "todos" ? base : c === "vendidos" ? base.filter((k) => k.destacado) : esGrupo(c) ? base.filter((k) => catsDe(c).includes(k.cat)) : base.filter((k) => k.cat === c);
   if (marca && c === cat && grupoMarca(c) && arguments.length < 4) l = l.filter((k) => k.marca === marca);
@@ -3549,10 +3552,10 @@ function renderDeptos() {
   if (!deptosFotos._n || deptosFotos._n !== KITS.length) { deptosFotos = { _n: KITS.length }; for (const e of visibles) deptosFotos[e.clave] = fotoDeGrupo(e.cs, e.clave); }
   $("#deptosLista").innerHTML = visibles.map((e) => `<button type="button" class="depto" data-cat="${e.cat}" aria-pressed="${cat === e.cat}">
       <span class="depto-foto">${e.ic}${deptosFotos[e.clave] ? `<img src="${esc(deptosFotos[e.clave])}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span><span class="depto-n">${esc(e.n)}</span></button>`).join("") +
-    `<button type="button" class="depto" data-modo="kits"><span class="depto-foto">${(() => { const k = byId["276"] || KITS.find((k) => !k.suelto && k.fotos[0]); return k?.fotos[0] ? `<img src="${esc(k.fotos[0])}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""; })()}</span><span class="depto-n">Kits armados</span></button>`;
+    "";
   $("#deptosNav").innerHTML = `<button type="button" data-cat="todos" aria-pressed="${cat === "todos" && modo === "sueltos"}">Todo</button>` +
     visibles.map((e) => `<button type="button" data-cat="${e.cat}" aria-pressed="${cat === e.cat || (esGrupo(e.cat) && GRUPO[e.cat.slice(2)].cs.includes(cat))}">${esc(e.n.replace(/ y .*/, ""))}</button>`).join("") +
-    `<button type="button" data-modo="kits" aria-pressed="${modo === "kits"}">Kits</button>`;
+    `<button type="button" data-modo="kits" aria-pressed="${modo === "kits"}">Kits armados</button>`;
 }
 function renderMarcasHome() {
   for (const [g, caja, bloque, tope, pal] of [["celulares", "#marcasHome", "#marcasHomeBloque", 99, ["modelo", "modelos", "celulares"]], ["perfumes", "#marcasPerf", "#marcasPerfBloque", 17, ["perfume", "perfumes", "perfumes"]], ["belleza", "#marcasBell", "#marcasBellBloque", 17, ["producto", "productos", "productos"]], ["salud", "#marcasSalud", "#marcasSaludBloque", 17, ["producto", "productos", "productos"]]]) {
@@ -4626,7 +4629,7 @@ if (POP_CEL.matches) $("#q").placeholder = "Buscá o preguntale a la IA ✦";
 POP_CEL.addEventListener?.("change", () => { POP_N = POP_CEL.matches ? 4 : 6; POP_SEG = 8; popPintar(false); popArrancar(); });
 let popVistos = new Set(), popPausa = 0, popTimer = null;
 function popElegir() {
-  const pool = KITS.filter((k) => k.fotos.length && !oculto18(k) && k.price >= Math.max(MINIMO, k.minimo || 0) && k.price <= 900000 && !popVistos.has(k.id));
+  const pool = KITS.filter((k) => k.suelto && k.fotos.length && !oculto18(k) && k.price >= Math.max(MINIMO, k.minimo || 0) && k.price <= 900000 && !popVistos.has(k.id));
   if (pool.length < POP_N) { popVistos = new Set(); return popElegir.reintento ? [] : (popElegir.reintento = 1, popElegir()); }
   popElegir.reintento = 0;
   // una por categoría (un popurrí de todo lo que hay), con un poco más de chance para lo más vendido
