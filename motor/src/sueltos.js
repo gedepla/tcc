@@ -6,8 +6,12 @@
 //  por eso los productos nuevos se agregan siempre al final de esa lista.
 import { KITS } from "./kits.js";
 import { PRODUCTOS } from "./productos.js";
+import { clasificarSalud } from "./salud.js";
 
-const categoriaDe = (clave) => PRODUCTOS[clave].cat || KITS.find((k) => k.items.some(([c]) => c === clave))?.categoria || "regalos";
+// Suplementos de Seiva (1/1/2027, Gerardo: "Sí, poné nomás"): cada uno en Salud según para qué sirve
+const SALUD_KITS = ["longevidad", "fitness", "gym"];
+const categoriaDe = (clave) => PRODUCTOS[clave].cat ||
+  (PRODUCTOS[clave].fuente === "seiva" ? (clasificarSalud(PRODUCTOS[clave].muestra || "") || "longevidad") : null) || KITS.find((k) => k.items.some(([c]) => c === clave))?.categoria || "regalos";
 
 export const SUELTOS = Object.keys(PRODUCTOS).map((clave, i) => ({
   id: 1001 + i, categoria: categoriaDe(clave), nombre: PRODUCTOS[clave].muestra, items: [[clave, 1]],
