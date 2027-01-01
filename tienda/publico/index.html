@@ -2930,15 +2930,18 @@ const numero = (id) => "N° " + id;
 const PALABRA_ASU = /(^|[\s-])(asu|asuncion)(?=\s|$)/, PALABRAS_ASU = new RegExp(PALABRA_ASU.source, "g");
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const fmt = (n) => Number(n).toLocaleString("es-PY") + " Gs";
-// Precio a crédito: contado + 10 % del vendedor, por el valor del cuotero (igual que la solicitud de crédito), redondeado hacia arriba a 1.000 Gs
-// Cuotero de la solicitud de crédito de TCC (por cada millón financiado). Se financia el contado + 10%.
+// Cuota: precio a crédito por el valor del cuotero (igual que la solicitud de crédito), redondeado hacia arriba a 1.000 Gs
+// Cuotero de la solicitud de crédito de TCC (por cada millón financiado). Se financia el precio a crédito.
 const CUOTERO = { 6: 257000, 12: 174000, 18: 146000, 24: 132000 };
 const CUOTA_DESDE = 500000, CUOTA_12_DESDE = 1000000;
 const CUOTA_CATS = new Set(["celulares", "celulares-mas", "iphone", "tv", "notebooks", "electro", "consolas", "gamer", "tecno", "audio"]);
 const conCuotas = (k) => !!(k && k.suelto && k.price >= CUOTA_DESDE && CUOTA_CATS.has(k.cat));
-// Comisión del vendedor que se suma antes de las cuotas (Gerardo, 29 dic): 10 %; más de 2 millones, 6 %; más de 3 millones, 5 %
-const comisionDe = (m) => m > 3000000 ? 0.05 : m > 2000000 ? 0.06 : 0.10;
-const cuotaMonto = (m, n) => Math.ceil(m * (1 + comisionDe(m)) * CUOTERO[n] / 1000000 / 1000) * 1000;
+// Regla de crédito (Gerardo, 1 ene 2027): el vendedor cobra el 10 % del contado hasta 2 millones y el 5 % por encima,
+// nunca menos de 50.000; nosotros ganamos siempre el doble que el vendedor. Crédito = contado + vendedor + 2 × vendedor.
+// Ej.: 800.000 contado → 80.000 vendedor + 160.000 nuestros = 1.040.000 a crédito, que se paga con el cuotero.
+const comisionVendedor = (m) => Math.max(50000, Math.round(m * (m > 2000000 ? 0.05 : 0.10)));
+const precioCredito = (m) => m + 3 * comisionVendedor(m);
+const cuotaMonto = (m, n) => Math.ceil(precioCredito(m) * CUOTERO[n] / 1000000 / 1000) * 1000;
 const cuotaDe = (k, n) => cuotaMonto(k.price, n);
 // Celulares de más de 1 millón: 6, 12 y 18 cuotas (Gerardo, 29 dic). Lo demás de más de 1 millón: 6 y 12.
 const CELU_CATS = new Set(["celulares", "celulares-mas", "iphone"]);
